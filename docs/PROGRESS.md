@@ -69,3 +69,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 4 — TX01 sonuç satırında nesne sorgusundan önce işlem durumu alındı. 51941 sonrası işlem sayısı ve durum sıfır, denetim sayısı sabit. Sırada yordam örnekleri var.
 
 - 4 — 19 iş yordamı örneklerle sınandı, hesap okuma ayrı teknik yordamdır. LV01 HR01 OUT01 FIN01 kanıtları procedures.txt içinde. Sırada küçük veri, gösterim ve 12 sorgu var.
+
+- 5 — 01-small iki kez çalıştırıldı. 4 öğrenci, 2100 TL bakiye ve başlangıç yatakları sorgulandı. Sırada büyük veri ve Q01–Q12 var.
