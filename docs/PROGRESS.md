@@ -33,3 +33,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 3.10 — Charge (Aylık tahakkuk) uygulandı. Verify.ps1 ile 10 tablo, kolon türleri, zorunluluk ve PK eşleşti. Sırada Payment var.
 
 - 3.11 — Payment (Ödeme makbuzu) uygulandı. Verify.ps1 ile 11 tablo, kolon türleri, zorunluluk ve PK eşleşti. Sırada PaymentReversal var.
+
+- 3.12 — PaymentReversal (Makbuzun tamamını iptal eden kayıt) uygulandı. Verify.ps1 ile 12 tablo, kolon türleri, zorunluluk ve PK eşleşti. Sırada LeaveRequest var.
