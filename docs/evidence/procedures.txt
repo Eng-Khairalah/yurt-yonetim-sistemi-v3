@@ -1,0 +1,139 @@
+Id
+--
+1
+Yinelenen bina kodu reddedildi. Hata 2627
+Id
+--
+1
+Id
+--
+1
+Id
+--
+2
+Id
+--
+3
+Id
+--
+1
+Id
+--
+2
+Id
+--
+1
+Eski öğrenci sürümü reddedildi. Hata 51003
+Id
+--
+1
+Dolu yatağa giriş reddedildi. Hata 51005
+Aynı öğrenciye ikinci konaklama reddedildi. Hata 51002
+Bakımda yatağa giriş reddedildi. Hata 51005
+Dolu odayı kapatma reddedildi. Hata 51002
+Dolu yatağı kapatma reddedildi. Hata 51002
+Aynı yatağa geçiş reddedildi. Hata 51002
+Id
+--
+2
+Eski yerleştirme ile yeniden geçiş reddedildi. Hata 51003
+Warning: Null value is eliminated by an aggregate or other SET operation.
+Sayısal olmayan bina kimliği reddedildi. Hata 8114
+Tarih olmayan rapor günü reddedildi. Hata 8114
+DB02 • Açık konaklama 1, kullanılabilir yatak 1, odadaki öğrenci 1.
+Id
+--
+1
+Id
+--
+2
+Id
+--
+1
+Yinelenen personel kodu reddedildi. Hata 2627
+Yinelenen görev adı reddedildi. Hata 2627
+Id
+--
+1
+Çakışan vardiya reddedildi. Hata 51007
+Id
+--
+2
+Test Personel Atama
+---- -------- -----
+HR01 Deniz Örnek 2
+HR01 Özgür Örnek 0
+Id
+--
+1
+Aynı dönem ve türe ikinci tahakkuk reddedildi. Hata 51002
+Id
+--
+1
+Id
+--
+1
+İstek anahtarıyla farklı tutar reddedildi. Hata 51012
+Bakiyeyi bir kuruş aşan ödeme reddedildi. Hata 51008
+Id
+--
+2
+Test Amount Paid Balance
+---- ------ ---- -------
+FIN01 • İki ödeme 1000.00 500.00 500.00
+Id
+--
+1
+Aynı makbuza ikinci iptal reddedildi. Hata 51002
+Test Amount Paid Balance
+---- ------ ---- -------
+FIN01 • İptal 1000.00 300.00 700.00
+Id
+--
+1
+Id
+--
+1
+Eski izin sürümü reddedildi. Hata 51003
+Id
+--
+1
+Onaylı izin silme reddedildi. Hata 51009
+Id
+--
+2
+Id
+--
+2
+Çakışan izin onayı reddedildi. Hata 51007
+Id
+--
+3
+Id
+--
+3
+Id
+--
+4
+Id
+--
+1
+Peş peşe iki çıkış reddedildi. Hata 51013
+Id
+--
+2
+LV01 • Onay korundu, çakışan başvuru bekliyor, taslak silindi, iki kapı hareketinde yatak korundu.
+Borcun onaylanmadığı ayrılma reddedildi. Hata 51006
+Id
+--
+1
+Kapanmış konaklamaya yeni yatak reddedildi. Hata 51004
+Kapalı konaklamaya izin reddedildi. Hata 51004
+Ayrılma ayından sonraki ücret reddedildi. Hata 51004
+Id
+--
+2
+Test EskiKonaklama YeniKonaklama EskiBorc
+---- ------------- ------------- --------
+OUT01 1 2 700.00
+Yordam örnekleri tamamlandı. Açık işlem yok.

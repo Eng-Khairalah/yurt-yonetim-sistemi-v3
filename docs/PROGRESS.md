@@ -67,3 +67,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 4 — YysApp doğrudan yazma için 229 aldı, aynı kimlik yordamla ekleyebildi. Sırada iş akışı örnekleri var.
 
 - 4 — TX01 sonuç satırında nesne sorgusundan önce işlem durumu alındı. 51941 sonrası işlem sayısı ve durum sıfır, denetim sayısı sabit. Sırada yordam örnekleri var.
+
+- 4 — 19 iş yordamı örneklerle sınandı, hesap okuma ayrı teknik yordamdır. LV01 HR01 OUT01 FIN01 kanıtları procedures.txt içinde. Sırada küçük veri, gösterim ve 12 sorgu var.
