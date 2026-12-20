@@ -71,3 +71,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 4 — 19 iş yordamı örneklerle sınandı, hesap okuma ayrı teknik yordamdır. LV01 HR01 OUT01 FIN01 kanıtları procedures.txt içinde. Sırada küçük veri, gösterim ve 12 sorgu var.
 
 - 5 — 01-small iki kez çalıştırıldı. 4 öğrenci, 2100 TL bakiye ve başlangıç yatakları sorgulandı. Sırada büyük veri ve Q01–Q12 var.
+
+- 5 — Demo iki kez kuruldu, 304 öğrenci, 138 boş yatak ve 122100 TL açık bakiye doğrulandı. Sırada 12 sorgu var.
