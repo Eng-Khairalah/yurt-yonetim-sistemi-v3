@@ -3,57 +3,57 @@ DB02 • Yatak için çakışan yerleştirme reddedildi. Hata 51007
 DB02 • Bitişik konaklama kabul edildi, çakışan reddedildi. Hata 51007
 Id
 --
-14
+23
 DB02 • Dolu yatak reddedildi. Hata 51005
 DB02 • İkinci açık konaklama reddedildi. Hata 51002
 DB02 • Yatak kapatma reddedildi. Hata 51002
 DB02 • Oda kapatma reddedildi. Hata 51002
 Id
 --
-15
+24
 Test Label State StudentId StayId PlacementId
 ---- ----- ----- --------- ------ -----------
-DB02 DB02D28BF1C1101-01 Dolu 7 14 18
-DB02 DB02D28BF1C1101-02 Dolu 8 15 19
+DB02 DB029A7D2653101-01 Dolu 13 23 30
+DB02 DB029A7D2653101-02 Dolu 14 24 31
 Id
 --
-16
+25
 Aşama Id StayId BedId StartAt EndAt
 ----- -- ------ ----- ------- -----
-COMMIT öncesi 20 16 11 2026-12-21 01:14:40.856 NULL
+COMMIT öncesi 32 25 19 2026-12-21 01:15:49.975 NULL
 Id
 --
-21
+33
 Aşama Id StayId BedId StartAt EndAt
 ----- -- ------ ----- ------- -----
-COMMIT sonrası / ROLLBACK öncesi 20 16 11 2026-12-21 01:14:40.856 2026-12-21 01:14:41.119
-COMMIT sonrası / ROLLBACK öncesi 21 16 12 2026-12-21 01:14:41.119 NULL
+COMMIT sonrası / ROLLBACK öncesi 32 25 19 2026-12-21 01:15:49.975 2026-12-21 01:15:50.235
+COMMIT sonrası / ROLLBACK öncesi 33 25 20 2026-12-21 01:15:50.235 NULL
 Aşama Label State PlacementId İz sayısı
 ----- ----- ----- ----------- ---------
-ROLLBACK öncesi TX013DDCD315101-01 Boş NULL 63
-ROLLBACK öncesi TX013DDCD315101-02 Dolu 21 63
-ROLLBACK öncesi TX013DDCD315101-03 Boş NULL 63
+ROLLBACK öncesi TX01531F6831101-01 Boş NULL 98
+ROLLBACK öncesi TX01531F6831101-02 Dolu 33 98
+ROLLBACK öncesi TX01531F6831101-03 Boş NULL 98
 TX01 • Önceki yatak kapandı, yeni kayıt tamamlanmadan hata üretildi.
 Aşama Id StayId BedId StartAt EndAt
 ----- -- ------ ----- ------- -----
-ROLLBACK sonrası 20 16 11 2026-12-21 01:14:40.856 2026-12-21 01:14:41.119
-ROLLBACK sonrası 21 16 12 2026-12-21 01:14:41.119 NULL
+ROLLBACK sonrası 32 25 19 2026-12-21 01:15:49.975 2026-12-21 01:15:50.235
+ROLLBACK sonrası 33 25 20 2026-12-21 01:15:50.235 NULL
 Aşama Label State PlacementId İz sayısı
 ----- ----- ----- ----------- ---------
-ROLLBACK sonrası TX013DDCD315101-01 Boş NULL 63
-ROLLBACK sonrası TX013DDCD315101-02 Dolu 21 63
-ROLLBACK sonrası TX013DDCD315101-03 Boş NULL 63
+ROLLBACK sonrası TX01531F6831101-01 Boş NULL 98
+ROLLBACK sonrası TX01531F6831101-02 Dolu 33 98
+ROLLBACK sonrası TX01531F6831101-03 Boş NULL 98
 Test Kontrollü hata Açık işlem İşlem durumu Geçici tetikleyici
 ---- -------------- ---------- ------------ ------------------
-TX01 51941 0 1 NULL
-TX02-Yatak oturum=75 taraf=0 UTC=2026-12-20T22:14:45.545 sonuç=51005
-TX02-Yatak oturum=54 taraf=1 UTC=2026-12-20T22:14:45.543 sonuç=0
+TX01 51941 0 0 NULL
+TX02-Yatak oturum=92 taraf=1 UTC=2026-12-20T22:15:54.392 sonuç=0
+TX02-Yatak oturum=72 taraf=0 UTC=2026-12-20T22:15:54.392 sonuç=51005
 TX02 tek yatak için bir konaklama ve bir açık yerleştirme doğrulandı.
-TX02-Öğrenci oturum=54 taraf=1 UTC=2026-12-20T22:14:49.459 sonuç=0
-TX02-Öğrenci oturum=75 taraf=0 UTC=2026-12-20T22:14:49.459 sonuç=51002
+TX02-Öğrenci oturum=92 taraf=0 UTC=2026-12-20T22:15:58.215 sonuç=0
+TX02-Öğrenci oturum=72 taraf=1 UTC=2026-12-20T22:15:58.215 sonuç=51002
 TX02 tek öğrenci için bir konaklama ve bir açık yerleştirme doğrulandı.
-FIN01-Ödeme oturum=75 taraf=1 UTC=2026-12-20T22:14:53.429 sonuç=0
-FIN01-Ödeme oturum=54 taraf=0 UTC=2026-12-20T22:14:53.429 sonuç=51008
+FIN01-Ödeme oturum=72 taraf=0 UTC=2026-12-20T22:16:02.262 sonuç=0
+FIN01-Ödeme oturum=92 taraf=1 UTC=2026-12-20T22:16:02.263 sonuç=51008
 ChargeId Amount Paid Balance
 -------- ------ ---- -------
-2 100.00 70.00 30.00
+3 100.00 70.00 30.00

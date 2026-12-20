@@ -114,5 +114,6 @@ FROM [yys].[Placement] WHERE [StayId] = @stay ORDER BY [Id];
 SELECT N'ROLLBACK sonrası' AS [Aşama], [Label], [State], [PlacementId],
        (SELECT COUNT_BIG(*) FROM [yys].[AuditEvent]) AS [İz sayısı]
 FROM [yys].[vBeds] WHERE [RoomId] = @room ORDER BY [BedCode];
-SELECT N'TX01' AS [Test], @failure AS [Kontrollü hata], @@TRANCOUNT AS [Açık işlem],
-       XACT_STATE() AS [İşlem durumu], OBJECT_ID(@object, N'TR') AS [Geçici tetikleyici];
+DECLARE @state int = XACT_STATE(), @open int = @@TRANCOUNT;
+SELECT N'TX01' AS [Test], @failure AS [Kontrollü hata], @open AS [Açık işlem],
+       @state AS [İşlem durumu], OBJECT_ID(@object, N'TR') AS [Geçici tetikleyici];
