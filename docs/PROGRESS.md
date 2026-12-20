@@ -57,3 +57,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 4 — İlk giriş ve devir işlemi, dolu hedef reddi ve iki okuma yordamı çalıştı. Sırada mali işlemler var.
 
 - 4 — 1000 TL tahakkukta tekrar istek dahil 300 + 200 sonrası 500, iptal sonrası 700 TL doğrulandı. İkinci iptal reddedildi. Sırada izinler var.
+
+- 4 — İzin taslağı silindi. Ardışık çıkış 51013 ile reddedildi, dönüş kabul edildi. Sırada tetikleyiciler var.
