@@ -75,3 +75,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 5 — Demo iki kez kuruldu, 304 öğrenci, 138 boş yatak ve 122100 TL açık bakiye doğrulandı. Sırada 12 sorgu var.
 
 - 5 — Q01–12 sonuçlarının tüm satırları küçük örnekle eşleşti. docs/evidence/queries.txt. Sırada .NET 10 API var.
+
+- 6 — .NET 10 derlemesi uyarısız. Pkcs 10.0.15 ile NuGet denetimi uyarı vermedi. OpenAPI 30 yol, SQL Server 26 geçiş. EXECUTE AS sonrası 596 hatası nedeniyle bağlantı havuzu kapatıldı. Sırada test kanıtları var.

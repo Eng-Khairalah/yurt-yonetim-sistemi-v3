@@ -1,0 +1,85 @@
+using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using Dapper;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Data.SqlClient;
+
+public sealed class Db(IHttpContextAccessor accessor)
+{
+    public static readonly string Database = Environment.GetEnvironmentVariable("YYS_DATABASE")
+        ?? throw new InvalidOperationException("YYS_DATABASE zorunludur.");
+
+    static async Task<SqlConnection> Connect(CancellationToken ct)
+    {
+        if (!Regex.IsMatch(Database, @"^YYS_V3_(Dev|Demo|Test_[a-zA-Z0-9_]{1,50}|Demo_[a-zA-Z0-9_]{1,50})$"))
+            throw new InvalidOperationException("Hedef geçersiz.");
+        var cs = new SqlConnectionStringBuilder {
+            DataSource = @".\SQLEXPRESS", InitialCatalog = Database, IntegratedSecurity = true,
+            // EXECUTE AS bağlamı bu fiziksel bağlantıyla sona erer.
+            Pooling = false, TrustServerCertificate = true, Encrypt = true, ConnectTimeout = 5, ApplicationName = "YYS V3"
+        };
+        var cn = new SqlConnection(cs.ConnectionString);
+        try
+        {
+            await cn.OpenAsync(ct);
+            const string verify = """
+                SELECT CASE WHEN DB_NAME()=@db AND CONVERT(nvarchar(128),SERVERPROPERTY('ServerName')) COLLATE Latin1_General_100_CI_AS=@server
+                AND EXISTS(SELECT 1 FROM sys.extended_properties WHERE class=0 AND name=N'YYS.Project'
+                    AND CONVERT(nvarchar(128),value)=N'yurt-v3:67ac3c4d:'+@db) THEN 1 ELSE 0 END
+                """;
+            if (await cn.ExecuteScalarAsync<int>(new CommandDefinition(verify,
+                new { db = Database, server = Environment.MachineName + @"\SQLEXPRESS" }, cancellationToken: ct)) != 1)
+                throw new ApiError(503, "database", "Veritabanı kimliği doğrulanamadı.");
+            return cn;
+        }
+        catch { await cn.DisposeAsync(); throw; }
+    }
+
+    public async Task<SqlConnection> OpenAsync(CancellationToken ct = default)
+    {
+        var cn = await Connect(ct);
+        try
+        {
+            var id = accessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier);
+            await cn.ExecuteAsync(new CommandDefinition("""
+                EXEC sys.sp_set_session_context @key=N'AccountId', @value=@actor;
+                EXECUTE AS USER='YysApp';
+                """, new { actor = id is null ? (int?)null : int.Parse(id) }, cancellationToken: ct));
+            return cn;
+        }
+        catch { await cn.DisposeAsync(); throw; }
+    }
+
+    // Yalnız kurulum komutundan çağrılır. Var olan hesapların parolalarını değiştirmez.
+    public static async Task SeedAccounts()
+    {
+        var dir = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../../.local"));
+        Directory.CreateDirectory(dir);
+        var path = Path.Combine(dir, Database + ".json");
+        await using var cn = await Connect(default);
+        var count = await cn.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM yys.Account");
+        if (count != 0)
+        {
+            if (!File.Exists(path)) throw new InvalidOperationException("Hesaplar var fakat yerel erişim dosyası eksik.");
+            return;
+        }
+        using var tx = cn.BeginTransaction();
+        List<object> credentials = [];
+        foreach (var (username, role, staff) in new[] { ("admin","Yönetici","P01"), ("operasyon","Operasyon","P02"), ("muhasebe","Muhasebe","P03") })
+        {
+            var password = Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
+            var hash = new PasswordHasher<string>().HashPassword(username,password);
+            var changed = await cn.ExecuteAsync("""
+                INSERT yys.Account(StaffId,Username,PasswordHash,[Role])
+                SELECT Id,@username,@hash,@role FROM yys.Staff WHERE Code=@staff
+                """,new { username,hash,role,staff },tx);
+            if (changed != 1) throw new InvalidOperationException("Önce gösterim personelini kurun.");
+            credentials.Add(new {username,password});
+        }
+        await using (var f = new FileStream(path,FileMode.CreateNew,FileAccess.Write,FileShare.None))
+            await JsonSerializer.SerializeAsync(f,credentials, new JsonSerializerOptions { WriteIndented=true });
+        tx.Commit();
+    }
+}
