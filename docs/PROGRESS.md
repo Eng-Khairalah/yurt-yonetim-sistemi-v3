@@ -37,3 +37,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 3.12 — PaymentReversal (Makbuzun tamamını iptal eden kayıt) uygulandı. Verify.ps1 ile 12 tablo, kolon türleri, zorunluluk ve PK eşleşti. Sırada LeaveRequest var.
 
 - 3.13 — LeaveRequest (Tek izin aralığı ve güncel karar) uygulandı. Verify.ps1 ile 13 tablo, kolon türleri, zorunluluk ve PK eşleşti. Sırada GateEvent var.
+
+- 3.14 — GateEvent (Fiziksel giriş veya çıkış) uygulandı. Verify.ps1 ile 14 tablo, kolon türleri, zorunluluk ve PK eşleşti. Sırada StaffDuty var.
