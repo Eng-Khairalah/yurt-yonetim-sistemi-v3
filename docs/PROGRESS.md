@@ -39,3 +39,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 3.13 — LeaveRequest (Tek izin aralığı ve güncel karar) uygulandı. Verify.ps1 ile 13 tablo, kolon türleri, zorunluluk ve PK eşleşti. Sırada GateEvent var.
 
 - 3.14 — GateEvent (Fiziksel giriş veya çıkış) uygulandı. Verify.ps1 ile 14 tablo, kolon türleri, zorunluluk ve PK eşleşti. Sırada StaffDuty var.
+
+- 3.15 — StaffDuty (Personelin tarihli görev ataması) uygulandı. Verify.ps1 ile 15 tablo, kolon türleri, zorunluluk ve PK eşleşti. Sırada Account var.
