@@ -9,3 +9,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 1 — Üç sayfa, §3.1–5 ve ek arayüz koşulları test kimliklerine eşlendi. Henüz koşulmadı. Sırada mantıksal tasarım var.
 
 - 2 — 17 tablo, aday anahtarlar, aralıklar, roller ve 3NF gerekçesi hazır. Düzenlenebilir ER ile sözlük aynı modelden üretildi. Sırada sahiplik korumalı geçişler var.
+
+- 3 — Dev kimliği ve boş geçiş kaydı doğrulandı. Sırada tek tek tablo doğrulaması var.
