@@ -21,3 +21,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 3.4 — Duty (Görev tanımı) uygulandı. Verify.ps1 ile 4 tablo, kolon türleri, zorunluluk ve PK eşleşti. Sırada FeeType var.
 
 - 3.5 — FeeType (Ücret türü) uygulandı. Verify.ps1 ile 5 tablo, kolon türleri, zorunluluk ve PK eşleşti. Sırada Room var.
+
+- 3.6 — Room (Binadaki oda) uygulandı. Verify.ps1 ile 6 tablo, kolon türleri, zorunluluk ve PK eşleşti. Sırada Bed var.
