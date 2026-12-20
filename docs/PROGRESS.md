@@ -55,3 +55,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 4 — Öğrenci, bina, oda, yatak ve görev yordamları kuruldu. Eski sürüm 51003 ve çakışma 51007 test edildi. Sırada yerleşim var.
 
 - 4 — İlk giriş ve devir işlemi, dolu hedef reddi ve iki okuma yordamı çalıştı. Sırada mali işlemler var.
+
+- 4 — 1000 TL tahakkukta tekrar istek dahil 300 + 200 sonrası 500, iptal sonrası 700 TL doğrulandı. İkinci iptal reddedildi. Sırada izinler var.
