@@ -53,6 +53,7 @@ app.Use(async (ctx,next) => {
     await next();
 });
 app.MapOpenApi();
+app.MapGet("/api/identity",(ClaimsPrincipal u)=>new { user=u.Identity?.IsAuthenticated==true?Profile(u):null });
 app.MapGet("/api/ready",async (Db db,CancellationToken ct) => {
     await using var cn=await db.OpenAsync(ct);
     await cn.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM yys.Block");

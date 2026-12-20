@@ -81,3 +81,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 6 — Yeni test veritabanında 13/13 geçti. 12 rapor SQL sayıları ve toplamları, CSRF, rol, eski sürüm, giriş, transfer ve tekrar ödeme doğrulandı. Tarayıcı akışları ve erişilemeyen SQL deneyi 7–8 aşamalarında. Sırada React istemcisi var.
 
 - 7 — Oda ayrıntı bağlantısı için 31. OpenAPI yolu eklendi. B204 bağlantısı ve 13 test doğrulandı. Sırada React kabuğu var.
+
+- 7 — Üretim derlemesi, TypeScript ve lint geçti. Chrome ile dokuz ana sayfa 360 pikselde taşmadan açıldı, 1366 ve 360 gösterge ekranları incelendi. İlk yüklemede 401 ve favicon 404 giderildi. Sırada UI01–06 tarayıcı ve bileşen testleri var.
