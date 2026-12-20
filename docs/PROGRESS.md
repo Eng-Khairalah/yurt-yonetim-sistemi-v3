@@ -63,3 +63,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 4 — On tetikleyici kuruldu. TR01 toplu değişimler ve geçersiz küme denetlendi. Sırada işlem ve yarış testleri var.
 
 - 4 — DB02, TX01, TX02 ve FIN01 yarışları çalıştı. Ayrıntılar docs/evidence/transactions.txt. Sırada erişim sınırı ve kapsamlı yordam örnekleri var.
+
+- 4 — YysApp doğrudan yazma için 229 aldı, aynı kimlik yordamla ekleyebildi. Sırada iş akışı örnekleri var.
