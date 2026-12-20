@@ -53,3 +53,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 4 — vBeds, vBalances ve yerel saat Dev üzerinde sorgulandı. Sırada yordamlar var.
 
 - 4 — Öğrenci, bina, oda, yatak ve görev yordamları kuruldu. Eski sürüm 51003 ve çakışma 51007 test edildi. Sırada yerleşim var.
+
+- 4 — İlk giriş ve devir işlemi, dolu hedef reddi ve iki okuma yordamı çalıştı. Sırada mali işlemler var.
