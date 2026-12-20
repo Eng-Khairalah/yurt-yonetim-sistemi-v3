@@ -15,6 +15,12 @@ public static class ReadRoutes
         api.MapPost("/rooms/search", (SearchRequest request, Db db, CancellationToken ct) =>
             SearchAsync(request, true, db, ct));
         api.MapGet("/students/{id:int}", (int id, Db db, CancellationToken ct) => DetailsAsync(id, db, ct));
+        api.MapGet("/rooms/{id:int}", async (int id, Db db, CancellationToken ct) => {
+            await using var cn = await db.OpenAsync(ct);
+            var row = await cn.QuerySingleOrDefaultAsync<object>(new CommandDefinition(
+                $"SELECT * FROM ({RoomRows}) x WHERE x.Id=@id", new {id}, cancellationToken: ct));
+            return Results.Ok(row ?? throw new ApiError(404,"not_found","Oda bulunamadı."));
+        });
         api.MapGet("/data", (Db db, CancellationToken ct) => DetailsAsync(null, db, ct));
         api.MapGet("/dashboard", DashboardAsync);
         api.MapGet("/beds", BedsAsync);

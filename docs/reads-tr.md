@@ -19,6 +19,8 @@ Bu öğrenci örneğidir. Oda için sıralama alanı olarak `label` kullanılabi
 
 ## Özet, yatak ve öğrenci
 
+- `GET /rooms/{id}` seçilen oda satırını tek başına verir. Yatak eklenmemiş odalara da doğrudan bağlantıyla erişilir.
+
 - `GET /dashboard` tek nesne döndürür. `{asOf,capacity,occupied,available,overdue,overdueCount,pendingLeaves,activeLeaves,students}` içinde `students` tüm kayıtları, `overdue` vadesi bugünden önce olan pozitif bakiyelerin TL toplamını, `overdueCount` bu tahakkukların sayısını gösterir. `pendingLeaves` bekleyen kararları, `activeLeaves` o an süren onaylı izinleri sayar.
 - `GET /beds` için `blockId` ve `roomId` isteğe bağlıdır. Yatak satırı `{bedId,roomId,blockId,blockCode,roomNumber,bedCode,label,enabled,state,placementId?,stayId?,studentId?,id,code,version,bedEnabled,studentNumber?,studentName?}`. `id` ve `code` yatağa aittir. `bedEnabled` yatak anahtarını, `enabled` oda ve yatağın birlikte kullanılabilirliğini belirtir. `state` değeri Boş, Dolu veya Bakımda olur.
 - `GET /students/{id}` sonucu `{student,stays,placements,charges,payments,leaves,gates,asOf}`. `student` yukarıdaki öğrenci satırıdır. `stays` satırları `{id,studentId,startAt,endAt?,balance}`. Diğer diziler aşağıdakiyle aynı alanlara sahiptir ve yalnızca bu öğrenciyi kapsar. Olmayan öğrenci 404 döndürür.

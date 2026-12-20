@@ -108,6 +108,9 @@ public sealed class ApiTests(ITestOutputHelper output)
         Assert.Equal("A101-02",details.GetProperty("student").GetProperty("label").GetString());
         var rooms=await Post(client,"rooms/search",new { q="B٢٠٤" });
         Assert.Equal(1,rooms.GetProperty("total").GetInt32());
+        var roomId=rooms.GetProperty("items")[0].GetProperty("id").GetInt32();
+        var room=await client.GetFromJsonAsync<JsonElement>("/api/rooms/"+roomId);
+        Assert.Equal("B204",room.GetProperty("label").GetString());
         foreach(var path in new[]{"beds","availability","report"}) {
             var list=await client.GetFromJsonAsync<JsonElement>("/api/"+path);
             Assert.True(list.GetArrayLength()>0);
