@@ -11,3 +11,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 2 — 17 tablo, aday anahtarlar, aralıklar, roller ve 3NF gerekçesi hazır. Düzenlenebilir ER ile sözlük aynı modelden üretildi. Sırada sahiplik korumalı geçişler var.
 
 - 3 — Dev kimliği ve boş geçiş kaydı doğrulandı. Sırada tek tek tablo doğrulaması var.
+
+- 3.1 — Block (Bina) uygulandı. Verify.ps1 ile 1 tablo, kolon türleri, zorunluluk ve PK eşleşti. Sırada Student var.
