@@ -17,3 +17,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 3.2 — Student (Kayıtlı öğrenci) uygulandı. Verify.ps1 ile 2 tablo, kolon türleri, zorunluluk ve PK eşleşti. Sırada Staff var.
 
 - 3.3 — Staff (Personel) uygulandı. Verify.ps1 ile 3 tablo, kolon türleri, zorunluluk ve PK eşleşti. Sırada Duty var.
+
+- 3.4 — Duty (Görev tanımı) uygulandı. Verify.ps1 ile 4 tablo, kolon türleri, zorunluluk ve PK eşleşti. Sırada FeeType var.
