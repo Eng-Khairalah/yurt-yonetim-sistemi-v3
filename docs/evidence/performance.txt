@@ -1,0 +1,9 @@
+SQL Server süreleri (ms). İlk tur, API ve ağ süresi hariç. Geçici sonuç tablolarının oluşturulması dahil.
+Hedef Ogrenci Oda Yatak Konaklama Atama Tahakkuk Makbuz
+----- ------- --- ----- --------- ----- -------- ------
+YYS_V3_Demo 304 99 389 243 244 483 403
+Islem Tekrar EnAzSatir EnCokSatir EnAzMs OrtalamaMs EnCokMs
+----- ------ --------- ---------- ------ ---------- -------
+Boş yataklar 30 138 138 3.004 7.094 15.211
+Öğrenci arama (İr) 30 62 62 11.633 19.615 45.824
+Öğrenci bakiyeleri 30 243 243 4.540 10.076 45.001

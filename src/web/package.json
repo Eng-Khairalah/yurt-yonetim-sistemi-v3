@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "lint": "eslint src",
-    "test": "vitest run",
+    "test": "vitest run tests",
     "browser": "playwright test"
   },
   "dependencies": {
