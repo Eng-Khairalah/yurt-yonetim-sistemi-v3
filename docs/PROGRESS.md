@@ -1,0 +1,7 @@
+# YYS V3 uygulama günlüğü
+
+Kurtarma sırasında git log --oneline, git status -sb ve git ls-remote origin ile son kaydı ve eşitlemeyi kontrol et. Gönderim kesilirse yalnız doğrulanmış uzak hedefe eksik kayıtları sırayla gönder. Yerel çalışma bilgileri .local altında kalır.
+
+## 0 — Ortam
+
+Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şartnamesi okundu. PowerShell 7.7, .NET 10.0.402, Node 26.15, npm 11.21, Git 2.56.1 ve gh 2.106 mevcut. Kişisel hesap ve yeni özel depo doğrulandı. Express 17.0.1165.4 üzerinde Windows kimliğiyle master sorgulandı, aynı ön ekli veritabanı yok. Go sqlcmd bağlantısı zaman aşımına uğradığından ODBC 18 sqlcmd kullanılacak. Henüz kurulum betiği ve iş nesnesi yok. Sırada gereksinim matrisi var.
