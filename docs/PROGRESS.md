@@ -31,3 +31,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 3.9 — Placement (Konaklamada yatak kullanım aralığı) uygulandı. Verify.ps1 ile 9 tablo, kolon türleri, zorunluluk ve PK eşleşti. Sırada Charge var.
 
 - 3.10 — Charge (Aylık tahakkuk) uygulandı. Verify.ps1 ile 10 tablo, kolon türleri, zorunluluk ve PK eşleşti. Sırada Payment var.
+
+- 3.11 — Payment (Ödeme makbuzu) uygulandı. Verify.ps1 ile 11 tablo, kolon türleri, zorunluluk ve PK eşleşti. Sırada PaymentReversal var.
