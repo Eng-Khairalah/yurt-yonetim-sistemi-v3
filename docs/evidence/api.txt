@@ -1,0 +1,30 @@
+Test run for E:\YYS-V3\tests\ApiTests\bin\Debug\net10.0\ApiTests.dll (.NETCoreApp,Version=v10.0)
+  Passed ApiTests.SqlHatasiGuvenliYanitUretir(number: 2627, status: 409, code: "conflict") [203 ms]
+  Passed ApiTests.SqlHatasiGuvenliYanitUretir(number: 51003, status: 409, code: "stale") [< 1 ms]
+  Passed ApiTests.SqlHatasiGuvenliYanitUretir(number: -2, status: 503, code: "database") [< 1 ms]
+  Passed ApiTests.SqlHatasiGuvenliYanitUretir(number: 51012, status: 409, code: "request_key") [< 1 ms]
+  Passed ApiTests.SqlHatasiGuvenliYanitUretir(number: 51005, status: 409, code: "bed_taken") [< 1 ms]
+  Passed ApiTests.SqlHatasiGuvenliYanitUretir(number: 1205, status: 409, code: "busy") [< 1 ms]
+  Passed ApiTests.SqlHatasiGuvenliYanitUretir(number: 51008, status: 400, code: "amount") [< 1 ms]
+  Passed ApiTests.SqlHatasiGuvenliYanitUretir(number: 51001, status: 404, code: "not_found") [< 1 ms]
+  Passed ApiTests.KurusVeYerelRakamlarOkunur(amount: "125,75") [59 ms]
+  Passed ApiTests.KurusVeYerelRakamlarOkunur(amount: "۱۲۵٫۷۵") [1 ms]
+  Passed ApiTests.KurusVeYerelRakamlarOkunur(amount: "125.75") [< 1 ms]
+  Passed ApiTests.KurusVeYerelRakamlarOkunur(amount: "١٢٥٫٧٥") [< 1 ms]
+  Passed ApiTests.Api01_Rep01_GercekOturumRaporYerlesimVeTahsilat [4 s]
+ Q01 SQL=242 HTTP=242
+ Q02 SQL=99 HTTP=99
+ Q03 SQL=49 HTTP=49
+ Q04 SQL=62 HTTP=62
+ Q05 SQL=2 HTTP=2
+ Q06 SQL=304 HTTP=304
+ Q07 SQL=163 HTTP=163
+ Q08 SQL=1 HTTP=1
+ Q09 SQL=21 HTTP=21
+ Q10 SQL=242 HTTP=242
+ Q11 SQL=3 HTTP=3
+ Q12 SQL=1 HTTP=1
+Test Run Successful.
+Total tests: 13
+     Passed: 13
+ Total time: 7.7468 Seconds
