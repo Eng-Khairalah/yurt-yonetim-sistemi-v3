@@ -13,3 +13,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 3 — Dev kimliği ve boş geçiş kaydı doğrulandı. Sırada tek tek tablo doğrulaması var.
 
 - 3.1 — Block (Bina) uygulandı. Verify.ps1 ile 1 tablo, kolon türleri, zorunluluk ve PK eşleşti. Sırada Student var.
+
+- 3.2 — Student (Kayıtlı öğrenci) uygulandı. Verify.ps1 ile 2 tablo, kolon türleri, zorunluluk ve PK eşleşti. Sırada Staff var.
