@@ -51,3 +51,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 3 — Ayrı test veritabanında iki geçiş, DB01, ER ile 17 PK ve 15 FK ve aday anahtar kontrolü tamamlandı. Kanıt docs/evidence/schema.txt. Sırada görünümler ve işlem yordamları var.
 
 - 4 — vBeds, vBalances ve yerel saat Dev üzerinde sorgulandı. Sırada yordamlar var.
+
+- 4 — Öğrenci, bina, oda, yatak ve görev yordamları kuruldu. Eski sürüm 51003 ve çakışma 51007 test edildi. Sırada yerleşim var.
