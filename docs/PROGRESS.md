@@ -59,3 +59,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 4 — 1000 TL tahakkukta tekrar istek dahil 300 + 200 sonrası 500, iptal sonrası 700 TL doğrulandı. İkinci iptal reddedildi. Sırada izinler var.
 
 - 4 — İzin taslağı silindi. Ardışık çıkış 51013 ile reddedildi, dönüş kabul edildi. Sırada tetikleyiciler var.
+
+- 4 — On tetikleyici kuruldu. TR01 toplu değişimler ve geçersiz küme denetlendi. Sırada işlem ve yarış testleri var.

@@ -1,0 +1,35 @@
+# Tetikleyicilerin kapsamı
+
+`database/06-triggers/01-domain.sql` dosyasındaki on tetikleyici, `yys` şemasında kendi tablosunun INSERT, UPDATE ve DELETE olaylarından sonra çalışır. Anahtar, veri türü ve CHECK denetimleri daha önce çalışır. Örneğin açık yatağın ikinci kez atanması 2601, aynı başlangıca sahip iki tarihsel kayıt 2627 döndürebilir. Kısmi çakışmayı ise tarih aralığını karşılaştıran tetikleyici yakalar.
+
+## Olaylar ve örnekler
+
+|Tetikleyici|Geçerli işlem ve yan etkisi|Ret örneği|
+|---|---|---|
+|tr_Room|Boş odayı bakıma almak bütün yataklarını uygunluk görünümünden çıkarır.|Dolu odayı devre dışı bırakmak veya geçmişi olan odayı başka binaya taşımak 51002 verir.|
+|tr_Bed|Boş yatak kapatılırsa kullanılabilir kapasite azalır.|Atanmış yatağı kapatmak veya geçmişi bulunan yatağı başka odaya taşımak 51002 verir.|
+|tr_Stay|Öğrenci yeniden giriş yapabilir. Çıkışta yerleştirme önce kapanır. Konaklamanın kapanması taslak, bekleyen ve henüz bitmemiş onaylı izinleri otomatik iptal eder.|Geçmişle çakışma 51007, açık atama 51002, çıkış anında veya sonrasında kapı hareketi 51013, çıkış ayından sonra ücret 51004 verir.|
+|tr_Placement|Bir atamanın bittiği anda diğeri başlayabilir. Kapalı dönemin içinde kalan geçmiş bir atama kaydedilebilir.|Yatak veya konaklama aralığı çakışırsa 51007, konaklama dışına çıkılırsa 51004, kapalı yatağa açık atama yapılırsa 51005 döner.|
+|tr_LeaveRequest|İzin taslak olarak açılır ve beklemeye gönderilir. Bekleyen izin onaylanır veya reddedilir. Taslak, bekleyen veya onaylı izin iptal edilebilir. Yalnız taslak silinir.|Başka onaylı izinle çakışma 51007, doğrudan onaylı kayıt ekleme, geçersiz geçiş veya taslak dışı silme 51009 verir.|
+|tr_GateEvent|Konaklamada ilk fiziksel hareket çıkıştır. Ardından giriş ve çıkışlar birbirini izler. Bir toplu eklemede olay saatleri belirleyicidir. Yatak korunur.|Önceki bir hareketin arasına kayıt ekleme, art arda aynı yön, gelecek zaman veya konaklama dışındaki hareket 51013 verir.|
+|tr_StaffDuty|Aynı kişi için bitişik iki vardiya eklenebilir.|Başka görev adıyla bile kısmen çakışan nöbet 51007 verir.|
+|tr_Charge|Tahakkuk giriş ayından itibaren, en geç içinde bulunulan ay ve ayrılış ayı sınırında oluşturulur.|Gelecek ay veya konaklama aylarının dışında dönem 51004 verir.|
+|tr_Payment|Aynı tahakkuka ait iptal edilmemiş ödemeler toplu ekleme sonrasındaki tutarlarıyla birlikte değerlendirilir.|1.000 TL borca aynı komutla 600 ve 500 TL girilirse 51008 ile ikisi de reddedilir.|
+|tr_PaymentReversal|Tüm ödeme tek seferde iptal edilir. Makbuz korunur ve hesaplanan bakiye artar.|Ödeme öncesi veya gelecek tarihli iptal 51004, ikinci iptal tekillik ihlali verir.|
+
+## İşlem bütünlüğü ve geçmiş
+
+- `inserted` yeni değerleri, `deleted` eski değerleri satır kümesi olarak sunar. İkisi de boşsa işlem biter. Konaklama ve atama başlangıcı, sahibi ve kapanmış dönemler değiştirilemez. Kapı hareketi, görev ataması, tahakkuk, ödeme ve iptal eklemeye açıktır. Bunların güncellenmesi ve silinmesi 51009 ile reddedilir.
+- Aralıklar yarı açıktır. A'nın başlangıcı B'nin bitişinden küçük ve B'nin başlangıcı A'nın bitişinden küçükse dönemler çakışır. Bitişi boş kaydın üst sınırı yoktur. İstanbul saati `yys.LocalNow()` ile alınır.
+- `UPDLOCK` ve `HOLDLOCK` ilgili okumaların kilitlerini işlem sonuna taşır. Yazma yordamları ayrıca ortak bir işlem kilidi alır. Tekil ve filtreli indeksler açık kayıt çakışmalarına karşı ek koruma sağlar.
+- `THROW` hatayı çağırana taşır. Her tetikleyici onu başlatan işlemde çalışır. Hatalı tek satır tüm komutu etkiler. İşlem geri alındığında izin iptalleri ve denetim satırları da geri alınır.
+- Başarılı gerçek değişiklik başına `AuditEvent` tablosuna bir iz yazılır. Hesap kimliği `SESSION_CONTEXT(N'AccountId')` üzerinden gelir. Sistem çalıştırmasında boş kalabilir. İzde tablo adı, kayıt kimliği, yerel saat ve işlem bulunur. İzin kararında önceki ve yeni durum aynı alanda yer alır. Sadece satır sürümü ilerleyen etkisiz güncelleme için iz yazılmaz. Çıkışta hem konaklamanın kapanması hem iptal edilen her izin kendi tetikleyicisiyle kaydedilir. Bu davranış SQL Server'ın iç içe AFTER tetikleyicilerini destekleyen ayarını gerektirir.
+- SSMS'de yönetici olarak yapılan doğrudan DML sınamaları yalnız yalıtılmış test veritabanında yürütülmelidir. Uygulamada birden fazla adım gerektiren yerleştirme, transfer, borç onayı ve kesin ayrılma işlemlerinin tamamı ilgili yordamın sorumluluğundadır.
+
+Son değişiklikleri incelemek için aşağıdaki sorguyu işlem öncesinde ve sonrasında karşılaştırın.
+
+```sql
+SELECT TOP (30) Id, AccountId, Entity, RecordId, [Action], OccurredAt
+FROM yys.AuditEvent
+ORDER BY Id DESC;
+```

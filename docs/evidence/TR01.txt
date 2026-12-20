@@ -1,0 +1,11 @@
+Id
+--
+2
+TR01 • Karma INSERT reddedildi. Hata 51009
+TR01 • Karma UPDATE reddedildi. Hata 51009
+TR01 • Karma DELETE reddedildi. Hata 51009
+Test Action İz sayısı
+---- ------ ---------
+TR01 DELETE 2
+TR01 INSERT 4
+TR01 Taslak → Bekliyor 2
