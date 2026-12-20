@@ -1,0 +1,129 @@
+erDiagram
+    Block {
+        int Id PK
+        nvarchar Code
+        nvarchar Name
+    }
+    Student {
+        int Id PK
+        nvarchar Number
+        nvarchar FirstName
+        nvarchar LastName
+        date BirthDate
+        nvarchar Phone
+        rowversion Version
+    }
+    Staff {
+        int Id PK
+        nvarchar Code
+        nvarchar Name
+    }
+    Duty {
+        int Id PK
+        nvarchar Name
+    }
+    FeeType {
+        int Id PK
+        nvarchar Name
+    }
+    Room {
+        int Id PK
+        int BlockId FK
+        nvarchar Number
+        bit Enabled
+        rowversion Version
+    }
+    Bed {
+        int Id PK
+        int RoomId FK
+        nvarchar Code
+        bit Enabled
+        rowversion Version
+    }
+    Stay {
+        int Id PK
+        int StudentId FK
+        datetime2 StartAt
+        datetime2 EndAt
+    }
+    Placement {
+        int Id PK
+        int StayId FK
+        int BedId FK
+        datetime2 StartAt
+        datetime2 EndAt
+    }
+    Charge {
+        int Id PK
+        int StayId FK
+        int FeeTypeId FK
+        date Period
+        date DueDate
+        decimal Amount
+    }
+    Payment {
+        int Id PK
+        int ChargeId FK
+        decimal Amount
+        uniqueidentifier RequestKey
+        datetime2 PaidAt
+    }
+    PaymentReversal {
+        int Id PK
+        int PaymentId FK
+        nvarchar Reason
+        datetime2 ReversedAt
+    }
+    LeaveRequest {
+        int Id PK
+        int StayId FK
+        datetime2 StartAt
+        datetime2 EndAt
+        nvarchar Status
+        nvarchar Reason
+        rowversion Version
+    }
+    GateEvent {
+        int Id PK
+        int StayId FK
+        nvarchar Direction
+        datetime2 EventAt
+    }
+    StaffDuty {
+        int Id PK
+        int StaffId FK
+        int DutyId FK
+        datetime2 StartAt
+        datetime2 EndAt
+    }
+    Account {
+        int Id PK
+        int StaffId FK
+        nvarchar Username
+        nvarchar PasswordHash
+        nvarchar Role
+        bit Enabled
+    }
+    AuditEvent {
+        int Id PK
+        int AccountId FK
+        nvarchar Entity
+        int RecordId
+        nvarchar Action
+        datetime2 OccurredAt
+    }
+    Block ||--o{ Room : BlockId
+    Room ||--o{ Bed : RoomId
+    Student ||--o{ Stay : StudentId
+    Stay ||--o{ Placement : StayId
+    Bed ||--o{ Placement : BedId
+    Stay ||--o{ Charge : StayId
+    FeeType ||--o{ Charge : FeeTypeId
+    Charge ||--o{ Payment : ChargeId
+    Payment ||--o| PaymentReversal : PaymentId
+    Stay ||--o{ LeaveRequest : StayId
+    Stay ||--o{ GateEvent : StayId
+    Staff ||--o{ StaffDuty : StaffId
+    Duty ||--o{ StaffDuty : DutyId
+    Staff ||--o| Account : StaffId
+    Account |o--o{ AuditEvent : AccountId

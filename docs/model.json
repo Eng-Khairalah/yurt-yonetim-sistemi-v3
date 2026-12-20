@@ -1,0 +1,687 @@
+[
+  {
+    "name": "Block",
+    "tr": "Bina",
+    "index": 1,
+    "keys": [
+      [
+        "Code"
+      ]
+    ],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Code",
+        "type": "nvarchar(12)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Name",
+        "type": "nvarchar(80)",
+        "nullable": false,
+        "ref": null
+      }
+    ]
+  },
+  {
+    "name": "Student",
+    "tr": "Kayıtlı öğrenci",
+    "index": 2,
+    "keys": [
+      [
+        "Number"
+      ]
+    ],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Number",
+        "type": "nvarchar(20)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "FirstName",
+        "type": "nvarchar(60)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "LastName",
+        "type": "nvarchar(60)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "BirthDate",
+        "type": "date",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Phone",
+        "type": "nvarchar(24)",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "n": "Version",
+        "type": "rowversion",
+        "nullable": false,
+        "ref": null
+      }
+    ]
+  },
+  {
+    "name": "Staff",
+    "tr": "Personel",
+    "index": 3,
+    "keys": [
+      [
+        "Code"
+      ]
+    ],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Code",
+        "type": "nvarchar(20)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Name",
+        "type": "nvarchar(100)",
+        "nullable": false,
+        "ref": null
+      }
+    ]
+  },
+  {
+    "name": "Duty",
+    "tr": "Görev tanımı",
+    "index": 4,
+    "keys": [
+      [
+        "Name"
+      ]
+    ],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Name",
+        "type": "nvarchar(80)",
+        "nullable": false,
+        "ref": null
+      }
+    ]
+  },
+  {
+    "name": "FeeType",
+    "tr": "Ücret türü",
+    "index": 5,
+    "keys": [
+      [
+        "Name"
+      ]
+    ],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Name",
+        "type": "nvarchar(60)",
+        "nullable": false,
+        "ref": null
+      }
+    ]
+  },
+  {
+    "name": "Room",
+    "tr": "Binadaki oda",
+    "index": 6,
+    "keys": [
+      [
+        "BlockId",
+        "Number"
+      ]
+    ],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "BlockId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Block"
+      },
+      {
+        "n": "Number",
+        "type": "nvarchar(12)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Enabled",
+        "type": "bit",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Version",
+        "type": "rowversion",
+        "nullable": false,
+        "ref": null
+      }
+    ]
+  },
+  {
+    "name": "Bed",
+    "tr": "Oda içindeki fiziksel yatak",
+    "index": 7,
+    "keys": [
+      [
+        "RoomId",
+        "Code"
+      ]
+    ],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "RoomId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Room"
+      },
+      {
+        "n": "Code",
+        "type": "nvarchar(12)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Enabled",
+        "type": "bit",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Version",
+        "type": "rowversion",
+        "nullable": false,
+        "ref": null
+      }
+    ]
+  },
+  {
+    "name": "Stay",
+    "tr": "Öğrencinin kesintisiz konaklaması",
+    "index": 8,
+    "keys": [
+      [
+        "StudentId",
+        "StartAt"
+      ]
+    ],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "StudentId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Student"
+      },
+      {
+        "n": "StartAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "EndAt",
+        "type": "datetime2(3)",
+        "nullable": true,
+        "ref": null
+      }
+    ]
+  },
+  {
+    "name": "Placement",
+    "tr": "Konaklamada yatak kullanım aralığı",
+    "index": 9,
+    "keys": [
+      [
+        "StayId",
+        "StartAt"
+      ],
+      [
+        "BedId",
+        "StartAt"
+      ]
+    ],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "StayId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Stay"
+      },
+      {
+        "n": "BedId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Bed"
+      },
+      {
+        "n": "StartAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "EndAt",
+        "type": "datetime2(3)",
+        "nullable": true,
+        "ref": null
+      }
+    ]
+  },
+  {
+    "name": "Charge",
+    "tr": "Aylık tahakkuk",
+    "index": 10,
+    "keys": [
+      [
+        "StayId",
+        "FeeTypeId",
+        "Period"
+      ]
+    ],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "StayId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Stay"
+      },
+      {
+        "n": "FeeTypeId",
+        "type": "int",
+        "nullable": false,
+        "ref": "FeeType"
+      },
+      {
+        "n": "Period",
+        "type": "date",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "DueDate",
+        "type": "date",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Amount",
+        "type": "decimal(12,2)",
+        "nullable": false,
+        "ref": null
+      }
+    ]
+  },
+  {
+    "name": "Payment",
+    "tr": "Ödeme makbuzu",
+    "index": 11,
+    "keys": [
+      [
+        "RequestKey"
+      ]
+    ],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "ChargeId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Charge"
+      },
+      {
+        "n": "Amount",
+        "type": "decimal(12,2)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "RequestKey",
+        "type": "uniqueidentifier",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "PaidAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      }
+    ]
+  },
+  {
+    "name": "PaymentReversal",
+    "tr": "Makbuzun tamamını iptal eden kayıt",
+    "index": 12,
+    "keys": [
+      [
+        "PaymentId"
+      ]
+    ],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "PaymentId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Payment"
+      },
+      {
+        "n": "Reason",
+        "type": "nvarchar(240)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "ReversedAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      }
+    ]
+  },
+  {
+    "name": "LeaveRequest",
+    "tr": "Tek izin aralığı ve güncel karar",
+    "index": 13,
+    "keys": [],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "StayId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Stay"
+      },
+      {
+        "n": "StartAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "EndAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Status",
+        "type": "nvarchar(16)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Reason",
+        "type": "nvarchar(240)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Version",
+        "type": "rowversion",
+        "nullable": false,
+        "ref": null
+      }
+    ]
+  },
+  {
+    "name": "GateEvent",
+    "tr": "Fiziksel giriş veya çıkış",
+    "index": 14,
+    "keys": [
+      [
+        "StayId",
+        "EventAt"
+      ]
+    ],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "StayId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Stay"
+      },
+      {
+        "n": "Direction",
+        "type": "nvarchar(8)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "EventAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      }
+    ]
+  },
+  {
+    "name": "StaffDuty",
+    "tr": "Personelin tarihli görev ataması",
+    "index": 15,
+    "keys": [
+      [
+        "StaffId",
+        "StartAt"
+      ]
+    ],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "StaffId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Staff"
+      },
+      {
+        "n": "DutyId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Duty"
+      },
+      {
+        "n": "StartAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "EndAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      }
+    ]
+  },
+  {
+    "name": "Account",
+    "tr": "Personelin oturum yetkisi",
+    "index": 16,
+    "keys": [
+      [
+        "StaffId"
+      ],
+      [
+        "Username"
+      ]
+    ],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "StaffId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Staff"
+      },
+      {
+        "n": "Username",
+        "type": "nvarchar(50)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "PasswordHash",
+        "type": "nvarchar(512)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Role",
+        "type": "nvarchar(16)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Enabled",
+        "type": "bit",
+        "nullable": false,
+        "ref": null
+      }
+    ]
+  },
+  {
+    "name": "AuditEvent",
+    "tr": "Değişiklik izi",
+    "index": 17,
+    "keys": [],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "AccountId",
+        "type": "int",
+        "nullable": true,
+        "ref": "Account"
+      },
+      {
+        "n": "Entity",
+        "type": "nvarchar(40)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "RecordId",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Action",
+        "type": "nvarchar(40)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "OccurredAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      }
+    ]
+  }
+]
