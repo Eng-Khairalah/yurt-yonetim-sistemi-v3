@@ -47,3 +47,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 3.17 — AuditEvent (Değişiklik izi) uygulandı. Verify.ps1 ile 17 tablo, kolon türleri, zorunluluk ve PK eşleşti. Sırada ilişkiler var.
 
 - 3 — Tüm başvurular NO ACTION ile kuruldu. Verify -Relations yön ve güven durumunu karşılaştırdı, yetim oda 547 verdi. Sırada tekillik ve sınırlar var.
+
+- 3 — Ayrı test veritabanında iki geçiş, DB01, ER ile 17 PK ve 15 FK ve aday anahtar kontrolü tamamlandı. Kanıt docs/evidence/schema.txt. Sırada görünümler ve işlem yordamları var.

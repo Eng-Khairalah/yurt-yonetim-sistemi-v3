@@ -1,0 +1,40 @@
+-- Mantıksal ek aday anahtarların fiziksel sırayla karşılaştırılması
+IF EXISTS (
+ SELECT * FROM (VALUES (N'Block',N'UQ_Block_1',N'Code'),
+ (N'Student',N'UQ_Student_1',N'Number'),
+ (N'Staff',N'UQ_Staff_1',N'Code'),
+ (N'Duty',N'UQ_Duty_1',N'Name'),
+ (N'FeeType',N'UQ_FeeType_1',N'Name'),
+ (N'Room',N'UQ_Room_1',N'BlockId,Number'),
+ (N'Bed',N'UQ_Bed_1',N'RoomId,Code'),
+ (N'Stay',N'UQ_Stay_1',N'StudentId,StartAt'),
+ (N'Placement',N'UQ_Placement_1',N'StayId,StartAt'),
+ (N'Placement',N'UQ_Placement_2',N'BedId,StartAt'),
+ (N'Charge',N'UQ_Charge_1',N'StayId,FeeTypeId,Period'),
+ (N'Payment',N'UQ_Payment_1',N'RequestKey'),
+ (N'PaymentReversal',N'UQ_PaymentReversal_1',N'PaymentId'),
+ (N'GateEvent',N'UQ_GateEvent_1',N'StayId,EventAt'),
+ (N'StaffDuty',N'UQ_StaffDuty_1',N'StaffId,StartAt'),
+ (N'Account',N'UQ_Account_1',N'StaffId'),
+ (N'Account',N'UQ_Account_2',N'Username')) AS wanted(tbl,idx,cols)
+ EXCEPT
+ SELECT t.name,i.name,STRING_AGG(c.name,',') WITHIN GROUP(ORDER BY ic.key_ordinal)
+ FROM sys.tables t JOIN sys.indexes i ON i.object_id=t.object_id
+ JOIN sys.index_columns ic ON ic.object_id=t.object_id AND i.index_id=ic.index_id
+ JOIN sys.columns c ON c.object_id=t.object_id AND c.column_id=ic.column_id
+ WHERE i.is_unique_constraint=1 AND i.is_disabled=0 AND t.schema_id=SCHEMA_ID('yys')
+ GROUP BY t.name,i.name
+) THROW 51900,N'Aday anahtarlar eşleşmiyor',1;
+IF EXISTS(SELECT * FROM sys.check_constraints WHERE is_disabled=1 OR is_not_trusted=1)
+ OR (SELECT COUNT(*) FROM sys.indexes WHERE has_filter=1 AND is_unique=1 AND is_disabled=0)<>3
+ THROW 51900,N'Kısıtlar etkin değil',1;
+SELECT (SELECT COUNT(*) FROM sys.tables WHERE schema_id=SCHEMA_ID('yys')) AS IsTablosu,
+ (SELECT COUNT(*) FROM sys.tables WHERE schema_id=SCHEMA_ID('dbo')) AS TeknikTablo,
+ (SELECT COUNT(*) FROM sys.foreign_keys) AS FK,
+ (SELECT COUNT(*) FROM sys.check_constraints) AS Kontrol,
+ (SELECT COUNT(*) FROM sys.default_constraints WHERE SCHEMA_NAME(schema_id)='yys') AS Varsayilan,
+ (SELECT COUNT(*) FROM sys.indexes WHERE OBJECT_SCHEMA_NAME(object_id)='yys' AND index_id>0 AND OBJECTPROPERTY(object_id,'IsUserTable')=1) AS Dizin,
+ (SELECT COUNT(*) FROM sys.views WHERE schema_id=SCHEMA_ID('yys')) AS Gorunum,
+ (SELECT COUNT(*) FROM sys.procedures WHERE schema_id=SCHEMA_ID('yys')) AS Yordam,
+ (SELECT COUNT(*) FROM sys.triggers WHERE parent_class=1 AND is_ms_shipped=0) AS Tetikleyici,
+ (SELECT COUNT(*) FROM dbo.SchemaMigration) AS Gecis;

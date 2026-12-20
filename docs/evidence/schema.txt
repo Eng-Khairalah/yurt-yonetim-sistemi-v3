@@ -1,0 +1,39 @@
+YYS_V3_Test_Schema_23400d6e
+Changed database context to 'master'.
+Changed database context to 'YYS_V3_Test_Schema_23400d6e'.
+Uygulandı 01-tables/01-Block.sql
+Uygulandı 01-tables/02-Student.sql
+Uygulandı 01-tables/03-Staff.sql
+Uygulandı 01-tables/04-Duty.sql
+Uygulandı 01-tables/05-FeeType.sql
+Uygulandı 01-tables/06-Room.sql
+Uygulandı 01-tables/07-Bed.sql
+Uygulandı 01-tables/08-Stay.sql
+Uygulandı 01-tables/09-Placement.sql
+Uygulandı 01-tables/10-Charge.sql
+Uygulandı 01-tables/11-Payment.sql
+Uygulandı 01-tables/12-PaymentReversal.sql
+Uygulandı 01-tables/13-LeaveRequest.sql
+Uygulandı 01-tables/14-GateEvent.sql
+Uygulandı 01-tables/15-StaffDuty.sql
+Uygulandı 01-tables/16-Account.sql
+Uygulandı 01-tables/17-AuditEvent.sql
+Uygulandı 02-relations/01-foreign-keys.sql
+Uygulandı 03-constraints/01-integrity.sql
+Tablolar Alanlar Anahtarlar
+-------- ------- ----------
+17 79 17
+Iliskiler
+---------
+15
+Changed database context to 'master'.
+Changed database context to 'YYS_V3_Test_Schema_23400d6e'.
+IsTablosu TeknikTablo FK Kontrol Varsayilan Dizin Gorunum Yordam Tetikleyici Gecis
+--------- ----------- -- ------- ---------- ----- ------- ------ ----------- -----
+17 1 15 17 7 40 0 0 0 19
+DB01 UNIQUE • Yinelenen bina kodu reddedildi. Hata 2627
+DB01 FK • Binasız oda reddedildi. Hata 547
+DB01 NOT NULL • Adsız bina reddedildi. Hata 515
+DB01 CHECK • Ters tarih aralığı reddedildi. Hata 547
+DB01 DEFAULT • Bed.Enabled = 1
+DB01 • Beş deneme tamamlandı. Açık işlem yok.

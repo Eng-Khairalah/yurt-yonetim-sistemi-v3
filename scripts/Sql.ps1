@@ -22,7 +22,7 @@ $Sql
  [IO.File]::WriteAllText($file,$Sql,[Text.UTF8Encoding]::new($true))
  $flags=@()
  if($Raw){$flags=@('-h','-1','-s','|')}
- & $SqlCmd -S '.\SQLEXPRESS' -E -C -l 8 -t 90 -d $target -b -x -f 65001 -W @flags -i $file
+ & $SqlCmd -S '.\SQLEXPRESS' -E -C -l 8 -t 90 -d $target -b -I -x -f 65001 -W @flags -i $file
  if($LASTEXITCODE){throw "SQL başarısız ($LASTEXITCODE)"}
  }finally{if(Test-Path $file){Remove-Item -LiteralPath $file}}
 }
