@@ -1,0 +1,59 @@
+DB02 • Konaklama için çakışan yerleştirme reddedildi. Hata 51007
+DB02 • Yatak için çakışan yerleştirme reddedildi. Hata 51007
+DB02 • Bitişik konaklama kabul edildi, çakışan reddedildi. Hata 51007
+Id
+--
+14
+DB02 • Dolu yatak reddedildi. Hata 51005
+DB02 • İkinci açık konaklama reddedildi. Hata 51002
+DB02 • Yatak kapatma reddedildi. Hata 51002
+DB02 • Oda kapatma reddedildi. Hata 51002
+Id
+--
+15
+Test Label State StudentId StayId PlacementId
+---- ----- ----- --------- ------ -----------
+DB02 DB02D28BF1C1101-01 Dolu 7 14 18
+DB02 DB02D28BF1C1101-02 Dolu 8 15 19
+Id
+--
+16
+Aşama Id StayId BedId StartAt EndAt
+----- -- ------ ----- ------- -----
+COMMIT öncesi 20 16 11 2026-12-21 01:14:40.856 NULL
+Id
+--
+21
+Aşama Id StayId BedId StartAt EndAt
+----- -- ------ ----- ------- -----
+COMMIT sonrası / ROLLBACK öncesi 20 16 11 2026-12-21 01:14:40.856 2026-12-21 01:14:41.119
+COMMIT sonrası / ROLLBACK öncesi 21 16 12 2026-12-21 01:14:41.119 NULL
+Aşama Label State PlacementId İz sayısı
+----- ----- ----- ----------- ---------
+ROLLBACK öncesi TX013DDCD315101-01 Boş NULL 63
+ROLLBACK öncesi TX013DDCD315101-02 Dolu 21 63
+ROLLBACK öncesi TX013DDCD315101-03 Boş NULL 63
+TX01 • Önceki yatak kapandı, yeni kayıt tamamlanmadan hata üretildi.
+Aşama Id StayId BedId StartAt EndAt
+----- -- ------ ----- ------- -----
+ROLLBACK sonrası 20 16 11 2026-12-21 01:14:40.856 2026-12-21 01:14:41.119
+ROLLBACK sonrası 21 16 12 2026-12-21 01:14:41.119 NULL
+Aşama Label State PlacementId İz sayısı
+----- ----- ----- ----------- ---------
+ROLLBACK sonrası TX013DDCD315101-01 Boş NULL 63
+ROLLBACK sonrası TX013DDCD315101-02 Dolu 21 63
+ROLLBACK sonrası TX013DDCD315101-03 Boş NULL 63
+Test Kontrollü hata Açık işlem İşlem durumu Geçici tetikleyici
+---- -------------- ---------- ------------ ------------------
+TX01 51941 0 1 NULL
+TX02-Yatak oturum=75 taraf=0 UTC=2026-12-20T22:14:45.545 sonuç=51005
+TX02-Yatak oturum=54 taraf=1 UTC=2026-12-20T22:14:45.543 sonuç=0
+TX02 tek yatak için bir konaklama ve bir açık yerleştirme doğrulandı.
+TX02-Öğrenci oturum=54 taraf=1 UTC=2026-12-20T22:14:49.459 sonuç=0
+TX02-Öğrenci oturum=75 taraf=0 UTC=2026-12-20T22:14:49.459 sonuç=51002
+TX02 tek öğrenci için bir konaklama ve bir açık yerleştirme doğrulandı.
+FIN01-Ödeme oturum=75 taraf=1 UTC=2026-12-20T22:14:53.429 sonuç=0
+FIN01-Ödeme oturum=54 taraf=0 UTC=2026-12-20T22:14:53.429 sonuç=51008
+ChargeId Amount Paid Balance
+-------- ------ ---- -------
+2 100.00 70.00 30.00

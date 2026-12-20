@@ -61,3 +61,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 4 — İzin taslağı silindi. Ardışık çıkış 51013 ile reddedildi, dönüş kabul edildi. Sırada tetikleyiciler var.
 
 - 4 — On tetikleyici kuruldu. TR01 toplu değişimler ve geçersiz küme denetlendi. Sırada işlem ve yarış testleri var.
+
+- 4 — DB02, TX01, TX02 ve FIN01 yarışları çalıştı. Ayrıntılar docs/evidence/transactions.txt. Sırada erişim sınırı ve kapsamlı yordam örnekleri var.
