@@ -25,3 +25,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 3.6 — Room (Binadaki oda) uygulandı. Verify.ps1 ile 6 tablo, kolon türleri, zorunluluk ve PK eşleşti. Sırada Bed var.
 
 - 3.7 — Bed (Oda içindeki fiziksel yatak) uygulandı. Verify.ps1 ile 7 tablo, kolon türleri, zorunluluk ve PK eşleşti. Sırada Stay var.
+
+- 3.8 — Stay (Öğrencinin kesintisiz konaklaması) uygulandı. Verify.ps1 ile 8 tablo, kolon türleri, zorunluluk ve PK eşleşti. Sırada Placement var.
