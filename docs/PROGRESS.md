@@ -43,3 +43,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 3.15 — StaffDuty (Personelin tarihli görev ataması) uygulandı. Verify.ps1 ile 15 tablo, kolon türleri, zorunluluk ve PK eşleşti. Sırada Account var.
 
 - 3.16 — Account (Personelin oturum yetkisi) uygulandı. Verify.ps1 ile 16 tablo, kolon türleri, zorunluluk ve PK eşleşti. Sırada AuditEvent var.
+
+- 3.17 — AuditEvent (Değişiklik izi) uygulandı. Verify.ps1 ile 17 tablo, kolon türleri, zorunluluk ve PK eşleşti. Sırada ilişkiler var.
