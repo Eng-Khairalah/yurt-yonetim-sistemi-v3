@@ -1,0 +1,48 @@
+# Doğrulama defteri
+
+## Nasıl tekrarlanır?
+
+Kurulumdan sonra kökte PowerShell 7 ile `./scripts/Test.ps1 -Screenshots` çalıştırın. Komut dört yeni hedef oluşturur. `_Sql` boş şemada başlar. `_Reports` dört öğrencili küçük örneği, `_Api` ve `_Browser` geniş örneğin ayrı kopyalarını kullanır. SQL, HTTP ve Chrome aynı bilgisayardadır. Testlerin oluşturduğu veritabanları silinmez. Çıktı `.local/run-<kimlik>/test.txt`, görseller aynı dizindeki `ui` altındadır. Test kayıtları kişisel veri içermez. Erişim dosyalarını paylaşmayın.
+
+Aşağıda SQL dosyaları için kök `database/10-tests`, tarayıcı için `src/web/e2e` ve kanıt için `docs/evidence` dizinidir. Her satır yukarıdaki komutun bir parçasıdır. SQL betikleri beklenmeyen başarıyı da THROW ile hata sayar. Kimlik sütunları koşuma göre değişebilir. 17 kimlik iş gereksinimi gruplarını sayar. Satır, dal veya kod kapsamı yüzdesi ölçülmedi.
+
+## Doğrudan SQL Server
+
+|Kimlik ve durum|Hazırlık ve eylem|Beklenti|Gözlem ve kanıt|
+|---|---|---|---|
+|DB01 · Geçti|DB01.sql ile yinelenen kod, olmayan bina, NULL ad, ters tarih ve Enabled verilmemiş yatak|İlk dört satır reddedilir, yatak etkin olur|2627, 547, 515, 547 ve Enabled=1. schema.txt, son nesne sayıları catalog.txt|
+|DB02 · Geçti|DB02.sql ile aynı yatak ve öğrenci için eşzamanlı açık kayıt, geçmişte kesişen ve bitişik aralıklar|Her anda tek yatak, tek sakin. Ortak sınır geçerli|51005, 51002 ve 51007. Bitişik dönem kabul edildi. transactions.txt|
+|TX01 · Geçti|07-transactions/TX01.sql ile bir devir yap, sonraki devirde ilk yazıdan sonra kontrollü hata üret|İlk devir kalır. İkinci hedef boş, iz sayısı aynı, açık işlem yok|transactions.txt örneğinde 32 bittiği anda 33 başladı. 51941 sonrasında 33 açık, izler 98 → 98. @@TRANCOUNT ve XACT_STATE() sıfır, geçici tetikleyici kaldırıldı|
+|TX02 · Geçti|scripts/Races.ps1 ile iki bağımsız oturumu son yatakta, sonra aynı öğrencide yarıştır|Her yarışta tek kazanan, bir konaklama ve bir açık atama|Kaybedenler 51005 ve 51002. Oturumlar ve zamanlar transactions.txt içinde|
+|TR01 · Geçti|TR01.sql ile toplu izin ekle, değiştir ve sil. Değişmeyen güncelleme ile üç karma küme dene|Gerçek değişiklik başına iz, hatalı küme tümüyle geri döner|4 INSERT, 2 geçiş, 2 DELETE. Etkisiz UPDATE için ek iz yok. Üç ret 51009. TR01.txt|
+|FIN01 · Geçti|procedures.sql ile 1.000 TL için 300 ve 200 öde, anahtarı tekrarla, ikinci makbuzu iki kez iptal etmeyi dene. Races.ps1 ile 100 TL için iki 70 TL yarıştır|Tek makbuz, tek iptal ve negatif olmayan bakiye|Kalan 500 sonra 700 TL. Anahtarın farklı tutarda kullanımı 51012, ikinci iptal 51002. Yarışta 51008 ve 30 TL bakiye. procedures.txt ve transactions.txt|
+|LV01 · Geçti|procedures.sql ve lifecycle.spec.ts ile taslağı sil, onaylı izni silmeyi ve kesişen izni onaylamayı dene. Çıkış ve giriş yap|Yalnız taslak silinir, yatak tutulur|51009 ve 51007. Onay korundu, diğer istek bekliyor. Ardışık iki çıkış 51013. procedures.txt, browser.txt|
+|HR01 · Geçti|Aynı çalışana çakışan ve bitişik iki görev ver, görevsizi listede ara. procedures.sql, lifecycle.spec.ts, Q11|Çakışma reddedilir, görevsiz için sıfır görünür|51007. SQL örneğinde atamalar 2 ve 0. Q11 küçük kümesinde 1, 2, 0. procedures.txt, queries.txt|
+|OUT01 · Geçti|procedures.sql ve lifecycle.spec.ts ile borçlu ayrıl, eski kayda yatak eklemeyi dene ve yeniden al|Onay gerekir, eski yatak boşalır, borç ayrılan dönemde kalır|51006, sonra 51004. SQL örneğinde eski borç 700 TL. Chrome örneğinde 1045 için 25,50 TL ve yeni F124-02. procedures.txt ve browser.txt|
+
+## Uygulama ve raporlar
+
+|Kimlik ve durum|Hazırlık ve eylem|Beklenti|Gözlem ve kanıt|
+|---|---|---|---|
+|API01 · Geçti|tests/ApiTests ile oturumu ve rolü değiştir, CSRF başlığını çıkar, eski sürümü gönder. scripts/Offline.ps1 ile bulunmayan hedefe bağlan|401, 403, 409 ve 503. Yetkisiz veya eski satır yazılmaz|Kestrel ve denetimli saatte 39 dk 59 sn etkin oturum 200, 40 dk 1 sn boşta 401, yenilenen 200. Rol ve CSRF 403, eski sürüm 409. SQL kesintisinde tanı kimlikli 503. api.txt ve run.txt|
+|UI01 · Geçti|classroom, lifecycle, signup, retry dosyalarında iki sekme, çift tıklama, Enter, geri, yenileme, kesinti ve tekrar|Tek kayıt, hata sonrası form korunur|Aynı numara 409. 95001, 29.02.2004 ve F123-03 doğrulandı. 1044 için 12,75 TL tek ödeme. browser.txt ve run.txt|
+|UI02 · Geçti|navigation.spec.ts içinde tr-TR, ar-YE ve en-US ile 360, 768, 1366 ve 1920 px|Türkçe eşleme, Latin rakamı, doğru tutar ve tarih|12 birleşim geçti. İki Arap rakam dizisi ve ondalık ayraçlar ayrıca birim testlerinde sınandı. run.txt ve api.txt|
+|UI03 · Geçti|navigation ve cards ile uzun sayfayı ve tabloyu kaydır, görünür kısayola bas, menüyü aç. Profil, geri, ileri ve yeniden yükleme|Üst çubuk ve etkin hedef görünür. Listeye dönüşte konum korunur|360 ve 1366 px genişlikte çubuk üst kenardan 1 pikselden az saptı. Oda ve öğrenci listelerine dönüşte durum korundu. run.txt|
+|UI04 · Geçti|navigation ve classroom ile tıklama, Ctrl+K, hızlı arama, klavye seçimi, Escape ve üç rolde kısayol|Son arama geçerli, odak geri gelir, form açılışı yazmaz|Rol seçenekleri, öğrenci bağlamı, odak ve yazma istekleri denetlendi. run.txt ve ui/*-lookup.png, ui/*-quick.png|
+|UI05 · Geçti|navigation ve zoom ile dört genişlik, azaltılmış hareket, klavye ve %200 Chrome yakınlaştırma|Metin ve menü kullanılabilir, sayfa yatay taşmaz|Yakınlaştırmada 683 × 384 CSS pikseli, taşma 0. Kaydırma sonrası Odalar açıldı. run.txt, ui/|
+|UI06 · Geçti|cards ile dört kartı listeleriyle karşılaştır. classroom ile 1042 için devir ve ödeme yap, sayfalara dön. browser.sql ile bağımsız oku|Özet ve detay yenilenir. Tek devir ve tek tahsilat|Başlangıçta 242 sakin, 138 boş, 122.100 TL ve 21 bekleyen izin. Son durumda B204-01, 300 TL ödeme, 700 TL kalan. browser.txt ve ui/|
+|REP01 · Geçti|scripts/Queries.ps1, reports.spec.ts ve ApiTests ile Q01–12 çalıştır|Küçük örneğin sabit sonuçları ve sıfırları SQL, API ve ekranda eşleşir|Satır sayıları 2, 3, 1, 2, 2, 4, 3, 1, 1, 2, 3, 1. Q06 net 700 ve kalan 2.100 TL. Geniş kümede ayrıca SQL ve HTTP sayıları karşılaştırıldı. queries.txt, reports.txt ve api.txt|
+
+## Bulgular ve sınırlar
+
+- İlk birleşik çağrıda PowerShell tek dosya adını harflere böldü. Küçük kümede yanlışlıkla 16 test koştu, 6 başarısız oldu. Dosya seçimi artık açıkça metin dizisidir. Ayrı bir derleme, önceki test sunucusu DLL kullanırken kilide takıldı. Test koşumlarını aynı klasörde üst üste başlatmayın.
+- Test kopyasındaki ilk geçişe eklenen yorum 51000 ile reddedildi. 26 satırın özeti değişmedi. Uygulanan asıl dosyalar korunur. Şema denetimi ve kayıtlar run.txt içindedir.
+- Arap rakamları aramadan önce dönüştürüldü. Escape ile odak geri gelirken sayfanın kayması giderildi. Ağ kapalıyken form korunuyor. İkinci denemede gönderim başladıktan sonra ağ kesildiğinde Chrome devam eden yanıtı teslim edebildi. Aynı anahtar yeniden gönderildi ve ikinci tahsilat oluşmadı. Her denemede yanıtın düşmesi garanti edilmiyor.
+- SQL Server bağlantı havuzu, kimlik bağlamı sıfırlanırken görülen 596 sonrasında kapalı tutuldu. Rapor toplamında SQL Server boş değerleri atladığını bildirebilir. Sıfır ve NULL satırları ayrıca karşılaştırıldı.
+- Chrome masaüstü ve dar görünüm kullanıldı. Fiziksel telefon, farklı tarayıcı motorları, çok makineli yük, uzun süreli dayanıklılık ve üretim dağıtımı sınanmadı. Bunlar kabul kimliklerinin dışındadır.
+
+## Ölçüm
+
+`./scripts/Measure.ps1 -Database YYS_V3_Demo` ile 304 öğrenci, 99 oda, 389 yatak, 243 konaklama, 244 yerleşim, 483 tahakkuk ve 403 makbuz üzerinde ilk tur hariç 30 tekrar yapıldı. SQL Server içinde geçici sonuç yazımı dahil, ağ ve HTTP hariç ortalama süreler boş yatak için 7,094 ms, İr araması için 19,615 ms, bakiye için 10,076 ms oldu. Satır sayıları ve uç değerler performance.txt içindedir. Yerel örnek hacmi üretim tahmini vermez.
+
+PK ve aday anahtar dizinleri kimliği ve tekilliği korur. Üç süzülmüş tekil dizin öğrenci, konaklama ve yatak başına en fazla bir açık satır bırakır. IX_Student_Name soyada göre sıralamayı ve adla aramayı, IX_Payment_Charge tahakkuk başına toplamayı, IX_Leave_Period konaklama ve başlangıca göre kesişim kontrolünü destekler. Aranan sözcük metin ortasındaysa tarama gerekebilir. Bu ölçüm tek tek dizin kazancını ayırmaz.

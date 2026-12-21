@@ -4,7 +4,7 @@ Dersin alt sınırı 10 sorgudur. SQL Server ve Oracle seçeneklerinden SQL Serv
 
 |Sayfa / ihtiyaç|Karar ve SQL nesnesi|HTTP / ekran|Test ve kanıt|
 |---|---|---|---|
-|1 Kayıt|Student.Number tekil, usp_Student|students / Öğrenciler|DB01, API01 çift kayıt ve eski sürüm reddi|
+|1 Kayıt|Student.Number tekil, usp_Student|students / Öğrenciler|UI01 çift kayıt reddi, API01 eski sürüm reddi, DB01 aday anahtar|
 |1 Yerleştirme|usp_CheckIn, Stay ve Placement birlikte|check-in / Yatak ata|DB02, TX02 tek kazanan|
 |1 Kapasite|Block, Room, Bed, vBeds ile türet|beds / Odalar|REP01, UI06 boş ve dolu sayısı|
 |1 Oda değişimi|usp_TransferBed, bitiş yeni başlangıca eşit|transfer / Oda değiştir|TX01, UI01 eski ve yeni satır|
@@ -27,3 +27,5 @@ Dersin alt sınırı 10 sorgudur. SQL Server ve Oracle seçeneklerinden SQL Serv
 ## Ek mühendislik ölçütleri
 
 UI01 tekrar, ağ ve gezinme. UI02 dört genişlik ve üç dil. UI03 sabit başlık ve geri dönüş. UI04 arama, kısayol ve yetki. UI05 klavye, yakınlaştırma ve hareket. UI06 gerçek ödeme, transfer ve özet uzlaşması. API01 oturum, rol, sürüm ve erişilemeyen SQL. TX02 son yatak ve tek öğrenci yarışları. Ölçümler yalnız çalıştırılan senaryolar için raporlanır.
+
+[Kabul sonuçları](tests-tr.md) dosyasında her kimliğin gözlemi ve kanıt yolu bulunur. Ekran adımları [işlem dizininde](ui-actions-tr.md), istekler [okuma](reads-tr.md) ve [yazma](writes-tr.md) sözleşmelerindedir.

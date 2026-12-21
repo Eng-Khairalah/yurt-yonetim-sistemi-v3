@@ -51,7 +51,7 @@ Ekran yolları doğrudan tarayıcıda açılır. HTTP çağrılarına `/api` ön
 | Sıfırla, ölçüt değişikliği | Tümü | Arama ve filtreler temizlenir, varsayılan sıralama ve ilk sayfa açılır. Ölçüt değişince sayfa başa döner. | UI03 |
 | Öğrenci adı, Profili aç, yatak etiketi, oda kodu, Yatakları gör | Tümü | Profil veya oda ayrıntısı açılır. Ayrıntıdaki geri bağlantısı kaynak dizine, doğrudan açılışta üst listeye götürür. | UI03 |
 | Oda → dolu yataktaki öğrenci → oda → liste | Tümü | Doğru öğrenci ve oda gösterilir. Geri dönüşte filtre, sıralama, sayfa ve kaydırma konumu korunur. | UI03 |
-| Yeni öğrenci, profilde Düzenle | Y+O | Yeni kayıt veya mevcut sürümle düzenleme formu açılır. | DB01, API01 |
+| Yeni öğrenci, profilde Düzenle | Y+O | Yeni kayıt veya mevcut sürümle düzenleme formu açılır. | UI01, API01 |
 | Yeni bina, bina seçilince veya oda içinde Binayı düzenle | Y+O | Bina kodu ve adını ekleme veya düzenleme formu açılır. | DB01, UI01 |
 | Yeni oda, oda düzenleme simgesi, Odayı düzenle | Y+O | Bina seçimiyle yeni oda veya mevcut oda sürümüyle düzenleme açılır. | DB01, DB02 |
 | Yatak ekle, yatağı düzenle simgesi | Y+O | Seçili oda ve yatak bilgisi kullanılır. Dolu yatağı ya da sakin bulunan odayı kapatma reddedilmelidir. | DB02, API01 |
