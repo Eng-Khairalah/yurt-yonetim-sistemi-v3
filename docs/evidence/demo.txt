@@ -1,0 +1,23 @@
+SSMS gösterimi • SQL Server Express, Invoke-YysSql, geniş test kopyası
+Demo.sql • Önce
+A101-02|Dolu|1042
+B204-01|Boş|NULL
+1|2|A101-02|2026-09-01 10:00:00.000|NULL
+1|1000.00|.00|1000.00|0
+Placement|2|INSERT|2026-12-21 09:44:41.564
+DemoWrite.sql • Yeni yerleştirme ve makbuz numaraları
+245
+404
+1042 • Devir tamamlandı. Bir makbuz, 300 TL ödeme, 700 TL bakiye. Açık işlem yok.
+Demo.sql • Sonra
+A101-02|Boş|NULL
+B204-01|Dolu|1042
+1|2|A101-02|2026-09-01 10:00:00.000|2026-12-21 09:53:15.282
+1|245|B204-01|2026-12-21 09:53:15.282|NULL
+1|1000.00|300.00|700.00|1
+Placement|2|INSERT|2026-12-21 09:44:41.564
+Placement|2|UPDATE|2026-12-21 09:53:15.353
+Placement|245|INSERT|2026-12-21 09:53:15.354
+Payment|404|INSERT|2026-12-21 09:53:15.421
+Yanlış hedef adı reddedildi (51951, durum 1).
+İkinci çalıştırma reddedildi (51951, durum 3). Son sorguların tüm satırları aynı kaldı.

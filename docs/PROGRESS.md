@@ -103,3 +103,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 8 — 17 kabul grubu, kanıtlar, sınırlar ve dizin gerekçeleri tests-tr.md içinde. On masaüstü ve mobil görüntü denetlendi. Güncel arama ile devir görüntüleri kaydedildi. Sırada 9. aşama kurulum, rapor, savunma ve paket doğrulaması var.
 
 - 9 — Tek birleşik koşum 8aaa70b5d37d içinde 24 Vitest, 14 .NET ve 18 Chrome testi ile doğrudan SQL sınamaları geçti. Setup mevcut 304 öğrenciyi değiştirmeden hesapları hazırladı. Start 5273 üzerinde iki çağrıda aynı süreci ve 32 OpenAPI yolunu doğruladı. Sırada gösterim ve rapor var.
+
+- 9 — Demo.sql ve DemoWrite.sql yalıtılmış hedefte çalıştırıldı. 1042, B204-01, tek makbuz 300 TL ve kalan 700 TL doğrulandı. Yanlış ad ve ikinci çalıştırma 51951 ile reddedildi. Sırada rapor, çalışma kılavuzu ve paket var.
