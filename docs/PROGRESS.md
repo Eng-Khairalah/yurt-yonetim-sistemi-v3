@@ -109,3 +109,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 9 — Altı dakikalık sunum, 20 soru ve Arapça çalışma kılavuzu hazırlandı. Salt okunur SQL örnekleri gösterim hedefinde sınandı. Chrome girişinde dört gösterge ve Q01 için 242 satır doğrulandı. Sırada PDF görsel incelemesi ve paket var.
 
 - 9 — Dört yerel görsel ve iki çizim içeren düzenlenebilir HTML kaynağından dokuz A4 sayfası üretildi. Tarayıcıda taşma yok. PDF sayfalarının tamamı görüntülenerek kontrol edildi. Sırada arşiv, temiz kurulum ve son karşılaştırma var.
+
+- 9 — İlk ZIP açıldı. 9 konu, 276 girdi, 148 kaynak ve dizin bağlantıları denetlendi. Temiz Kurulum Öğrenci 2bc7ed51 altında yeni YYS_V3_Test_Clean_2bc7ed51 veritabanı kuruldu. 5273 doluyken 5274 seçildi. Chrome giriş, dört gösterge, Q01, Git olmadan yeniden paketleme ve durdurma geçti. SSMS üç demo sekmesini açtı. Sırada npm tarafından bildirilen ESLint kullanım dışı uyarısının giderilmesi ve son kontrol var.
