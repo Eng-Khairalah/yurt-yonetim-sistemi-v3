@@ -91,3 +91,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 8 — Chrome ile UI01/06, LV01, HR01, OUT01 geçti. Bağımsız browser.sql teyidi ve on ekran görüntüsü kaydedildi. Sırada rapor ekranları ve kesinti deneyi var.
 
 - 8 — Küçük örneğin 12 raporu SQL, HTTP ve ekranda denetlendi. Tekrar kayıt reddi, 29 Şubat, profil düzenleme ve F123-03 yerleşimi ile Chrome gerçek %200 yakınlaştırma geçti. Sırada kesinti ve test yürütücüsü var.
+
+- 8 — 1044 için bağlantı kesikken alanlar korundu. İkinci gönderimde bağlantı tekrar kesildi, Chrome devam eden yanıtı teslim etti. Aynı anahtarla yeniden çağrı aynı makbuzu döndürdü. Sırada birleşik doğrulama var.
