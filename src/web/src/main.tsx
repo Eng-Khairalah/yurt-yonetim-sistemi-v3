@@ -575,7 +575,19 @@ function Workspace({ user, logout }: { user: User; logout: () => void }) {
         <Outlet />
       </main>
       {task && (
-        <Workflow key={task.kind} {...task} close={() => form(undefined)} />
+        <Workflow
+          key={[
+            user.id,
+            task.kind,
+            task.row?.studentId,
+            task.row?.stayId,
+            task.row?.id,
+            task.row?.chargeId,
+            task.row?.preferredBedId,
+          ].join("/")}
+          {...task}
+          close={() => form(undefined)}
+        />
       )}
       {message && (
         <div className="toast" role="status">

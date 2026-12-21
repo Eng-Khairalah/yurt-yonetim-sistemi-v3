@@ -41,7 +41,7 @@ try {
 
 | Kod | Öncelik | Konu | Kabul sınaması | Durum | Sonuç ve kanıt |
 | --- | --- | --- | --- | --- | --- |
-| H01 | Yüksek | Öğrenci değişince formun temizlenmesi | İzin, ücret ve yatak işlemlerinde A → B geçişi, iptal ve gecikmiş yanıt | Doğrulanacak | — |
+| H01 | Yüksek | Öğrenci değişince formun temizlenmesi | İzin, ücret ve yatak işlemlerinde A → B geçişi, iptal ve gecikmiş yanıt | Doğrulandı | Önce onay sınaması başarısızdı. context.spec.ts 6/6 ve SM01 geçti. Gecikmeli yanıt, iki yön, iptal ve gerçek kayıtlar denetlendi. SQL ikinci öğrencide 18,25 TL tek makbuz ve 54,75 TL yeni tahakkuk gösterdi. |
 | H02 | Yüksek | Ayrılış onayının güncel önizlemeye bağlanması | İki oturumda yatak, borç veya izin değişince 409 ve sıfır yan etki | Doğrulanacak | — |
 | H03 | Yüksek | Belirsiz tahsilatın yeniden açıldığında bulunması | SQL kaydından sonra yanıt kaybı, kapatma ve yenileme, tek makbuz | Doğrulanacak | — |
 | H04 | Yüksek | Oturumlar arasında veri tutarlılığı | Başka oturumda işlem, odak dönüşü, gecikmiş yanıt ve güncel bakiye | Doğrulanacak | — |

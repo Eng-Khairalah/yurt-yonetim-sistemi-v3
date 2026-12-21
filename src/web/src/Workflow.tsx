@@ -541,7 +541,16 @@ export function Workflow({ kind, row, close }: Props) {
   const housing = kind === "check-in" || kind === "transfer";
   const needs = needsStudent.includes(kind);
   const today = data.asOf.slice(0, 10);
+  function newStudentFields() {
+    return {
+      period: today.slice(0, 7),
+      feeTypeId: data.feeTypes[0]?.id,
+      amount: "",
+      confirmDebt: false,
+    };
+  }
   const [fields, setFields] = useState<Row>(() => {
+    if (needs) return newStudentFields();
     const [year, month, day] = String(row?.birthDate ?? "")
       .slice(0, 10)
       .split("-");
@@ -551,10 +560,6 @@ export function Workflow({ kind, row, close }: Props) {
       month,
       day,
       enabled: row?.bedEnabled ?? row?.enabled ?? true,
-      period: today.slice(0, 7),
-      feeTypeId: data.feeTypes[0]?.id,
-      amount: "",
-      confirmDebt: false,
     };
   });
   const [studentId, setStudentId] = useState<number | undefined>(() =>
@@ -611,13 +616,28 @@ export function Workflow({ kind, row, close }: Props) {
               : kind === "rooms" && !data.blocks.length
                 ? "Önce bir bina oluşturun."
                 : "";
+  const amount = amountText(fields.amount ?? "");
+  const validMoney = /^\d{1,10}([.]\d{1,2})?$/.test(amount) && +amount > 0;
   const cannotSubmit =
     busy ||
     !can(kind) ||
     !!reason ||
-    (needs && !student) ||
+    (needs && (!student || student.id !== studentId)) ||
+    (kind === "leaves" &&
+      (!fields.startAt ||
+        !fields.endAt ||
+        fields.startAt >= fields.endAt ||
+        !fields.reason?.trim())) ||
+    (kind === "charges" &&
+      (!fields.feeTypeId ||
+        !fields.period ||
+        fields.period > today.slice(0, 7) ||
+        !fields.dueDate ||
+        fields.dueDate < fields.period + "-01" ||
+        !validMoney)) ||
     (housing && !bed) ||
-    (kind === "payments" && !charge) ||
+    (kind === "payments" &&
+      (!charge || !validMoney || +amount > charge.balance)) ||
     (kind === "beds" && !fields.roomId) ||
     (kind === "check-out" && debt && !fields.confirmDebt);
 
@@ -653,12 +673,23 @@ export function Workflow({ kind, row, close }: Props) {
     if (!uncertain) setError("");
   }
   function pick(s?: Row) {
+    if (submitting.current || uncertain) return;
+    if (
+      studentId &&
+      dirty &&
+      !window.confirm("Bu öğrenci için girilen bilgiler silinsin mi?")
+    )
+      return;
+    // Aynı kişiye dönüşte dahi bir önceki konaklamanın yanıtını kullanma.
+    profile.retry();
+    retryKey.current = null;
     setStudentId(s?.id);
     setChargeId(undefined);
-    setBedId(row?.preferredBedId);
-    setFields((prev) => ({ ...prev, amount: "", confirmDebt: false }));
+    if (!s) setBedId(undefined);
+    setFreshBeds(undefined);
+    setFields(newStudentFields());
     setError("");
-    setDirty(true);
+    setDirty(false);
   }
   function problem(text: string) {
     setError(text);
@@ -968,6 +999,7 @@ export function Workflow({ kind, row, close }: Props) {
       case "transfer":
         return (
           <BedChooser
+            key={studentId + "/" + stay + "/" + student?.placementId}
             beds={available}
             current={student?.label}
             chosen={bed}
@@ -1033,6 +1065,13 @@ export function Workflow({ kind, row, close }: Props) {
               {timeFields}
               {reasonBox("İzin gerekçesi")}
             </div>
+            {fields.startAt &&
+              fields.endAt &&
+              fields.endAt <= fields.startAt && (
+                <p role="alert" className="error">
+                  Bitiş başlangıçtan sonra olmalıdır.
+                </p>
+              )}
             <Hint>
               Talep taslak olarak açılır. İzinler sayfasından onaya
               gönderebilirsiniz.
@@ -1089,6 +1128,11 @@ export function Workflow({ kind, row, close }: Props) {
               />
             </label>
             {amountField}
+            {fields.dueDate && fields.dueDate < fields.period + "-01" && (
+              <p role="alert" className="error">
+                Vade dönemden önce olamaz.
+              </p>
+            )}
           </div>
         );
       case "payments":
