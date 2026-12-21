@@ -16,14 +16,7 @@ builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.DictionaryKey
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<Db>();
 builder.Services.AddOpenApi();
-builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(o => {
-    o.Cookie.Name = "yys.session";
-    o.Cookie.HttpOnly = true;
-    o.Cookie.SameSite = SameSiteMode.Strict;
-    o.ExpireTimeSpan = TimeSpan.FromMinutes(40);
-    o.Events.OnRedirectToLogin = c => ApiError.Respond(c.HttpContext,new ApiError(401,"session","Oturum açın veya oturumunuzu yenileyin."));
-    o.Events.OnRedirectToAccessDenied = c => ApiError.Respond(c.HttpContext,new ApiError(403,"forbidden","Bu işlem için yetkiniz yok."));
-});
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(SessionOptions.Configure);
 builder.Services.AddAuthorization();
 builder.Services.AddAntiforgery(o => { o.HeaderName="X-CSRF-TOKEN"; o.Cookie.Name="yys.csrf"; });
 builder.Services.AddRateLimiter(o => {

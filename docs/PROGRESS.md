@@ -93,3 +93,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 8 — Küçük örneğin 12 raporu SQL, HTTP ve ekranda denetlendi. Tekrar kayıt reddi, 29 Şubat, profil düzenleme ve F123-03 yerleşimi ile Chrome gerçek %200 yakınlaştırma geçti. Sırada kesinti ve test yürütücüsü var.
 
 - 8 — 1044 için bağlantı kesikken alanlar korundu. İkinci gönderimde bağlantı tekrar kesildi, Chrome devam eden yanıtı teslim etti. Aynı anahtarla yeniden çağrı aynı makbuzu döndürdü. Sırada birleşik doğrulama var.
+
+- 8 — API01 için gerçek Kestrel ve denetimli saat kullanıldı. Release sınamasında 39:59 etkin oturum 200, 40:01 boşta 401, yenilenmiş oturum 200 verdi. Sırada birleşik tarayıcı ve katalog sonuçları var.
