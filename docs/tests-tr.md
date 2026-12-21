@@ -6,6 +6,8 @@ Kurulumdan sonra kökte PowerShell 7 ile `./scripts/Test.ps1 -Screenshots` çal�
 
 Aşağıda SQL dosyaları için kök `database/10-tests`, tarayıcı için `src/web/e2e` ve kanıt için `docs/evidence` dizinidir. Her satır yukarıdaki komutun bir parçasıdır. SQL betikleri beklenmeyen başarıyı da THROW ile hata sayar. Kimlik sütunları koşuma göre değişebilir. 17 kimlik iş gereksinimi gruplarını sayar. Satır, dal veya kod kapsamı yüzdesi ölçülmedi.
 
+8aaa70b5d37d koşumunda 24 Vitest, 14 .NET ve 18 Playwright testi geçti. Bunlara ek olarak doğrudan SQL sınamaları çalıştı. 17 kabul grubunda başarısız, engellenmiş veya çalıştırılmamış grup kalmadı. Derleme, TypeScript ve ESLint denetimleri geçti.
+
 ## Doğrudan SQL Server
 
 |Kimlik ve durum|Hazırlık ve eylem|Beklenti|Gözlem ve kanıt|

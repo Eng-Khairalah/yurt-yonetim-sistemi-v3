@@ -101,3 +101,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 8 — b3edbfaffa16 koşumunda derleme, lint, 24 Vitest, 13 .NET, 1 küçük ve 15 geniş Chrome testi geçti. SQL 1044 için tek ek ödeme, 95001 için F123-03 doğruladı. Önceki tek dosya seçim hatası düzeltildi. İki kart testi ve süre sınaması ayrıca geçti ve yürütücüye eklendi. Sırada kapsam belgesi var.
 
 - 8 — 17 kabul grubu, kanıtlar, sınırlar ve dizin gerekçeleri tests-tr.md içinde. On masaüstü ve mobil görüntü denetlendi. Güncel arama ile devir görüntüleri kaydedildi. Sırada 9. aşama kurulum, rapor, savunma ve paket doğrulaması var.
+
+- 9 — Tek birleşik koşum 8aaa70b5d37d içinde 24 Vitest, 14 .NET ve 18 Chrome testi ile doğrudan SQL sınamaları geçti. Setup mevcut 304 öğrenciyi değiştirmeden hesapları hazırladı. Start 5273 üzerinde iki çağrıda aynı süreci ve 32 OpenAPI yolunu doğruladı. Sırada gösterim ve rapor var.

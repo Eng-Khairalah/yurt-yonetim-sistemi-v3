@@ -1,4 +1,4 @@
-Koşum b3edbfaffa16
+Koşum 8aaa70b5d37d
     0 Warning(s)
     0 Error(s)
       Tests  24 passed (24)
@@ -16,35 +16,39 @@ TR01 DELETE 2
 TR01 INSERT 4
 TR01 Taslak → Bekliyor 2
 TX01 51941 0 0 NULL
-TX02-Yatak oturum=90 taraf=0 UTC=2026-12-21T06:44:26.587 sonuç=0
-TX02-Yatak oturum=64 taraf=1 UTC=2026-12-21T06:44:26.587 sonuç=51005
+TX02-Yatak oturum=53 taraf=1 UTC=2026-12-21T06:50:32.904 sonuç=0
+TX02-Yatak oturum=94 taraf=0 UTC=2026-12-21T06:50:32.904 sonuç=51005
 TX02 tek yatak için bir konaklama ve bir açık yerleştirme doğrulandı.
-TX02-Öğrenci oturum=64 taraf=0 UTC=2026-12-21T06:44:30.157 sonuç=0
-TX02-Öğrenci oturum=90 taraf=1 UTC=2026-12-21T06:44:30.157 sonuç=51002
+TX02-Öğrenci oturum=53 taraf=0 UTC=2026-12-21T06:50:36.631 sonuç=0
+TX02-Öğrenci oturum=94 taraf=1 UTC=2026-12-21T06:50:36.631 sonuç=51002
 TX02 tek öğrenci için bir konaklama ve bir açık yerleştirme doğrulandı.
-FIN01-Ödeme oturum=90 taraf=0 UTC=2026-12-21T06:44:33.605 sonuç=0
-FIN01-Ödeme oturum=64 taraf=1 UTC=2026-12-21T06:44:33.605 sonuç=51008
+FIN01-Ödeme oturum=53 taraf=0 UTC=2026-12-21T06:50:40.300 sonuç=0
+FIN01-Ödeme oturum=94 taraf=1 UTC=2026-12-21T06:50:40.301 sonuç=51008
 API01 GET /api/ready → HTTP 503, kod=database, mesaj=Veritabanına şu anda erişilemiyor. Tanı kimliği mevcut.
 Running 1 test using 1 worker
-  ok 1 e2e\reports.spec.ts:6:1 › REP01 • on iki SQL sonucu, HTTP ve rapor satırları (7.1s)
-  1 passed (10.0s)
-     Passed: 13
-Running 15 tests using 1 worker
-  ok  1 e2e\classroom.spec.ts:36:1 › UI01 UI04 UI06 • iki sekme, gerçek devir ve tahsilat (37.7s)
-  ok  2 e2e\lifecycle.spec.ts:53:1 › UI01, LV01 ve OUT01 • İki sekme, geçici çıkış, izin, kesin ayrılış ve yeniden giriş (43.5s)
-  ok  3 e2e\lifecycle.spec.ts:221:1 › HR01 • Görevsiz personel, çakışan ve bitişik vardiyalar (4.5s)
-  ok  4 e2e\navigation.spec.ts:75:5 › tr-TR › UI02 · dört genişlikte Türkçe arama, tutar, tarih ve kaydırma (11.4s)
-  ok  5 e2e\navigation.spec.ts:75:5 › ar-YE › UI02 · dört genişlikte Türkçe arama, tutar, tarih ve kaydırma (11.3s)
-  ok  6 e2e\navigation.spec.ts:75:5 › en-US › UI02 · dört genişlikte Türkçe arama, tutar, tarih ve kaydırma (11.9s)
-  ok  7 e2e\navigation.spec.ts:127:3 › UI03 · 360 px üst menü, tablo ve tarayıcı geçmişi (11.5s)
-  ok  8 e2e\navigation.spec.ts:127:3 › UI03 · 1366 px üst menü, tablo ve tarayıcı geçmişi (10.4s)
-  ok  9 e2e\navigation.spec.ts:217:3 › UI04 · admin arama, klavye ve işlem yetkileri (7.0s)
-  ok 10 e2e\navigation.spec.ts:217:3 › UI04 · operasyon arama, klavye ve işlem yetkileri (6.5s)
-  ok 11 e2e\navigation.spec.ts:217:3 › UI04 · muhasebe arama, klavye ve işlem yetkileri (8.2s)
-  ok 12 e2e\navigation.spec.ts:279:1 › UI05 · %200 eşdeğer CSS görünümü, azaltılmış hareket ve klavye (1.9s)
+  ok 1 e2e\reports.spec.ts:6:1 › REP01 • on iki SQL sonucu, HTTP ve rapor satırları (4.8s)
+  1 passed (6.3s)
+ API01 Kestrel ve denetimli saat. 39:59 etkin 200, 40:01 boşta 401 (session), yenilenmiş 200.
+     Passed: 14
+Running 17 tests using 1 worker
+UI06 { kalan: 242, 'boş': 138, 'gecikmiş': '₺122.100,00', bekleyen: 21 }
+  ok  1 e2e\cards.spec.ts:46:1 › UI06 • Dört göstergeyi süzülmüş listelerin tüm sayfalarıyla karşılaştır (8.6s)
+  ok  2 e2e\cards.spec.ts:128:1 › UI03 • Odadan öğrenciye geçiş ve oda listesine geri dönüş (6.2s)
+  ok  3 e2e\classroom.spec.ts:36:1 › UI01 UI04 UI06 • iki sekme, gerçek devir ve tahsilat (37.9s)
+  ok  4 e2e\lifecycle.spec.ts:53:1 › UI01, LV01 ve OUT01 • İki sekme, geçici çıkış, izin, kesin ayrılış ve yeniden giriş (34.7s)
+  ok  5 e2e\lifecycle.spec.ts:221:1 › HR01 • Görevsiz personel, çakışan ve bitişik vardiyalar (5.5s)
+  ok  6 e2e\navigation.spec.ts:75:5 › tr-TR › UI02 · dört genişlikte Türkçe arama, tutar, tarih ve kaydırma (9.8s)
+  ok  7 e2e\navigation.spec.ts:75:5 › ar-YE › UI02 · dört genişlikte Türkçe arama, tutar, tarih ve kaydırma (10.1s)
+  ok  8 e2e\navigation.spec.ts:75:5 › en-US › UI02 · dört genişlikte Türkçe arama, tutar, tarih ve kaydırma (9.0s)
+  ok  9 e2e\navigation.spec.ts:127:3 › UI03 · 360 px üst menü, tablo ve tarayıcı geçmişi (10.5s)
+  ok 10 e2e\navigation.spec.ts:127:3 › UI03 · 1366 px üst menü, tablo ve tarayıcı geçmişi (9.1s)
+  ok 11 e2e\navigation.spec.ts:217:3 › UI04 · admin arama, klavye ve işlem yetkileri (6.7s)
+  ok 12 e2e\navigation.spec.ts:217:3 › UI04 · operasyon arama, klavye ve işlem yetkileri (7.7s)
+  ok 13 e2e\navigation.spec.ts:217:3 › UI04 · muhasebe arama, klavye ve işlem yetkileri (6.6s)
+  ok 14 e2e\navigation.spec.ts:279:1 › UI05 · %200 eşdeğer CSS görünümü, azaltılmış hareket ve klavye (1.6s)
 1044 • 400,00 TL → 387,25 TL. Tek yeni makbuz, tarayıcıdan 2 deneme.
-  ok 13 e2e\retry.spec.ts:4:1 › UI01 FIN01 • Tahsilat sırasında bağlantı kesilince aynı anahtarla tekrar dene (5.8s)
-  ok 14 e2e\signup.spec.ts:4:1 › UI01 • Öğrenci kaydı, düzenleme ve profilden ilk yerleşim (11.2s)
+  ok 15 e2e\retry.spec.ts:4:1 › UI01 FIN01 • Tahsilat sırasında bağlantı kesilince aynı anahtarla tekrar dene (4.8s)
+  ok 16 e2e\signup.spec.ts:4:1 › UI01 • Öğrenci kaydı, düzenleme ve profilden ilk yerleşim (7.5s)
 UI05 Chrome { ratio: 2, width: 683, height: 384, scale: 1, overflow: 0 }
-  ok 15 e2e\zoom.spec.ts:6:1 › UI05 · Chrome %200 yakınlaştırma ve dar ekran menüsü (4.8s)
-  15 passed (3.2m)
+  ok 17 e2e\zoom.spec.ts:6:1 › UI05 · Chrome %200 yakınlaştırma ve dar ekran menüsü (4.1s)
+  17 passed (3.1m)
