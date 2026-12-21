@@ -97,3 +97,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 8 — API01 için gerçek Kestrel ve denetimli saat kullanıldı. Release sınamasında 39:59 etkin oturum 200, 40:01 boşta 401, yenilenmiş oturum 200 verdi. Sırada birleşik tarayıcı ve katalog sonuçları var.
 
 - 8 — UI06 dört kartın tüm sonuç sayfalarını doğruladı. 242 sakin, 138 boş yatak, 122.100 TL ve 21 bekleyen izin eşleşti. UI03 oda ve profilden dönüşte liste konumu korundu. İki Chrome testi geçti. Sırada çalıştırıcı ve bağımsız SQL teyidi var.
+
+- 8 — b3edbfaffa16 koşumunda derleme, lint, 24 Vitest, 13 .NET, 1 küçük ve 15 geniş Chrome testi geçti. SQL 1044 için tek ek ödeme, 95001 için F123-03 doğruladı. Önceki tek dosya seçim hatası düzeltildi. İki kart testi ve süre sınaması ayrıca geçti ve yürütücüye eklendi. Sırada kapsam belgesi var.

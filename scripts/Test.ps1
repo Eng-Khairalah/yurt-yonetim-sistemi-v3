@@ -1,0 +1,78 @@
+#requires -Version 7.4
+[CmdletBinding()]
+param([switch]$Screenshots)
+$ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true
+. "$PSScriptRoot/Site.ps1"
+. "$PSScriptRoot/Sql.ps1"
+$previous = @{}
+foreach ($name in 'YYS_TEST_URL','YYS_TEST_DB','YYS_TEST_CREDENTIALS','YYS_EVIDENCE','YYS_DATABASE') { $previous[$name]=[Environment]::GetEnvironmentVariable($name) }
+$run = [guid]::NewGuid().ToString('N').Substring(0,12)
+$prefix = "YYS_V3_Test_$run"
+$evidence = (New-Item -ItemType Directory -Path "$Root/.local/run-$run").FullName
+function Invoke-YysScenario([string]$Target,[string]$File) {
+    if (!$Target.StartsWith($prefix)) { throw 'Yalıtım hatası' }
+    Invoke-YysSql $Target (Get-Content -LiteralPath "$Root/database/$File.sql" -Raw)
+}
+function Invoke-YysSuite([string]$Target,[string]$Kind) {
+    if (!$Target.StartsWith($prefix)) { throw 'Yalıtım hatası' }
+    Initialize-YysData $Target -Small:($Kind -eq 'reports')
+    if ($Kind -eq 'reports') { & "$Root/scripts/Queries.ps1" $Target }
+    if ($Kind -eq 'browser') { & "$Root/scripts/Measure.ps1" -Database $Target }
+    $site = Start-YysSite $Target 5380
+    $env:YYS_TEST_URL = $site.Url
+    $env:YYS_TEST_CREDENTIALS = "$Root/.local/$Target.json"
+    $env:YYS_TEST_DB = $Target
+    $env:YYS_EVIDENCE = if ($Screenshots) {"$evidence/ui"} else {''}
+    try {
+        $paths = (Invoke-RestMethod "$($site.Url)/openapi/v1.json").paths.psobject.Properties.Name
+        if ($paths.Count -lt 31) { throw 'OpenAPI eksik' }
+        if ($Kind -eq 'api') {
+            dotnet test "$Root/tests/ApiTests" --no-build --logger 'console;verbosity=detailed'
+        } else {
+            Push-Location "$Root/src/web"
+            try {
+                [string[]]$specs = if ($Kind -eq 'reports') { 'reports.spec.ts' } else {
+                    @('cards.spec.ts','classroom.spec.ts','lifecycle.spec.ts','navigation.spec.ts','retry.spec.ts','signup.spec.ts','zoom.spec.ts')
+                }
+                node node_modules/@playwright/test/cli.js test @specs --output "$evidence/$Kind"
+            } finally { Pop-Location }
+        }
+        if ($LASTEXITCODE) { throw "$Kind başarısız" }
+    } finally { Stop-YysSite $site }
+    if ($Kind -eq 'browser') { Invoke-YysScenario $Target '10-tests/browser' }
+}
+Push-Location $Root
+try {
+    & {
+        Write-Output "Koşum $run"
+        if (!(Test-Path "$Root/src/web/node_modules")) { throw 'Önce scripts/Setup.ps1 çalıştırın.' }
+        dotnet restore tests/ApiTests --locked-mode
+        dotnet build tests/ApiTests --no-restore
+        Push-Location "$Root/src/web"
+        try {
+            npm run lint
+            npm run build
+            npm test
+        } finally { Pop-Location }
+        $database = "${prefix}_Sql"
+        & "$Root/scripts/Migrate.ps1" $database
+        $again = & "$Root/scripts/Migrate.ps1" $database
+        if ($again -match 'Uygulandı') { throw 'Tekrarlı geçiş' }
+        & "$Root/scripts/CheckMigration.ps1" $database
+        & "$Root/scripts/Verify.ps1" $database -Relations
+        foreach ($file in '10-tests/catalog','10-tests/DB01','10-tests/procedures','10-tests/DB02','10-tests/TR01','07-transactions/TX01') {
+            Write-Output $file
+            Invoke-YysScenario $database $file
+        }
+        & "$Root/scripts/Races.ps1" -Database $database
+        & "$Root/scripts/Offline.ps1"
+        Invoke-YysSuite "${prefix}_Reports" 'reports'
+        Invoke-YysSuite "${prefix}_Api" 'api'
+        Invoke-YysSuite "${prefix}_Browser" 'browser'
+        Write-Output "Kontroller tamamlandı. Kayıt $evidence"
+    } | Tee-Object -FilePath "$evidence/test.txt"
+} finally {
+    Pop-Location
+    foreach ($name in $previous.Keys) { [Environment]::SetEnvironmentVariable($name,$previous[$name],'Process') }
+}

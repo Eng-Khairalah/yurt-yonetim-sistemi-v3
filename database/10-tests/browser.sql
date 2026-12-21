@@ -14,7 +14,15 @@ IF NOT EXISTS(SELECT 1 FROM yys.vBeds WHERE StudentId=@sule AND Label='F124-02')
  THROW 51989,N'OUT01 geçmiş veya yeniden giriş farkı.',3;
 IF (SELECT COUNT(*) FROM yys.StaffDuty d JOIN yys.Staff p ON p.Id=d.StaffId WHERE p.Code='P01')<>2
  THROW 51989,N'HR01 vardiya sayısı hatalı.',4;
+IF (SELECT COUNT(*) FROM yys.Student u JOIN yys.vBeds v ON v.StudentId=u.Id
+    WHERE u.[Number]='95001' AND u.LastName=N'Şimşekçi' AND u.BirthDate='20040229'
+      AND v.Label=N'F123-03')<>1
+ THROW 51989,N'UI01 kayıt, düzenleme veya ilk yatak farkı.',5;
+IF (SELECT COUNT(*) FROM yys.Student u JOIN yys.vBalances b ON b.StudentId=u.Id
+    JOIN yys.Payment p ON p.ChargeId=b.ChargeId
+    WHERE u.[Number]='1044' AND p.Amount=12.75 AND b.Paid=412.75 AND b.Balance=387.25)<>1
+ THROW 51989,N'FIN01 kesinti sonrasında makbuz veya bakiye farkı.',6;
 SELECT u.[Number],s.Id AS Konaklama,v.Label AS Yatak,s.EndAt,b.Paid,b.Balance
 FROM yys.Student u JOIN yys.Stay s ON s.StudentId=u.Id
 LEFT JOIN yys.vBeds v ON v.StayId=s.Id LEFT JOIN yys.vBalances b ON b.StayId=s.Id
-WHERE u.[Number] IN ('1042','1045') ORDER BY u.[Number],s.StartAt;
+WHERE u.[Number] IN ('1042','1044','1045','95001') ORDER BY u.[Number],s.StartAt;
