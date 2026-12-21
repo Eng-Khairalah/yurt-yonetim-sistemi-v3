@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yurt Yönetim Sistemi • Veritabanı Yönetim Sistemleri proje raporu</title>
+<style>
+@page { size: A4 portrait; margin: 0 }
+:root { --ink:#163347; --body:#284254; --muted:#526978; --line:#c8d7dc; --sea:#006e67; --wash:#eaf5f1; --sun:#e6a153 }
+* { box-sizing:border-box }
+html { background:#dee6e8; font:11pt/1.48 "Segoe UI",Arial,sans-serif; color:var(--body); font-variant-numeric:tabular-nums; print-color-adjust:exact; -webkit-print-color-adjust:exact }
+body, h1, h2, h3, p, figure, ol, ul { margin:0 }
+.page { width:210mm; height:296.8mm; margin:8mm auto; padding:12mm 17mm 11mm; background:white; display:flex; flex-direction:column; break-after:page; box-shadow:0 1mm 4mm #18354026 }
+.page:last-child { break-after:auto }
+@media print { html { background:white } .page { margin:0; box-shadow:none } }
+header,footer,.label { display:flex; align-items:center; justify-content:space-between; font:600 9pt/1.35 "Segoe UI",Arial,sans-serif; color:var(--sea) }
+header { padding-bottom:3.5mm; border-bottom:.45mm solid var(--ink); margin-bottom:7mm }
+header span,footer span { color:var(--muted); font-weight:500 }
+footer { margin-top:auto; padding-top:3mm; border-top:.3mm solid var(--line) }
+footer b { color:var(--ink); letter-spacing:.4pt }
+h1,h2,h3,strong,b,th { color:var(--ink) }
+h1,h2 { font-family:Georgia,"Times New Roman",serif; font-weight:normal; letter-spacing:-.85pt; line-height:1.11 }
+h2 { font-size:27pt; margin-bottom:3.5mm }
+h3 { font-size:13.3pt; line-height:1.3; margin:5mm 0 1.6mm }
+p+p { margin-top:2.4mm }
+.lead { font-size:12pt; line-height:1.46; color:var(--muted); margin-bottom:4.5mm }
+.label { text-transform:uppercase; letter-spacing:1.35pt; margin-bottom:2.7mm }
+.small,figcaption,.src { font-size:9.3pt; color:var(--muted); line-height:1.4 }
+.src { padding-top:4mm; padding-bottom:3mm; font-size:9pt }
+code { font:95% "Consolas","Courier New",monospace; color:#005e59; white-space:nowrap }
+table { width:100%; border-collapse:collapse; font-size:10.2pt; line-height:1.4; margin:2mm 0 0 }
+th,td { text-align:left; vertical-align:top; border-bottom:.22mm solid var(--line); padding:2.2mm 2.5mm }
+th { font-size:9.4pt; background:#e8eff2; border-bottom:.34mm solid #8ca4af }
+td:first-child { color:var(--sea); font-weight:600 }
+tr:last-child td { border-color:#90a7ae }
+.tight td { padding:1.65mm 2mm }
+.note { margin-top:5mm; padding:3.8mm 5mm; border-left:1.1mm solid var(--sea); background:var(--wash); font-size:10.5pt }
+.pair { display:grid; grid-template-columns:1fr 1fr; gap:7mm }
+.pair p { font-size:10.5pt }
+.facts { display:grid; grid-template-columns:repeat(3,1fr); margin:4mm 0; gap:5mm }
+.facts div { border-top:.6mm solid var(--sea); padding-top:2.4mm; font-size:10pt }
+.facts b { display:block; color:var(--sea); font:21pt/1.2 Georgia,serif; margin-bottom:1.2mm }
+figure img { width:100%; height:auto; display:block; outline:.25mm solid var(--line) }
+figcaption { margin-top:2.4mm }
+.hero { background:#123447; color:#fff; padding:16mm 17mm 0; margin:-12mm -17mm 8.5mm; position:relative }
+.hero .label { color:#b8e9dd; font-size:9.5pt; letter-spacing:1.25pt }
+.hero h1 { color:white; font-size:42pt; margin:13mm 0 4mm; line-height:1.04 }
+.hero p { color:#e1eef0; font-size:13pt; margin-bottom:8mm }
+.hero svg { width:100%; display:block }
+.toc { display:grid; grid-template-columns:1fr 1fr; gap:0 7mm; grid-auto-flow:column; grid-template-rows:repeat(4,auto); font-size:10.4pt }
+.toc a { color:var(--body); text-decoration:none; padding:2.1mm 0; border-top:.24mm solid var(--line) }
+.toc b { margin-right:3mm; color:var(--sea) }
+.map { width:100%; display:block; margin-top:2mm }
+.map text { font-family:"Segoe UI",Arial,sans-serif; text-anchor:middle; font-size:15px; fill:var(--ink) }
+.map .key { fill:var(--sea); font-weight:700; font-size:17px }
+.map rect { fill:#edf5f3; stroke:#86b7b0; rx:5 }
+.map .edge { stroke:#506e7b; stroke-width:1.8; fill:none; marker-end:url(#arrow) }
+.map .hint { font-size:13px; fill:#3e6172 }
+.route { display:grid; grid-template-columns:29mm 1fr; gap:4mm; border-top:.24mm solid var(--line); padding:3mm 0; font-size:10.6pt }
+.route b { color:var(--sea) }
+.series { display:flex; align-items:center; justify-content:space-between; margin:1mm 0 4mm; color:var(--sea); font-size:10.6pt }
+.series b { padding:2.6mm 3.2mm; background:#edf4f5 }
+.places { padding:5mm; background:#eff5f6; margin:2mm 0 3mm }
+.period { display:flex; align-items:center; text-align:center; margin:2mm 0; font-size:10pt }
+.period strong { width:29mm; font-weight:600; text-align:left }
+.period span { color:white; font-weight:600; padding:2.1mm; flex:1 }
+.period .a { background:#365973 }
+.period .b { background:var(--sea) }
+.period .empty { color:#4e6771; background:#dae6e7; border-left:.6mm solid white }
+.query { font-size:10pt; line-height:1.34 }
+.query td { padding:2.2mm 2mm }
+.query th:nth-child(3),.query td:nth-child(3) { text-align:center }
+.phones { display:grid; grid-template-columns:repeat(3,1fr); gap:5.7mm }
+.phones figcaption { font-size:9.4pt }
+.phones b { display:block; color:var(--sea); margin-bottom:.9mm }
+.metrics td:not(:first-child),.metrics th:not(:first-child) { text-align:right }
+.metrics tr td:nth-child(4) { font-weight:700; color:var(--sea) }
+#nf,#api,#tx { font-size:10.65pt; line-height:1.4 }
+#nf .route,#api .route { font-size:10.4pt; padding:2mm 0 }
+#nf h3,#api h3 { margin-top:4mm }
+#nf .note,#api .note { margin-top:4mm; padding:3mm 4mm }
+#api .tight td { padding:1.3mm 2mm }
+#q .query td { padding:1.4mm 2mm }
+#ui .phones img { width:39mm; margin:auto }
+#ui .phones { gap:5mm }
+#ui h3 { margin-bottom:3mm }
+#ozet .hero { padding-top:19mm; margin-bottom:12mm }
+#ozet .facts { margin:7mm 0 }
+#model .map { margin-top:5mm }
+#model h3 { margin-top:7mm }
+</style>
+</head>
+<body>
+<main>
+<section class="page" id="ozet">
+<div class="hero">
+<div class="label">Veritabanı Yönetim Sistemleri <span>2026–2027</span></div>
+<h1>Yurt Yönetim<br>Sistemi</h1>
+<p>İlişkisel veri tasarımı, uygulama ve doğrulama</p>
+<svg viewBox="0 0 700 122" role="img" aria-label="Yurt binalarının çizimi">
+<defs>
+<pattern id="windows" width="25" height="23" patternUnits="userSpaceOnUse"><rect x="5" y="4" width="12" height="12" fill="#a4d3cd"/></pattern>
+<pattern id="bars" width="13" height="13" patternUnits="userSpaceOnUse"><path d="M2 0v13" stroke="#54858a" stroke-width="3"/></pattern>
+</defs>
+<circle cx="566" cy="49" r="38" fill="#f3b566"/>
+<path d="M0 120h700M0 111h52V61h113v49h24V40h91v69h18V9h124v100h28V61h96v46h54V81h100" stroke="#87c6be" fill="none" stroke-width="2"/>
+<path fill="url(#windows)" d="M55 66h103v56H55zM193 45h80v78h-80zM303 15h115v107H303zM454 65h85v57h-85z"/>
+<path fill="url(#bars)" d="M0 93h41v29H0zM550 89h150v33H550z"/>
+<path d="M251 122V91h207v31" fill="#006f69" stroke="#87c6be" stroke-width="2"/>
+<path d="M279 121v-14h51v14m14 0v-14h28v14m14 0v-14h46v14" fill="#f7d895"/>
+</svg>
+</div>
+<div class="label">Proje raporu &nbsp; / &nbsp; Özet</div>
+<p>Bir öğrenci oda değiştirdiğinde önceki yatağın ne zaman boşaldığı ve öğrenci ayrıldığında hangi borçların açık kaldığı geriye dönük olarak bulunabilmelidir. Bu çalışma, barınma ve tahsilat işlemlerini aynı konaklama kaydı üzerinden izleyen bir öğrenci yurdu uygulamasını ele alır.</p>
+<p>Önce SQL Server üzerinde iş kuralları ve bütünlük kısıtları tanımlandı. Ardından ASP.NET Core hizmeti ile React arayüzü bu modele bağlandı. Deneylerde eşzamanlı istekler, yarıda kesilen oda değişimi ve yinelenen ödemeler incelendi.</p>
+<div class="facts">
+<div><b>17</b>İş verisi tablosu</div>
+<div><b>12</b>Sonucu karşılaştırılan sorgu</div>
+<div><b>3</b>İki bağlantılı yarış senaryosu</div>
+</div>
+<h3>İçindekiler</h3>
+<nav class="toc">
+<a href="#model"><b>02</b>Barınma ve ilişkiler</a>
+<a href="#nf"><b>03</b>Normalleştirme ve kısıtlar</a>
+<a href="#api"><b>04</b>Uygulama mimarisi</a>
+<a href="#sql"><b>05</b>Yordamlar ve tetikleyiciler</a>
+<a href="#tx"><b>06</b>İşlem bütünlüğü ve yarışlar</a>
+<a href="#q"><b>07</b>On iki sorgunun sonuçları</a>
+<a href="#ui"><b>08</b>Arayüzden veritabanına</a>
+<a href="#sonuc"><b>09</b>Ölçümler, sınırlar ve sonuç</a>
+</nav>
+<footer><span>Yurt Yönetim Sistemi · Proje raporu</span><b>01 / 09</b></footer>
+</section>
+
+<section class="page" id="model">
+<header>YYS &nbsp; / &nbsp; Veri modeli<span>01 &nbsp; Amaç ve kapsam</span></header>
+<h2>Bir konaklama, birden çok yatak</h2>
+<p class="lead">Öğrenci yurtta kalmaya devam ederken odası değişebilir. Bu nedenle öğrenci kimliği, konaklama dönemi ve yatak kullanımı ayrı kayıtlarda tutulur.</p>
+<figure>
+<svg class="map" viewBox="0 0 690 247" role="img" aria-label="Öğrenci ve bina zincirlerinin yerleştirmede birleşmesi, tahakkukun konaklamaya bağlanması">
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#506e7b" d="M0 0l7 3.5L0 7z"/></marker></defs>
+<g class="edge"><path d="M158 36H262"/><path d="M426 36H530"/><path d="M158 123H262"/><path d="M426 123H530"/><path d="M611 65V93"/><path d="M345 152V180"/><path d="M426 211H530"/></g>
+<g><rect x="1" y="7" width="157" height="58"/><rect x="264" y="7" width="162" height="58"/><rect x="532" y="7" width="157" height="58"/>
+<rect x="1" y="94" width="157" height="58"/><rect x="264" y="94" width="162" height="58"/><rect x="532" y="94" width="157" height="58"/>
+<rect x="264" y="182" width="162" height="58"/><rect x="532" y="182" width="157" height="58"/></g>
+<text x="80" y="31" class="key">Block</text><text x="80" y="52">Bina</text>
+<text x="345" y="31" class="key">Room</text><text x="345" y="52">Oda</text>
+<text x="611" y="31" class="key">Bed</text><text x="611" y="52">Yatak</text>
+<text x="80" y="118" class="key">Student</text><text x="80" y="139">Öğrenci</text>
+<text x="345" y="118" class="key">Stay</text><text x="345" y="139">Konaklama</text>
+<text x="611" y="118" class="key">Placement</text><text x="611" y="139">Yerleştirme</text>
+<text x="345" y="206" class="key">Charge</text><text x="345" y="227">Tahakkuk</text>
+<text x="611" y="206" class="key">Payment</text><text x="611" y="227">Makbuz</text>
+<g class="hint"><text x="210" y="29">BlockId</text><text x="478" y="29">RoomId</text><text x="645" y="84">BedId</text>
+<text x="210" y="116">StudentId</text><text x="478" y="116">StayId</text><text x="382" y="172">StayId</text><text x="478" y="204">ChargeId</text></g>
+</svg>
+<figcaption><b>Şekil 1.</b> Temel ilişkiler. Oklar üst kayıttan ona bağlanan sıfır veya daha çok alt kayda gider. Ok üstündeki alan alt tablonun yabancı anahtarıdır. Tam model teslimin 02 numaralı bölümündedir.</figcaption>
+</figure>
+<h3>Öğrenci yaşam döngüsü</h3>
+<p>Ön kayıt için yatak gerekmez. İlk yerleştirme konaklamayı başlatır. Yatak değişikliğinde yalnızca yerleştirme dönemi değişir. Kesin ayrılışta iki açık kayıt birlikte kapanır. Yeniden giriş yeni bir konaklama kimliği üretir. Böylece eski aya ait borç, yeni yatağa aktarılmaz.</p>
+<h3>Kapasite ve hareketler</h3>
+<p>Oda ve yatak etkinse yatak kapasiteye girer. Açık yerleştirme yatağı dolu yapar. Bakım için dolu bir oda veya yatak kapatılamaz. İzin kararı ve kapı hareketi ayrı tutulur. Geçici çıkıştan sonraki hareket giriş olmalıdır ve bu sırada yatak öğrenciye ayrılmış kalır.</p>
+<h3>Ücret, personel ve denetim</h3>
+<p>Her tahakkuk bir ücret türüne bağlanır. Bir tahakkukun birden çok makbuzu, her makbuzun en çok bir iptal kaydı olabilir. Personel ile görev arasındaki çoktan çoğa ilişkiyi tarihli <code>StaffDuty</code> satırları kurar. Personel hesabı isteğe bağlıdır. <code>AuditEvent</code> değişen kaydı ve biliniyorsa işlemi yapan hesabı saklar.</p>
+<p class="src">Kaynaklar &nbsp; docs/business-rules-tr.md · docs/dictionary-tr.md · docs/er.svg</p>
+<footer><span>Yurt Yönetim Sistemi · Proje raporu</span><b>02 / 09</b></footer>
+</section>
+<section class="page" id="nf">
+<header>YYS &nbsp; / &nbsp; Veri modeli<span>02 &nbsp; Mantıksal ve fiziksel tasarım</span></header>
+<h2>Üçüncü normal forma geçiş</h2>
+<p class="lead">Başlangıçta tek satırda öğrenci, konaklama başlangıcı, yatak, oda, bina adı ve bir ödeme listesi düşünelim. Aynı bina adının her yerleştirmede yinelenmesi, ad değişikliğinde birden çok satırın güncellenmesini gerektirir.</p>
+<div class="route"><b>1NF<br>Tek değer</b><div>Ödeme listesini ayırarak her makbuzu kendi <code>Payment</code> satırına taşıdık. Tutar bir <code>decimal(12,2)</code> değeridir. Tahakkukla bağını <code>ChargeId</code> kurar. Aynı tahakkuk için farklı günlerde ayrı taksitler kaydedilebilir.</div></div>
+<div class="route"><b>2NF<br>Tam bağımlılık</b><div>Yerleştirmede <code>(StayId, StartAt)</code> ile <code>(BedId, StartAt)</code> iki aday anahtardır. Öğrenciyi tek başına <code>StayId</code>, odayı ise <code>BedId</code> belirler. Bu kısmi bağımlılıkları kaldırmak için öğrenci bağlantısı <code>Stay</code> içinde, oda bağlantısı <code>Bed</code> içinde tutulur.</div></div>
+<div class="route"><b>3NF<br>Geçişli bağımlılık</b><div><code>BedId → RoomId → BlockId → Block.Name</code> zincirinde her bilgi kendi belirleyicisinin tablosuna taşındı. <code>(BlockId, Number)</code> odayı, <code>(RoomId, Code)</code> yatağı belirler. Yatak satırında bina adının ikinci bir kopyası bulunmaz.</div></div>
+<div class="note"><strong>Kayıpsız birleştirme.</strong> Yerleştirmenin zorunlu yatak anahtarı tek bir yatakla eşleşir. Aynı özellik oda ve bina için de geçerlidir. Bu yol boyunca iç birleşim her yerleştirme için tek karşılık üretir. Böylece bina yatak eklenmeden tanımlanabilir, adı bir kez değiştirilebilir ve son yerleştirme kaldırıldığında bina bilgisi korunur.</div>
+<h3>SQL Server kısıtları nasıl sınandı?</h3>
+<table>
+<thead><tr><th style="width:33%">Kural</th><th>Uygulama ve gözlenen sonuç</th></tr></thead>
+<tbody>
+<tr><td>PK ve UNIQUE</td><td>İş tablolarında <code>Id</code> birincil anahtardır. Yinelenen bina kodu, farklı bir kimlik alsa da 2627 ile reddedildi.</td></tr>
+<tr><td>FK ve NOT NULL</td><td>Var olmayan binaya bağlı oda 547, adsız bina 515 verdi.</td></tr>
+<tr><td>CHECK ve DEFAULT</td><td>Ters tarih aralığı 547 verdi. Etkinlik belirtilmeden eklenen yatakta <code>Enabled = 1</code> okundu.</td></tr>
+<tr><td>Filtreli tekil dizin</td><td>Öğrenci başına bir açık konaklama, konaklama ve yatak başına birer açık yerleştirme korunur. İkinci açık konaklama 51002 verdi.</td></tr>
+</tbody></table>
+<h3>Son katalog</h3>
+<p>İş şemasında 17 tablo, 15 yabancı anahtar, 17 CHECK, 7 varsayılan, 40 dizin ve 2 görünüm bulunur. Teknik geçiş tablosu <code>dbo.SchemaMigration</code> ayrıca sayıldı. Uygulanan 26 geçişten birinin test kopyası değiştirildiğinde denetim 51000 ile durdu.</p>
+<p class="src">DB01 · DB02 &nbsp; / &nbsp; docs/evidence/catalog.txt · schema.txt · transactions.txt · run.txt</p>
+<footer><span>Yurt Yönetim Sistemi · Proje raporu</span><b>03 / 09</b></footer>
+</section>
+
+<section class="page" id="api">
+<header>YYS &nbsp; / &nbsp; Uygulama<span>03 &nbsp; Katmanlar ve veri erişimi</span></header>
+<h2>Arayüzden SQL Server’a</h2>
+<p class="lead">Önce veritabanı kuruldu ve doğrudan SQL ile sınandı. Tarayıcı, işlemleri ASP.NET Core sunucusuna HTTP istekleriyle iletir.</p>
+<div class="series"><b>React 19 · TypeScript</b>→<b>ASP.NET Core 10</b>→<b>Dapper</b>→<b>SQL Server Express</b></div>
+<div class="route"><b>İstemci</b><div>React Router sayfalar arası geçişleri yönetir. Öğrenci ve oda listelerinde arama, sıralama ve sayfalama sunucudadır. Türkçe karakter karşılaştırması <code>Turkish_100_CI_AS</code> düzenine dayanır. Tarihler İstanbul saatinde, tutarlar kuruş hassasiyetinde gösterilir.</div></div>
+<div class="route"><b>HTTP hizmeti</b><div>ASP.NET Core, oturum ve rol denetiminden sonra parametreleri doğrular. POST istekleri için <code>X-CSRF-TOKEN</code> başlığını denetler. Değişiklikte eski <code>rowversion</code> gelirse yordam 51003 üretir ve istemci 409 alır. Böylece başka sekmede kaydedilen değişiklik korunur.</div></div>
+<div class="route"><b>Veri erişimi</b><div>Windows kimliğiyle açılan bağlantıda sunucu, hedef adı ve projeye ait veritabanı işareti doğrulanır. Hesap kimliği <code>SESSION_CONTEXT</code> içine yazılır. <code>YysApp</code> kullanıcısı yordam çalıştırabilir. Tablolara doğrudan yazma ve hesap tablosunu doğrudan okuma izinleri kapalıdır.</div></div>
+<h3>Bir isteğin izlediği yol</h3>
+<table class="tight">
+<thead><tr><th>İşlem</th><th>HTTP yolu</th><th>SQL karşılığı</th></tr></thead>
+<tbody>
+<tr><td>Boş yatakları bul</td><td>GET /api/availability</td><td>usp_Availability, vBeds</td></tr>
+<tr><td>İlk yerleştirme</td><td>POST /api/check-in</td><td>usp_CheckIn</td></tr>
+<tr><td>Oda değiştir</td><td>POST /api/transfer</td><td>usp_TransferBed</td></tr>
+<tr><td>Ödeme al</td><td>POST /api/payments</td><td>usp_Payment</td></tr>
+<tr><td>Gün sonu doluluğu</td><td>GET /api/report</td><td>usp_Report</td></tr>
+<tr><td>Öğrenci bakiyeleri</td><td>GET /api/reports/6</td><td>Q06.sql, vBalances</td></tr>
+</tbody></table>
+<h3>Erişim ve hata davranışı</h3>
+<p>Yönetici tüm işlemleri, Operasyon öğrenci ve barınma işlemlerini, Muhasebe mali işlemleri yürütebilir. Ortak okumalar oturum gerektirir. Parolalar özet olarak saklanır. Oturum çerezi <code>HttpOnly</code> ve <code>SameSite=Strict</code> ayarlarını kullanır.</p>
+<div class="note"><strong>API01.</strong> Kestrel üzerinde denetimli saatle etkin oturum 39 dakika 59 saniyede 200 aldı. 40 dakika 1 saniyede boşta kalan oturum 401, yenilenen oturum 200 verdi. Yetkisiz rol ve eksik CSRF belirteci 403, erişilemeyen SQL hedefi tanı kimliğiyle 503 döndürdü.</div>
+<p class="src">Kaynaklar &nbsp; src/api/Program.cs · Db.cs · Reads.cs · Writes.cs · SessionOptions.cs · tests/ApiTests</p>
+<footer><span>Yurt Yönetim Sistemi · Proje raporu</span><b>04 / 09</b></footer>
+</section>
+
+<section class="page" id="sql">
+<header>YYS &nbsp; / &nbsp; Veritabanı programlama<span>04 &nbsp; İş kuralları</span></header>
+<h2>Yordamlar ve tetikleyiciler</h2>
+<p class="lead">Yordam, kullanıcının başlattığı işin adımlarını yönetir. Tetikleyici, tablo değiştiğinde etkilenen satır kümesini denetler. İkisi aynı işlem içinde çalışır.</p>
+<h3>Parametreli işlemler</h3>
+<p>Yirmi yordamın 17’si yazma, ikisi uygunluk ve doluluk sorgusu, biri hesap okuma içindir. Aşağıdaki örneklerde kimlikler <code>int</code>, sürüm <code>binary(8)</code> ve tutar <code>decimal(12,2)</code> türündedir. Başarılı yazma ilgili satırın kimliğini döndürür.</p>
+<table>
+<thead><tr><th style="width:41%">Yordam ve girişler</th><th>Davranış ve hata örneği</th></tr></thead>
+<tbody>
+<tr><td>usp_CheckIn<br><span class="small">StudentId, BedId</span></td><td>Konaklama ve ilk yerleştirmeyi birlikte açar. Dolu hedefte 51005 verir.</td></tr>
+<tr><td>usp_CheckOut<br><span class="small">StayId, ConfirmDebt</span></td><td>Yerleştirmeyi ve konaklamayı kapatır. Borç onayı yoksa 51006 ile durur.</td></tr>
+<tr><td>usp_Student<br><span class="small">Numara, ad, soyad, doğum tarihi, telefon, Id, Version</span></td><td>Kimlik verilmezse öğrenci ekler. Düzenlemede eski sürümü 51003 ile reddeder.</td></tr>
+<tr><td>usp_DeleteLeaveDraft<br><span class="small">Id</span></td><td>Yalnız taslağı siler. Onaylı kayıtta 51009 verir. Silinen taslağın denetim izi korunur.</td></tr>
+<tr><td>usp_Payment<br><span class="small">ChargeId, Amount, RequestKey</span></td><td>Aynı istek aynı makbuzu döndürür. Anahtar başka tutarla kullanılırsa 51012 verir.</td></tr>
+</tbody></table>
+<div class="pair">
+<div><h3>İzin ve kesin ayrılış</h3>
+<p>Taslak beklemeye alınır, sonra onaylanır veya reddedilir. Çakışan iki onay 51007 ile engellenir. Konaklama kapanınca <code>tr_Stay</code> taslak, bekleyen ve henüz bitmemiş onaylı izinleri iptal eder. Önceki kararlar izde kalır.</p></div>
+<div><h3>Görev ve çalışma saatleri</h3>
+<p>Bir kişiye 08.00–12.00 ve 12.00–16.00 vardiyaları atanabilir. İkinci vardiya 11.59’da başlarsa <code>tr_StaffDuty</code> çakışmayı yakalar. HR01 deneyinde görev sayıları 2 ve 0 olarak okundu.</p></div>
+</div>
+<h3>Çok satırlı işlem deneyi</h3>
+<p>On AFTER tetikleyicisi değişen değerleri <code>inserted</code> ve <code>deleted</code> kümelerinden okur. TR01’de dört izin ekleme, iki durum değişikliği ve iki silme kaydı gözlendi. Değerleri değiştirmeyen UPDATE iz eklemedi. Geçerli ve geçersiz satırları birlikte taşıyan INSERT, UPDATE ve DELETE komutlarının her biri 51009 ile bütünüyle reddedildi.</p>
+<p class="src">TR01 · LV01 · HR01 · OUT01 &nbsp; / &nbsp; docs/procedures-tr.md · triggers-tr.md · evidence/TR01.txt · procedures.txt</p>
+<footer><span>Yurt Yönetim Sistemi · Proje raporu</span><b>05 / 09</b></footer>
+</section>
+<section class="page" id="tx">
+<header>YYS &nbsp; / &nbsp; Veritabanı programlama<span>05 &nbsp; TX01 · TX02 · FIN01</span></header>
+<h2>Oda değişikliği yarıda kalırsa</h2>
+<p class="lead">Eski yerleştirmeyi kapatmak ve yenisini açmak tek bir işlemdir. İkinci adım başarısız olduğunda öğrencinin önceki yatağı açık kalmalıdır.</p>
+<h3>TX01 &nbsp; Kalıcılaştırma ve geri alma</h3>
+<p><code>usp_TransferBed</code> açık yerleştirmeyi ve hedefin uygunluğunu denetler. Dönemler <strong>[başlangıç, bitiş)</strong> biçimindedir. İlk devirde 32 numaralı yerleştirmenin bittiği 01.15.50,235 anında 33 numaralı yerleştirme başladı. Ortak sınır iki döneme birden ait değildir.</p>
+<figure class="places">
+<div class="period"><strong>Başlangıç</strong><span class="a">01 · Dolu (32)</span><span class="empty">02 · Boş</span><span class="empty">03 · Boş</span></div>
+<div class="period"><strong>COMMIT</strong><span class="empty">01 · Boş</span><span class="b">02 · Dolu (33)</span><span class="empty">03 · Boş</span></div>
+<div class="period"><strong>ROLLBACK</strong><span class="empty">01 · Boş</span><span class="b">02 · Dolu (33)</span><span class="empty">03 · Boş</span></div>
+<figcaption><b>Şekil 2.</b> Konaklama 25 için yatak kodlarının son iki hanesi ve parantezde yerleştirme kimliği. İlk devir 01’den 02’ye, başarısız deneme 02’den 03’e yapıldı.</figcaption>
+</figure>
+<p>İkinci devirde geçici bir AFTER INSERT tetikleyicisi eski yerleştirmenin işlem içinde kapandığını doğruladı ve 51941 hatasını üretti. Yordamın CATCH bloğu işlemi geri aldı. İz sayısı her iki okumada 98 kaldı. <code>@@TRANCOUNT</code> ve <code>XACT_STATE()</code> sıfır döndü. Deney sonunda geçici tetikleyici kaldırıldı.</p>
+<h3>İki bağımsız bağlantıda aynı anda başlayan istekler</h3>
+<p>Yazma yordamı <code>BEGIN TRANSACTION</code> sonrasında <code>sp_getapplock</code> ile ortak bir işlem kilidi alır. Bekleyen istek, sırası geldiğinde güncel durumu denetler. İki istekten yalnız biri kabul edildiğinde ortaya çıkan kayıtlar ayrıca sayıldı.</p>
+<table>
+<thead><tr><th>Yarış</th><th>Gözlenen kalıcı sonuç</th><th>Diğer istek</th></tr></thead>
+<tbody>
+<tr><td>TX02 · Son yatak</td><td>Bir konaklama ve bir açık atama</td><td>51005 · Dolu yatak</td></tr>
+<tr><td>TX02 · Aynı öğrenci</td><td>Bir konaklama ve bir açık atama</td><td>51002 · Açık kayıt</td></tr>
+<tr><td>FIN01 · İki kez 70 TL</td><td>100 TL’den 70 TL ödendi, 30 TL kaldı</td><td>51008 · Tutar aşımı</td></tr>
+</tbody></table>
+<div class="note"><strong>İptal deneyi.</strong> Ayrı bir 1.000 TL tahakkuka 300 ve 200 TL ödendi. Kalan 500 TL oldu. İkinci makbuz iptal edilince bakiye 700 TL’ye çıktı. Aynı makbuz için ikinci iptal 51002 ile reddedildi. Kesin çıkış ve yeni girişten sonra borç eski konaklamada kaldı.</div>
+<p class="src">Kaynaklar &nbsp; database/07-transactions/TX01.sql · scripts/Races.ps1 · docs/evidence/transactions.txt</p>
+<footer><span>Yurt Yönetim Sistemi · Proje raporu</span><b>06 / 09</b></footer>
+</section>
+
+<section class="page" id="q">
+<header>YYS &nbsp; / &nbsp; Raporlama<span>06 &nbsp; REP01</span></header>
+<h2>On iki sorgunun sonuçları</h2>
+<p class="lead">Dört öğrencili sabit örnekte her sorgunun sıralı SQL çıktısı beklenen satırlarla karşılaştırıldı. Aşağıdaki satır sayıları SQL, HTTP yanıtı ve Raporlar ekranında eşleşti.</p>
+<table class="query">
+<thead><tr><th style="width:10%">Kod</th><th style="width:32%">Soru ve yöntem</th><th style="width:10%">Satır</th><th>Doğrulanan örnek sonuç</th></tr></thead>
+<tbody>
+<tr><td>Q01</td><td>Güncel yerleştirmeler<br><code>INNER JOIN</code></td><td>2</td><td>1042, A101-02’de ve 1043, A101-01’de kalıyor.</td></tr>
+<tr><td>Q02</td><td>Oda kapasitesi<br><code>LEFT JOIN</code>, <code>COUNT</code></td><td>3</td><td>A101’de iki yatak da dolu. B204 ile B205’te birer boş yatak var.</td></tr>
+<tr><td>Q03</td><td>Tam dolu odalar<br><code>GROUP BY</code>, <code>HAVING</code></td><td>1</td><td>Yalnız A101’in kullanılabilir yatak sayısı ile dolu yatak sayısı eşit (2).</td></tr>
+<tr><td>Q04</td><td>Açık konaklaması olmayanlar<br><code>NOT EXISTS</code></td><td>2</td><td>1044 ve 1045 için açık konaklama bulunamadı.</td></tr>
+<tr><td>Q05</td><td>1043’ün yatak geçmişi<br>Tarihe göre sıralama</td><td>2</td><td>15 Eylül 2026 saat 10.00’da B204-01 sona erdi ve A101-01 başladı.</td></tr>
+<tr><td>Q06</td><td>Öğrenci bakiyeleri<br><code>SUM</code> ve <code>vBalances</code></td><td>4</td><td>1042’den 1045’e kalan tutarlar sırasıyla 1.000, 700, 400 ve 0 TL.</td></tr>
+<tr><td>Q07</td><td>Vadesi geçenler<br>Gün sonu filtresi</td><td>3</td><td>15 Ekim 2026 sonunda üç tahakkuk 40 gün gecikmişti. Toplam 2.100 TL.</td></tr>
+<tr><td>Q08</td><td>Geçerli tahsilatlar<br><code>AVG</code>, <code>MIN</code>, <code>MAX</code></td><td>1</td><td>İki makbuzun ortalaması 350 TL, en düşük tutar 300 ve en yüksek 400 TL.</td></tr>
+<tr><td>Q09</td><td>Onaylı izinler<br>İki dönem koşulu</td><td>1</td><td>15 Ekim 2026 saat 12.00’de 1042 izinliydi. İzin 14–16 Ekim aralığındaydı.</td></tr>
+<tr><td>Q10</td><td>Son kapı hareketi<br><code>ROW_NUMBER</code></td><td>2</td><td>1042 için 14 Ekim saat 08.30’da çıkış var. 1043’ün hareketi yok, alanlar NULL.</td></tr>
+<tr><td>Q11</td><td>Personel görev sayısı<br><code>LEFT JOIN</code>, <code>COUNT</code></td><td>3</td><td>P01 için 1, P02 için 2, P03 için 0 atama. Görevsiz çalışan da listede.</td></tr>
+<tr><td>Q12</td><td>Borçlu ayrılanlar<br>Konaklama bazında toplam</td><td>1</td><td>30 Eylül 2026’da ayrılan 1044’ün eski konaklamasında 400 TL açık kaldı.</td></tr>
+</tbody></table>
+<p class="small" style="margin-top:3mm">Q08 ve Q12 için dönem 1 Eylül 2026’da başlar ve 1 Kasım 2026’dan hemen önce sona erer. Çizelgedeki öğrenci ve personel kodları yalnızca kurgusal örnek kayıtlara aittir.</p>
+<div class="note"><strong>Q06 mutabakatı.</strong> 2.800 TL tahakkuk − 700 TL geçerli tahsilat = 2.100 TL borç. Ödemeler önce tahakkuk başına toplandığından, iki taksit aynı borcu iki kez saydırmaz. Tahakkuku olmayan öğrenci de sonuçta sıfırla yer alır.</div>
+<p class="src">Kaynaklar &nbsp; database/09-queries/Q01.sql–Q12.sql · docs/evidence/queries.txt · reports.txt · api.txt</p>
+<footer><span>Yurt Yönetim Sistemi · Proje raporu</span><b>07 / 09</b></footer>
+</section>
+
+<section class="page" id="ui">
+<header>YYS &nbsp; / &nbsp; Uygulama kanıtları<span>07 &nbsp; UI01–UI06</span></header>
+<h2>Arayüzden veritabanına</h2>
+<p class="lead">Geniş örnekte 389 yatağın 9’u bakımda. Kullanılabilen 380 yatağın 242’si dolu ve 138’i boş. Doluluk oranı yuvarlandığında %64’tür.</p>
+<figure>
+<img src="evidence/ui/desktop-dashboard.png" alt="Genel Bakış ekranındaki dört kart, doluluk dağılımı, izin talepleri ve kapı hareketleri" style="width:106mm;margin:auto">
+<figcaption><b>Şekil 3.</b> Chrome masaüstü görünümü. Kartlardan açılan listelerde 242 sakin, 138 boş yatak, 122.100 TL vadesi geçen tutar ve 21 bekleyen izin doğrulandı.</figcaption>
+</figure>
+<h3>1042 numaralı örnek öğrenci için üç ekran</h3>
+<div class="phones">
+<figure><img src="evidence/ui/mobile-lookup.png" alt="1042 numarasını içeren öğrenci araması"><figcaption><b>Arama</b>Öğrenci numarasıyla bulunan kayıt klavyeyle de seçilebilir.</figcaption></figure>
+<figure><img src="evidence/ui/mobile-transfer.png" alt="A101-02 yatağından boş B204-01 yatağına devir hazırlığı"><figcaption><b>Oda değişimi</b>Mevcut yatak ile seçilen boş hedef birlikte gösterilir.</figcaption></figure>
+<figure><img src="evidence/ui/mobile-payment.png" alt="300 liralık tahsilat girildiğinde kalan 700 liralık tutar"><figcaption><b>Ödeme</b>300 TL girilince kalan 700 TL onay öncesinde hesaplanır.</figcaption></figure>
+</div>
+<p class="small" style="margin-top:3.4mm"><b>Şekil 4.</b> 360 piksel genişlikte, kayıttan önce alınan ayrı form görüntüleri. UI06 tamamlandığında bağımsız SQL okuması yeni yatağı B204-01, ödeneni 300 TL ve kalanı 700 TL olarak doğruladı.</p>
+<footer><span>Yurt Yönetim Sistemi · Proje raporu</span><b>08 / 09</b></footer>
+</section>
+
+<section class="page" id="sonuc">
+<header>YYS &nbsp; / &nbsp; Bulgular<span>08 &nbsp; Ölçüm ve değerlendirme</span></header>
+<h2>Ölçümler, sınırlar ve sonuç</h2>
+<p class="lead">On yedi kabul grubu için SQL betikleri, .NET sınamaları, arayüz bileşenleri ve Chrome akışları kullanıldı. Gruplar iş gereksinimlerini temsil eder. Kod kapsamı yüzdesi ölçülmedi.</p>
+<h3>Geniş veri kümesinde okuma maliyeti</h3>
+<p>304 öğrenci, 99 oda, 389 yatak, 243 konaklama, 244 yerleştirme, 483 tahakkuk ve 403 makbuz bulunan yerel veritabanı ölçüldü. İlk tur dışarıda bırakıldı. Her işlem 30 kez tekrarlandı. Geçici sonuç yazımı ölçüme dahil edildi. Ağ ve HTTP süresi ölçülmedi.</p>
+<table class="metrics">
+<thead><tr><th>İşlem</th><th>Satır</th><th>En az (ms)</th><th>Ortalama (ms)</th><th>En çok (ms)</th></tr></thead>
+<tbody>
+<tr><td>Boş yataklar</td><td>138</td><td>3,004</td><td>7,094</td><td>15,211</td></tr>
+<tr><td>Öğrenci arama “İr”</td><td>62</td><td>11,633</td><td>19,615</td><td>45,824</td></tr>
+<tr><td>Öğrenci bakiyeleri</td><td>243</td><td>4,540</td><td>10,076</td><td>45,001</td></tr>
+</tbody></table>
+<p class="small" style="margin-top:2.7mm">Ad dizini sıralamayı, tahakkuk dizini ödeme toplamını, izin dönemi dizini çakışma denetimini destekler. Metin ortasında arama tarama gerektirebilir. Deney tek tek dizinlerin kazancını ayırmaz.</p>
+<h3>Tarayıcıda gözlenen sonuçlar</h3>
+<p>360, 768, 1366 ve 1920 piksel genişlikler Türkçe, Arapça ve İngilizce tarayıcı ayarlarında sınandı. Arayüz Türkçe kaldı. Chrome’da %200 yakınlaştırma ile görünüm 683 × 384 CSS pikseliydi. Yatay taşma görülmedi ve kaydırma sonrası menüden Odalar sayfasına geçildi.</p>
+<p>Bağlantı kesilince ödeme formu girişleri korudu. 1044 için aynı istek anahtarının tekrarında yalnızca bir yeni 12,75 TL makbuz oluştu. Son SQL okumasında toplam 412,75 TL ödenmiş ve 387,25 TL borç kalmıştı. Kesinti devam eden yanıtı her denemede düşürmedi.</p>
+<h3>Çalışmanın sınırları</h3>
+<p>Ortak yazma kilidi yüksek trafikte bekleme yaratabilir. Kimlik bağlamı sıfırlanırken görülen 596 hatasından sonra bağlantı havuzu kapatıldı. Deneyler tek bilgisayarda yürütüldü. Fiziksel telefon, farklı tarayıcı motorları, uzun süreli yük ve üretim dağıtımı sınanmadı.</p>
+<div class="note"><strong>Sonuç.</strong> İncelenen akışlarda oda değişikliği geçmişi korundu. Başarısız devirden sonra öğrenci aynı yatakta kaldı. Ödeme isteği tekrarlandığında bakiye ikinci kez azalmadı. Deneyi yeni verilerle yinelemek için PowerShell 7’de <code>./scripts/Test.ps1 -Screenshots</code> çalıştırılır.</div>
+<p class="src">Kaynaklar &nbsp; docs/tests-tr.md · docs/requirements-tr.md · docs/evidence/performance.txt · browser.txt · run.txt</p>
+<footer><span>Yurt Yönetim Sistemi · Proje raporu</span><b>09 / 09</b></footer>
+</section>
+</main>
+</body>
+</html>

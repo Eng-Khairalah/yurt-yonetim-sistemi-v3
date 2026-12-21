@@ -107,3 +107,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 9 — Demo.sql ve DemoWrite.sql yalıtılmış hedefte çalıştırıldı. 1042, B204-01, tek makbuz 300 TL ve kalan 700 TL doğrulandı. Yanlış ad ve ikinci çalıştırma 51951 ile reddedildi. Sırada rapor, çalışma kılavuzu ve paket var.
 
 - 9 — Altı dakikalık sunum, 20 soru ve Arapça çalışma kılavuzu hazırlandı. Salt okunur SQL örnekleri gösterim hedefinde sınandı. Chrome girişinde dört gösterge ve Q01 için 242 satır doğrulandı. Sırada PDF görsel incelemesi ve paket var.
+
+- 9 — Dört yerel görsel ve iki çizim içeren düzenlenebilir HTML kaynağından dokuz A4 sayfası üretildi. Tarayıcıda taşma yok. PDF sayfalarının tamamı görüntülenerek kontrol edildi. Sırada arşiv, temiz kurulum ve son karşılaştırma var.
