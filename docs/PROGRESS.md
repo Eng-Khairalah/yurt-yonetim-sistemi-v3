@@ -89,3 +89,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 8 — UI03 iki ekran genişliğinde geçti. Escape odak dönüşü kaydırmıyor. UI02 üç dil ve dört genişlikte, UI04 üç rolde, UI05 azaltılmış hareketle doğrulandı. Sırada tarayıcı yazmalarının SQL kanıtı var.
 
 - 8 — Chrome ile UI01/06, LV01, HR01, OUT01 geçti. Bağımsız browser.sql teyidi ve on ekran görüntüsü kaydedildi. Sırada rapor ekranları ve kesinti deneyi var.
+
+- 8 — Küçük örneğin 12 raporu SQL, HTTP ve ekranda denetlendi. Tekrar kayıt reddi, 29 Şubat, profil düzenleme ve F123-03 yerleşimi ile Chrome gerçek %200 yakınlaştırma geçti. Sırada kesinti ve test yürütücüsü var.

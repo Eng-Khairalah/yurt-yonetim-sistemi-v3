@@ -1,0 +1,12 @@
+Q1 SQL = API = ekran satır sayısı 2
+Q2 SQL = API = ekran satır sayısı 3
+Q3 SQL = API = ekran satır sayısı 1
+Q4 SQL = API = ekran satır sayısı 2
+Q5 SQL = API = ekran satır sayısı 2
+Q6 SQL = API = ekran satır sayısı 4
+Q7 SQL = API = ekran satır sayısı 3
+Q8 SQL = API = ekran satır sayısı 1
+Q9 SQL = API = ekran satır sayısı 1
+Q10 SQL = API = ekran satır sayısı 2
+Q11 SQL = API = ekran satır sayısı 3
+Q12 SQL = API = ekran satır sayısı 1
