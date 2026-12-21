@@ -51,7 +51,7 @@ try {
 | M04 | Orta | Değişmeyen kayıtların korunması | Aynı değerler sürümü, işlem izini ve bildirim sayısını değiştirmez | Doğrulanacak | — |
 | M05 | Orta | Q07 ve Q09 tarihsel doğruluk | Sonradan iptal edilen izin ve gecikmeli tahakkukla geçmiş tarih kontrolü | Doğrulanacak | — |
 | M06 | Orta | Doluluk raporunda gün sınırı | İstanbul saatine göre yarın arayüz, API ve SQL katmanlarında reddedilir | Doğrulanacak | — |
-| M07 | Orta | Uygulanmış geçiş sırasının korunması | Eski kurulumdan yükseltme, temiz kurulum, tekrar ve bozuk sıra | Doğrulanacak | — |
+| M07 | Orta | Uygulanmış geçiş sırasının korunması | Eski kurulumdan yükseltme, temiz kurulum, tekrar ve bozuk sıra | Doğrulandı | CheckMigration.ps1 temiz, tekrar ve dolu yükseltme geçti. Değişmiş iki dosya, SQL günlüğüyle uyuşmayan plan, plan dışı dosya ve sıra boşluğu reddedildi. |
 | M08 | Orta | Örnek verinin sürümle izlenmesi | Öğrenci numarası ve bina kodu değiştikten sonra kayıpsız kurulum tekrarı | Doğrulanacak | — |
 | M09 | Orta | Gerçek SQL nesnelerinin doğrulanması | Yalıtılmış kopyada kapalı tetikleyici ve değiştirilmiş tanım saptanır | Doğrulanacak | — |
 | M10 | Orta | İhtiyaca ve yetkiye göre veri yükleme | Eşdeğer veride istek sayısı, boyut, süre ve sunucuda sayfalama | Doğrulanacak | — |

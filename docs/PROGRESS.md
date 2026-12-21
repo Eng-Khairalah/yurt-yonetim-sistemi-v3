@@ -119,3 +119,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - H01 — Workflow ve main kişi değişimini onaya bağlar, seçimleri ve eski istekleri temizler. Lint, TypeScript, Vite, context.spec.ts ve SM01 geçti. SQL ile izin, kayıt, devir ve ücretler eşleşti. Sırada M01 gezinme var.
 
 - M01 — Workflow ve main gezinme engelini aynı kapatma işlemiyle yönetiyor. Lint, TypeScript ve Chrome 3/3 geçti. Sırada M07 geçiş planı var.
+
+- M07 — 01–26 sırası ile özetleri migrations.txt ve MigrationPlan.ps1 koruyor. Migrate ve CheckMigration gerçek SQL üzerinde doğrulandı. Dolu başlangıç hedefinde Verify 17 tablo ve 15 FK gösterdi. Yeni dosya için MigrationPlan.ps1 -Register kullanılır. Sırada ilişkiler ve H02 var.
