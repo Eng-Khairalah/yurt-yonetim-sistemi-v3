@@ -95,3 +95,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 8 — 1044 için bağlantı kesikken alanlar korundu. İkinci gönderimde bağlantı tekrar kesildi, Chrome devam eden yanıtı teslim etti. Aynı anahtarla yeniden çağrı aynı makbuzu döndürdü. Sırada birleşik doğrulama var.
 
 - 8 — API01 için gerçek Kestrel ve denetimli saat kullanıldı. Release sınamasında 39:59 etkin oturum 200, 40:01 boşta 401, yenilenmiş oturum 200 verdi. Sırada birleşik tarayıcı ve katalog sonuçları var.
+
+- 8 — UI06 dört kartın tüm sonuç sayfalarını doğruladı. 242 sakin, 138 boş yatak, 122.100 TL ve 21 bekleyen izin eşleşti. UI03 oda ve profilden dönüşte liste konumu korundu. İki Chrome testi geçti. Sırada çalıştırıcı ve bağımsız SQL teyidi var.
