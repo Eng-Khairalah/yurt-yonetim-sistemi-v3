@@ -1,0 +1,78 @@
+# YYS V3 düzeltme ve kabul planı
+
+## Başlangıç ve sınırlar
+
+Çalışma dalı `feature/role-portals-and-navigation`. Başlangıç `00947fa8248fbae684c2d089c8e66bfe58e99880`. Her iki uzak dal aynı noktadaydı. Ana dal ve önceki teslim korunur. Mevcut iki veritabanında sahiplik, 26 sıra ve dosya özeti, 17 iş tablosu ve 15 FK okuma yoluyla eşleşti. Gösterimde 305 öğrenci vardı. İlk kurulumdaki 304 kişilik kurgu ile aynı durum varsayılmaz.
+
+Yayın öncesinde iki dalın eriştiği 55 kayıt ve 230 benzersiz dosya sürümü incelendi. Bunlara 13 PNG, bir PDF ve düzenlenebilir rapor dahildir. Örnek kayıtlar kurgu verisiyle eşleşti. İncelenecek etiket, sürüm eki, iş akışı çalışması, yapı çıktısı, sorun, çekme isteği veya yorum bulunmadı. İki dalda koruma yoktu. Yayın sonrası GitHub görünürlüğü PUBLIC, anonim erişim HTTP 200, depo kimliği 1504867928 ve kural kümesi sayısı sıfır.
+
+## Tekrarlanabilir başlangıç deneyi
+
+İlk koşum Yönetici hesabıyla yapıldı. Operasyon ile Muhasebe eski modelin diğer rolleridir. Yeni roller için sonuç yazılmadı. Kökten, bağımlılıklar kurulduktan sonra aşağıdaki komutlar her defasında yeni bir deney hedefi seçer. Yazma senaryoları aynı hedefte ikinci kez çalıştırılmaz.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true
+. ./scripts/Site.ps1
+$db = 'YYS_V3_Test_Smoke_' + [guid]::NewGuid().ToString('N').Substring(0,10)
+dotnet build tests/ApiTests
+npm --prefix src/web run build
+Initialize-YysData $db
+$site = Start-YysSite $db 5460
+$env:YYS_TEST_URL = $site.Url
+$env:YYS_TEST_DB = $db
+$env:YYS_TEST_CREDENTIALS = "$PWD/.local/$db.json"
+Push-Location src/web
+try {
+    node node_modules/@playwright/test/cli.js test classroom.spec.ts lifecycle.spec.ts navigation.spec.ts smoke.spec.ts -g 'SM01|UI01|UI04 · admin'
+} finally {
+    Pop-Location
+    Stop-YysSite $site
+}
+```
+
+- Yeni .NET ve TypeScript derlemesi geçti. Chrome ile dört senaryo doğrulandı. SM01 ilk denemede bina adı bekledi. Sorgu bina kodu döndürdüğünden seçicide adı, sonuçta kodu sınayarak tekrar çalıştırıldı ve geçti. Hazırlık, giriş, özet, bina filtresi, uygun yataklar, çıkış ve ardından 401 görüldü.
+- UI04 arama, öğrenci ayrıntısı, kısayol ve gezinme geçti. UI01 ve UI06 gerçek yatak devrini ve 300 TL ödemeyi kaydetti. Yenileme ve bağımsız SQL okuması 1042 için B204-01, bir makbuz ve 700 TL bakiye gösterdi. LV01 ve OUT01 yeni kayıt, kapı, izin, tahakkuk, ayrılış ve tekrar girişten sonra geçmişi korudu.
+- Ayrı gözlemde 1042 → 1043 değişiminde onay sorulmadan gerekçe ve başlangıç saati taşındı (H01). Geri ile onaylanan silmede adres ana sayfaya döndü, pencere açık kaldı (M01). İş verisi yazılmadı. H02 incelemesinde yordam yalnız konaklama ve borç onayı alıyor. H03 anahtarı bileşen belleğinde. H04 ortak okumalar yerel yenileme sayacına bağlı. Bu üç riskin davranış deneyleri ayrıca yapılacak.
+
+## Uygulama sırası ve kanıt
+
+Önce H01, M01 ve M07, sonra H02–H04. Ardından veri bütünlüğü, tarihsel sorgular, roller, kapsamlı erişim denetimi, hizmetler, erişilebilirlik ve teslim sınamaları gelir. Kodlar birer sınama kimliğidir. Durum yalnız yeni bir kanıtla değişir. Her adımın değişen dosyası, sonucu ve sonraki işi [ilerleme günlüğünde](PROGRESS.md) bulunur. Eski test sayıları bu koşuma ait değildir.
+
+| Kod | Öncelik | Konu | Kabul sınaması | Durum | Sonuç ve kanıt |
+| --- | --- | --- | --- | --- | --- |
+| H01 | Yüksek | Öğrenci değişince formun temizlenmesi | İzin, ücret ve yatak işlemlerinde A → B geçişi, iptal ve gecikmiş yanıt | Doğrulanacak | — |
+| H02 | Yüksek | Ayrılış onayının güncel önizlemeye bağlanması | İki oturumda yatak, borç veya izin değişince 409 ve sıfır yan etki | Doğrulanacak | — |
+| H03 | Yüksek | Belirsiz tahsilatın yeniden açıldığında bulunması | SQL kaydından sonra yanıt kaybı, kapatma ve yenileme, tek makbuz | Doğrulanacak | — |
+| H04 | Yüksek | Oturumlar arasında veri tutarlılığı | Başka oturumda işlem, odak dönüşü, gecikmiş yanıt ve güncel bakiye | Doğrulanacak | — |
+| M01 | Orta | Vazgeçilen düzenlemenin kapanması | Geri, ileri, bağlantı, onay ve iptalde form ve adres uyumu | Doğrulanacak | — |
+| M02 | Orta | Bina, personel ve görev sürümleri | Aynı kaydı iki oturum düzenler, eski sürüm reddedilir | Doğrulanacak | — |
+| M03 | Orta | Oda ve yatak kodlarının ayrıştırılması | A / 101 / 02 ile A1 / 01 / 02 arama ve görünümde ayırt edilir | Doğrulanacak | — |
+| M04 | Orta | Değişmeyen kayıtların korunması | Aynı değerler sürümü, işlem izini ve bildirim sayısını değiştirmez | Doğrulanacak | — |
+| M05 | Orta | Q07 ve Q09 tarihsel doğruluk | Sonradan iptal edilen izin ve gecikmeli tahakkukla geçmiş tarih kontrolü | Doğrulanacak | — |
+| M06 | Orta | Doluluk raporunda gün sınırı | İstanbul saatine göre yarın arayüz, API ve SQL katmanlarında reddedilir | Doğrulanacak | — |
+| M07 | Orta | Uygulanmış geçiş sırasının korunması | Eski kurulumdan yükseltme, temiz kurulum, tekrar ve bozuk sıra | Doğrulanacak | — |
+| M08 | Orta | Örnek verinin sürümle izlenmesi | Öğrenci numarası ve bina kodu değiştikten sonra kayıpsız kurulum tekrarı | Doğrulanacak | — |
+| M09 | Orta | Gerçek SQL nesnelerinin doğrulanması | Yalıtılmış kopyada kapalı tetikleyici ve değiştirilmiş tanım saptanır | Doğrulanacak | — |
+| M10 | Orta | İhtiyaca ve yetkiye göre veri yükleme | Eşdeğer veride istek sayısı, boyut, süre ve sunucuda sayfalama | Doğrulanacak | — |
+| M11 | Orta | Ödeme aramasında alan sınırı | Sadece ücret türündeki Yurt ifadesi öğrenci eşleşmesi üretmez | Doğrulanacak | — |
+| M12 | Orta | Ödeme ve personel sekmeleri | Etkin durum, odak, klavye ve dar ekran görüntüsü | Doğrulanacak | — |
+| M13 | Orta | TypeScript türleri ve form ayrımı | Alan türleri, derleme ve gerçek form davranışı | Doğrulanacak | — |
+| M14 | Orta | Yazma işlemlerinin uçtan uca sınanması | SQL, API, tarayıcı, kayıt sonrası yenileme ve eski oturum | Doğrulanacak | — |
+| M15 | Orta | Hatanın doğru katmanla ilişkilendirilmesi | Yordam, kısıt ve tetikleyici için bağımsız kanıt ve geri alma | Doğrulanacak | — |
+| L01 | Düşük | Dar ekranda etkin menü | 768 pikselde Ödemeler ve ayrıntı görünümünde erişilebilir etkin bağlantı | Doğrulanacak | — |
+| L02 | Düşük | Escape sonrası odağın korunması | Kapanmış hızlı işlem menüsü başka bir alanın odağını almaz | Doğrulanacak | — |
+| L03 | Düşük | Tıklama alanlarının boyutu | Ana sayfa ve öğrenci bağlantıları dahil 44 × 44 CSS piksel hedefi | Doğrulanacak | — |
+| L04 | Düşük | Alan ipuçları ve sınırlarının karşıtlığı | İpucu metni en az 4,5 kat, anlamlı alan sınırı en az 3 kat | Doğrulanacak | — |
+| L05 | Düşük | Öğrenci seçiminde etkin seçeneğin duyurulması | Klavye ile seçim, etkin seçenek kimliği ve boş sonuç | Doğrulanacak | — |
+| L06 | Düşük | Teslim dizini bağlantıları | Depo, Uygulama ve teslim dizininde tüm bağlantılar ve ZIP denetimi | Doğrulanacak | — |
+| L07 | Düşük | OpenAPI ve test keşfi | Yol ve HTTP yöntemi eşleşmesi, eksik veya yinelenen test grubu denetimi | Doğrulanacak | — |
+
+## Gösterim ve teslim
+
+- [ ] Başlangıç verileri ile güncel işletim verilerinin farkı açıklandı.
+- [ ] Aktarım hedefi ve borç önceden kontrol edildi. Eski gösterim verileri korundu.
+- [ ] Yalıtılmış senaryoda 1.000 TL tahakkuk, 300 TL ödeme, tek makbuz ve 700 TL bakiye doğrulandı.
+- [ ] Üç rolün yetkileri, bina sınırları ve öğrencinin yalnızca kendi verilerine erişimi kontrol edildi.
+- [ ] Son SQL, API ve tarayıcı sonuçları önceki çalışmalardan ayrıldı.
+- [ ] Yeni teslim paketinin temiz kurulumu, bağlantıları ve dokuz bölümü doğrulandı.
