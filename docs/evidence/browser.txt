@@ -1,0 +1,5 @@
+Number Konaklama Yatak EndAt Paid Balance
+------ --------- ----- ----- ---- -------
+1042 1 B204-01 NULL 300.00 700.00
+1045 244 NULL 2026-12-21 01:51:19.844 .00 25.50
+1045 245 F124-02 NULL NULL NULL

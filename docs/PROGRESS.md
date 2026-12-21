@@ -87,3 +87,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 8 — 24 Vitest durumu geçti. Var olmayan yalıtılmış hedef ile 503 ve tanı kodu doğrulandı. Üç SQL okuması 30 kez ölçüldü. Sırada tarayıcı ve bağımsız SQL karşılaştırması var.
 
 - 8 — UI03 iki ekran genişliğinde geçti. Escape odak dönüşü kaydırmıyor. UI02 üç dil ve dört genişlikte, UI04 üç rolde, UI05 azaltılmış hareketle doğrulandı. Sırada tarayıcı yazmalarının SQL kanıtı var.
+
+- 8 — Chrome ile UI01/06, LV01, HR01, OUT01 geçti. Bağımsız browser.sql teyidi ve on ekran görüntüsü kaydedildi. Sırada rapor ekranları ve kesinti deneyi var.
