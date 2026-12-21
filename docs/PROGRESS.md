@@ -121,3 +121,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - M01 — Workflow ve main gezinme engelini aynı kapatma işlemiyle yönetiyor. Lint, TypeScript ve Chrome 3/3 geçti. Sırada M07 geçiş planı var.
 
 - M07 — 01–26 sırası ile özetleri migrations.txt ve MigrationPlan.ps1 koruyor. Migrate ve CheckMigration gerçek SQL üzerinde doğrulandı. Dolu başlangıç hedefinde Verify 17 tablo ve 15 FK gösterdi. Yeni dosya için MigrationPlan.ps1 -Register kullanılır. Sırada ilişkiler ve H02 var.
+
+- 10.1 — docs/upgrade-design-tr.md ilişkileri, bağımlılıkları, yetki sınırını ve kabul deneylerini tanımlar. Model ve bağlantılar karşılaştırıldı. Sonraki geçiş 0027 ayrılış önizlemesi.
