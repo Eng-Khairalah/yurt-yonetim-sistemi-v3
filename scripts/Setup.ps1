@@ -19,7 +19,7 @@ try {
     dotnet build src/api -c Release --no-restore
     Push-Location "$Root/src/web"
     try {
-        if($UseInstalledWeb){ npm ls --depth=0 } else { npm ci --no-fund --no-audit }
+        if($UseInstalledWeb){ npm ls --depth=0 } else { npm ci --ignore-scripts --no-fund --no-audit --prefer-offline }
         npm run build
     } finally { Pop-Location }
     Initialize-YysData $Database -Configuration Release

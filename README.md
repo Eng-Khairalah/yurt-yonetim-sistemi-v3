@@ -17,7 +17,7 @@ Windows'ta ZIP'i tamamen çıkarın. Teslim paketindeyseniz `Uygulama` klasörü
 ./scripts/Start.ps1
 ```
 
-Kurulum API'yi Release kipinde derler, npm ci ile web bağımlılıklarını kurar, TypeScript denetimi ve Vite derlemesi yapar. Ardından veritabanını kurar ve doğrular. Aynı çalışma dizininde bağımlılıklar zaten kuruluysa `./scripts/Setup.ps1 -UseInstalledWeb` seçeneği npm ls ile mevcut kurulumu denetler. Tekrar derlemeden önce aynı dizindeki gösterim sunucusunu durdurun.
+Kurulum API'yi Release kipinde derler, paketlerin kurulum betiklerini çalıştırmadan npm ci ile web bağımlılıklarını kurar, TypeScript denetimi ve Vite derlemesi yapar. Ardından veritabanını kurar ve doğrular. Aynı çalışma dizininde bağımlılıklar zaten kuruluysa `./scripts/Setup.ps1 -UseInstalledWeb` seçeneği npm ls ile mevcut kurulumu denetler. Tekrar derlemeden önce aynı dizindeki gösterim sunucusunu durdurun.
 
 Başlatıcı hazır olan sunucunun adresini, sürecini ve veritabanını yazar. Tarayıcıda bu adresi açın. İlk tercih [127.0.0.1 bağlantısı](http://127.0.0.1:5273/), doluysa bir sonraki boş bağlantı noktasıdır. Aynı hedefin ikinci başlatma isteği doğrulanmış sunucuyu kullanır. Durdurma komutu `./scripts/Start.ps1 -Stop` yalnız bu dizindeki doğrulanmış süreci hedefler.
 
