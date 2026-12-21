@@ -85,3 +85,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 7 — Üretim derlemesi, TypeScript ve lint geçti. Chrome ile dokuz ana sayfa 360 pikselde taşmadan açıldı, 1366 ve 360 gösterge ekranları incelendi. İlk yüklemede 401 ve favicon 404 giderildi. Sırada UI01–06 tarayıcı ve bileşen testleri var.
 
 - 8 — 24 Vitest durumu geçti. Var olmayan yalıtılmış hedef ile 503 ve tanı kodu doğrulandı. Üç SQL okuması 30 kez ölçüldü. Sırada tarayıcı ve bağımsız SQL karşılaştırması var.
+
+- 8 — UI03 iki ekran genişliğinde geçti. Escape odak dönüşü kaydırmıyor. UI02 üç dil ve dört genişlikte, UI04 üç rolde, UI05 azaltılmış hareketle doğrulandı. Sırada tarayıcı yazmalarının SQL kanıtı var.

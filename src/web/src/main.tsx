@@ -41,6 +41,7 @@ import "@fontsource-variable/inter";
 import "./styles.css";
 import {
   api,
+  digits,
   ApiFailure,
   allowed,
   AppContext,
@@ -276,7 +277,7 @@ function Palette({
         placeholder="Öğrenci, oda, sayfa veya işlem ara…"
         value={term}
         onChange={(e) => {
-          const q = e.target.value;
+          const q = digits(e.target.value);
           query(q);
           if (q.trim().toLocaleLowerCase("tr-TR") !== text) {
             results([]);
@@ -363,7 +364,7 @@ function Header({ logout }: { logout: () => void }) {
       }
       if (e.key === "Escape" && !document.querySelector("dialog[open]")) {
         set("");
-        trigger.current?.focus();
+        trigger.current?.focus({ preventScroll: true });
       }
     };
     const outside = (e: PointerEvent) => {
