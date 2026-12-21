@@ -117,3 +117,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 10.0 — docs/audit-remediation-tr.md ve e2e/smoke.spec.ts eklendi. 00947fa temelinde 26 geçiş, anonim depo okuması, Chrome ile dört senaryo ve SQL makbuz mutabakatı doğrulandı. H01 ve M01 tekrarlandı. Sırada Workflow öğrenci bağlamı ve ters yönlü testler var.
 
 - H01 — Workflow ve main kişi değişimini onaya bağlar, seçimleri ve eski istekleri temizler. Lint, TypeScript, Vite, context.spec.ts ve SM01 geçti. SQL ile izin, kayıt, devir ve ücretler eşleşti. Sırada M01 gezinme var.
+
+- M01 — Workflow ve main gezinme engelini aynı kapatma işlemiyle yönetiyor. Lint, TypeScript ve Chrome 3/3 geçti. Sırada M07 geçiş planı var.

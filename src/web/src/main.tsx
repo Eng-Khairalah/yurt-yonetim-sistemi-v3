@@ -514,6 +514,7 @@ function Workspace({ user, logout }: { user: User; logout: () => void }) {
     [message, toast] = useState(""),
     [busy, setBusy] = useState(true);
   const refresh = useCallback(() => bump((v) => v + 1), []);
+  const closeTask = useCallback(() => form(undefined), []);
   useEffect(() => {
     const c = new AbortController();
     setBusy(true);
@@ -586,7 +587,7 @@ function Workspace({ user, logout }: { user: User; logout: () => void }) {
             task.row?.preferredBedId,
           ].join("/")}
           {...task}
-          close={() => form(undefined)}
+          close={closeTask}
         />
       )}
       {message && (

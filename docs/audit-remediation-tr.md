@@ -45,7 +45,7 @@ try {
 | H02 | Yüksek | Ayrılış onayının güncel önizlemeye bağlanması | İki oturumda yatak, borç veya izin değişince 409 ve sıfır yan etki | Doğrulanacak | — |
 | H03 | Yüksek | Belirsiz tahsilatın yeniden açıldığında bulunması | SQL kaydından sonra yanıt kaybı, kapatma ve yenileme, tek makbuz | Doğrulanacak | — |
 | H04 | Yüksek | Oturumlar arasında veri tutarlılığı | Başka oturumda işlem, odak dönüşü, gecikmiş yanıt ve güncel bakiye | Doğrulanacak | — |
-| M01 | Orta | Vazgeçilen düzenlemenin kapanması | Geri, ileri, bağlantı, onay ve iptalde form ve adres uyumu | Doğrulanacak | — |
+| M01 | Orta | Vazgeçilen düzenlemenin kapanması | Geri, ileri, bağlantı, onay ve iptalde form ve adres uyumu | Doğrulandı | Önce Geri sonrası pencere açık kaldı. discard.spec.ts 2/2 ve SM01 geçti. İptal, onay, temiz form, ileri, bağlantı, Escape, bekleyen kayıt ve 409 sonrası denetlendi. |
 | M02 | Orta | Bina, personel ve görev sürümleri | Aynı kaydı iki oturum düzenler, eski sürüm reddedilir | Doğrulanacak | — |
 | M03 | Orta | Oda ve yatak kodlarının ayrıştırılması | A / 101 / 02 ile A1 / 01 / 02 arama ve görünümde ayırt edilir | Doğrulanacak | — |
 | M04 | Orta | Değişmeyen kayıtların korunması | Aynı değerler sürümü, işlem izini ve bildirim sayısını değiştirmez | Doğrulanacak | — |

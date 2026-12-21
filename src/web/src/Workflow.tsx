@@ -641,16 +641,20 @@ export function Workflow({ kind, row, close }: Props) {
     (kind === "beds" && !fields.roomId) ||
     (kind === "check-out" && debt && !fields.confirmDebt);
 
-  const blocker = useBlocker(dirty || busy);
+  // Form, Outlet dışında yaşar. Temiz bir form da başka sayfaya taşınmamalı.
+  const blocker = useBlocker(true);
   useEffect(() => {
     if (blocker.state !== "blocked") return;
     if (
-      !submitting.current &&
-      window.confirm("Kaydedilmemiş değişiklikler silinsin mi?")
-    )
-      blocker.proceed();
-    else blocker.reset();
-  }, [blocker]);
+      submitting.current ||
+      (dirty && !window.confirm("Kaydedilmemiş değişiklikler silinsin mi?"))
+    ) {
+      blocker.reset();
+      return;
+    }
+    close();
+    blocker.proceed();
+  }, [blocker, close, dirty]);
   useEffect(() => {
     if (!dirty && !busy) return;
     function warn(e: BeforeUnloadEvent) {
