@@ -33,7 +33,7 @@ public static class WriteEndpoints
         Map<AssignmentInput>("/assignments", admin, (s, r) => s.Assign(r));
         Map<CheckInInput>("/check-in", operations, (s, r) => s.CheckIn(r));
         Map<TransferInput>("/transfer", operations, (s, r) => s.Transfer(r));
-        Map<CheckOutInput>("/check-out", operations, (s, r) => s.CheckOut(r));
+        api.MapCheckOut(admin, operations);
         Map<ChargeInput>("/charges", finance, (s, r) => s.Charge(r));
         Map<PaymentInput>("/payments", finance, (s, r) => s.Payment(r));
         Map<ReverseInput>("/reverse", finance, (s, r) => s.Reverse(r));
@@ -55,7 +55,7 @@ public sealed record DutyInput(string Name, int? Id = null);
 public sealed record AssignmentInput(int StaffId, int DutyId, DateTime StartAt, DateTime EndAt);
 public sealed record CheckInInput(int StudentId, int BedId);
 public sealed record TransferInput(int PlacementId, int BedId);
-public sealed record CheckOutInput(int StayId, bool ConfirmDebt = false);
+public sealed record CheckOutInput(int StayId, bool ConfirmDebt = false, string? Preview = null);
 public sealed record ChargeInput(int StayId, int FeeTypeId, DateOnly Period, DateOnly DueDate,
     [property: JsonConverter(typeof(LiraConverter))] decimal Amount);
 public sealed record PaymentInput(int ChargeId,
@@ -203,8 +203,8 @@ internal sealed class WriteService(Db db, CancellationToken ct)
     public Task<WriteResult> Transfer(TransferInput r) => Execute("yys.usp_TransferBed",
         new { PlacementId = Key(r.PlacementId), BedId = Key(r.BedId) });
 
-    public Task<WriteResult> CheckOut(CheckOutInput r) => Execute("yys.usp_CheckOut",
-        new { StayId = Key(r.StayId), r.ConfirmDebt });
+    public Task<WriteResult> CheckOut(CheckOutInput r, byte[] stamp) => Execute("yys.usp_CheckOut",
+        new { StayId = Key(r.StayId), r.ConfirmDebt, Preview = stamp });
 
     public Task<WriteResult> Charge(ChargeInput r)
     {

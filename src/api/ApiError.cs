@@ -14,6 +14,7 @@ public sealed class ApiError(int status,string code,string message) : Exception(
         51009 => new(409,"transition","Kaydın durumu bu işleme uygun değil."),
         51012 => new(409,"request_key","Ödeme isteği farklı bilgilerle yinelendi."),
         51013 => new(409,"direction","Geçiş yönünü ve son hareketi kontrol edin."),
+        51015 => new(403,"forbidden","Bu işlem için yetkiniz yok."),
         51014 or 1205 => new(409,"busy","Kayıt kullanımda. Tekrar deneyin."),
         51004 or 515 or 547 or 8115 or 2628 or 241 => new(400,"invalid","Değerleri, tarih aralığını ve ilişkili kayıtları kontrol edin."),
         _ => new(503,"database","Veritabanına şu anda erişilemiyor.")

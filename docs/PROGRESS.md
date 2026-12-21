@@ -123,3 +123,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - M07 — 01–26 sırası ile özetleri migrations.txt ve MigrationPlan.ps1 koruyor. Migrate ve CheckMigration gerçek SQL üzerinde doğrulandı. Dolu başlangıç hedefinde Verify 17 tablo ve 15 FK gösterdi. Yeni dosya için MigrationPlan.ps1 -Register kullanılır. Sırada ilişkiler ve H02 var.
 
 - 10.1 — docs/upgrade-design-tr.md ilişkileri, bağımlılıkları, yetki sınırını ve kabul deneylerini tanımlar. Model ve bağlantılar karşılaştırıldı. Sonraki geçiş 0027 ayrılış önizlemesi.
+
+- H02 — 0027-checkout, CheckOut.cs ve DepartureReview eklendi. İlk testte eksik boş izin listesi [] olarak düzeltildi. procedures.sql, .NET 15/15 ve Chrome 4/4 geçti. Dolu yükseltmede 27 özet eşleşti. Sırada H03 PaymentIntent tablosu var.

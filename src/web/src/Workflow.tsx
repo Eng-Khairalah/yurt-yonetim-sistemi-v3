@@ -29,6 +29,7 @@ import {
   type Action,
   type Row,
 } from "./shared";
+import { DepartureReview, type Departure } from "./DepartureReview";
 import "./workflow.css";
 
 type Props = { kind: Action; row?: Row; close: () => void };
@@ -589,18 +590,17 @@ export function Workflow({ kind, row, close }: Props) {
     : charges.length === 1
       ? charges[0]
       : undefined;
-  const impacted: Row[] = (profile.data?.leaves ?? []).filter(
-    (l: Row) =>
-      l.stayId === stay &&
-      (l.status === "Taslak" ||
-        l.status === "Bekliyor" ||
-        (l.status === "Onaylandı" && l.endAt > profile.data?.asOf)),
+  const departure = useLookup<Departure>(
+    kind === "check-out" && stay ? "/check-out/" + stay + "/preview" : "",
   );
+  const reviewed =
+    departure.data?.studentId === studentId && departure.data?.stayId === stay
+      ? departure.data
+      : undefined;
   const last = (profile.data?.gates ?? []).find((g: Row) => g.stayId === stay);
   const direction = last?.direction === "Çıkış" ? "Giriş" : "Çıkış";
   const available = freshBeds ?? beds;
   const bed = available.find((b) => b.bedId === bedId && b.state === "Boş");
-  const debt = Number(student?.stayBalance) > 0;
   const reason =
     student && kind === "check-in" && stay
       ? "Öğrencinin açık konaklaması var. Yatak değişikliği için Oda değiştir işlemini kullanın."
@@ -639,7 +639,9 @@ export function Workflow({ kind, row, close }: Props) {
     (kind === "payments" &&
       (!charge || !validMoney || +amount > charge.balance)) ||
     (kind === "beds" && !fields.roomId) ||
-    (kind === "check-out" && debt && !fields.confirmDebt);
+    (kind === "check-out" &&
+      (!reviewed?.preview ||
+        (reviewed.stayBalance > 0 && !fields.confirmDebt)));
 
   // Form, Outlet dışında yaşar. Temiz bir form da başka sayfaya taşınmamalı.
   const blocker = useBlocker(true);
@@ -686,6 +688,7 @@ export function Workflow({ kind, row, close }: Props) {
       return;
     // Aynı kişiye dönüşte dahi bir önceki konaklamanın yanıtını kullanma.
     profile.retry();
+    departure.retry();
     retryKey.current = null;
     setStudentId(s?.id);
     setChargeId(undefined);
@@ -756,7 +759,11 @@ export function Workflow({ kind, row, close }: Props) {
       case "transfer":
         return { placementId: student?.placementId, bedId };
       case "check-out":
-        return { stayId: stay, confirmDebt: f.confirmDebt };
+        return {
+          stayId: stay,
+          confirmDebt: f.confirmDebt,
+          preview: reviewed!.preview,
+        };
       case "gate":
         return { stayId: stay, direction };
       case "charges":
@@ -809,7 +816,16 @@ export function Workflow({ kind, row, close }: Props) {
       close();
     } catch (err) {
       const code = (err as Row).code;
-      if (housing && code === "bed_taken") {
+      if (kind === "check-out" && (code === "stale" || code === "debt")) {
+        setFields(newStudentFields());
+        setDirty(false);
+        profile.retry();
+        departure.retry();
+        refresh();
+        problem(
+          "Ayrılış bilgileri değişti. Güncel bilgileri kontrol edip yeniden onaylayın.",
+        );
+      } else if (housing && code === "bed_taken") {
         setBedId(undefined);
         setFreshBeds([]);
         try {
@@ -1015,52 +1031,15 @@ export function Workflow({ kind, row, close }: Props) {
           />
         );
       case "check-out":
+        if (departure.error)
+          return <Failure error={departure.error} retry={departure.retry} />;
+        if (!reviewed) return <Loading />;
         return (
-          <>
-            <Hint>
-              Bu işlem konaklamayı kalıcı olarak kapatır. Geçici çıkış için
-              Giriş Çıkış sayfasını kullanın.
-            </Hint>
-            <dl className="wf-review">
-              <div>
-                <dt>Boşalacak yatak</dt>
-                <dd>{student?.label}</dd>
-              </div>
-              <div>
-                <dt>İptal edilecek izin</dt>
-                <dd>{impacted.length}</dd>
-              </div>
-              <div>
-                <dt>Bu konaklamanın borcu</dt>
-                <dd>{money(student!.stayBalance)}</dd>
-              </div>
-              <div>
-                <dt>Ayrılış sonrası toplam borç</dt>
-                <dd>{money(student!.balance)}</dd>
-              </div>
-            </dl>
-            {!!impacted.length && (
-              <div className="wf-history">
-                {impacted.map((l) => (
-                  <span key={l.id}>
-                    {date(l.startAt, true)} – {date(l.endAt, true)} · {l.status}
-                  </span>
-                ))}
-              </div>
-            )}
-            {debt && (
-              <label className="wf-check">
-                <input
-                  type="checkbox"
-                  required
-                  checked={fields.confirmDebt}
-                  onChange={(e) => change("confirmDebt", e.target.checked)}
-                />
-                {money(student!.stayBalance)} borcun korunacağını ve ayrılışı
-                onaylıyorum.
-              </label>
-            )}
-          </>
+          <DepartureReview
+            review={reviewed}
+            confirmed={fields.confirmDebt}
+            confirm={(value) => change("confirmDebt", value)}
+          />
         );
       case "leaves":
         return (
@@ -1305,7 +1284,9 @@ export function Workflow({ kind, row, close }: Props) {
                       <strong>{student.name}</strong>
                       <small>
                         {student.number}
-                        {student.label && " · " + student.label}
+                        {kind === "check-out"
+                          ? reviewed && " · " + reviewed.label
+                          : student.label && " · " + student.label}
                       </small>
                     </span>
                     <button

@@ -5,7 +5,7 @@ using Microsoft.Data.SqlClient;
 using Xunit;
 using Xunit.Abstractions;
 
-public sealed class ApiTests(ITestOutputHelper output)
+public sealed partial class ApiTests(ITestOutputHelper output)
 {
     [Theory]
     [InlineData(51001, 404, "not_found")]
@@ -13,6 +13,7 @@ public sealed class ApiTests(ITestOutputHelper output)
     [InlineData(51005, 409, "bed_taken")]
     [InlineData(51008, 400, "amount")]
     [InlineData(51012, 409, "request_key")]
+    [InlineData(51015, 403, "forbidden")]
     [InlineData(2627, 409, "conflict")]
     [InlineData(1205, 409, "busy")]
     [InlineData(-2, 503, "database")]
@@ -58,7 +59,7 @@ public sealed class ApiTests(ITestOutputHelper output)
         request.Headers.Add("X-CSRF-TOKEN", csrf.GetProperty("token").GetString());
         using var response = await client.SendAsync(request);
         Assert.True(response.StatusCode == expected, $"{route} için {expected} beklenirken {response.StatusCode} döndü.");
-        if (expected != HttpStatusCode.OK || route == "logout") return default;
+        if (expected == HttpStatusCode.NoContent) return default;
         return await response.Content.ReadFromJsonAsync<JsonElement>();
     }
 
@@ -167,6 +168,9 @@ public sealed class ApiTests(ITestOutputHelper output)
         await Post(client, "payments", payment with { amount = 100m }, HttpStatusCode.Conflict);
         Assert.Equal(1, await Read<int>(db, $"SELECT COUNT(*) FROM yys.Payment WHERE ChargeId={chargeId}"));
         Assert.Equal(874.25m, await Read<decimal>(db, $"SELECT Balance FROM yys.vBalances WHERE ChargeId={chargeId}"));
+
+        // Sıralı çalışır. İlk durum raporlarından önce hiçbir örnek yatak değişmemelidir.
+        await CheckOut02(db, url, accounts, client);
     }
 
     async Task CheckReports(HttpClient client, SqlConnection db)
