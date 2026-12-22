@@ -42,11 +42,15 @@ public sealed class Db(IHttpContextAccessor accessor)
         var cn = await Connect(ct);
         try
         {
-            var id = accessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var user = accessor.HttpContext?.User;
+            var id = user?.FindFirstValue(ClaimTypes.NameIdentifier);
+            var version = user?.FindFirstValue("version");
             await cn.ExecuteAsync(new CommandDefinition("""
                 EXEC sys.sp_set_session_context @key=N'AccountId', @value=@actor;
+                EXEC sys.sp_set_session_context @key=N'AccountVersion', @value=@version;
                 EXECUTE AS USER='YysApp';
-                """, new { actor = id is null ? (int?)null : int.Parse(id) }, cancellationToken: ct));
+                """, new { actor = id is null ? (int?)null : int.Parse(id),
+                    version = version is null ? null : Convert.FromBase64String(version) }, cancellationToken: ct));
             return cn;
         }
         catch { await cn.DisposeAsync(); throw; }
@@ -79,14 +83,22 @@ public sealed class Db(IHttpContextAccessor accessor)
             return;
         }
         List<object> credentials = [];
-        foreach (var (username, role, staff) in new[] { ("admin","Yönetici","P01"), ("operasyon","Operasyon","P02"), ("muhasebe","Muhasebe","P03") })
+        foreach (var (username, role, staff, block, student) in new (string,string,string?,string?,string?)[] {
+            ("admin","Yönetici","P01",null,null),
+            ("bina-a","Bina Müdürü","P02","A",null),
+            ("bina-b","Bina Müdürü","P03","B",null),
+            ("ogrenci","Öğrenci",null,null,"1042"),
+            ("ogrenci2","Öğrenci",null,null,"1043")
+        })
         {
             var password = Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
             var hash = new PasswordHasher<string>().HashPassword(username,password);
             var changed = await cn.ExecuteAsync("""
-                INSERT yys.Account(StaffId,Username,PasswordHash,[Role])
-                SELECT Id,@username,@hash,@role FROM yys.Staff WHERE Code=@staff
-                """,new { username,hash,role,staff },tx);
+                INSERT yys.Account(StaffId,Username,PasswordHash,[Role],BlockId,StudentId)
+                VALUES ((SELECT Id FROM yys.Staff WHERE Code=@staff),@username,@hash,@role,
+                    (SELECT Id FROM yys.[Block] WHERE Code=@block),
+                    (SELECT Id FROM yys.Student WHERE [Number]=@student))
+                """,new { username,hash,role,staff,block,student },tx);
             if (changed != 1) throw new InvalidOperationException("Önce gösterim personelini kurun.");
             credentials.Add(new {username,password});
         }

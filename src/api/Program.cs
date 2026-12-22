@@ -38,6 +38,19 @@ if (Directory.Exists(web)) app.UseStaticFiles(new StaticFileOptions { FileProvid
 app.UseRouting();
 app.UseRateLimiter();
 app.UseAuthentication();
+app.Use(async (ctx,next) => {
+    if (ctx.User.Identity?.IsAuthenticated == true && ctx.Request.Path.StartsWithSegments("/api"))
+    {
+        var current = await SessionIdentity.Resolve(ctx);
+        if (current is null)
+        {
+            await ctx.SignOutAsync();
+            ctx.User = new ClaimsPrincipal(new ClaimsIdentity());
+        }
+        else ctx.User = current.Principal();
+    }
+    await next();
+});
 app.UseAuthorization();
 app.Use(async (ctx,next) => {
     if (!HttpMethods.IsGet(ctx.Request.Method) && ctx.Request.Path.StartsWithSegments("/api")
@@ -60,29 +73,22 @@ app.MapPost("/api/login",async (Login input,HttpContext ctx,Db db,CancellationTo
     var row=await cn.QuerySingleOrDefaultAsync<Account>("yys.usp_Account",new { input.Username },commandType:CommandType.StoredProcedure);
     if(row==null || new PasswordHasher<string>().VerifyHashedPassword(row.Username,row.PasswordHash,input.Password)==PasswordVerificationResult.Failed)
         throw new ApiError(401,"credentials","Kullanıcı adı veya parola hatalı.");
-    var user=new ClaimsPrincipal(new ClaimsIdentity(new[] {
-        new Claim(ClaimTypes.NameIdentifier,row.Id.ToString()),new Claim(ClaimTypes.Name,row.Name),
-        new Claim(ClaimTypes.Role,row.Role),new Claim("username",row.Username)
-    },CookieAuthenticationDefaults.AuthenticationScheme));
+    var user=row.Principal();
     await ctx.SignInAsync(user);
     return Profile(user);
 }).RequireRateLimiting("login");
 var api=app.MapGroup("/api").RequireAuthorization();
 api.MapGet("/session",(ClaimsPrincipal u)=>Profile(u));
 api.MapPost("/logout",async (HttpContext ctx)=>{await ctx.SignOutAsync();return Results.NoContent();});
-api.MapReads();
-api.MapWrites();
+var administration = api.MapGroup("").RequireAuthorization(p=>p.RequireRole("Yönetici"));
+administration.MapReads();
+administration.MapWrites();
 app.MapFallback("/api/{**path}",()=>Results.Problem(statusCode:404,title:"Adres bulunamadı.")).ExcludeFromDescription();
 if (Directory.Exists(web)) app.MapFallbackToFile("index.html",new StaticFileOptions { FileProvider=new PhysicalFileProvider(web) });
 app.Run();
 
-static object Profile(ClaimsPrincipal u)=>new { id=int.Parse(u.FindFirstValue(ClaimTypes.NameIdentifier)!),
-    name=u.Identity!.Name,role=u.FindFirstValue(ClaimTypes.Role),username=u.FindFirstValue("username") };
+static object Profile(ClaimsPrincipal u)=> SessionIdentity.Profile(u);
 record Login(string Username,string Password);
-sealed class Account {
-    public int Id {get;set;}
-    public string Username {get;set;}="";
-    public string Name {get;set;}="";
-    public string Role {get;set;}="";
+sealed class Account : SessionIdentity {
     public string PasswordHash {get;set;}="";
 }
