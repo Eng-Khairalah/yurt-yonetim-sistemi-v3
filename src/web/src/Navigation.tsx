@@ -101,6 +101,12 @@ export const sections: Section[] = [
         help: "İzin talebi oluşturun ve sonucunu buradan takip edin.",
       },
       {
+        to: "/ogrenci/basvuru",
+        label: "Şikâyet ve Önerilerim",
+        icon: ShieldCheck,
+        help: "Özel başvurunuzu doğrudan yurt müdürüne iletin ve yanıtları okuyun.",
+      },
+      {
         to: "/ogrenci/tasima",
         label: "Oda / Yatak Değişikliği",
         icon: ArrowLeftRight,
@@ -161,6 +167,12 @@ export const sections: Section[] = [
         icon: Wallet,
         help: "Ücretleri, kalan borcu ve tahsilat makbuzlarını kontrol edin.",
         actions: [["payments", "Ödeme al", Wallet]],
+      },
+      {
+        to: "/basvuru",
+        label: "Özel başvurular",
+        icon: ShieldCheck,
+        help: "Öğrenciye yanıt verin ve çözüm sürecini kaydedin.",
       },
       {
         to: "/tasima",

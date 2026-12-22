@@ -261,3 +261,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 0058 — TicketReply ile 26 tablo, 46 ilişki ve 651 katalog girdisi doğrulandı. Sırada yetkili listeleme ve yanıt var.
 
 - 0059 — Başvuru ve yanıt işlemleri yetki ve sürüm denetimiyle kaydediliyor. Bildirim gövdesine konu ve açıklama yazılmıyor. Dört ayrı oturumda gizlilik ve işlem akışı geçti. Sırada Chrome sınaması var.
+
+- Özel başvuru ekranları — Bina müdürü kategorisiyle yalnız yurt müdürüne gönderim, referans numarası ve dört aşamalı geçmiş Chrome üzerinden doğrulandı. Sırada demo internet erişimi var.

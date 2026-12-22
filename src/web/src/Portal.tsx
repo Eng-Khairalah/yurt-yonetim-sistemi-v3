@@ -7,6 +7,7 @@ import { PortalLeaves } from "./PortalLeaves";
 import { Notifications } from "./Notifications";
 import { Admissions } from "./Admissions";
 import { Moves } from "./Moves";
+import { Tickets } from "./Tickets";
 import { useWorkspaceRefresh } from "./freshness";
 import "./portal.css";
 import { BuildingRooms } from "./BuildingRooms";
@@ -75,6 +76,7 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
   const summary =
     home ||
     pathname === "/ogrenci/konaklama" ||
+    pathname === "/ogrenci/basvuru" ||
     pathname === "/ogrenci/izinler";
   const key = JSON.stringify([revision, pathname, query, page]);
   useEffect(() => {
@@ -307,6 +309,14 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
           )}
         {pathname === "/ogrenci/ucretler" && online && (
           <StudentLedger revision={revision} refresh={refresh} />
+        )}
+        {pathname === "/ogrenci/basvuru" && online && (
+          <Tickets
+            student
+            active={!!student?.summary.label}
+            revision={revision}
+            refresh={refresh}
+          />
         )}
         {pathname === user.home + "/tasima" && online && (
           <Moves student={!local} refresh={refresh} revision={revision} />

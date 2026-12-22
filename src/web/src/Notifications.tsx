@@ -20,6 +20,7 @@ function destination(home: string, topic: string) {
   if (topic === "Konaklama" && home === "/ogrenci") return "/ogrenci/konaklama";
   if (topic === "Kabul" && home === "/bina") return "/bina/kabul";
   if (topic === "Taşıma") return (home === "/" ? "" : home) + "/tasima";
+  if (topic === "Başvuru") return (home === "/" ? "" : home) + "/basvuru";
   return home;
 }
 function Inbox({

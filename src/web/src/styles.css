@@ -438,6 +438,12 @@ kbd {
 .stack > * {
   min-width: 0;
 }
+.ticket {
+  overflow-wrap: anywhere;
+}
+.ticket p {
+  white-space: pre-wrap;
+}
 .title {
   gap: 16px;
   justify-content: space-between;
