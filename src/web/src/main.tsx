@@ -508,7 +508,7 @@ function Workspace({ user, logout }: { user: User; logout: () => void }) {
   const { revision, refresh, online, read } = useWorkspaceRefresh(user);
   const [model, update] = useState<{
       summary: DashboardSummary;
-      full: boolean;
+      options: string;
       beds: Row[];
       data: Common;
     }>(),
@@ -521,35 +521,42 @@ function Workspace({ user, logout }: { user: User; logout: () => void }) {
     ? "Çevrimdışısınız. Bilgiler güncel olmayabilir."
     : issue;
   const closeTask = useCallback(() => form(undefined), []);
-  const full = useLocation().pathname !== "/" || !!task;
+  const kind = task?.kind;
+  const id = task?.row?.id;
+  const options =
+    kind && ["check-in", "transfer", "assignments", "charges"].includes(kind)
+      ? "/options/" + kind
+      : kind &&
+          id &&
+          ["staff", "duties", "decide", "delete-draft", "reverse"].includes(
+            kind,
+          )
+        ? "/options/" + kind + "?id=" + id
+        : "";
   useEffect(() => {
     const c = new AbortController();
     setBusy(true);
     fail("");
     Promise.all([
       read<DashboardSummary>("/dashboard", c.signal),
-      full ? read<Row[]>("/beds", c.signal) : [],
-      full ? read<Common>("/data", c.signal) : undefined,
+      options
+        ? read<Partial<Common> & { beds?: Row[] }>(options, c.signal)
+        : undefined,
     ])
-      .then(([summary, beds, data]) => {
+      .then(([summary, values]) => {
         if (!c.signal.aborted)
           update({
             summary,
-            beds,
-            full,
-            data: data ?? {
+            beds: values?.beds ?? [],
+            options,
+            data: {
               asOf: summary.asOf,
-              blocks: [],
-              feeTypes: [],
-              staff: [],
-              duties: [],
-              assignments: [],
-              residents: [],
-              placements: [],
-              charges: [],
-              payments: [],
-              leaves: [],
-              gates: [],
+              blocks: summary.blocks,
+              feeTypes: values?.feeTypes ?? [],
+              staff: values?.staff ?? [],
+              duties: values?.duties ?? [],
+              payments: values?.payments ?? [],
+              leaves: values?.leaves ?? [],
             },
           });
       })
@@ -560,7 +567,7 @@ function Workspace({ user, logout }: { user: User; logout: () => void }) {
         if (!c.signal.aborted) setBusy(false);
       });
     return () => c.abort();
-  }, [read, full]);
+  }, [read, options]);
   useEffect(() => {
     if (message) {
       const id = setTimeout(() => toast(""), 4000);
@@ -603,9 +610,9 @@ function Workspace({ user, logout }: { user: User; logout: () => void }) {
         {allowed(user.role, "payments") && task?.kind !== "payments" && (
           <PaymentRecovery key={user.id} />
         )}
-        {!full || model.full ? <Outlet /> : !issue && <Loading />}
+        <Outlet />
       </main>
-      {task && model.full && (
+      {task && model.options === options && (
         <Workflow
           key={[
             user.id,

@@ -23,6 +23,7 @@ public static partial class ReadRoutes
         });
         api.MapGet("/data", (Db db, CancellationToken ct) => DetailsAsync(null, db, ct));
         api.MapPost("/operations/{list}/search", OperationsAsync);
+        api.MapGet("/options/{kind}", OptionsAsync);
         api.MapGet("/dashboard", DashboardAsync);
         api.MapGet("/beds", BedsAsync);
         api.MapGet("/availability", AvailabilityAsync);
@@ -189,11 +190,12 @@ public static partial class ReadRoutes
                 (SELECT COUNT(*) FROM yys.Student) AS Students
             FROM yys.vBeds b;
 
-            SELECT a.Id, a.Code, a.[Name], COUNT(v.BedId) AS Physical,
+            SELECT a.Id, a.Code, a.[Name], a.[Version], COUNT(v.BedId) AS Physical,
+                   COUNT(CASE WHEN v.[State] = N'Boş' THEN 1 END) AS Available,
                    COUNT(CASE WHEN v.Enabled = 1 THEN 1 END) AS Capacity,
                    COUNT(CASE WHEN v.Enabled = 1 AND v.[State] = N'Dolu' THEN 1 END) AS Occupied
             FROM yys.[Block] a LEFT JOIN yys.vBeds v ON v.BlockId = a.Id
-            GROUP BY a.Id, a.Code, a.[Name] ORDER BY a.Code, a.Id;
+            GROUP BY a.Id, a.Code, a.[Name], a.[Version] ORDER BY a.Code, a.Id;
 
             SELECT TOP (4) l.Id, s.Id AS StudentId, CONCAT(s.FirstName, N' ', s.LastName) AS StudentName,
                    l.StartAt, l.EndAt, l.[Status]

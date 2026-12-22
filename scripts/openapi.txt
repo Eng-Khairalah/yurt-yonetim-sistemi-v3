@@ -5,6 +5,7 @@ GET /api/csrf
 GET /api/dashboard
 GET /api/data
 GET /api/identity
+GET /api/options/{kind}
 GET /api/payment-intents/current
 GET /api/payment-intents/{key}
 GET /api/ready

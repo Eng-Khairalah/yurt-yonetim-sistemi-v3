@@ -93,7 +93,7 @@ export function Rooms() {
 }
 
 function Directory({ rooms }: { rooms: boolean }) {
-  const { user, can, open, revision, data, beds } = useApp();
+  const { user, can, open, revision, data } = useApp();
   const { key, search, pathname } = useLocation();
   const navigate = useNavigate();
   const filters = rooms ? roomFilters : studentFilters;
@@ -195,11 +195,11 @@ function Directory({ rooms }: { rooms: boolean }) {
   const entity = rooms ? "oda" : "öğrenci";
   const vacancies =
     rooms && query.filter === "available" && !query.q
-      ? beds.filter(
-          (b) =>
-            b.state === "Boş" &&
-            (!query.blockId || b.blockId === query.blockId),
-        ).length
+      ? data.blocks.reduce(
+          (sum, b) =>
+            sum + (!query.blockId || query.blockId === b.id ? b.available : 0),
+          0,
+        )
       : null;
   return (
     <div className="stack directory">

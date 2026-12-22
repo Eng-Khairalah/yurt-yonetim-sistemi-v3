@@ -36,17 +36,12 @@ export type VersionedName = {
 };
 export type Common = {
   asOf: string;
-  blocks: (VersionedName & { code: string })[];
+  blocks: DashboardSummary["blocks"];
   feeTypes: Row[];
-  staff: (VersionedName & { code: string; assignmentCount: number })[];
+  staff: (VersionedName & { code: string })[];
   duties: VersionedName[];
-  assignments: Row[];
-  residents: Row[];
-  placements: Row[];
-  charges: Row[];
-  payments: Row[];
-  leaves: Row[];
-  gates: Row[];
+  payments: { id: number; reversalId: number | null }[];
+  leaves: { id: number; version: string }[];
 };
 type PreviewStudent = { id: number; studentId: number; studentName: string };
 export type DashboardSummary = {
@@ -64,6 +59,8 @@ export type DashboardSummary = {
     code: string;
     name: string;
     physical: number;
+    available: number;
+    version: string;
     capacity: number;
     occupied: number;
   }[];

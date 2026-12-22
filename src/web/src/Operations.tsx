@@ -53,7 +53,57 @@ function useListState<T>(name: string, initial: T): [T, (value: T) => void] {
 }
 
 type Column = [string, string, ((row: Row) => ReactNode)?, boolean?];
-type Filters = Record<string, [string, (row: Row) => boolean]>;
+type OperationList =
+  | "charges"
+  | "payments"
+  | "placements"
+  | "leaves"
+  | "gates"
+  | "staff"
+  | "duties"
+  | "assignments";
+type OperationResult = {
+  items: Row[];
+  page: number;
+  total: number;
+  amount: number;
+};
+function useOperationList(source: OperationList | undefined, query: string) {
+  const { revision, refresh } = useApp();
+  const key = JSON.stringify([source, revision, query]);
+  const [result, set] = useState<{
+    key: string;
+    value?: OperationResult;
+    error?: string;
+  }>();
+  useEffect(() => {
+    if (!source) return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      api<OperationResult>(
+        "/operations/" + source + "/search",
+        JSON.parse(query),
+        controller.signal,
+      )
+        .then((value) => {
+          if (!controller.signal.aborted) set({ key, value });
+        })
+        .catch((e) => {
+          if (!controller.signal.aborted) set({ key, error: e.message });
+        });
+    }, 120);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [key, query, source]);
+  return {
+    page: result?.key === key ? result.value : undefined,
+    error: result?.key === key ? result.error : undefined,
+    refresh,
+  };
+}
+type Filters = Record<string, string>;
 const perPage = 20;
 const student: Column = [
   "studentName",
@@ -139,14 +189,16 @@ function Tabs({
 
 function Grid({
   name,
-  rows,
+  rows = [],
+  source,
   columns,
   filters = {},
   total,
   hint = "Listede ara",
 }: {
   name: string;
-  rows: Row[];
+  rows?: Row[];
+  source?: OperationList;
   columns: Column[];
   filters?: Filters;
   total?: (rows: Row[]) => ReactNode;
@@ -163,27 +215,31 @@ function Grid({
     setState({ ...state, page: 1, ...patch });
   const search = locationSearch(state.q);
   const { term } = search;
-  const matches = filters[state.filter]?.[1];
+  const remote = useOperationList(
+    source,
+    JSON.stringify({ ...state, pageSize: perPage }),
+  );
   const fields = columns
     .map(([key]) => key)
     .filter(Boolean)
     .concat("studentNumber");
-  const list = rows.filter((row) => {
-    if (matches && !matches(row)) return false;
-    if (!term) return true;
-    const block = row.blockCode ?? row.bina;
-    const room = row.roomNumber ?? row.oda;
-    if (block && room) {
-      const found = search.matches(block, room, row.bedCode ?? row.yatak);
-      if (found || search.exact) return found;
-    }
-    return fields.some((key) =>
-      String(row[key] ?? "")
-        .toLocaleLowerCase("tr-TR")
-        .includes(term),
-    );
-  });
-  if (state.sort)
+  const list =
+    remote.page?.items ??
+    rows.filter((row) => {
+      if (!term) return true;
+      const block = row.blockCode ?? row.bina;
+      const room = row.roomNumber ?? row.oda;
+      if (block && room) {
+        const found = search.matches(block, room, row.bedCode ?? row.yatak);
+        if (found || search.exact) return found;
+      }
+      return fields.some((key) =>
+        String(row[key] ?? "")
+          .toLocaleLowerCase("tr-TR")
+          .includes(term),
+      );
+    });
+  if (!source && state.sort)
     list.sort((a, b) => {
       const x = a[state.sort],
         y = b[state.sort];
@@ -195,8 +251,9 @@ function Grid({
             });
       return state.desc ? -delta : delta;
     });
-  const pages = Math.max(1, Math.ceil(list.length / perPage));
-  const page = Math.min(state.page, pages);
+  const count = remote.page?.total ?? list.length;
+  const pages = Math.max(1, Math.ceil(count / perPage));
+  const page = remote.page?.page ?? Math.min(state.page, pages);
   const start = (page - 1) * perPage;
   const navigate = (next: number) => {
     setState({ ...state, page: next });
@@ -222,7 +279,7 @@ function Grid({
             onChange={(e) => update({ filter: e.target.value })}
           >
             <option value="">Tüm kayıtlar</option>
-            {Object.entries(filters).map(([key, [label]]) => (
+            {Object.entries(filters).map(([key, label]) => (
               <option key={key} value={key}>
                 {label}
               </option>
@@ -240,11 +297,21 @@ function Grid({
           className="op-count"
           aria-live="polite"
         >
-          <span>{list.length} kayıt</span>
+          <span>{count} kayıt</span>
           {total?.(list)}
+          {remote.page && (source === "charges" || source === "payments") && (
+            <strong>
+              {source === "charges" ? "Kalan" : "Net"}{" "}
+              {money(remote.page.amount)}
+            </strong>
+          )}
         </div>
       </div>
-      {!list.length ? (
+      {remote.error ? (
+        <Failure error={remote.error} retry={remote.refresh} />
+      ) : source && !remote.page ? (
+        <Loading />
+      ) : !count ? (
         <Empty
           text={
             term || state.filter
@@ -301,15 +368,20 @@ function Grid({
               </tr>
             </thead>
             <tbody>
-              {list.slice(start, start + perPage).map((row, i) => (
-                <tr key={row.id ?? start + i}>
-                  {columns.map(([key, label, render, numeric]) => (
-                    <td key={label} className={numeric ? "amount" : undefined}>
-                      {render ? render(row) : (row[key] ?? "—")}
-                    </td>
-                  ))}
-                </tr>
-              ))}
+              {(source ? list : list.slice(start, start + perPage)).map(
+                (row, i) => (
+                  <tr key={row.id ?? start + i}>
+                    {columns.map(([key, label, render, numeric]) => (
+                      <td
+                        key={label}
+                        className={numeric ? "amount" : undefined}
+                      >
+                        {render ? render(row) : (row[key] ?? "—")}
+                      </td>
+                    ))}
+                  </tr>
+                ),
+              )}
             </tbody>
           </table>
         </div>
@@ -317,7 +389,7 @@ function Grid({
       {pages > 1 && (
         <div className="op-pages">
           <span>
-            {start + 1}–{Math.min(start + perPage, list.length)} / {list.length}
+            {start + 1}–{Math.min(start + perPage, count)} / {count}
           </span>
           <button
             className="btn"
@@ -451,39 +523,23 @@ export function Payments() {
       {!tab ? (
         <Grid
           name="Tahakkuklar"
-          rows={data.charges}
+          source="charges"
           columns={charges}
           hint={peopleHint}
           filters={{
-            overdue: ["Vadesi geçenler", (r) => r.overdue],
-            open: ["Borcu olanlar", (r) => r.balance > 0],
-            partial: ["Kısmi ödenenler", (r) => r.paid > 0 && r.balance > 0],
-            paid: ["Ödenenler", (r) => !r.balance],
+            overdue: "Vadesi geçenler",
+            open: "Borcu olanlar",
+            partial: "Kısmi ödenenler",
+            paid: "Ödenenler",
           }}
-          total={(rows) => (
-            <strong>
-              Kalan {money(rows.reduce((s, r) => s + r.balance, 0))}
-            </strong>
-          )}
         />
       ) : (
         <Grid
           name="Ödemeler"
-          rows={data.payments}
+          source="payments"
           columns={payments}
           hint={peopleHint}
-          filters={{
-            valid: ["Geçerli", (r) => !r.reversalId],
-            reversed: ["İptal edilenler", (r) => r.reversalId],
-          }}
-          total={(rows) => (
-            <strong>
-              Net{" "}
-              {money(
-                rows.reduce((s, r) => s + (r.reversalId ? 0 : r.amount), 0),
-              )}
-            </strong>
-          )}
+          filters={{ valid: "Geçerli", reversed: "İptal edilenler" }}
         />
       )}
     </div>
@@ -491,7 +547,7 @@ export function Payments() {
 }
 
 export function Placements() {
-  const { data, can, open } = useApp();
+  const { can, open } = useApp();
   const columns: Column[] = [
     student,
     bed,
@@ -502,7 +558,9 @@ export function Placements() {
   if (can("transfer"))
     columns.push(
       action((r) => {
-        const resident = data.residents.find((s) => s.placementId === r.id);
+        const resident = r.active
+          ? { ...r, id: r.studentId, placementId: r.id }
+          : undefined;
         return resident ? (
           <div className="op-actions">
             <button className="link" onClick={() => open("transfer", resident)}>
@@ -533,20 +591,17 @@ export function Placements() {
       </Title>
       <Grid
         name="Yerleştirmeler"
-        rows={data.placements.map((r) => ({ ...r, active: !r.endAt }))}
+        source="placements"
         columns={columns}
         hint="Ad, numara veya yatak"
-        filters={{
-          active: ["Aktif atamalar", (r) => r.active],
-          closed: ["Kapalı atamalar", (r) => !r.active],
-        }}
+        filters={{ active: "Aktif atamalar", closed: "Kapalı atamalar" }}
       />
     </div>
   );
 }
 
 export function Leaves() {
-  const { data, can, open } = useApp();
+  const { can, open } = useApp();
   const columns: Column[] = [
     student,
     when("startAt", "Başlangıç"),
@@ -582,8 +637,7 @@ export function Leaves() {
               {decide("İptal", "İptal et")}
             </div>
           );
-        return r.status === "Onaylandı" &&
-          data.residents.some((s) => s.stayId === r.stayId)
+        return r.status === "Onaylandı" && r.openStay
           ? decide("İptal", "İptal et")
           : "—";
       }),
@@ -600,16 +654,16 @@ export function Leaves() {
       </Title>
       <Grid
         name="İzinler"
-        rows={data.leaves}
+        source="leaves"
         columns={columns}
         hint={peopleHint}
         filters={{
-          pending: ["Onay bekleyenler", (r) => r.status === "Bekliyor"],
-          active: ["Şu anda izinli", (r) => r.active],
-          draft: ["Taslaklar", (r) => r.status === "Taslak"],
-          accepted: ["Onaylananlar", (r) => r.status === "Onaylandı"],
-          denied: ["Reddedilenler", (r) => r.status === "Reddedildi"],
-          cancelled: ["İptal edilenler", (r) => r.status === "İptal"],
+          pending: "Onay bekleyenler",
+          active: "Şu anda izinli",
+          draft: "Taslaklar",
+          accepted: "Onaylananlar",
+          denied: "Reddedilenler",
+          cancelled: "İptal edilenler",
         }}
       />
     </div>
@@ -617,7 +671,6 @@ export function Leaves() {
 }
 
 export function Gate() {
-  const { data } = useApp();
   return (
     <div className="stack">
       <Title
@@ -630,24 +683,21 @@ export function Gate() {
       </Title>
       <Grid
         name="Kapı hareketleri"
-        rows={data.gates}
+        source="gates"
         hint={peopleHint}
         columns={[
           student,
           when("eventAt", "Geçiş zamanı"),
           ["direction", "Yön", (r) => <Status value={r.direction} />],
         ]}
-        filters={{
-          enter: ["Girişler", (r) => r.direction === "Giriş"],
-          exit: ["Çıkışlar", (r) => r.direction === "Çıkış"],
-        }}
+        filters={{ enter: "Girişler", exit: "Çıkışlar" }}
       />
     </div>
   );
 }
 
 export function Staff() {
-  const { can, open, data } = useApp();
+  const { can, open } = useApp();
   const [tab, setTab] = useListState("ekip", 0);
   const staff: Column[] = [
     ["code", "Sicil no"],
@@ -699,19 +749,16 @@ export function Staff() {
       {tab === 0 && (
         <Grid
           name="Personel"
-          rows={data.staff}
+          source="staff"
           columns={staff}
           hint="Ad veya sicil numarası"
-          filters={{
-            idle: ["Ataması olmayanlar", (r) => !r.assignmentCount],
-            assigned: ["Görev atananlar", (r) => r.assignmentCount > 0],
-          }}
+          filters={{ idle: "Ataması olmayanlar", assigned: "Görev atananlar" }}
         />
       )}
       {tab === 1 && (
         <Grid
           name="Görev çizelgesi"
-          rows={data.assignments}
+          source="assignments"
           columns={[
             ["staffName", "Personel"],
             ["dutyName", "Görev"],
@@ -719,17 +766,14 @@ export function Staff() {
             when("endAt", "Bitiş"),
           ]}
           filters={{
-            active: [
-              "Devam eden",
-              (r) => r.startAt <= data.asOf && data.asOf < r.endAt,
-            ],
-            past: ["Tamamlanan", (r) => r.endAt <= data.asOf],
-            next: ["Yaklaşan", (r) => r.startAt > data.asOf],
+            active: "Devam eden",
+            past: "Tamamlanan",
+            next: "Yaklaşan",
           }}
         />
       )}
       {tab === 2 && (
-        <Grid name="Görev tanımları" rows={data.duties} columns={duties} />
+        <Grid name="Görev tanımları" source="duties" columns={duties} />
       )}
     </div>
   );
