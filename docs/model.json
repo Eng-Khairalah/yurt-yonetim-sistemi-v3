@@ -1217,5 +1217,73 @@
         "ref": null
       }
     ]
+  },
+  {
+    "name": "ServiceTicket",
+    "tr": "Öğrenciye ve yurt müdürüne özel başvuru",
+    "index": 25,
+    "keys": [],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "StayId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Stay"
+      },
+      {
+        "n": "AccountId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Account"
+      },
+      {
+        "n": "Kind",
+        "type": "nvarchar(20)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Category",
+        "type": "nvarchar(40)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Subject",
+        "type": "nvarchar(120)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Body",
+        "type": "nvarchar(2000)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "CreatedAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Status",
+        "type": "nvarchar(20)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Version",
+        "type": "rowversion",
+        "nullable": false,
+        "ref": null
+      }
+    ]
   }
 ]

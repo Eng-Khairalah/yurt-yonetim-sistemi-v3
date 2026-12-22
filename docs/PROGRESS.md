@@ -255,3 +255,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - Taşıma ekranları — Öğrenci için isimsiz boş yatak arama, kendi geçmişi ve geri çekme. Yönetim ve yetkili bina kararları ayrı menülerde. Chrome 390 pikselde öğrenci → yönetim → öğrenci senaryosunu geçti. Sırada TX1 geri alma testi var.
 
 - TX1 — Kontrollü hata sonrası yerleşim, talep sürümü, işlem izi ve bildirim sayısı değişmedi. Yeni yalıtılmış örnekte üç SQL testi geçti. Test.ps1 kapsamına eklendi. Tam koşum henüz yapılmadı. Sırada özel başvurular var.
+
+- 0057 — ServiceTicket tablosu, 25 tablo, 44 ilişki ve 637 katalog girdisi doğrulandı. Sırada başvuru yanıt geçmişi var.
