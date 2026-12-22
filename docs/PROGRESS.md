@@ -311,3 +311,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - M14 ve H03 — Oturum çerezi tarayıcıdan kaldırıldığında gerçek 401 alındı. Yeniden girişte tek makbuz bulundu. İkinci hesap makbuzu göremedi. 1044 bakiyesi 400 TL'den 387,25 TL'ye indi. Sırada iptal ve ret sınamaları var.
 
 - M14 — İptal ekranı sayısal makbuz tutarını metin gibi işliyordu. Giriş metni ile makbuz ayrıldı. Gerçek ters kayıt, makbuzun korunması, bakiyenin geri gelmesi, izin reddi ve iptali Chrome ile doğrulandı. Sırada M13 tür ayrımı var.
+
+- M13 — Directory içinde genel Row kaldırıldı. Oda ayrıntısı ve öğrenci geçmişi türlendirildi. İlk test ortamında oda yükleme zaman aşımı görüldü. İkinci yalıtılmış ortamda aynı derlemeyle iki senaryo geçti. Sırada form bağlamı ve yatak seçimi var.

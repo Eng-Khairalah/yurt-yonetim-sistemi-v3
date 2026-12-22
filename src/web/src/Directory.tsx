@@ -9,14 +9,11 @@ import {
   Building2,
   ChevronLeft,
   ChevronRight,
-  CircleCheck,
-  CircleUserRound,
   DoorOpen,
   Pencil,
   Plus,
   Search,
   UserPlus,
-  Wrench,
 } from "lucide-react";
 import {
   api,
@@ -31,7 +28,17 @@ import {
   Title,
   useApp,
 } from "./shared";
-import type { Row, User } from "./shared";
+import { RoomInfo } from "./RoomInfo";
+import type {
+  RoomDetailRecord,
+  Location,
+  Bed,
+  Room,
+  StudentDetail,
+  Student,
+  SearchPage,
+} from "./records";
+import type { User } from "./shared";
 import "./directory.css";
 
 type Query = {
@@ -43,8 +50,16 @@ type Query = {
   page: number;
   pageSize: number;
 };
-type Page = { items: Row[]; total: number; page: number; pageSize: number };
-type Entry = { query?: Query; page?: Page; detail?: Row; left?: number };
+type Page =
+  | ({ rooms: true } & SearchPage<Room>)
+  | ({ rooms: false } & SearchPage<Student>);
+type DetailRecord = RoomDetailRecord | StudentDetail;
+type Entry = {
+  query?: Query;
+  page?: Page;
+  detail?: DetailRecord;
+  left?: number;
+};
 
 // Arama metni ve listeyi yalnızca oturum nesnesi yaşadığı sürece bellekte tut.
 // Geri gezinmede ilk çizim, tarayıcının kaydırma konumunu geri yükleyebileceği yükseklikte olur.
@@ -143,11 +158,23 @@ function Directory({ rooms }: { rooms: boolean }) {
     const timer = window.setTimeout(
       async () => {
         try {
-          const result = await api<Page>(
-            rooms ? "/rooms/search" : "/students/search",
-            query,
-            abort.signal,
-          );
+          const result: Page = rooms
+            ? {
+                rooms: true,
+                ...(await api<SearchPage<Room>>(
+                  "/rooms/search",
+                  query,
+                  abort.signal,
+                )),
+              }
+            : {
+                rooms: false,
+                ...(await api<SearchPage<Student>>(
+                  "/students/search",
+                  query,
+                  abort.signal,
+                )),
+              };
           if (abort.signal.aborted) return;
           const last = Math.max(1, Math.ceil(result.total / query.pageSize));
           if (query.page > last) {
@@ -359,7 +386,7 @@ function Directory({ rooms }: { rooms: boolean }) {
               role="region"
               aria-label={rooms ? "Oda listesi" : "Öğrenci listesi"}
             >
-              {rooms ? (
+              {page.rooms ? (
                 <RoomRows items={page.items} />
               ) : (
                 <StudentRows items={page.items} />
@@ -412,7 +439,7 @@ function Directory({ rooms }: { rooms: boolean }) {
   );
 }
 
-function StudentRows({ items }: { items: Row[] }) {
+function StudentRows({ items }: { items: Student[] }) {
   const { can, open } = useApp();
   return (
     <table>
@@ -482,7 +509,7 @@ function StudentRows({ items }: { items: Row[] }) {
   );
 }
 
-function RoomRows({ items }: { items: Row[] }) {
+function RoomRows({ items }: { items: Room[] }) {
   const { open, can } = useApp();
   return (
     <table>
@@ -580,7 +607,7 @@ function Details({ room }: { room: boolean }) {
     setStudent,
   } = useApp();
   const navigate = useNavigate();
-  const [record, setRecord] = useState<Row | undefined>(
+  const [record, setRecord] = useState<DetailRecord | undefined>(
     () => historyCache.get(user)?.get(key)?.detail,
   );
   const [error, setError] = useState("");
@@ -591,10 +618,10 @@ function Details({ room }: { room: boolean }) {
     const recordId = encodeURIComponent(id ?? "");
     const detail = room
       ? Promise.all([
-          read<Row>("/rooms/" + recordId, abort.signal),
-          read<Row[]>("/beds?roomId=" + recordId, abort.signal),
+          read<Room>("/rooms/" + recordId, abort.signal),
+          read<Bed[]>("/beds?roomId=" + recordId, abort.signal),
         ]).then(([metadata, slots]) => ({ ...metadata, slots }))
-      : read<Row>("/students/" + recordId, abort.signal);
+      : read<StudentDetail>("/students/" + recordId, abort.signal);
     detail
       .then((row) => {
         if (abort.signal.aborted) return;
@@ -609,7 +636,7 @@ function Details({ room }: { room: boolean }) {
   }, [id, room, user, read, key, attempt]);
 
   useEffect(() => {
-    if (!room && record && !error) {
+    if (record && "student" in record && !error) {
       setStudent(record.student);
       return () => setStudent();
     }
@@ -641,7 +668,7 @@ function Details({ room }: { room: boolean }) {
         />
       ) : !record ? (
         <Loading />
-      ) : room ? (
+      ) : "slots" in record ? (
         <RoomInfo room={record} />
       ) : (
         <StudentInfo detail={record} />
@@ -650,121 +677,7 @@ function Details({ room }: { room: boolean }) {
   );
 }
 
-function RoomInfo({ room }: { room: Row }) {
-  const { open, can, data } = useApp();
-  const block = data.blocks.find((b) => b.id === room.blockId);
-  // Başlık sayıları ve kartlar aynı oda yanıtından hesaplanır.
-  const slots: Row[] = room.slots;
-  const occupied = slots.filter((b) => b.state === "Dolu").length;
-  const available = slots.filter((b) => b.state === "Boş").length;
-  return (
-    <>
-      <Title title={`${room.label} odası`} subtitle={block?.name}>
-        {block && can("blocks") && (
-          <button className="btn" onClick={() => open("blocks", block)}>
-            Binayı düzenle
-          </button>
-        )}
-        {can("rooms") && (
-          <button className="btn" onClick={() => open("rooms", room)}>
-            <Pencil size={16} />
-            Odayı düzenle
-          </button>
-        )}
-        {can("beds") && (
-          <button
-            className="btn primary"
-            onClick={() => open("beds", { roomId: room.id, label: room.label })}
-          >
-            <Plus size={18} />
-            Yatak ekle
-          </button>
-        )}
-      </Title>
-      <section className="panel">
-        <div className="panel-head">
-          <h2>Yataklar</h2>
-          <span className="muted">
-            {room.enabled
-              ? `${occupied + available} kullanılabilir · ${occupied} dolu · ${available} boş`
-              : "Oda kullanıma kapalı"}
-          </span>
-        </div>
-        {!slots.length ? (
-          <Empty text="Bu odada henüz yatak tanımlanmadı." />
-        ) : (
-          <ul className="directory-beds">
-            {slots.map((b) => {
-              const Icon = !b.enabled
-                ? Wrench
-                : b.studentId
-                  ? CircleUserRound
-                  : CircleCheck;
-              return (
-                <li key={b.id}>
-                  <div className="directory-bed-label">
-                    <Icon size={21} aria-hidden="true" />
-                    <strong>{b.label}</strong>
-                    <Status value={b.state} />
-                  </div>
-                  {b.studentId ? (
-                    <Link
-                      className="person directory-name"
-                      to={`/ogrenciler/${b.studentId}`}
-                      state={{ directoryBack: `${room.label} odası` }}
-                    >
-                      <Avatar name={b.studentName} />
-                      <span>
-                        {b.studentName}
-                        <small>{b.studentNumber}</small>
-                      </span>
-                    </Link>
-                  ) : !b.enabled ? (
-                    <span className="muted">
-                      {b.state === "Kaldırıldı"
-                        ? "Kalıcı olarak kaldırıldı"
-                        : room.enabled
-                          ? "Yatak bakımda"
-                          : "Oda kapalı"}
-                    </span>
-                  ) : (
-                    can("check-in") && (
-                      <button
-                        className="link"
-                        onClick={() =>
-                          open("check-in", { preferredBedId: b.id })
-                        }
-                      >
-                        Yatak ata
-                      </button>
-                    )
-                  )}
-                  {can("beds") && b.state !== "Kaldırıldı" && (
-                    <button
-                      className="icon-btn"
-                      aria-label={`${b.label} yatağını düzenle`}
-                      onClick={() =>
-                        open("beds", {
-                          ...b,
-                          enabled: b.bedEnabled,
-                          roomLabel: room.label,
-                        })
-                      }
-                    >
-                      <Pencil size={17} />
-                    </button>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
-    </>
-  );
-}
-
-function History({
+function History<T extends { id: number }>({
   title,
   headers,
   items,
@@ -773,8 +686,8 @@ function History({
 }: {
   title: string;
   headers: string[];
-  items: Row[];
-  cells: (r: Row) => ReactNode;
+  items: T[];
+  cells: (r: T) => ReactNode;
   actions?: ReactNode;
 }) {
   return (
@@ -822,18 +735,18 @@ function History({
 }
 
 import { AssignAdmission } from "./Admissions";
-function StudentInfo({ detail }: { detail: Row }) {
+function StudentInfo({ detail }: { detail: StudentDetail }) {
   const { open, can } = useApp();
   const s = detail.student;
-  const stay = detail.stays.find((r: Row) => r.id === s.stayId);
-  const lastGate = detail.gates.find((r: Row) => r.stayId === s.stayId);
+  const stay = detail.stays.find((r) => r.id === s.stayId);
+  const lastGate = detail.gates.find((r) => r.stayId === s.stayId);
   const affected = detail.leaves.filter(
-    (l: Row) =>
+    (l) =>
       l.stayId === s.stayId &&
       (["Taslak", "Bekliyor"].includes(l.status) ||
         (l.status === "Onaylandı" && l.endAt > detail.asOf)),
   );
-  const roomLink = (r: Row) => (
+  const roomLink = (r: Location) => (
     <Link
       className="link"
       to={`/odalar/${r.roomId}`}
