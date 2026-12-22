@@ -85,6 +85,7 @@ api.MapPortals();
 api.MapPortalLeaves();
 api.MapNotifications();
 api.MapAdmissions();
+api.MapMoves();
 api.MapDepartures();
 administration.MapAccounts();
 administration.MapReads();

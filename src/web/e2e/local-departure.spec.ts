@@ -24,7 +24,8 @@ test("H02 · yerel ayrılış mali bilgi taşımaz ve yurt müdürü borcu korur
   const preview=await local.get(path);
   expect(preview.status()).toBe(200);
   const facts=await preview.json();
-  expect(Object.keys(facts).sort()).toEqual(["label","leaveCount","name","needsReview","preview"]);
+  expect(Object.keys(facts).sort()).toEqual(["label","leaveCount","name","needsReview","pendingMove","preview"]);
+  expect(facts.pendingMove).toBe(false);
   expect(facts.needsReview).toBe(true);
   const send=()=>local.post("/api/building/departure",{headers:manager,data:{placementId,reason:"Sınama ayrılışı",preview:facts.preview,confirmDebt:true}});
   const sent=await send();

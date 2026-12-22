@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.WebUtilities;
 
 public static class LocalDeparture
 {
-    private sealed record Snapshot(string Name,string Label,int LeaveCount,bool NeedsReview,byte[] Stamp);
+    private sealed record Snapshot(string Name,string Label,int LeaveCount,bool PendingMove,bool NeedsReview,byte[] Stamp);
     public sealed record Request(int PlacementId,string Reason,string Preview);
     private static ITimeLimitedDataProtector Protector(IDataProtectionProvider provider) =>
         provider.CreateProtector("YYS.LocalDeparture.v1").ToTimeLimitedDataProtector();
@@ -25,7 +25,7 @@ public static class LocalDeparture
         var row=await cn.QuerySingleAsync<Snapshot>(new CommandDefinition("yys.usp_LocalDeparture",
             new {PlacementId=id},commandType:CommandType.StoredProcedure,cancellationToken:ct));
         var preview=WebEncoders.Base64UrlEncode(Protector(provider).Protect(row.Stamp,TimeSpan.FromMinutes(10)));
-        return Results.Ok(new {row.Name,row.Label,row.LeaveCount,row.NeedsReview,preview});
+        return Results.Ok(new {row.Name,row.Label,row.LeaveCount,row.PendingMove,row.NeedsReview,preview});
     }
 
     private static async Task<IResult> Submit(Request input,Db db,IDataProtectionProvider provider,CancellationToken ct)
