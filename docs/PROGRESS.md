@@ -279,3 +279,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 0065 — ProgramPoster ve 512 KiB sınırı eklendi. Verify ilk çalışmada varbinary uzunluğunu atladı. Denetleyici düzeltilince 31 tablo ve 54 ilişki doğrulandı. Sırada katılım kayıtları var.
 
 - 0066 — ProgramApplication ile 32 tablo, 58 ilişki ve 758 katalog girdisi doğrulandı. Sırada program işlemleri ve son kontenjan yarışı var.
+
+- 0067 — Program yayınlama, hedef kitle, PNG, başvuru ve karar uçları eklendi. EVT1 eşzamanlı karar, izin dışı afiş, mükerrer başvuru, süre, geri çekme ve iptal senaryoları geçti. Sırada yönetim ve öğrenci ekranları var.

@@ -16,6 +16,8 @@ GET /api/options/{kind}
 GET /api/payment-intents/current
 GET /api/payment-intents/{key}
 GET /api/portal/leaves
+GET /api/programs
+GET /api/programs/{id}/poster
 GET /api/ready
 GET /api/report
 GET /api/reports/{id}
@@ -56,6 +58,8 @@ POST /api/payment-intents/{key}/acknowledge
 POST /api/payment-intents/{key}/cancel
 POST /api/payments
 POST /api/portal/leaves
+POST /api/programs
+POST /api/programs/apply
 POST /api/reverse
 POST /api/rooms
 POST /api/rooms/search
