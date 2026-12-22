@@ -1329,5 +1329,61 @@
         "ref": null
       }
     ]
+  },
+  {
+    "name": "InternetAccess",
+    "tr": "Konaklama süresiyle sınırlı demo internet erişimi",
+    "index": 27,
+    "keys": [],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "StayId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Stay"
+      },
+      {
+        "n": "AccountId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Account"
+      },
+      {
+        "n": "TermsVersion",
+        "type": "nvarchar(16)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "AcceptedAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Status",
+        "type": "nvarchar(20)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "EndedAt",
+        "type": "datetime2(3)",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "n": "Version",
+        "type": "rowversion",
+        "nullable": false,
+        "ref": null
+      }
+    ]
   }
 ]

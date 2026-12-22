@@ -263,3 +263,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 0059 — Başvuru ve yanıt işlemleri yetki ve sürüm denetimiyle kaydediliyor. Bildirim gövdesine konu ve açıklama yazılmıyor. Dört ayrı oturumda gizlilik ve işlem akışı geçti. Sırada Chrome sınaması var.
 
 - Özel başvuru ekranları — Bina müdürü kategorisiyle yalnız yurt müdürüne gönderim, referans numarası ve dört aşamalı geçmiş Chrome üzerinden doğrulandı. Sırada demo internet erişimi var.
+
+- 0060 — InternetAccess ile 27 tablo, 48 ilişki ve 672 katalog girdisi doğrulandı. Sırada erişim geçmişi var.
