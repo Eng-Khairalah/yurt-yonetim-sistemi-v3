@@ -66,7 +66,7 @@ try {
 | L04 | Düşük | Alan ipuçları ve sınırlarının karşıtlığı | İpucu metni en az 4,5 kat, anlamlı alan sınırı en az 3 kat | Doğrulanacak | — |
 | L05 | Düşük | Öğrenci seçiminde etkin seçeneğin duyurulması | Klavye ile seçim, etkin seçenek kimliği ve boş sonuç | Doğrulanacak | — |
 | L06 | Düşük | Teslim dizini bağlantıları | Depo, Uygulama ve teslim dizininde tüm bağlantılar ve ZIP denetimi | Doğrulanacak | — |
-| L07 | Düşük | OpenAPI ve test keşfi | Yol ve HTTP yöntemi eşleşmesi, eksik veya yinelenen test grubu denetimi | Doğrulanacak | — |
+| L07 | Düşük | OpenAPI ve test keşfi | Yol ve HTTP yöntemi eşleşmesi, eksik veya yinelenen test grubu denetimi | Doğrulandı | Canlı OpenAPI 38 yolda 39 işlemle eşleşti. Beş olumsuz denetim ve otomatik ekleme geçti. Playwright 16 dosyada 41 testi tekil topladı. |
 
 ## Gösterim ve teslim
 

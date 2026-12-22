@@ -1,3 +1,4 @@
+// YYS:reports
 import { test, expect } from "@playwright/test";
 import { login } from "./util";
 import { readFileSync } from "node:fs";

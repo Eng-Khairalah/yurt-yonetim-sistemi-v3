@@ -161,3 +161,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - M15 — M15.sql dolu test kopyasında altı reddi ayrı ayrı doğruladı. Açık işlem kalmadı. Test.ps1 içinde DB02 sonrasında çalışır. Sırada rapor HTML ve PDF, savunma ve sınama kanıtlarının düzeltilmesi var.
 
 - R0 — cf0d31a uzak dal ile eşleşti. İnceleme hedefinde 37 geçiş ve 385 katalog satırı doğrulandı. audit-remediation-tr.md R0–R11 eşlemesi eklendi. Sırada L07 grup keşfi ve yöntem sözleşmesi, ardından M15 belgeleri var.
+
+- L07 — R1 — Test.ps1, Contracts, CheckContracts, Collection ve openapi.txt ile yöntem ve grup denetimi eklendi. Canlı sözleşme geçti. reports 1, browser 19, regression 21 test toplandı. Toplama tam koşum değildir. Sırada M15 belgeleri var.

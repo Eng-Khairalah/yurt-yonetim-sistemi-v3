@@ -1,3 +1,4 @@
+// YYS:browser
 import { test, expect } from "@playwright/test";
 import { login } from "./util";
 

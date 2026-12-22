@@ -5,6 +5,7 @@ $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 . "$PSScriptRoot/Site.ps1"
 . "$PSScriptRoot/Sql.ps1"
+. "$PSScriptRoot/Contracts.ps1"
 $previous = @{}
 foreach ($name in 'YYS_TEST_URL','YYS_TEST_DB','YYS_TEST_CREDENTIALS','YYS_EVIDENCE','YYS_DATABASE') { $previous[$name]=[Environment]::GetEnvironmentVariable($name) }
 $run = [guid]::NewGuid().ToString('N').Substring(0,12)
@@ -25,17 +26,14 @@ function Invoke-YysSuite([string]$Target,[string]$Kind) {
     $env:YYS_TEST_DB = $Target
     $env:YYS_EVIDENCE = if ($Screenshots) {"$evidence/ui"} else {''}
     try {
-        $paths = (Invoke-RestMethod "$($site.Url)/openapi/v1.json").paths.psobject.Properties.Name
-        if ($paths.Count -lt 31) { throw 'OpenAPI eksik' }
+        Assert-YysOpenApi (Invoke-RestMethod "$($site.Url)/openapi/v1.json")
         if ($Kind -eq 'api') {
             dotnet test "$Root/tests/ApiTests" --no-build --logger 'console;verbosity=detailed'
         } else {
             Push-Location "$Root/src/web"
             try {
-                [string[]]$specs = if ($Kind -eq 'reports') { 'reports.spec.ts' } else {
-                    @('cards.spec.ts','classroom.spec.ts','labels.spec.ts','lifecycle.spec.ts','navigation.spec.ts','report-day.spec.ts','retry.spec.ts','signup.spec.ts','versions.spec.ts','zoom.spec.ts')
-                }
-                node node_modules/@playwright/test/cli.js test @specs --output "$evidence/$Kind"
+                [string[]]$specs = @(Get-YysSpecFilters $plan[$Kind])
+                node node_modules/@playwright/test/cli.js test --forbid-only @specs --output "$evidence/$Kind"
             } finally { Pop-Location }
         }
         if ($LASTEXITCODE) { throw "$Kind başarısız" }
@@ -50,6 +48,10 @@ try {
     & {
         Write-Output "Koşum $run"
         if (!(Test-Path "$Root/src/web/node_modules")) { throw 'Önce scripts/Setup.ps1 çalıştırın.' }
+        & "$PSScriptRoot/CheckContracts.ps1"
+        $plan=Get-YysSpecPlan
+        Push-Location "$Root/src/web"
+        try { Assert-YysCollection $plan } finally { Pop-Location }
         dotnet restore tests/ApiTests --locked-mode
         dotnet build tests/ApiTests --no-restore
         Push-Location "$Root/src/web"
@@ -76,6 +78,7 @@ try {
         Invoke-YysSuite "${prefix}_Reports" 'reports'
         Invoke-YysSuite "${prefix}_Api" 'api'
         Invoke-YysSuite "${prefix}_Browser" 'browser'
+        Invoke-YysSuite "${prefix}_Regression" 'regression'
         Write-Output "Kontroller tamamlandı. Kayıt $evidence"
     } | Tee-Object -FilePath "$evidence/test.txt"
 } finally {

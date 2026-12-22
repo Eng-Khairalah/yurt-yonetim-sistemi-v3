@@ -1,3 +1,4 @@
+// YYS:browser
 import { test, expect, type Page } from "@playwright/test";
 import { login } from "./util";
 import { mkdirSync } from "node:fs";
