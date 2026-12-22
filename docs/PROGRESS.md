@@ -213,3 +213,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - H04 — YYS_V3_Test_Auth_f51c iki Chrome bağlamında bina devri doğrulandı. İlk bina sınama sonunda geri atandı.
 
 - Rol geçişi — 0046 üzerinde RoleApi_411c 18/18 API testi, ayrı H03.sql üç makbuz ve sıfır bakiye doğrulandı. Eski rollerin yerine yetkili ve kısıtlı hesaplar kullanıldı.
+
+- Rol geçişi — RoleWeb_cda5 üzerinde 10/10 Chrome testi geçti. 0046 Release sürümü 5273 üzerinde YYS_V3_Demo_Portals_f51c ile üç ana sayfada doğrulandı.

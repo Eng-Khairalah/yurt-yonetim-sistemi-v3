@@ -21,6 +21,9 @@ for (const [login,home,heading] of [
       if(path) await page.goto(path);
       await expect(page.getByRole("heading",{name:heading,exact:true})).toBeVisible();
       await expect(page.locator("dl")).toBeVisible();
+      await expect(page.getByRole("button",{name:"Hızlı İşlemler"})).toHaveCount(0);
+      await page.keyboard.press("Control+k");
+      await expect(page.getByRole("combobox",{name:"Genel arama"})).toHaveCount(0);
       expect(new URL(page.url()).pathname).toBe(home);
       expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     }

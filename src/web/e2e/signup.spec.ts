@@ -5,7 +5,7 @@ import { login } from "./util";
 test("UI01 • Öğrenci kaydı, düzenleme ve profilden ilk yerleşim", async ({
   page,
 }) => {
-  await login(page, "operasyon");
+  await login(page, "admin");
   await page.getByRole("link", { name: "Öğrenciler", exact: true }).click();
   const main = page.getByRole("main");
   const form = page.getByRole("dialog");

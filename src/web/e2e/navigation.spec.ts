@@ -214,7 +214,8 @@ for (const width of [360, 1366]) {
   });
 }
 
-for (const role of ["admin", "operasyon", "muhasebe"] as const) {
+test.describe("Yurt yönetimi",()=>{
+  const role="admin";
   test(`UI04 · ${role} arama, klavye ve işlem yetkileri`, async ({ page }) => {
     await login(page, role);
     const writes: string[] = [];
@@ -253,20 +254,11 @@ for (const role of ["admin", "operasyon", "muhasebe"] as const) {
     await expect(profile(page)).toBeVisible();
     await quick(page).click();
     const options = top(page).locator(".quick button");
-    const allowed =
-      role === "muhasebe"
-        ? ["Ödeme al"]
-        : [
-            "Yeni öğrenci",
-            "Yatak ata",
-            "Oda değiştir",
-            ...(role === "admin" ? ["Ödeme al"] : []),
-            "İzin talebi oluştur",
-          ];
+    const allowed=["Yeni öğrenci","Yatak ata","Oda değiştir","Ödeme al","İzin talebi oluştur"];
     await expect(options).toHaveText(allowed);
     await top(page)
       .getByRole("button", {
-        name: role === "muhasebe" ? "Ödeme al" : "Oda değiştir",
+        name: "Oda değiştir",
         exact: true,
       })
       .click();
@@ -277,7 +269,7 @@ for (const role of ["admin", "operasyon", "muhasebe"] as const) {
     await expect(form).toHaveCount(0);
     expect(writes).toEqual([]);
   });
-}
+});
 
 test("UI05 · %200 eşdeğer CSS görünümü, azaltılmış hareket ve klavye", async ({
   page,
