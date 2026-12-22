@@ -215,3 +215,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - Rol geçişi — 0046 üzerinde RoleApi_411c 18/18 API testi, ayrı H03.sql üç makbuz ve sıfır bakiye doğrulandı. Eski rollerin yerine yetkili ve kısıtlı hesaplar kullanıldı.
 
 - Rol geçişi — RoleWeb_cda5 üzerinde 10/10 Chrome testi geçti. 0046 Release sürümü 5273 üzerinde YYS_V3_Demo_Portals_f51c ile üç ana sayfada doğrulandı.
+
+- 0047 — Öğrenci ve bina müdürü izin akışı güncel oturumla kilit altında doğrulandı. Başka öğrencinin taslağına erişim ve yetkisiz karar reddedildi.
