@@ -221,3 +221,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - İzinler — öğrenci talebi ve bina karar arayüzü eklendi. YYS_V3_Test_Auth_f51c üzerinde Chrome ve API 4/4 geçti.
 
 - L02 — ESLint, üretim derlemesi ve yalıtılmış Chrome testi geçti. Kapalı menü arama odağını almıyor. Sırada öğrenci seçimi var.
+
+- L05 — Derleme ve ESLint geçti. İlk Escape seçenekleri kapatır, ikincisi pencereden çıkar. L02 testi bu iki odağı da denetler. Sırada kapsamlı bildirimler var.

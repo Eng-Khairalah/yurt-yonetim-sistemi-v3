@@ -1,5 +1,6 @@
 import {
   useCallback,
+  useId,
   useEffect,
   useRef,
   useState,
@@ -189,6 +190,16 @@ function StudentSearch({
     JSON.stringify({ q: digits(q.trim()), filter, page, pageSize: 6 }),
   );
   const [focus, setFocus] = useState(0);
+  const [expanded, expand] = useState(true);
+  const list = useId();
+  const input = useRef<HTMLInputElement>(null);
+  const current = expanded && data?.items[focus];
+  useEffect(() => {
+    if (current && document.activeElement === input.current)
+      document
+        .getElementById(list + "-" + current.id)
+        ?.scrollIntoView({ block: "nearest" });
+  }, [list, current]);
   return (
     <div className="wf-search">
       <label className="field">
@@ -196,18 +207,44 @@ function StudentSearch({
         <span className="wf-input">
           <Search size={18} aria-hidden />
           <input
-            type="search"
+            type="text"
+            ref={input}
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded={expanded && !!data?.items.length}
+            aria-controls={expanded && data?.items.length ? list : undefined}
+            aria-activedescendant={
+              current ? list + "-" + current.id : undefined
+            }
+            onClick={() => expand(true)}
             value={q}
             maxLength={150}
             placeholder="Ad, numara veya yatak"
             autoComplete="off"
             onChange={(e) => {
+              expand(true);
               setQ(e.target.value);
               setPage(1);
               setFocus(0);
             }}
             onKeyDown={(e) => {
               const items = data?.items ?? [];
+              if (e.key === "Escape" && expanded) {
+                e.preventDefault();
+                expand(false);
+                return;
+              }
+              if (
+                !expanded &&
+                ["ArrowDown", "ArrowUp", "Enter"].includes(e.key)
+              ) {
+                e.preventDefault();
+                expand(true);
+                setFocus(
+                  e.key === "ArrowUp" ? Math.max(0, items.length - 1) : 0,
+                );
+                return;
+              }
               if (e.key === "Enter") {
                 e.preventDefault();
                 if (items[focus]) choose(items[focus]);
@@ -230,7 +267,7 @@ function StudentSearch({
         {scope}
         {data && ` · ${data.total} öğrenci`}
       </span>
-      {error ? (
+      {!expanded ? null : error ? (
         <Failure error={error} retry={retry} />
       ) : !data ? (
         <Loading />
@@ -245,11 +282,20 @@ function StudentSearch({
                 : "Kayıt bulunamadı. Önce yatak atayın."}
         </Hint>
       ) : (
-        <div className="wf-results">
+        <div
+          className="wf-results"
+          role="listbox"
+          id={list}
+          aria-label="Öğrenciler"
+        >
           {data.items.map((s, index) => (
             <button
               key={s.id}
               type="button"
+              role="option"
+              id={list + "-" + s.id}
+              tabIndex={-1}
+              aria-selected={focus === index}
               className={focus === index ? "wf-highlight" : ""}
               onClick={() => choose(s)}
               onFocus={() => setFocus(index)}
@@ -267,7 +313,7 @@ function StudentSearch({
           ))}
         </div>
       )}
-      {data && data.total > 6 && (
+      {expanded && data && data.total > 6 && (
         <div className="wf-pages">
           <button
             type="button"
@@ -1400,7 +1446,7 @@ export function Workflow({ kind, row, close }: Props) {
                 ) : !student ? (
                   <Loading />
                 ) : (
-                  <div className="wf-person">
+                  <div className="wf-person" role="status">
                     <Avatar name={student.name} />
                     <span>
                       <strong>{student.name}</strong>

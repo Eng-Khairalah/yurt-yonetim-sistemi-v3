@@ -18,5 +18,8 @@ test("Escape yalnız açık menünün odağını geri verir", async ({ page }) =
   await page.locator(".quick").getByText("Oda değiştir").click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog").getByRole("combobox")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
   await expect(quick).toBeFocused();
 });
