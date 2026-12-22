@@ -53,6 +53,9 @@ export function Tickets({
     data?: Data;
     error?: string;
   }>();
+  const internet =
+    student &&
+    new URLSearchParams(window.location.search).get("tur") === "internet";
   const [form, open] = useState<Entry | "new">();
   const [busy, wait] = useState(false);
   const [issue, fail] = useState("");
@@ -91,7 +94,7 @@ export function Tickets({
           </p>
           {active ? (
             <button className="btn primary" onClick={() => begin("new")}>
-              Yeni başvuru
+              {internet ? "İnternet arızası bildir" : "Yeni başvuru"}
             </button>
           ) : (
             <p>Yeni başvuru için aktif konaklama gerekir.</p>
@@ -195,7 +198,10 @@ export function Tickets({
               <>
                 <label className="field">
                   Tür
-                  <select name="kind">
+                  <select
+                    name="kind"
+                    defaultValue={internet ? "Arıza Bildirimi" : "Şikâyet"}
+                  >
                     <option>Şikâyet</option>
                     <option>Öneri</option>
                     <option>Arıza Bildirimi</option>
@@ -203,7 +209,10 @@ export function Tickets({
                 </label>
                 <label className="field">
                   Kategori
-                  <select name="category">
+                  <select
+                    name="category"
+                    defaultValue={internet ? "İnternet" : "Konaklama"}
+                  >
                     <option>Konaklama</option>
                     <option>Bina müdürü</option>
                     <option>İnternet</option>

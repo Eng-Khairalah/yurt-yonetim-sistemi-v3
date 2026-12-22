@@ -15,6 +15,7 @@ import {
   Users,
   UserRoundPlus,
   Wallet,
+  Wifi,
   Briefcase,
   type LucideIcon,
 } from "lucide-react";
@@ -101,6 +102,12 @@ export const sections: Section[] = [
         help: "İzin talebi oluşturun ve sonucunu buradan takip edin.",
       },
       {
+        to: "/ogrenci/internet",
+        label: "İnternet",
+        icon: Wifi,
+        help: "Demo erişimine başvurun ve bağlantı yönergesini inceleyin.",
+      },
+      {
         to: "/ogrenci/basvuru",
         label: "Şikâyet ve Önerilerim",
         icon: ShieldCheck,
@@ -167,6 +174,12 @@ export const sections: Section[] = [
         icon: Wallet,
         help: "Ücretleri, kalan borcu ve tahsilat makbuzlarını kontrol edin.",
         actions: [["payments", "Ödeme al", Wallet]],
+      },
+      {
+        to: "/internet",
+        label: "İnternet erişimi",
+        icon: Wifi,
+        help: "Başvuruları değerlendirin ve erişim durumunu yönetin.",
       },
       {
         to: "/basvuru",

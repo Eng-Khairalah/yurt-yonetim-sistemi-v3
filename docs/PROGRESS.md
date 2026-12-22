@@ -269,3 +269,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 0061 — InternetEvent ile 28 tablo, 50 ilişki ve 686 katalog girdisi doğrulandı. Sırada konaklama ile eşzamanlı erişim sona erdirme var.
 
 - 0062 — İnternet başvurusu ve durum geçişleri, bildirim, ayrılışta aynı işlemde süre sonu ve önizleme doğrulaması eklendi. internet ve local-departure 2/2 geçti. Gerçek ağ bağlantısı yok. Sırada ekranlar var.
+
+- Demo erişimi — Öğrenci onayı, yönetim kararı ve arıza formu eklendi. Tür alanının erişilebilir adıyla düzeltildikten sonra Chrome testi yeni yalıtılmış veritabanında geçti. Ağ işlemi yapılmadı. Sırada program kayıtları var.

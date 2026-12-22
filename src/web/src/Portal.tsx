@@ -8,6 +8,7 @@ import { Notifications } from "./Notifications";
 import { Admissions } from "./Admissions";
 import { Moves } from "./Moves";
 import { Tickets } from "./Tickets";
+import { Internet } from "./Internet";
 import { useWorkspaceRefresh } from "./freshness";
 import "./portal.css";
 import { BuildingRooms } from "./BuildingRooms";
@@ -309,6 +310,9 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
           )}
         {pathname === "/ogrenci/ucretler" && online && (
           <StudentLedger revision={revision} refresh={refresh} />
+        )}
+        {pathname === "/ogrenci/internet" && online && (
+          <Internet student revision={revision} refresh={refresh} />
         )}
         {pathname === "/ogrenci/basvuru" && online && (
           <Tickets
