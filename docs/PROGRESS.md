@@ -297,3 +297,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - Bina görevleri — Yalıtılmış Chrome sınamasında hesapsız personel, Temizlik Görevlisi, düzenleme, iptal ve iki gerekçe doğrulandı. 5273 üzerinde 0069 Release kuruldu. Binalar, çizelge ve üç portal açıldı. Sırada Türkçe takvim ve saat alanları var.
 
 - UI04 — Eski rol beklentileri ve başlık sınamasının yönlendirme bağlamı güncellendi. Ortak bileşenlerin 24 testi geçti.
+
+- Takvim — Yerel gün ve saat dizgileri korunuyor, zaman dilimli anlar İstanbul'a çevriliyor. Hafta başlangıcı, artık yıl ve üç rakam kümesi doğrulandı. 28 hedefli sınama geçti. Sırada etkileşimli seçici var.

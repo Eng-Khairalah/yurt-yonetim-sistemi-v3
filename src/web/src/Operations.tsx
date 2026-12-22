@@ -459,11 +459,7 @@ function Grid({
 }
 
 const peopleHint = "Öğrenci adı veya numarası";
-const month = new Intl.DateTimeFormat("tr-TR-u-nu-latn", {
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
+import { months, validDay } from "./calendar";
 
 export function Payments() {
   const { can, open, data } = useApp();
@@ -471,7 +467,12 @@ export function Payments() {
   const charges: Column[] = [
     student,
     ["feeTypeName", "Ücret"],
-    ["period", "Dönem", (r) => month.format(new Date(r.period.slice(0, 10)))],
+    [
+      "period",
+      "Dönem",
+      (r) =>
+        months[Number(r.period.slice(5, 7)) - 1] + " " + r.period.slice(0, 4),
+    ],
     when("dueDate", "Vade", false),
     amount("amount", "Tutar"),
     amount("paid", "Ödenen"),
@@ -1039,14 +1040,7 @@ export function Reports() {
   const today = data.asOf.slice(0, 10);
   const asOf = filters.get("asOf") ?? today;
   const block = filters.get("blockId") ?? "";
-  const [year, month, day] = asOf.split("-").map(Number);
-  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
-  const days = [0, 31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-  const validDate =
-    /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(asOf) &&
-    year > 0 &&
-    day >= 1 &&
-    day <= days[month];
+  const validDate = validDay(asOf);
   const dateError = !validDate
     ? "Geçerli bir rapor günü seçin."
     : asOf > today

@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { longDay } from "./calendar";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -60,12 +61,7 @@ export function Dashboard() {
         </div>
         <span className="today">
           <CalendarDays />
-          {new Date(s.asOf).toLocaleDateString("tr-TR-u-nu-latn", {
-            day: "numeric",
-            month: "long",
-            year: "numeric",
-            weekday: "long",
-          })}
+          {longDay(s.asOf)}
         </span>
       </div>
       <div className="metrics">

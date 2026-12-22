@@ -83,21 +83,7 @@ const needsStudent: Action[] = [
   "charges",
   "payments",
 ];
-const months = [
-  "Ocak",
-  "Şubat",
-  "Mart",
-  "Nisan",
-  "Mayıs",
-  "Haziran",
-  "Temmuz",
-  "Ağustos",
-  "Eylül",
-  "Ekim",
-  "Kasım",
-  "Aralık",
-];
-const pad = (n: number) => String(n).padStart(2, "0");
+import { months, pad, validDay } from "./calendar";
 const amountText = (value: string) =>
   digits(value).trim().replace(/[٫,]/g, ".");
 const failure = (err: unknown) =>
@@ -856,12 +842,7 @@ export function Workflow({ kind, row, close }: Props) {
     switch (kind) {
       case "students": {
         const birthDate = [f.year, f.month, f.day].join("-");
-        const birthday = new Date(birthDate + "T00:00:00Z");
-        if (
-          Number.isNaN(+birthday) ||
-          birthday.toISOString().slice(0, 10) !== birthDate ||
-          birthDate >= today
-        )
+        if (!validDay(birthDate) || birthDate >= today)
           throw Error(
             "Geçmişte bir doğum tarihi seçin. Gün ve ayı kontrol edin.",
           );

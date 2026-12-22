@@ -172,18 +172,7 @@ export const money = (value: number) =>
     style: "currency",
     currency: "TRY",
   }).format(value);
-export function date(value?: string | null, time = false) {
-  if (!value) return "—";
-  const d = new Date(value.length === 10 ? value + "T00:00:00" : value);
-  return isNaN(d.getTime())
-    ? "—"
-    : d.toLocaleString("tr-TR-u-nu-latn", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-        ...(time ? { hour: "2-digit", minute: "2-digit" } : {}),
-      });
-}
+export { date } from "./calendar";
 export const digits = (str: string) =>
   str
     .replace(/[٠-٩۰-۹]/g, (d) => String(d.charCodeAt(0) & 15))
