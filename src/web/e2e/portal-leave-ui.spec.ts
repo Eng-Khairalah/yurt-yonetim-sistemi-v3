@@ -27,6 +27,7 @@ test("İzin taslağı, gönderim, geri çekme ve geçmiş", async ({ page }) => 
   await expect(item.locator("li")).toHaveCount(3);
   await expect(item.getByRole("button")).toHaveCount(0);
   const bell = page.getByRole("button", { name: "Bildirimler" });
+  await expect(bell.locator("b")).toBeVisible();
   await bell.click();
   const latest = dialog.locator("article").first();
   await expect(latest).toContainText("İptal");
@@ -35,4 +36,7 @@ test("İzin taslağı, gönderim, geri çekme ve geçmiş", async ({ page }) => 
   await page.reload();
   await bell.click();
   await expect(latest).toContainText("Okundu ·");
+  await latest.getByRole("link",{name:"İzin sayfasına git"}).click();
+  await expect(dialog).toBeHidden();
+  await expect(page).toHaveURL(/\/ogrenci\/izinler$/);
 });

@@ -15,6 +15,7 @@ internal class SessionIdentity
     public string? BlockName { get; set; }
     public bool CanDecideLeave { get; set; }
     public bool CanDecideMove { get; set; }
+    public int? Unread { get; set; }
     public byte[] Version { get; set; } = [];
 
     public ClaimsPrincipal Principal()
@@ -29,6 +30,7 @@ internal class SessionIdentity
         if (BlockName is not null) claims.Add(new("blockName", BlockName));
         if (CanDecideLeave) claims.Add(new("leave","1"));
         if (CanDecideMove) claims.Add(new("move","1"));
+        if (Unread is int count) claims.Add(new("unread", count.ToString()));
         return new(new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme));
     }
 
@@ -38,6 +40,7 @@ internal class SessionIdentity
         role = user.FindFirstValue(ClaimTypes.Role), roleLabel = user.FindFirstValue("roleLabel"),
         home = user.IsInRole("Yönetici") ? "/" : user.IsInRole("Bina Müdürü") ? "/bina" : "/ogrenci",
         blockName = user.FindFirstValue("blockName"),
+        unread = int.TryParse(user.FindFirstValue("unread"), out var count) ? count : (int?)null,
         canDecideLeave = user.HasClaim("leave","1"), canDecideMove = user.HasClaim("move","1")
     };
 
@@ -48,6 +51,7 @@ internal class SessionIdentity
         var ct = context.RequestAborted;
         await using var cn = await context.RequestServices.GetRequiredService<Db>().OpenAsync(ct);
         return await cn.QuerySingleOrDefaultAsync<SessionIdentity>(new CommandDefinition(
-            "yys.usp_Session", commandType: CommandType.StoredProcedure, cancellationToken: ct));
+            "yys.usp_Session", new { IncludeUnread = context.Request.Path == "/api/session" },
+            commandType: CommandType.StoredProcedure, cancellationToken: ct));
     }
 }

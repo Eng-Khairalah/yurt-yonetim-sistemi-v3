@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
 import { Bell } from "lucide-react";
+import { Link } from "react-router-dom";
+import type { Reader } from "./freshness";
 import { api, date, Empty, Failure, Loading, Modal } from "./shared";
 
 type Notice = {
+  topic: string;
   id: number;
   message: string;
   createdAt: string;
@@ -11,7 +14,23 @@ type Notice = {
   total: number;
 };
 
-function Inbox({ close }: { close: () => void }) {
+function destination(home: string, topic: string) {
+  if (topic === "İzin") return (home === "/" ? "" : home) + "/izinler";
+  if (topic === "Ayrılış" && home === "/") return "/yerlestirmeler";
+  if (topic === "Konaklama" && home === "/ogrenci") return "/ogrenci/konaklama";
+  return home;
+}
+function Inbox({
+  close,
+  home,
+  count,
+  read,
+}: {
+  close: () => void;
+  home: string;
+  count: (value: number) => void;
+  read: Reader;
+}) {
   const [page, go] = useState(1);
   const [rev, reload] = useState(0);
   const [items, set] = useState<Notice[]>();
@@ -23,13 +42,17 @@ function Inbox({ close }: { close: () => void }) {
     fail("");
     api<{ items: Notice[] }>("/notifications?page=" + page, undefined, c.signal)
       .then((r) => {
-        if (!c.signal.aborted) set(r.items);
+        if (!c.signal.aborted) {
+          set(r.items);
+          if (r.items.length || page === 1) count(r.items[0]?.unread ?? 0);
+          else go(1);
+        }
       })
       .catch((e) => {
         if (!c.signal.aborted) fail(e.message);
       });
     return () => c.abort();
-  }, [page, rev]);
+  }, [page, rev, read, count]);
   const retry = () => reload((r) => r + 1);
   async function mark(id: number) {
     wait(true);
@@ -63,6 +86,13 @@ function Inbox({ close }: { close: () => void }) {
             <article key={item.id} className="panel stack">
               <strong>{item.message}</strong>
               <small>{date(item.createdAt, true)}</small>
+              <Link
+                className="link"
+                to={destination(home, item.topic)}
+                onClick={close}
+              >
+                {item.topic} sayfasına git
+              </Link>
               {item.readAt ? (
                 <span>Okundu · {date(item.readAt, true)}</span>
               ) : (
@@ -101,13 +131,36 @@ function Inbox({ close }: { close: () => void }) {
   );
 }
 
-export function Notifications({ beforeOpen }: { beforeOpen?: () => void }) {
+export function Notifications({
+  beforeOpen,
+  home,
+  read,
+}: {
+  beforeOpen?: () => void;
+  home: string;
+  read: Reader;
+}) {
   const [open, show] = useState(false);
+  const [unread, count] = useState<number>();
+  useEffect(() => {
+    const c = new AbortController();
+    read<{ unread: number }>("/session", c.signal)
+      .then((s) => {
+        if (!c.signal.aborted) count(s.unread);
+      })
+      .catch(() => {
+        if (!c.signal.aborted) count(undefined);
+      });
+    return () => c.abort();
+  }, [read]);
   return (
     <>
       <button
-        className="icon-btn"
+        className="icon-btn bell"
         aria-label="Bildirimler"
+        aria-description={
+          unread === undefined ? undefined : unread + " okunmamış bildirim"
+        }
         aria-haspopup="dialog"
         onClick={() => {
           beforeOpen?.();
@@ -115,8 +168,16 @@ export function Notifications({ beforeOpen }: { beforeOpen?: () => void }) {
         }}
       >
         <Bell size={20} aria-hidden />
+        {!!unread && <b aria-hidden>{unread > 99 ? "99+" : unread}</b>}
       </button>
-      {open && <Inbox close={() => show(false)} />}
+      {open && (
+        <Inbox
+          close={() => show(false)}
+          home={home}
+          count={count}
+          read={read}
+        />
+      )}
     </>
   );
 }

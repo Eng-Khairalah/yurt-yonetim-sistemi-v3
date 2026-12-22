@@ -321,6 +321,20 @@ a.person:hover {
 .shortcuts svg:last-child {
   width: 15px;
 }
+.bell {
+  position: relative;
+}
+.bell b {
+  position: absolute;
+  top: 0;
+  right: 0;
+  border-radius: 14px;
+  background: #953825;
+  color: #fff;
+  font-size: 0.72rem;
+  min-width: 17px;
+  padding: 2px 4px;
+}
 .tools {
   margin-left: auto;
   gap: 16px;

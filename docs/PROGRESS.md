@@ -239,3 +239,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - L04 — Öğrenci arama alanında hesaplanan renkler ölçüldü. Üretim derlemesi, ESLint ve Chrome 2/2 geçti. Sırada rol menüleri var.
 
 - Rol menüleri — Öğrenci konaklama, izin ve ücret sayfaları, bina odaları ve yetkiye bağlı izin kararları ayrı adreslere taşındı. Altı Chrome senaryosu ve giriş bekleyicisi düzeltildikten sonra H04 geçti. Sırada bildirim bağlantıları ve sayaç var.
+
+- 0050 — Okunmamış bildirim sayısı aynı oturum sorgusuyla alınır. İzin, ayrılış ve konaklama bağlantıları rol kapsamındaki sayfalara açılır. Katalog ve altı hedefli senaryo geçti. Sırada yerel Release ve bina kabul işlemleri var.

@@ -141,7 +141,7 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
         <button className="btn" onClick={refresh} aria-label="Yenile">
           <RefreshCw size={18} />
         </button>
-        <Notifications />
+        <Notifications home={user.home} read={read} />
         <button className="btn" onClick={logout}>
           <LogOut size={18} />
           Çıkış

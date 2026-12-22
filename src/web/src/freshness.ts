@@ -7,7 +7,7 @@ import { api, endSession, type User } from "./shared";
 function scope(user: User) {
   return JSON.stringify(
     Object.entries(user)
-      .filter(([key]) => key !== "name")
+      .filter(([key]) => key !== "name" && key !== "unread")
       .sort(([a], [b]) => a.localeCompare(b)),
   );
 }
@@ -18,7 +18,7 @@ function createCycle(user: User) {
   const controller = new AbortController();
   const { signal } = controller;
   const pending = new Map<string, Promise<unknown>>();
-  let identity: Promise<void> | undefined;
+  let identity: Promise<User> | undefined;
   async function check() {
     const session = await api<User>("/session", undefined, signal);
     signal.throwIfAborted();
@@ -26,6 +26,7 @@ function createCycle(user: User) {
       endSession();
       throw Error("Oturum yetkileri değişti. Yeniden giriş yapın.");
     }
+    return session;
   }
 
   // Yalnız aynı kullanıcı, sayfa ve yenileme içindeki eşzamanlı GET'ler paylaşılır.
@@ -34,9 +35,10 @@ function createCycle(user: User) {
     signal.throwIfAborted();
     subscriber?.throwIfAborted();
     identity ??= check();
-    await identity;
+    const session = await identity;
     signal.throwIfAborted();
     subscriber?.throwIfAborted();
+    if (path === "/session") return session as T;
     let task = pending.get(path);
     if (!task) {
       task = api<T>(path, undefined, signal).finally(() =>

@@ -57,6 +57,7 @@ test("Öğrenci izin akışı, başka öğrenci reddi ve ayrı bina izni",async(
    const read=(await inbox(student))[0];
    expect(read.readAt).toBeTruthy();
    expect(read.unread).toBe(notice.unread-1);
+   expect((await (await student.get("/api/session")).json()).unread).toBe(read.unread);
    expect((await student.post(mark,{headers:self})).status()).toBe(204);
    expect((await inbox(student))[0]).toEqual(read);
  }finally{await grant(false);await local.dispose();await student.dispose();await other.dispose();}

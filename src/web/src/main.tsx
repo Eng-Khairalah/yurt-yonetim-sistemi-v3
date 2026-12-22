@@ -321,7 +321,7 @@ function Palette({
   );
 }
 function Header({ logout }: { logout: () => void }) {
-  const { user, can, open, student } = useApp();
+  const { user, can, open, student, sync } = useApp();
   const [menu, set] = useState(""),
     location = useLocation();
   const active = currentPage(location.pathname);
@@ -404,7 +404,11 @@ function Header({ logout }: { logout: () => void }) {
         </Link>
         <span className="crumb">{active?.label}</span>
         <div className="tools">
-          <Notifications beforeOpen={() => set("")} />
+          <Notifications
+            home={user.home}
+            read={sync.read}
+            beforeOpen={() => set("")}
+          />
           <button
             className="searchbtn"
             aria-label="Ara"
