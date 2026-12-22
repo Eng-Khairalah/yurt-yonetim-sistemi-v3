@@ -13,7 +13,9 @@ test("Atama eski oturumu ve yetkileri iptal eder, öğrenci bağı tekrarlanamaz
  const find=async()=> (await (await post("search",{kind:"hesap",q:"bina-a"})).json()).items[0];
  const manager=await find();
  const blocks=(await (await request.get("/api/dashboard")).json()).blocks;
- const target=blocks.find((b:{id:number})=>b.id!==manager.blockId);
+ const second=(await (await post("search",{kind:"hesap",q:"bina-b"})).json()).items[0];
+ const target=blocks.find((b:{id:number})=>b.id===second.blockId);
+ expect(target.id).not.toBe(manager.blockId);
  const other=await playwright.request.newContext({baseURL});
  try {
    const h=await signIn(other,testAccount("bina-a"));
@@ -31,6 +33,12 @@ test("Atama eski oturumu ve yetkileri iptal eder, öğrenci bağı tekrarlanamaz
    const moved=await find();
    expect(moved.blockId).toBe(target.id);
    expect(moved.canDecideLeave).toBe(false);
+   const managers=async(blockId:number)=>(await (await post("search",{kind:"hesap",blockId})).json()).items;
+   const assigned=await managers(target.id);
+   expect(assigned.map((row:{username:string})=>row.username)).toEqual(expect.arrayContaining(["bina-a","bina-b"]));
+   expect(assigned.every((row:{blockId:number,role:string})=>row.blockId===target.id&&row.role==="Bina Müdürü")).toBe(true);
+   expect(await managers(manager.blockId)).not.toContainEqual(expect.objectContaining({id:manager.id}));
+   expect((await post("search",{kind:"ogrenci",blockId:target.id})).status()).toBe(400);
  }finally{
    await other.dispose();
    const final=await find();

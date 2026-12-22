@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Identity;
 
 public static class AccountManagement
 {
-    public sealed record DirectoryInput(string Kind, string? Q, int Page = 1);
+    public sealed record DirectoryInput(string Kind, string? Q, int Page = 1, int? BlockId = null);
     public sealed record Change(string Action, int? Id, string? Version, string? Username, int? StaffId,
         int? StudentId, string? Role, int? BlockId, bool? CanDecideLeave, bool? CanDecideMove);
 
@@ -18,11 +18,12 @@ public static class AccountManagement
     private static async Task<IResult> Search(DirectoryInput input, Db db, CancellationToken ct)
     {
         var q = input.Q?.Trim() ?? "";
-        if (input.Kind is not ("hesap" or "personel" or "ogrenci") || q.Length > 100 || input.Page < 1)
+        if (input.Kind is not ("hesap" or "personel" or "ogrenci") || q.Length > 100 || input.Page < 1
+            || (input.BlockId.HasValue && (input.Kind != "hesap" || input.BlockId <= 0)))
             throw new ApiError(400,"invalid","Liste türü, arama veya sayfa geçersiz.");
         await using var cn = await db.OpenAsync(ct);
         var rows = (await cn.QueryAsync(new CommandDefinition("yys.usp_AccountDirectory",
-            new { input.Kind, q, skip=(input.Page-1L)*20 }, commandType:CommandType.StoredProcedure, cancellationToken:ct))).AsList();
+            new { input.Kind, q, skip=(input.Page-1L)*20, input.BlockId }, commandType:CommandType.StoredProcedure, cancellationToken:ct))).AsList();
         return Results.Ok(new { items=rows.Take(20), more=rows.Count>20 });
     }
 
