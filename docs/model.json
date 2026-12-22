@@ -683,5 +683,73 @@
         "ref": null
       }
     ]
+  },
+  {
+    "name": "PaymentIntent",
+    "tr": "Ödeme isteği",
+    "index": 18,
+    "keys": [],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "AccountId",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "ChargeId",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Amount",
+        "type": "decimal(12,2)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Mode",
+        "type": "nvarchar(16)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "RequestKey",
+        "type": "uniqueidentifier",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "CreatedAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "ExpiresAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "AcknowledgedAt",
+        "type": "datetime2(3)",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "n": "CancelledAt",
+        "type": "datetime2(3)",
+        "nullable": true,
+        "ref": null
+      }
+    ]
   }
 ]

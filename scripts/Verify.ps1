@@ -1,4 +1,4 @@
-param([Parameter(Mandatory)][string]$Database,[int]$Count=17,[switch]$Relations)
+param([Parameter(Mandatory)][string]$Database,[int]$Count=[int]::MaxValue,[switch]$Relations)
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/Sql.ps1"
 $model=Get-Content "$Root/docs/model.json" -Raw | ConvertFrom-Json | Select-Object -First $Count
