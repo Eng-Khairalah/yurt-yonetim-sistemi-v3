@@ -688,7 +688,11 @@
     "name": "PaymentIntent",
     "tr": "Ödeme isteği",
     "index": 18,
-    "keys": [],
+    "keys": [
+      [
+        "RequestKey"
+      ]
+    ],
     "columns": [
       {
         "n": "Id",
@@ -700,13 +704,13 @@
         "n": "AccountId",
         "type": "int",
         "nullable": false,
-        "ref": null
+        "ref": "Account"
       },
       {
         "n": "ChargeId",
         "type": "int",
         "nullable": false,
-        "ref": null
+        "ref": "Charge"
       },
       {
         "n": "Amount",

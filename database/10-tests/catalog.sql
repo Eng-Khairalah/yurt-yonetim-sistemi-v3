@@ -12,6 +12,7 @@ IF EXISTS (
  (N'Placement',N'UQ_Placement_2',N'BedId,StartAt'),
  (N'Charge',N'UQ_Charge_1',N'StayId,FeeTypeId,Period'),
  (N'Payment',N'UQ_Payment_1',N'RequestKey'),
+ (N'PaymentIntent',N'UQ_PaymentIntent_RequestKey',N'RequestKey'),
  (N'PaymentReversal',N'UQ_PaymentReversal_1',N'PaymentId'),
  (N'GateEvent',N'UQ_GateEvent_1',N'StayId,EventAt'),
  (N'StaffDuty',N'UQ_StaffDuty_1',N'StaffId,StartAt'),
@@ -26,7 +27,15 @@ IF EXISTS (
  GROUP BY t.name,i.name
 ) THROW 51900,N'Aday anahtarlar eşleşmiyor',1;
 IF EXISTS(SELECT * FROM sys.check_constraints WHERE is_disabled=1 OR is_not_trusted=1)
- OR (SELECT COUNT(*) FROM sys.indexes WHERE has_filter=1 AND is_unique=1 AND is_disabled=0)<>3
+ OR EXISTS (
+   SELECT * FROM (VALUES (N'Stay',N'UX_Stay_Open',N'StudentId'),
+     (N'Placement',N'UX_Placement_Stay',N'StayId'),
+     (N'Placement',N'UX_Placement_Bed',N'BedId'),
+     (N'PaymentIntent',N'UX_PaymentIntent_Open',N'AccountId')) x(tbl,idx,col)
+   EXCEPT
+   SELECT OBJECT_NAME(object_id),name,INDEX_COL('yys.'+OBJECT_NAME(object_id),index_id,1)
+   FROM sys.indexes WHERE OBJECT_SCHEMA_NAME(object_id)='yys' AND has_filter=1 AND is_unique=1 AND is_disabled=0
+ )
  THROW 51900,N'Kısıtlar etkin değil',1;
 SELECT (SELECT COUNT(*) FROM sys.tables WHERE schema_id=SCHEMA_ID('yys')) AS IsTablosu,
  (SELECT COUNT(*) FROM sys.tables WHERE schema_id=SCHEMA_ID('dbo')) AS TeknikTablo,

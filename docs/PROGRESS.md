@@ -127,3 +127,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - H02 — 0027-checkout, CheckOut.cs ve DepartureReview eklendi. İlk testte eksik boş izin listesi [] olarak düzeltildi. procedures.sql, .NET 15/15 ve Chrome 4/4 geçti. Dolu yükseltmede 27 özet eşleşti. Sırada H03 PaymentIntent tablosu var.
 
 - H03.a — 0028-payment-intent ile PaymentIntent tablosu oluşturuldu. model.json ve Verify.ps1 tüm tabloları karşılaştırıyor. Dolu testte 18 tablo, 89 alan, 18 PK ve mevcut 15 FK doğrulandı. Uygulama doğrudan okuyamıyor ve yazamıyor. Sırada 0029 ilişkiler, tekillik ve kurtarma yordamları var.
+
+- H03.b — 0029-payment-recovery hesabın tek açık isteğini korur, sonucu anahtarla döndürür. catalog.sql, H03.sql ve procedures.sql geçti. Son işlem durumunu veri okumasından önce ölçerek yanlış pozitif düzeltildi. 17 FK, 44 dizin ve 24 yordam doğrulandı. Sırada HTTP sözleşmesi ve kayıp yanıt var.

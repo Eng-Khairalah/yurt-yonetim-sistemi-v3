@@ -61,7 +61,7 @@ try {
         if ($again -match 'Uygulandı') { throw 'Tekrarlı geçiş' }
         & "$Root/scripts/CheckMigration.ps1" $database
         & "$Root/scripts/Verify.ps1" $database -Relations
-        foreach ($file in '10-tests/catalog','10-tests/DB01','10-tests/procedures','10-tests/DB02','10-tests/TR01','07-transactions/TX01') {
+        foreach ($file in '10-tests/catalog','10-tests/DB01','10-tests/procedures','10-tests/DB02','10-tests/TR01','07-transactions/TX01','10-tests/H03') {
             Write-Output $file
             Invoke-YysScenario $database $file
         }
