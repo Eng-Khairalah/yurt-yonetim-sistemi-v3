@@ -1515,5 +1515,36 @@
         "ref": null
       }
     ]
+  },
+  {
+    "name": "ProgramAudience",
+    "tr": "Bina ile sınırlandırılmış program hedef kitlesi",
+    "index": 30,
+    "keys": [
+      [
+        "ProgramId",
+        "BlockId"
+      ]
+    ],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "ProgramId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Program"
+      },
+      {
+        "n": "BlockId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Block"
+      }
+    ]
   }
 ]

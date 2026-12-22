@@ -273,3 +273,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - Demo erişimi — Öğrenci onayı, yönetim kararı ve arıza formu eklendi. Tür alanının erişilebilir adıyla düzeltildikten sonra Chrome testi yeni yalıtılmış veritabanında geçti. Ağ işlemi yapılmadı. Sırada program kayıtları var.
 
 - 0063 — Program tablosu ile 29 tablo, 51 ilişki ve 718 katalog girdisi doğrulandı. Sırada program hedef kitlesi var.
+
+- 0064 — ProgramAudience ile 30 tablo, 53 ilişki ve 727 katalog girdisi doğrulandı. 0063 Release üç rol ve mobil hizmet sayfalarında açıldı. Sırada görsel tablosu var.
