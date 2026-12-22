@@ -6,7 +6,7 @@ public sealed record SearchRequest(
     string? Q = null, string? Filter = null, int? BlockId = null,
     string? Sort = null, bool Desc = false, int Page = 1, int PageSize = 20);
 
-public static class ReadRoutes
+public static partial class ReadRoutes
 {
     public static void MapReads(this RouteGroupBuilder api)
     {
@@ -22,6 +22,7 @@ public static class ReadRoutes
             return Results.Ok(row ?? throw new ApiError(404,"not_found","Oda bulunamadı."));
         });
         api.MapGet("/data", (Db db, CancellationToken ct) => DetailsAsync(null, db, ct));
+        api.MapPost("/operations/{list}/search", OperationsAsync);
         api.MapGet("/dashboard", DashboardAsync);
         api.MapGet("/beds", BedsAsync);
         api.MapGet("/availability", AvailabilityAsync);
@@ -250,41 +251,51 @@ public static class ReadRoutes
         """;
 
     // Geçmişi gösterirken bugünkü yatak sahibini değil, ilgili konaklamanın öğrencisini bağla.
-    private const string Histories = $"""
+    private const string PlacementsSql = """
         SELECT p.Id, p.StayId, s.Id AS StudentId, s.[Number] AS StudentNumber,
                CONCAT(s.FirstName, N' ', s.LastName) AS StudentName, p.BedId, b.RoomId, b.BlockId,
                b.Label, b.BlockCode, b.RoomNumber, b.BedCode, p.StartAt, p.EndAt
         FROM yys.Placement p JOIN yys.Stay t ON t.Id = p.StayId
         JOIN yys.Student s ON s.Id = t.StudentId JOIN yys.vBeds b ON b.BedId = p.BedId
-        WHERE @id IS NULL OR s.Id = @id ORDER BY p.StartAt DESC, p.Id DESC;
+        """;
 
+    private const string ChargesSql = $"""
         SELECT v.ChargeId AS Id, v.ChargeId, v.StayId, v.StudentId, s.[Number] AS StudentNumber,
                CONCAT(s.FirstName, N' ', s.LastName) AS StudentName, v.FeeTypeId, f.[Name] AS FeeTypeName,
                v.[Period], v.DueDate, v.Amount, v.Paid, v.Balance,
                CONVERT(bit, CASE WHEN {Overdue} THEN 1 ELSE 0 END) AS Overdue
         FROM yys.vBalances v JOIN yys.Student s ON s.Id = v.StudentId
         JOIN yys.FeeType f ON f.Id = v.FeeTypeId
-        WHERE @id IS NULL OR s.Id = @id ORDER BY v.[Period] DESC, v.ChargeId DESC;
+        """;
 
+    private const string PaymentsSql = """
         SELECT p.Id, p.ChargeId, c.StayId, s.Id AS StudentId, s.[Number] AS StudentNumber,
                CONCAT(s.FirstName, N' ', s.LastName) AS StudentName, p.Amount, p.PaidAt,
                r.Id AS ReversalId, r.ReversedAt, r.Reason
         FROM yys.Payment p JOIN yys.Charge c ON c.Id = p.ChargeId JOIN yys.Stay t ON t.Id = c.StayId
         JOIN yys.Student s ON s.Id = t.StudentId LEFT JOIN yys.PaymentReversal r ON r.PaymentId = p.Id
-        WHERE @id IS NULL OR s.Id = @id ORDER BY p.PaidAt DESC, p.Id DESC;
+        """;
 
+    private const string LeavesSql = $"""
         SELECT l.Id, l.StayId, s.Id AS StudentId, s.[Number] AS StudentNumber,
                CONCAT(s.FirstName, N' ', s.LastName) AS StudentName, l.StartAt, l.EndAt,
                l.Reason, l.[Status], l.[Version],
                CONVERT(bit, CASE WHEN {ActiveLeave} THEN 1 ELSE 0 END) AS Active
         FROM yys.LeaveRequest l JOIN yys.Stay t ON t.Id = l.StayId JOIN yys.Student s ON s.Id = t.StudentId
-        WHERE @id IS NULL OR s.Id = @id ORDER BY l.StartAt DESC, l.Id DESC;
+        """;
 
+    private const string GatesSql = """
         SELECT g.Id, g.StayId, s.Id AS StudentId, s.[Number] AS StudentNumber,
                CONCAT(s.FirstName, N' ', s.LastName) AS StudentName, g.Direction, g.EventAt
         FROM yys.GateEvent g JOIN yys.Stay t ON t.Id = g.StayId JOIN yys.Student s ON s.Id = t.StudentId
-        WHERE @id IS NULL OR s.Id = @id ORDER BY g.EventAt DESC, g.Id DESC;
         """;
+
+    private const string Histories =
+        PlacementsSql + " WHERE @id IS NULL OR s.Id = @id ORDER BY p.StartAt DESC, p.Id DESC;\n" +
+        ChargesSql + " WHERE @id IS NULL OR s.Id = @id ORDER BY v.[Period] DESC, v.ChargeId DESC;\n" +
+        PaymentsSql + " WHERE @id IS NULL OR s.Id = @id ORDER BY p.PaidAt DESC, p.Id DESC;\n" +
+        LeavesSql + " WHERE @id IS NULL OR s.Id = @id ORDER BY l.StartAt DESC, l.Id DESC;\n" +
+        GatesSql + " WHERE @id IS NULL OR s.Id = @id ORDER BY g.EventAt DESC, g.Id DESC;\n";
 
     private static async Task<IResult> DetailsAsync(int? id, Db db, CancellationToken ct)
     {

@@ -26,6 +26,7 @@ POST /api/gate
 POST /api/leaves
 POST /api/login
 POST /api/logout
+POST /api/operations/{list}/search
 POST /api/payment-intents
 POST /api/payment-intents/{key}/acknowledge
 POST /api/payment-intents/{key}/cancel

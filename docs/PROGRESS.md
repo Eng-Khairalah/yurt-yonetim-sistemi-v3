@@ -171,3 +171,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - M10 — Measure-Startup.ps1 ile aynı test verisinde beş tur ve ikinci doğrulama tamamlandı. Ölçüm yalnız yerel test sunucusunu kabul eder.
 
 - M10 — docs/startup-tr.md içinde başlangıç karşılaştırması ve tekrar koşulları kaydedildi.
+
+- M10 — POST /api/operations/{list}/search eklendi. SQL sıralama ve filtreleri izin listelidir. Türkçe Id eşlemesi düzeltildi. API derlemesi ve Chrome karşılaştırması geçti.
