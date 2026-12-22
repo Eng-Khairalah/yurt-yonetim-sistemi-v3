@@ -219,3 +219,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 0047 — Öğrenci ve bina müdürü izin akışı güncel oturumla kilit altında doğrulandı. Başka öğrencinin taslağına erişim ve yetkisiz karar reddedildi.
 
 - İzinler — öğrenci talebi ve bina karar arayüzü eklendi. YYS_V3_Test_Auth_f51c üzerinde Chrome ve API 4/4 geçti.
+
+- L02 — ESLint, üretim derlemesi ve yalıtılmış Chrome testi geçti. Kapalı menü arama odağını almıyor. Sırada öğrenci seçimi var.

@@ -354,6 +354,7 @@ function Header({ logout }: { logout: () => void }) {
     set(menu === v ? "" : v);
   };
   const pick = (kind: Action) => {
+    if (menu === "quick") trigger.current?.focus({ preventScroll: true });
     set("");
     open(kind, kind === "students" ? undefined : student);
   };
@@ -368,7 +369,12 @@ function Header({ logout }: { logout: () => void }) {
         e.preventDefault();
         set("search");
       }
-      if (e.key === "Escape" && !document.querySelector("dialog[open]")) {
+      if (
+        menu &&
+        e.key === "Escape" &&
+        !e.defaultPrevented &&
+        !document.querySelector("dialog[open]")
+      ) {
         set("");
         trigger.current?.focus({ preventScroll: true });
       }
@@ -390,7 +396,7 @@ function Header({ logout }: { logout: () => void }) {
       window.removeEventListener("keydown", key);
       document.removeEventListener("pointerdown", outside);
     };
-  }, []);
+  }, [menu]);
   const nav = pages.map(([to, label], i) => (
     <NavLink className={"navitem n" + i} key={to} end={!i} to={to}>
       {label}
