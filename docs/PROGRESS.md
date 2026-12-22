@@ -167,3 +167,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - M15 — R1 — M15 hata kaynakları rapor ve savunmada düzeltildi. PDF 3 ve 5 görsel kontrolü geçti. R10 tüm rapor güncellemesi açık. Sırada gösterim ön denetimi ve M10 ölçümü var.
 
 - M10 — Özet ekranında /data ve /beds isteği sıfır. Liste ve işlem kapsamları ile sunucu sayfalaması açık.
+
+- M10 — Measure-Startup.ps1 ile aynı test verisinde beş tur ve ikinci doğrulama tamamlandı. Ölçüm yalnız yerel test sunucusunu kabul eder.
