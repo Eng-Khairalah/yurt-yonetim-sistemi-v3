@@ -299,3 +299,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - UI04 — Eski rol beklentileri ve başlık sınamasının yönlendirme bağlamı güncellendi. Ortak bileşenlerin 24 testi geçti.
 
 - Takvim — Yerel gün ve saat dizgileri korunuyor, zaman dilimli anlar İstanbul'a çevriliyor. Hafta başlangıcı, artık yıl ve üç rakam kümesi doğrulandı. 28 hedefli sınama geçti. Sırada etkileşimli seçici var.
+
+- 0070 — H04 sırasında tr_MoveNotice için RESOURCE_SEMAPHORE gözlendi. Boş kümede çıkış ve doğrudan oda bağlantısı eklendi. İki yalıtılmış veritabanında katalog eşleşti. Zaman aşımı değiştirilmeden çevrimdışı taslak ve taşıma kararı geçti.
