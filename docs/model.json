@@ -823,5 +823,79 @@
         "ref": null
       }
     ]
+  },
+  {
+    "name": "AccountAssignmentHistory",
+    "tr": "Hesap yetki geçmişi",
+    "index": 20,
+    "keys": [],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "AccountId",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "AccountVersion",
+        "type": "binary(8)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Role",
+        "type": "nvarchar(16)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "BlockId",
+        "type": "int",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "n": "CanDecideLeave",
+        "type": "bit",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "CanDecideMove",
+        "type": "bit",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Enabled",
+        "type": "bit",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "EventType",
+        "type": "nvarchar(24)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "ActorAccountId",
+        "type": "int",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "n": "ChangedAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      }
+    ]
   }
 ]

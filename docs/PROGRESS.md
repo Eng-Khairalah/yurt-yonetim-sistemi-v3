@@ -175,3 +175,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - M10 — POST /api/operations/{list}/search eklendi. SQL sıralama ve filtreleri izin listelidir. Türkçe Id eşlemesi düzeltildi. API derlemesi ve Chrome karşılaştırması geçti.
 
 - M10 — React artık /data ve filtresiz /beds çağırmıyor. Yatak seçimi yalnız işlem açıldığında durum ve adres alıyor. Release 5273 hazır. Eski API erişimleri rol geçişinde sınırlandırılacak.
+
+- AUTH — 0038 AccountAssignmentHistory ayrı oluşturuldu. Hesap sürümü binary(8) olarak saklanır. YysApp doğrudan okuyamaz. Dolu sınama hedefi ve temiz referans doğrulandı.
