@@ -271,3 +271,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 0062 — İnternet başvurusu ve durum geçişleri, bildirim, ayrılışta aynı işlemde süre sonu ve önizleme doğrulaması eklendi. internet ve local-departure 2/2 geçti. Gerçek ağ bağlantısı yok. Sırada ekranlar var.
 
 - Demo erişimi — Öğrenci onayı, yönetim kararı ve arıza formu eklendi. Tür alanının erişilebilir adıyla düzeltildikten sonra Chrome testi yeni yalıtılmış veritabanında geçti. Ağ işlemi yapılmadı. Sırada program kayıtları var.
+
+- 0063 — Program tablosu ile 29 tablo, 51 ilişki ve 718 katalog girdisi doğrulandı. Sırada program hedef kitlesi var.

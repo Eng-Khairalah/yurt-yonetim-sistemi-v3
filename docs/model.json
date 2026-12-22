@@ -1429,5 +1429,91 @@
         "ref": null
       }
     ]
+  },
+  {
+    "name": "Program",
+    "tr": "Etkinlik, kayıt aralığı ve kontenjan",
+    "index": 29,
+    "keys": [],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "AccountId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Account"
+      },
+      {
+        "n": "Name",
+        "type": "nvarchar(100)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Organizer",
+        "type": "nvarchar(100)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Description",
+        "type": "nvarchar(600)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Location",
+        "type": "nvarchar(120)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "StartsAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "OpensAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "ClosesAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Capacity",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Status",
+        "type": "nvarchar(16)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "CreatedAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Version",
+        "type": "rowversion",
+        "nullable": false,
+        "ref": null
+      }
+    ]
   }
 ]
