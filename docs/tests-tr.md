@@ -48,3 +48,13 @@ Aşağıda SQL dosyaları için kök `database/10-tests`, tarayıcı için `src/
 `./scripts/Measure.ps1 -Database YYS_V3_Demo` ile 304 öğrenci, 99 oda, 389 yatak, 243 konaklama, 244 yerleşim, 483 tahakkuk ve 403 makbuz üzerinde ilk tur hariç 30 tekrar yapıldı. SQL Server içinde geçici sonuç yazımı dahil, ağ ve HTTP hariç ortalama süreler boş yatak için 7,094 ms, İr araması için 19,615 ms, bakiye için 10,076 ms oldu. Satır sayıları ve uç değerler performance.txt içindedir. Yerel örnek hacmi üretim tahmini vermez.
 
 PK ve aday anahtar dizinleri kimliği ve tekilliği korur. Üç süzülmüş tekil dizin öğrenci, konaklama ve yatak başına en fazla bir açık satır bırakır. IX_Student_Name soyada göre sıralamayı ve adla aramayı, IX_Payment_Charge tahakkuk başına toplamayı, IX_Leave_Period konaklama ve başlangıca göre kesişim kontrolünü destekler. Aranan sözcük metin ortasındaysa tarama gerekebilir. Bu ölçüm tek tek dizin kazancını ayırmaz.
+
+## M15 · Reddin kaynağı
+
+[Altı ayrı SQL deneyi](../database/10-tests/M15.sql) hata numarasıyla birlikte yordam adını veya sunucu iletisindeki etkin dizin adını doğrular.
+
+- İkinci açık konaklamayı usp_CheckIn eklemeden önce 51002 ile reddetti.
+- Doğrudan ekleme denemelerinde UX_Stay_Open, UX_Placement_Bed ve UX_Placement_Stay ayrı ayrı 2601 verdi.
+- Çakışan vardiyada usp_Assign ve doğrudan eklemede tr_StaffDuty ayrı ayrı 51007 verdi. Kaynak ERROR_PROCEDURE ile ayrıldı.
+
+Yordamlar kendi işlemlerini geri aldı. Doğrudan denemeler geri alındıktan sonra konaklama, yerleştirme, vardiya, işlem izi ve yatak görünümü iki yönlü EXCEPT ile eşleşti. Açık işlem kalmadı.

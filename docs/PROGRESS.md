@@ -163,3 +163,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - R0 — cf0d31a uzak dal ile eşleşti. İnceleme hedefinde 37 geçiş ve 385 katalog satırı doğrulandı. audit-remediation-tr.md R0–R11 eşlemesi eklendi. Sırada L07 grup keşfi ve yöntem sözleşmesi, ardından M15 belgeleri var.
 
 - L07 — R1 — Test.ps1, Contracts, CheckContracts, Collection ve openapi.txt ile yöntem ve grup denetimi eklendi. Canlı sözleşme geçti. reports 1, browser 19, regression 21 test toplandı. Toplama tam koşum değildir. Sırada M15 belgeleri var.
+
+- M15 — R1 — M15 hata kaynakları rapor ve savunmada düzeltildi. PDF 3 ve 5 görsel kontrolü geçti. R10 tüm rapor güncellemesi açık. Sırada gösterim ön denetimi ve M10 ölçümü var.

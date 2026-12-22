@@ -180,7 +180,7 @@ figcaption { margin-top:2.4mm }
 <tr><td>PK ve UNIQUE</td><td>İş tablolarında <code>Id</code> birincil anahtardır. Yinelenen bina kodu, farklı bir kimlik alsa da 2627 ile reddedildi.</td></tr>
 <tr><td>FK ve NOT NULL</td><td>Var olmayan binaya bağlı oda 547, adsız bina 515 verdi.</td></tr>
 <tr><td>CHECK ve DEFAULT</td><td>Ters tarih aralığı 547 verdi. Etkinlik belirtilmeden eklenen yatakta <code>Enabled = 1</code> okundu.</td></tr>
-<tr><td>Filtreli tekil dizin</td><td>Öğrenci başına bir açık konaklama, konaklama ve yatak başına birer açık yerleştirme korunur. İkinci açık konaklama 51002 verdi.</td></tr>
+<tr><td>Filtreli tekil dizin</td><td>Öğrenci başına bir açık konaklama, konaklama ve yatak başına birer açık yerleştirme korunur. M15 doğrudan eklemede üç dizinden ayrı ayrı 2601 aldı. usp_CheckIn daha önce 51002 verir.</td></tr>
 </tbody></table>
 <h3>Son katalog</h3>
 <p>İş şemasında 17 tablo, 15 yabancı anahtar, 17 CHECK, 7 varsayılan, 40 dizin ve 2 görünüm bulunur. Teknik geçiş tablosu <code>dbo.SchemaMigration</code> ayrıca sayıldı. Uygulanan 26 geçişten birinin test kopyası değiştirildiğinde denetim 51000 ile durdu.</p>
@@ -233,7 +233,7 @@ figcaption { margin-top:2.4mm }
 <div><h3>İzin ve kesin ayrılış</h3>
 <p>Taslak beklemeye alınır, sonra onaylanır veya reddedilir. Çakışan iki onay 51007 ile engellenir. Konaklama kapanınca <code>tr_Stay</code> taslak, bekleyen ve henüz bitmemiş onaylı izinleri iptal eder. Önceki kararlar izde kalır.</p></div>
 <div><h3>Görev ve çalışma saatleri</h3>
-<p>Bir kişiye 08.00–12.00 ve 12.00–16.00 vardiyaları atanabilir. İkinci vardiya 11.59’da başlarsa <code>tr_StaffDuty</code> çakışmayı yakalar. HR01 deneyinde görev sayıları 2 ve 0 olarak okundu.</p></div>
+<p>Bir kişiye 08.00–12.00 ve 12.00–16.00 vardiyaları atanabilir. M15 deneyinde çakışmayı yordam çağrısında usp_Assign, doğrudan eklemede tr_StaffDuty reddetti. İkisi de 51007 verdi.</p></div>
 </div>
 <h3>Çok satırlı işlem deneyi</h3>
 <p>On AFTER tetikleyicisi değişen değerleri <code>inserted</code> ve <code>deleted</code> kümelerinden okur. TR01’de dört izin ekleme, iki durum değişikliği ve iki silme kaydı gözlendi. Değerleri değiştirmeyen UPDATE iz eklemedi. Geçerli ve geçersiz satırları birlikte taşıyan INSERT, UPDATE ve DELETE komutlarının her biri 51009 ile bütünüyle reddedildi.</p>

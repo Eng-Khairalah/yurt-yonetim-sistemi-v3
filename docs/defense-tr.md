@@ -170,3 +170,13 @@ Proje kökünde `./scripts/Test.ps1 -Screenshots` komutunu çalıştırırım. S
 **20. Bir geliştirme hakkınız olsa neyi ölçerdiniz?**
 
 Önce eşzamanlı yazma sayısı arttığında kilit bekleme süresini ölçerdim. Gerektiğinde öğrenci, yatak ve tahakkuk bazında kilitlemeyi sabit bir edinme sırasıyla denerdim. Sonra aynı yarış ve geri alma sınamalarını yeniden çalıştırırdım. Bu, mevcut sürümün tek yazma kilidine ilişkin bir geliştirme önerisidir.
+
+## M15 · Reddin kaynağı
+
+[Altı ayrı SQL deneyi](../database/10-tests/M15.sql) hata numarasıyla birlikte yordam adını veya sunucu iletisindeki etkin dizin adını doğrular.
+
+- İkinci açık konaklamayı usp_CheckIn eklemeden önce 51002 ile reddetti.
+- Doğrudan ekleme denemelerinde UX_Stay_Open, UX_Placement_Bed ve UX_Placement_Stay ayrı ayrı 2601 verdi.
+- Çakışan vardiyada usp_Assign ve doğrudan eklemede tr_StaffDuty ayrı ayrı 51007 verdi. Kaynak ERROR_PROCEDURE ile ayrıldı.
+
+Yordamlar kendi işlemlerini geri aldı. Doğrudan denemeler geri alındıktan sonra konaklama, yerleştirme, vardiya, işlem izi ve yatak görünümü iki yönlü EXCEPT ile eşleşti. Açık işlem kalmadı.

@@ -59,7 +59,7 @@ try {
 | M12 | Orta | Ödeme ve personel sekmeleri | Etkin durum, odak, klavye ve dar ekran görüntüsü | Doğrulanacak | — |
 | M13 | Orta | TypeScript türleri ve form ayrımı | Alan türleri, derleme ve gerçek form davranışı | Doğrulanacak | — |
 | M14 | Orta | Yazma işlemlerinin uçtan uca sınanması | SQL, API, tarayıcı, kayıt sonrası yenileme ve eski oturum | Doğrulanacak | — |
-| M15 | Orta | Hatanın doğru katmanla ilişkilendirilmesi | Yordam, kısıt ve tetikleyici için bağımsız kanıt ve geri alma | SQL doğrulandı, belgeler bekliyor | M15.sql altı durumda usp_CheckIn 51002, üç filtreli dizin 2601, usp_Assign ve tr_StaffDuty ayrı ayrı 51007 verdi. İş kayıtları ve izler değişmedi. |
+| M15 | Orta | Hatanın doğru katmanla ilişkilendirilmesi | Yordam, kısıt ve tetikleyici için bağımsız kanıt ve geri alma | Doğrulandı | M15.sql altı ret, HTML ve PDF hata kaynağı eşleşmesi, dokuz sayfa ve taşma denetimi geçti. |
 | L01 | Düşük | Dar ekranda etkin menü | 768 pikselde Ödemeler ve ayrıntı görünümünde erişilebilir etkin bağlantı | Doğrulanacak | — |
 | L02 | Düşük | Escape sonrası odağın korunması | Kapanmış hızlı işlem menüsü başka bir alanın odağını almaz | Doğrulanacak | — |
 | L03 | Düşük | Tıklama alanlarının boyutu | Ana sayfa ve öğrenci bağlantıları dahil 44 × 44 CSS piksel hedefi | Doğrulanacak | — |
