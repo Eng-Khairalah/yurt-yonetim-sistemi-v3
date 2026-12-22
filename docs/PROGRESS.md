@@ -309,3 +309,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - M14 — Chrome üzerinde oda kodu güncelleme, yatak düzenleme ve bakıma alma ile boş sayısının sıfıra düşmesi doğrulandı. Bina, personel ve görev iki oturumlu kayıt sınamalarıyla birlikte 4/4 geçti. Sırada oturum kaybı ve makbuz var.
 
 - M14 ve H03 — Oturum çerezi tarayıcıdan kaldırıldığında gerçek 401 alındı. Yeniden girişte tek makbuz bulundu. İkinci hesap makbuzu göremedi. 1044 bakiyesi 400 TL'den 387,25 TL'ye indi. Sırada iptal ve ret sınamaları var.
+
+- M14 — İptal ekranı sayısal makbuz tutarını metin gibi işliyordu. Giriş metni ile makbuz ayrıldı. Gerçek ters kayıt, makbuzun korunması, bakiyenin geri gelmesi, izin reddi ve iptali Chrome ile doğrulandı. Sırada M13 tür ayrımı var.

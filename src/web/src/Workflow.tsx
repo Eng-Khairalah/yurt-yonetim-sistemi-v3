@@ -731,7 +731,8 @@ export function Workflow({ kind, row, close }: Props) {
               : kind === "rooms" && !data.blocks.length
                 ? "Önce bir bina oluşturun."
                 : "";
-  const amount = amountText(fields.amount ?? "");
+  const amount =
+    typeof fields.amount === "string" ? amountText(fields.amount) : "";
   const validMoney = /^\d{1,10}([.]\d{1,2})?$/.test(amount) && +amount > 0;
   const cannotSubmit =
     conflict ||
