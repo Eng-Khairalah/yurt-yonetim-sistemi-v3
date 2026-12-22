@@ -62,6 +62,7 @@ $extended=@(& "$trial/scripts/MigrationPlan.ps1")
 $before=@(Test-YysLedger $upgrade $extended)
 if(Compare-Object $before[0..25] $baseline -CaseSensitive){throw 'Geçmiş değişti.'}
 if(Compare-Object $original @(Invoke-YysSql $upgrade $student -Raw) -CaseSensitive){throw 'Öğrenci kaydı değişti.'}
+Invoke-YysSql $upgrade "IF NOT EXISTS(SELECT 1 FROM dbo.SeedVersion WHERE [Profile]=N'Legacy' AND [Version]=0 AND ProvisionedAt IS NULL) THROW 51934,N'Dolu hedefin örnek veri sürümü doğru kaydedilmedi.',1;"
 Write-Output "M07 dolu hedef yükseltildi. 26 özgün sıra, yol, özet, uygulama zamanı ve öğrenci korundu."
 
 function Test-YysRefusal([string]$Message){

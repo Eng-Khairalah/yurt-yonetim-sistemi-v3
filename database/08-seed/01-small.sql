@@ -1,9 +1,9 @@
 -- Küçük küme. Referans 15 Ekim 2026 saat 12.00. Yalnız boş proje veritabanına yüklenir.
 SET XACT_ABORT ON;
 IF NOT EXISTS(SELECT 1 FROM sys.extended_properties WHERE class=0 AND name=N'YYS.Project' AND CONVERT(nvarchar(128),value)=N'yurt-v3:67ac3c4d:'+DB_NAME()) THROW 51900,N'Yanlış veritabanı.',1;
-IF EXISTS(SELECT 1 FROM yys.Student WHERE [Number]=N'1042') RETURN;
-IF EXISTS(SELECT 1 FROM yys.Student) OR EXISTS(SELECT 1 FROM yys.Block) THROW 51900,N'Boş veritabanı seçin.',1;
-BEGIN TRANSACTION;
+IF @@TRANCOUNT<>1 OR ISNULL(APPLOCK_MODE(N'public',N'yys:write',N'Transaction'),N'NoLock')<>N'Exclusive'
+   OR EXISTS(SELECT 1 FROM dbo.SeedVersion)
+    THROW 51930,N'Örnek veriyi yalnızca kurulum betiğiyle yükleyin.',1;
 INSERT yys.Block(Code,Name) VALUES('A',N'Akdeniz'),('B',N'Boğaziçi');
 DECLARE @a int=(SELECT Id FROM yys.Block WHERE Code='A'),@b int=(SELECT Id FROM yys.Block WHERE Code='B');
 INSERT yys.Room(BlockId,[Number]) VALUES(@a,'101'),(@b,'204'),(@b,'205');
@@ -54,4 +54,4 @@ SELECT s.Id,d.Id,v.t1,v.t2 FROM (VALUES
  ('P02',N'Resepsiyon','2026-10-14T12:00:00','2026-10-14T16:00:00'),
  ('P02',N'Resepsiyon','2026-10-15T08:00:00','2026-10-15T12:00:00')) v(code,duty,t1,t2)
  JOIN yys.Staff s ON s.Code=v.code JOIN yys.Duty d ON d.Name=v.duty;
-COMMIT;
+IF (SELECT COUNT(*) FROM yys.Placement)<>4 THROW 51931,N'Küçük kümenin yerleştirme sayısı hatalı.',1;

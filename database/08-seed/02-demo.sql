@@ -6,16 +6,13 @@ IF DB_NAME() NOT LIKE N'YYS[_]V3[_]%' OR NOT EXISTS (
     SELECT 1 FROM sys.extended_properties WHERE class=0 AND name=N'YYS.Project'
     AND CONVERT(nvarchar(128),value)=N'yurt-v3:67ac3c4d:'+DB_NAME()
 ) THROW 51930,N'Gösterim verisi yalnızca proje veritabanına yüklenebilir.',1;
-IF @@TRANCOUNT<>0 THROW 51930,N'Gösterim verisi için ayrı bağlantı kullanın.',1;
+IF @@TRANCOUNT<>1 OR ISNULL(APPLOCK_MODE(N'public',N'yys:write',N'Transaction'),N'NoLock')<>N'Exclusive'
+   OR EXISTS(SELECT 1 FROM dbo.SeedVersion)
+    THROW 51930,N'Örnek veriyi yalnızca kurulum betiğiyle yükleyin.',1;
 
-BEGIN TRY
-    BEGIN TRANSACTION;
-    DECLARE @lock int;
-    EXEC @lock=sys.sp_getapplock @Resource=N'yys:write',@LockMode='Exclusive',@LockOwner='Transaction',@LockTimeout=10000;
-    IF @lock<0 THROW 51930,N'Gösterim verisi kilidi alınamadı.',1;
+BEGIN
     DECLARE @fee int=(SELECT Id FROM yys.FeeType WHERE Name=N'Yurt');
-    IF @fee IS NULL OR NOT EXISTS(SELECT 1 FROM yys.Student WHERE [Number]=N'1042')
-        THROW 51930,N'Önce küçük örnek veriyi kurun.',1;
+    IF @fee IS NULL THROW 51930,N'Küçük örnek verinin ücret türü yüklenemedi.',1;
 
     DECLARE @b TABLE (k int PRIMARY KEY,Code nvarchar(12) UNIQUE,Name nvarchar(80));
     INSERT @b VALUES (0,N'C',N'Çınar'),(1,N'D',N'Defne'),(2,N'E',N'Erguvan'),(3,N'F',N'Fidan');
@@ -23,15 +20,6 @@ BEGIN TRY
     ;WITH digit(d) AS (SELECT d FROM (VALUES(0),(1),(2),(3),(4),(5),(6),(7),(8),(9)) t(d)),
     numbers(n) AS (SELECT h.d*100+t.d*10+u.d FROM digit h CROSS JOIN digit t CROSS JOIN digit u WHERE h.d<3)
     INSERT @n SELECT n,CONVERT(nvarchar(20),2001+n) FROM numbers;
-    DECLARE @known int=(SELECT COUNT(*) FROM @n n JOIN yys.Student s ON s.[Number]=n.No),
-            @blocks int=(SELECT COUNT(*) FROM @b b JOIN yys.Block x ON x.Code=b.Code);
-    IF @known=300 AND @blocks=4
-    BEGIN
-        COMMIT;
-        PRINT N'Geniş gösterim verisi zaten mevcut. Değişiklik yapılmadı.';
-        RETURN;
-    END;
-    IF @known<>0 OR @blocks<>0 THROW 51930,N'Öğrenci numarası veya bina kodu kullanımda. Yeni gösterim veritabanı seçin.',1;
 
     INSERT yys.Block(Code,Name) SELECT Code,Name FROM @b;
     INSERT yys.Room(BlockId,[Number])
@@ -109,10 +97,4 @@ BEGIN TRY
     INSERT yys.GateEvent(StayId,Direction,EventAt)
     SELECT StayId,N'Çıkış',DATEADD(minute,n%55,CONVERT(datetime2(3),'2026-10-14T12:00:00'))
     FROM @active WHERE n%12=0;
-    COMMIT;
-    PRINT N'Gösterim verisi eklendi. 300 öğrenci, 240 konaklama, 480 tahakkuk, 400 ödeme, 80 izin, 500 hareket.';
-END TRY
-BEGIN CATCH
-    IF XACT_STATE()<>0 ROLLBACK;
-    THROW;
-END CATCH;
+END;

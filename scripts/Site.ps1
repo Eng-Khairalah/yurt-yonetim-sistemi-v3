@@ -3,8 +3,12 @@ function Initialize-YysData([string]$Database,[switch]$Small,[ValidateSet('Debug
     & "$PSScriptRoot/Migrate.ps1" $Database
     . "$PSScriptRoot/Sql.ps1"
     & "$PSScriptRoot/Verify.ps1" $Database -Relations
-    Invoke-YysSql $Database (Get-Content "$Root/database/08-seed/01-small.sql" -Raw)
-    if(!$Small){Invoke-YysSql $Database (Get-Content "$Root/database/08-seed/02-demo.sql" -Raw)}
+    . "$PSScriptRoot/Seed.ps1"
+    $kind=Invoke-YysSeed $Database -Small:$Small
+    if($kind -ceq 'Legacy'){
+        Write-Warning 'Örnek veri geçmişi bilinmiyor. Mevcut veriler korundu, hesap oluşturulmadı.'
+        return
+    }
     $env:YYS_DATABASE=$Database
     dotnet "$Root/src/api/bin/$Configuration/net10.0/Api.dll" --provision
     if($LASTEXITCODE){throw 'Hesap yüklenemedi'}
