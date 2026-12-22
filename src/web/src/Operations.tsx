@@ -755,7 +755,7 @@ const reports = [
   ],
   [
     "Vadesi geçmiş ücretler",
-    "15 Ekim 2026 gün sonu itibarıyla ödenmemiş tutarlar.",
+    "15 Ekim 2026 gün sonunda vadesi geçmiş bakiyeler. Düzenleme zamanı bilinmeyen eski tahakkuklar hariçtir.",
   ],
   [
     "Ödeme istatistikleri",
@@ -763,7 +763,7 @@ const reports = [
   ],
   [
     "İzinli öğrenciler",
-    "15 Ekim 2026 saat 12.00 itibarıyla onaylı izni süren öğrenciler.",
+    "15 Ekim 2026 saat 12.00’de onaylı izni süren öğrenciler. Yalnız o an için belgelenmiş kararlar gösterilir.",
   ],
   ["Son geçişler", "Kapı hareketi bulunmayanlar dahil tüm güncel sakinler."],
   [

@@ -198,12 +198,23 @@ public sealed partial class ApiTests(ITestOutputHelper output)
             "SELECT COUNT(*) FROM yys.Placement WHERE StayId IN (SELECT Id FROM yys.Stay WHERE StudentId=(SELECT Id FROM yys.Student WHERE [Number]='1043'))",
             "SELECT COUNT(*) FROM yys.Student",
             """
-            SELECT COUNT(*) FROM yys.Charge c WHERE DueDate<'20261015' AND c.Amount>ISNULL((
+            SELECT COUNT(*) FROM yys.Charge c WHERE c.IssuedAt<'20261016' AND DueDate<'20261015' AND c.Amount>ISNULL((
               SELECT SUM(p.Amount) FROM yys.Payment p WHERE p.ChargeId=c.Id AND p.PaidAt<'20261016'
               AND NOT EXISTS(SELECT 1 FROM yys.PaymentReversal r WHERE r.PaymentId=p.Id AND r.ReversedAt<'20261016')),0)
             """,
             "SELECT COUNT(*) FROM (SELECT AVG(Amount) AS Ortalama FROM yys.Payment) q",
-            "SELECT COUNT(*) FROM yys.LeaveRequest WHERE [Status]=N'Onaylandı' AND '2026-10-15T12:00:00'>=StartAt AND '2026-10-15T12:00:00'<EndAt",
+            """
+            DECLARE @at datetime2(3)='2026-10-15T12:00:00';
+            WITH History AS (
+                SELECT LeaveRequestId,[Status],
+                       ROW_NUMBER() OVER (PARTITION BY LeaveRequestId ORDER BY ChangedAt DESC, Id DESC) rn
+                FROM yys.LeaveStatusHistory WHERE ChangedAt<=@at
+            )
+            SELECT COUNT(*) FROM History h JOIN yys.LeaveRequest l ON l.Id=h.LeaveRequestId
+            JOIN yys.Stay s ON s.Id=l.StayId
+            WHERE h.rn=1 AND h.[Status]=N'Onaylandı' AND l.StartAt<=@at AND @at<l.EndAt
+            AND s.StartAt<=@at AND (s.EndAt IS NULL OR s.EndAt>@at)
+            """,
             "SELECT COUNT(*) FROM yys.Stay WHERE EndAt IS NULL",
             "SELECT COUNT(*) FROM yys.Staff",
             """

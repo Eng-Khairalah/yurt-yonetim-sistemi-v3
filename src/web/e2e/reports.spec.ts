@@ -46,6 +46,14 @@ test("REP01 • on iki SQL sonucu, HTTP ve rapor satırları", async ({
       expected.length + " kayıt",
     );
     await expect(page.locator("tbody tr")).toHaveCount(expected.length);
+    if (i === 7)
+      await expect(page.locator(".op-report")).toContainText(
+        "Düzenleme zamanı bilinmeyen eski tahakkuklar hariçtir.",
+      );
+    if (i === 9)
+      await expect(page.locator(".op-report")).toContainText(
+        "Yalnız o an için belgelenmiş kararlar gösterilir.",
+      );
     if (i === 6 || i === 7)
       await expect(page.locator(".op-count")).toContainText("2.100,00");
     if (i === 12)
