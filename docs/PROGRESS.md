@@ -157,3 +157,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - M08 — Seed.ps1, Site, Setup ve Db ile yükleme sürümle korunur. CheckMigration 37 geçiş ve beş ret geçti. Çalışan Release dosyası kilitli olduğundan aynı kaynakların ayrı kopyasında CheckSeed ve iki gerçek Setup çalıştırıldı. Mevcut süreç durdurulmadı. Sırada M09 katalog doğrulaması var.
 
 - M09 — Catalog, VerifyCatalog ve Verify -Relations gerçek nesneleri denetler. ExportCatalog ile yeni hedefte 385 satır türetildi. Dolu yükseltme, beş olumsuz deney ve geri alma geçti. Yeni geçişlerde referansı temiz hedeften yeniden üret ve farkı incele. Sırada M15 kanıtları var.
+
+- M15 — M15.sql dolu test kopyasında altı reddi ayrı ayrı doğruladı. Açık işlem kalmadı. Test.ps1 içinde DB02 sonrasında çalışır. Sırada rapor HTML ve PDF, savunma ve sınama kanıtlarının düzeltilmesi var.

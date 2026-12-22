@@ -67,7 +67,7 @@ try {
         & "$Root/scripts/CheckSeed.ps1" -OnlyData
         & "$Root/scripts/CheckHistoricalUpgrade.ps1"
         & "$Root/scripts/Verify.ps1" $database -Relations
-        foreach ($file in '10-tests/catalog','10-tests/M06','10-tests/labels','10-tests/edit-versions','10-tests/skip-identical','10-tests/historical-queries','10-tests/DB01','10-tests/procedures','10-tests/DB02','10-tests/TR01','07-transactions/TX01','10-tests/H03') {
+        foreach ($file in '10-tests/catalog','10-tests/M06','10-tests/labels','10-tests/edit-versions','10-tests/skip-identical','10-tests/historical-queries','10-tests/DB01','10-tests/procedures','10-tests/DB02','10-tests/M15','10-tests/TR01','07-transactions/TX01','10-tests/H03') {
             Write-Output $file
             Invoke-YysScenario $database $file
         }
