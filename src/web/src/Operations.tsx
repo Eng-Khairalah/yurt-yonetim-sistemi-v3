@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, useId, type ReactNode } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import {
   ArrowDown,
@@ -167,24 +167,63 @@ function Tabs({
   labels,
   selected,
   change,
+  children,
 }: {
   labels: string[];
   selected: number;
   change: (i: number) => void;
+  children: ReactNode;
 }) {
+  const id = useId();
   return (
-    <div className="tabs">
+    <>
+      <div
+        className="operation-tabs"
+        role="tablist"
+        aria-label={labels.join(" / ")}
+      >
+        {labels.map((label, i) => (
+          <button
+            type="button"
+            key={label}
+            id={id + "-tab-" + i}
+            role="tab"
+            aria-controls={id + "-panel-" + i}
+            aria-selected={selected === i}
+            tabIndex={selected === i ? 0 : -1}
+            onClick={() => change(i)}
+            onKeyDown={(e) => {
+              const n = labels.length;
+              const next = (
+                {
+                  ArrowLeft: (i + n - 1) % n,
+                  ArrowRight: (i + 1) % n,
+                  Home: 0,
+                  End: n - 1,
+                } as Record<string, number>
+              )[e.key];
+              if (typeof next !== "number") return;
+              e.preventDefault();
+              change(next);
+              document.getElementById(id + "-tab-" + next)?.focus();
+            }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
       {labels.map((label, i) => (
-        <button
+        <div
           key={label}
-          className={i === selected ? "active" : ""}
-          aria-pressed={i === selected}
-          onClick={() => change(i)}
+          role="tabpanel"
+          hidden={selected !== i}
+          id={id + "-panel-" + i}
+          aria-labelledby={id + "-tab-" + i}
         >
-          {label}
-        </button>
+          {selected === i ? children : null}
+        </div>
       ))}
-    </div>
+    </>
   );
 }
 
@@ -524,33 +563,30 @@ export function Payments() {
           Ödeme al
         </Start>
       </Title>
-      <Tabs
-        labels={["Tahakkuklar", "Ödemeler"]}
-        selected={tab}
-        change={setTab}
-      />
-      {!tab ? (
-        <Grid
-          name="Tahakkuklar"
-          source="charges"
-          columns={charges}
-          hint={peopleHint}
-          filters={{
-            overdue: "Vadesi geçenler",
-            open: "Borcu olanlar",
-            partial: "Kısmi ödenenler",
-            paid: "Ödenenler",
-          }}
-        />
-      ) : (
-        <Grid
-          name="Ödemeler"
-          source="payments"
-          columns={payments}
-          hint={peopleHint}
-          filters={{ valid: "Geçerli", reversed: "İptal edilenler" }}
-        />
-      )}
+      <Tabs labels={["Tahakkuklar", "Ödemeler"]} selected={tab} change={setTab}>
+        {!tab ? (
+          <Grid
+            name="Tahakkuklar"
+            source="charges"
+            columns={charges}
+            hint={peopleHint}
+            filters={{
+              overdue: "Vadesi geçenler",
+              open: "Borcu olanlar",
+              partial: "Kısmi ödenenler",
+              paid: "Ödenenler",
+            }}
+          />
+        ) : (
+          <Grid
+            name="Ödemeler"
+            source="payments"
+            columns={payments}
+            hint={peopleHint}
+            filters={{ valid: "Geçerli", reversed: "İptal edilenler" }}
+          />
+        )}
+      </Tabs>
     </div>
   );
 }
@@ -755,36 +791,40 @@ export function Staff() {
         labels={["Personel", "Görev çizelgesi", "Görev tanımları"]}
         selected={tab}
         change={setTab}
-      />
-      {tab === 0 && (
-        <Grid
-          name="Personel"
-          source="staff"
-          columns={staff}
-          hint="Ad veya sicil numarası"
-          filters={{ idle: "Ataması olmayanlar", assigned: "Görev atananlar" }}
-        />
-      )}
-      {tab === 1 && (
-        <Grid
-          name="Görev çizelgesi"
-          source="assignments"
-          columns={[
-            ["staffName", "Personel"],
-            ["dutyName", "Görev"],
-            when("startAt", "Başlangıç"),
-            when("endAt", "Bitiş"),
-          ]}
-          filters={{
-            active: "Devam eden",
-            past: "Tamamlanan",
-            next: "Yaklaşan",
-          }}
-        />
-      )}
-      {tab === 2 && (
-        <Grid name="Görev tanımları" source="duties" columns={duties} />
-      )}
+      >
+        {tab === 0 && (
+          <Grid
+            name="Personel"
+            source="staff"
+            columns={staff}
+            hint="Ad veya sicil numarası"
+            filters={{
+              idle: "Ataması olmayanlar",
+              assigned: "Görev atananlar",
+            }}
+          />
+        )}
+        {tab === 1 && (
+          <Grid
+            name="Görev çizelgesi"
+            source="assignments"
+            columns={[
+              ["staffName", "Personel"],
+              ["dutyName", "Görev"],
+              when("startAt", "Başlangıç"),
+              when("endAt", "Bitiş"),
+            ]}
+            filters={{
+              active: "Devam eden",
+              past: "Tamamlanan",
+              next: "Yaklaşan",
+            }}
+          />
+        )}
+        {tab === 2 && (
+          <Grid name="Görev tanımları" source="duties" columns={duties} />
+        )}
+      </Tabs>
     </div>
   );
 }

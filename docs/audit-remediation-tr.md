@@ -56,7 +56,7 @@ try {
 | M09 | Orta | Gerçek SQL nesnelerinin doğrulanması | Yalıtılmış kopyada kapalı tetikleyici ve değiştirilmiş tanım saptanır | Doğrulandı | CheckCatalog.ps1 ile 385 satır eşleşti. Tetikleyici, yordam, yetki, kısıt ve dizin sapmaları yakalandı. Geri alma sonrasında katalog tekrar eşleşti. |
 | M10 | Orta | İhtiyaca ve yetkiye göre veri yükleme | Eşdeğer veride istek sayısı, boyut, süre ve sunucuda sayfalama | Sayfa yüklemesi doğrulandı | Sekiz işlem listesi sunucuda sayfalanıyor. Chrome başlangıç, kapsam, liste karşılaştırması, gezinme ve H04 testleri 18/18 geçti. Ölçümler docs/startup-tr.md içinde. |
 | M11 | Orta | Ödeme aramasında alan sınırı | Sadece ücret türündeki Yurt ifadesi öğrenci eşleşmesi üretmez | Doğrulandı | Üç Chrome arama sınaması ve sekiz liste karşılaştırması geçti. Türkçe ad, Arapça rakam, 24 kayıt, filtreler ve Yurt olumsuz örneği doğrulandı. |
-| M12 | Orta | Ödeme ve personel sekmeleri | Etkin durum, odak, klavye ve dar ekran görüntüsü | Doğrulanacak | — |
+| M12 | Orta | Ödeme ve personel sekmeleri | Etkin durum, odak, klavye ve dar ekran görüntüsü | Doğrulandı | 360 ve 1366 pikselde odak, seçim, yön tuşları, Home, End, taşma ve etkin panel denetlendi. Arama ile birlikte 5/5 geçti. |
 | M13 | Orta | TypeScript türleri ve form ayrımı | Alan türleri, derleme ve gerçek form davranışı | Doğrulanacak | — |
 | M14 | Orta | Yazma işlemlerinin uçtan uca sınanması | SQL, API, tarayıcı, kayıt sonrası yenileme ve eski oturum | Doğrulanacak | — |
 | M15 | Orta | Hatanın doğru katmanla ilişkilendirilmesi | Yordam, kısıt ve tetikleyici için bağımsız kanıt ve geri alma | Doğrulandı | M15.sql altı ret, HTML ve PDF hata kaynağı eşleşmesi, dokuz sayfa ve taşma denetimi geçti. |

@@ -207,3 +207,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - Binam — Odalar, yatak ekleme ve gerekçeli kaldırma eklendi. Kaldırılmış yatağın düzenlenmesi kapatıldı. 4/4 sınama geçti.
 
 - M11 — Tutar, tarih, ücret türü ve açıklama öğrenci aramasından çıkarıldı. 4/4 test geçti.
+
+- M12 — Erişilebilir sekmeler ve etkin panel ilişkileri eklendi. Web derleme ve lint geçti.

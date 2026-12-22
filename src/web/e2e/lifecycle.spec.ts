@@ -250,7 +250,7 @@ test("HR01 • Görevsiz personel, çakışan ve bitişik vardiyalar", async ({
   await form.getByLabel("Başlangıç").fill("2026-10-14T12:00");
   await submit(page, "assignments", "Görev ata");
   await expect(staff.getByRole("cell").nth(2)).toHaveText("2");
-  await button(page, "Görev çizelgesi").click();
+  await page.getByRole("tab",{name:"Görev çizelgesi"}).click();
   const shifts = page.getByRole("row").filter({ hasText: "Elif Aydın" });
   await expect(shifts).toHaveCount(2);
   await expect(shifts.filter({ hasText: "14:00" })).toContainText(

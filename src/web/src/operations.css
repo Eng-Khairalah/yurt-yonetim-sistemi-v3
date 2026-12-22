@@ -1,3 +1,40 @@
+.operation-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.4rem;
+  background: #e7eef1;
+  border-radius: 1rem;
+}
+.operation-tabs button {
+  flex: 1 0 auto;
+  min-height: 44px;
+  border: 1px solid transparent;
+  border-radius: 0.7rem;
+  padding: 0.7rem 1rem;
+  background: transparent;
+  color: #30495a;
+  font-weight: 600;
+}
+.operation-tabs button:hover {
+  background: #f4fafb;
+}
+.operation-tabs button[aria-selected="true"] {
+  background: white;
+  border-color: #afc7cc;
+  box-shadow: inset 0 -3px #14615f;
+  color: #114d4b;
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.operation-tabs button:focus-visible {
+  outline: 3px solid #155eab;
+  outline-offset: 2px;
+}
+[role="tabpanel"] {
+  min-width: 0;
+}
 .ops-grid,
 .op-report,
 .op-report .field {
