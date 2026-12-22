@@ -4,10 +4,17 @@ import { Building2, LogOut, RefreshCw } from "lucide-react";
 import { api, date, money, Loading, Failure, type User } from "./shared";
 import { useWorkspaceRefresh } from "./freshness";
 import "./portal.css";
+import { LocalDeparture } from "./Departure";
 
 type LocalData = {
   summary: { capacity: number; occupied: number; available: number };
-  items: { number: string; name: string; label: string }[];
+  items: {
+    number: string;
+    name: string;
+    label: string;
+    placementId: number;
+    pendingDeparture: boolean;
+  }[];
   total: number;
 };
 type PersonalData = {
@@ -33,6 +40,8 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
   const { refresh, online, read, revision } = useWorkspaceRefresh(user);
   const [query, search] = useState("");
   const [page, go] = useState(1);
+  const [departure, start] = useState<number>();
+  const [notice, tell] = useState("");
   const [result, set] = useState<{
     key: string;
     local?: LocalData;
@@ -90,7 +99,19 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
           Çıkış
         </button>
       </header>
+      {departure && (
+        <LocalDeparture
+          placementId={departure}
+          close={() => start(undefined)}
+          done={(message) => {
+            tell(message);
+            start(undefined);
+            refresh();
+          }}
+        />
+      )}
       <main className="stack">
+        {notice && <p role="status">{notice}</p>}
         <div>
           <p className="muted">{local ? user.blockName : "Öğrenci portalı"}</p>
           <h1>{local ? "Binam" : "Ana Sayfa"}</h1>
@@ -135,6 +156,19 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
                   <strong>{r.name}</strong>
                   <span>{r.number}</span>
                   <span>{r.label}</span>
+                  {r.pendingDeparture ? (
+                    <span>İncelemede</span>
+                  ) : (
+                    <button
+                      className="btn"
+                      onClick={() => {
+                        tell("");
+                        start(r.placementId);
+                      }}
+                    >
+                      Kaydı sonlandır
+                    </button>
+                  )}
                 </div>
               ))}
               {!building.items.length && <p>Bu görünümde öğrenci yok.</p>}

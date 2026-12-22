@@ -25,6 +25,7 @@ import {
 } from "./shared";
 import { locationSearch } from "./location";
 import "./operations.css";
+import { DepartureQueue } from "./Departure";
 
 // Listeye geri dönüldüğünde kişisel arama metni yalnızca sekme belleğinden okunur.
 const sessionLists = new WeakMap<User, Map<string, unknown>>();
@@ -589,6 +590,7 @@ export function Placements() {
           Yatak ata
         </Start>
       </Title>
+      <DepartureQueue />
       <Grid
         name="Yerleştirmeler"
         source="placements"

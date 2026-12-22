@@ -1,6 +1,7 @@
 // YYS:regression
 import {test,expect,type APIRequestContext} from "@playwright/test";
 import {testAccount} from "./util";
+import {departureFixture} from "./departure-fixture";
 
 async function auth(ctx:APIRequestContext,user:string) {
   const csrf=async()=>({"X-CSRF-TOKEN":(await (await ctx.get("/api/csrf")).json()).token});
@@ -15,7 +16,8 @@ test("H02 · yerel ayrılış mali bilgi taşımaz ve yurt müdürü borcu korur
   const headers=await auth(request,"admin");
   const manager=await auth(local,"bina-a");
   await auth(outside,"bina-b");
-  const list=await local.post("/api/building/residents",{headers:manager,data:{q:"1043"}});
+  const number=await departureFixture(request);
+  const list=await local.post("/api/building/residents",{headers:manager,data:{q:number}});
   const {placementId}=(await list.json()).items[0];
   const path="/api/building/departure/"+placementId;
   expect((await outside.get(path)).status()).toBe(403);

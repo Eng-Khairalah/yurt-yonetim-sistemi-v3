@@ -195,3 +195,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - H02 — 0043 DepartureRequest, yerleştirme başına tek talep ve üç dış anahtar. Yeni referans ve dolu yalıtılmış örnek doğrulandı.
 
 - H02 — Bina müdürü için süreli önizleme ve onay, yurt müdürü inceleme kuyruğu ile yerleştirme değiştiğinde talep kapatma eklendi. YYS_V3_Test_Dept_473a üzerinde 5/5 test geçti.
+
+- H02 — Binam kaydı sonlandır ve Yerleştirmeler inceleme kuyruğu eklendi. Chrome ve API senaryolarında paylaşılan 1042/1043 yerine bağımsız kurgu yerleştirmeler kullanıldı. İki sınama geçti.

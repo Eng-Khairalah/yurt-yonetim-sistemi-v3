@@ -729,7 +729,9 @@ export function Workflow({ kind, row, close }: Props) {
       (!charge || !validMoney || +amount > charge.balance)) ||
     (kind === "beds" && !fields.roomId) ||
     (kind === "check-out" &&
-      (!reviewed?.preview ||
+      ((row?.departureRequest &&
+        (row.stayId !== stay || row.placementId !== student?.placementId)) ||
+        !reviewed?.preview ||
         (reviewed.stayBalance > 0 && !fields.confirmDebt)));
 
   // Form, Outlet dışında yaşar. Temiz bir form da başka sayfaya taşınmamalı.
@@ -1134,6 +1136,16 @@ export function Workflow({ kind, row, close }: Props) {
       case "check-out":
         if (departure.error)
           return <Failure error={departure.error} retry={departure.retry} />;
+        if (
+          row?.departureRequest &&
+          student &&
+          (row.stayId !== stay || row.placementId !== student.placementId)
+        )
+          return (
+            <p role="alert">
+              Talebin yerleştirmesi değişti. Listeyi yenileyin.
+            </p>
+          );
         if (!reviewed) return <Loading />;
         return (
           <DepartureReview
