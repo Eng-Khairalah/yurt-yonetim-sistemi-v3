@@ -1137,5 +1137,85 @@
         "ref": null
       }
     ]
+  },
+  {
+    "name": "MoveRequest",
+    "tr": "Öğrenci oda veya yatak değişikliği talebi ve sonucu",
+    "index": 24,
+    "keys": [],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "PlacementId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Placement"
+      },
+      {
+        "n": "BedId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Bed"
+      },
+      {
+        "n": "AccountId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Account"
+      },
+      {
+        "n": "Reason",
+        "type": "nvarchar(400)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "RequestedAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Status",
+        "type": "nvarchar(20)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "ClosedBy",
+        "type": "int",
+        "nullable": true,
+        "ref": "Account"
+      },
+      {
+        "n": "ClosedAt",
+        "type": "datetime2(3)",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "n": "DecisionReason",
+        "type": "nvarchar(400)",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "n": "NewPlacementId",
+        "type": "int",
+        "nullable": true,
+        "ref": "Placement"
+      },
+      {
+        "n": "Version",
+        "type": "rowversion",
+        "nullable": false,
+        "ref": null
+      }
+    ]
   }
 ]

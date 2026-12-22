@@ -247,3 +247,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 0052 — Yeni öğrenci ve aday ataması tek işlemde. Müdürün kabulü konaklama ve yatak kaydıyla aynı işlemde kapanıyor. İki bağımsız oturumdan yalnız biri başarılı oldu. Sırada yönetim ve bina kabul ekranları var.
 
 - Bina kabul ekranı — Öğrenci formundaki isteğe bağlı bina seçimi, profilden yeniden yönlendirme ve bina müdürünün Kayıt ekle sayfası bağlandı. Chrome admission-ui özel test yatağıyla geçti. Sırada yerel Release ve oda değişikliği talepleri var.
+
+- 0053 — MoveRequest tablosu ve filtreli tekillik dizinleri oluşturuldu. Katalog ve ilişki kontrolü geçti. Sırada yetkili liste ve atomik karar var.
