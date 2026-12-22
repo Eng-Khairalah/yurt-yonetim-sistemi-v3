@@ -1385,5 +1385,49 @@
         "ref": null
       }
     ]
+  },
+  {
+    "name": "InternetEvent",
+    "tr": "Demo erişim kararları ve durum geçmişi",
+    "index": 28,
+    "keys": [],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "InternetAccessId",
+        "type": "int",
+        "nullable": false,
+        "ref": "InternetAccess"
+      },
+      {
+        "n": "AccountId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Account"
+      },
+      {
+        "n": "Status",
+        "type": "nvarchar(20)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Reason",
+        "type": "nvarchar(400)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "EventAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      }
+    ]
   }
 ]

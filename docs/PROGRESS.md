@@ -265,3 +265,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - Özel başvuru ekranları — Bina müdürü kategorisiyle yalnız yurt müdürüne gönderim, referans numarası ve dört aşamalı geçmiş Chrome üzerinden doğrulandı. Sırada demo internet erişimi var.
 
 - 0060 — InternetAccess ile 27 tablo, 48 ilişki ve 672 katalog girdisi doğrulandı. Sırada erişim geçmişi var.
+
+- 0061 — InternetEvent ile 28 tablo, 50 ilişki ve 686 katalog girdisi doğrulandı. Sırada konaklama ile eşzamanlı erişim sona erdirme var.
