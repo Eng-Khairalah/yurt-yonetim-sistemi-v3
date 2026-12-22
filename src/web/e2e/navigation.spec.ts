@@ -64,8 +64,6 @@ async function inspectBar(page: Page) {
 async function go(page: Page, label: string) {
   const link = top(page).getByRole("link", { name: label, exact: true });
   if (await menu(page).isVisible()) await menu(page).click();
-  else if (!(await link.isVisible()))
-    await top(page).getByRole("button", { name: "Diğer" }).click();
   await link.click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
 }
@@ -299,7 +297,7 @@ test("UI05 · %200 eşdeğer CSS görünümü, azaltılmış hareket ve klavye",
   const link = drawer.getByRole("link", { name: "Personel ve Görevler" });
   for (
     let i = 0;
-    i < 12 && !(await link.evaluate((el) => el === document.activeElement));
+    i < 26 && !(await link.evaluate((el) => el === document.activeElement));
     i++
   ) {
     await page.keyboard.press("Tab");

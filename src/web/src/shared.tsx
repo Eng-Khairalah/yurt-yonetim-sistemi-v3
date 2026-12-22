@@ -7,6 +7,8 @@ import {
 } from "react";
 import { X, Inbox, AlertCircle, LoaderCircle } from "lucide-react";
 import type { Reader } from "./freshness";
+import { useLocation } from "react-router-dom";
+import { currentPage } from "./Navigation";
 
 export type Row = Record<string, any>;
 export type Action =
@@ -105,7 +107,8 @@ export function useApp() {
   if (!v) throw Error("Oturum yok");
   return v;
 }
-export const allowed: (role: string, kind: Action) => boolean = (role) => role === "Yönetici";
+export const allowed: (role: string, kind: Action) => boolean = (role) =>
+  role === "Yönetici";
 export class ApiFailure extends Error {
   constructor(
     message: string,
@@ -202,10 +205,12 @@ export function Title({
   subtitle?: ReactNode;
   children?: ReactNode;
 }) {
+  const page = currentPage(useLocation().pathname);
   return (
     <div className="title">
       <div>
         <h1>{title}</h1>
+        {page && <div className="muted">{page.help}</div>}
         {subtitle && <div className="muted">{subtitle}</div>}
       </div>
       <div className="toolbar">{children}</div>

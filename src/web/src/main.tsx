@@ -13,7 +13,6 @@ import {
   RouterProvider,
   Outlet,
   Link,
-  NavLink,
   ScrollRestoration,
   useLocation,
   useNavigate,
@@ -25,12 +24,7 @@ import {
   Menu,
   ChevronDown,
   ArrowRight,
-  ArrowLeftRight,
   Plus,
-  UserRoundPlus,
-  BedDouble,
-  Wallet,
-  CalendarPlus,
   LogOut,
   CheckCircle2,
   KeyRound,
@@ -73,25 +67,9 @@ import {
   Reports,
 } from "./Operations";
 
-const pages = [
-  ["/", "Genel Bakış"],
-  ["/ogrenciler", "Öğrenciler"],
-  ["/odalar", "Odalar"],
-  ["/odemeler", "Ödemeler"],
-  ["/yerlestirmeler", "Yerleştirmeler"],
-  ["/izinler", "İzinler"],
-  ["/giris-cikis", "Giriş Çıkış"],
-  ["/personel", "Personel ve Görevler"],
-  ["/raporlar", "Raporlar"],
-  ["/kullanicilar", "Kullanıcılar"],
-];
-const quick: [Action, string, typeof Plus][] = [
-  ["students", "Yeni öğrenci", UserRoundPlus],
-  ["check-in", "Yatak ata", BedDouble],
-  ["transfer", "Oda değiştir", ArrowLeftRight],
-  ["payments", "Ödeme al", Wallet],
-  ["leaves", "İzin talebi oluştur", CalendarPlus],
-];
+import { Navigation, destinations, currentPage } from "./Navigation";
+const pages = destinations("Yönetici");
+const quick = pages.flatMap((page) => page.actions ?? []);
 function Brand() {
   return (
     <span className="brand">
@@ -256,7 +234,7 @@ function Palette({
   const choices: Row[] = [
     ...remote,
     ...[
-      ...pages.map(([to, label]) => ({ label, to, group: "Sayfa" })),
+      ...pages.map(({ to, label }) => ({ label, to, group: "Sayfa" })),
       ...quick
         .filter(([k]) => can(k))
         .map(([kind, label]) => ({ label, kind, group: "İşlem" })),
@@ -346,8 +324,10 @@ function Header({ logout }: { logout: () => void }) {
   const { user, can, open, student } = useApp();
   const [menu, set] = useState(""),
     location = useLocation();
-  const section = "/" + location.pathname.split("/")[1],
-    active = pages.findIndex(([to]) => to === section);
+  const active = currentPage(location.pathname);
+  const [compact, shrink] = useState(
+    () => localStorage.getItem("yys.compact") === "1",
+  );
   const header = useRef<HTMLElement>(null),
     trigger = useRef<HTMLElement | null>(null);
   const toggle = (v: string) => {
@@ -398,13 +378,19 @@ function Header({ logout }: { logout: () => void }) {
       document.removeEventListener("pointerdown", outside);
     };
   }, [menu]);
-  const nav = pages.map(([to, label], i) => (
-    <NavLink className={"navitem n" + i} key={to} end={!i} to={to}>
-      {label}
-    </NavLink>
-  ));
   return (
-    <header ref={header} className="top">
+    <header ref={header} className={compact ? "top compact" : "top"}>
+      <aside className="rail-shell">
+        <Navigation
+          role={user.role}
+          compact={compact}
+          resize={() => {
+            localStorage.setItem("yys.compact", compact ? "0" : "1");
+            shrink(!compact);
+          }}
+          map={() => toggle("map")}
+        />
+      </aside>
       <div className="bar">
         <button
           className="mobile-btn icon-btn"
@@ -416,24 +402,7 @@ function Header({ logout }: { logout: () => void }) {
         <Link to="/" className="home" aria-label="YYS ana sayfa">
           <Brand />
         </Link>
-        <nav aria-label="Ana menü">
-          {nav.slice(0, 4)}
-          <div className="anchor">
-            <button
-              className={
-                "navitem more " +
-                (active >= 4 ? "active" : active === 3 ? "pay-active" : "")
-              }
-              aria-current={active >= 4 ? "page" : undefined}
-              aria-expanded={menu === "more"}
-              onClick={() => toggle("more")}
-            >
-              Diğer
-              <ChevronDown />
-            </button>
-            {menu === "more" && <div className="dropdown">{nav.slice(3)}</div>}
-          </div>
-        </nav>
+        <span className="crumb">{active?.label}</span>
         <div className="tools">
           <Notifications beforeOpen={() => set("")} />
           <button
@@ -497,10 +466,15 @@ function Header({ logout }: { logout: () => void }) {
           </div>
         </div>
         {menu === "search" && <Palette close={() => set("")} pick={pick} />}
+        {menu === "map" && (
+          <Modal title="Menü haritası" close={() => set("")}>
+            <Navigation role={user.role} />
+          </Modal>
+        )}
         {menu === "drawer" && (
           <Modal title="Menü" close={() => set("")}>
             <div className="drawer">
-              {nav}
+              <Navigation role={user.role} />
               <small>
                 {user.name} · {user.roleLabel ?? user.role}
               </small>

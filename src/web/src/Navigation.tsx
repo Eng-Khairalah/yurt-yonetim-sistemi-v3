@@ -1,0 +1,256 @@
+import { useEffect, useRef, useState } from "react";
+import { NavLink, useLocation } from "react-router-dom";
+import {
+  ArrowLeftRight,
+  BedDouble,
+  CalendarPlus,
+  ChartColumn,
+  ChevronDown,
+  DoorOpen,
+  House,
+  Info,
+  Map,
+  PanelLeft,
+  ShieldCheck,
+  Users,
+  UserRoundPlus,
+  Wallet,
+  Briefcase,
+  type LucideIcon,
+} from "lucide-react";
+import type { Action } from "./shared";
+import "./navigation.css";
+
+type Quick = [Action, string, LucideIcon];
+type Destination = {
+  to: string;
+  label: string;
+  icon: LucideIcon;
+  help: string;
+  actions?: Quick[];
+};
+type Section = {
+  label: string;
+  help: string;
+  role: "Yönetici";
+  children: Destination[];
+};
+export const sections: Section[] = [
+  {
+    label: "Yurt",
+    role: "Yönetici",
+    help: "Günlük durum ve barınma işlemleri",
+    children: [
+      {
+        to: "/",
+        label: "Genel Bakış",
+        icon: House,
+        help: "Günlük doluluk, tahsilat ve açık işleri inceleyin.",
+      },
+      {
+        to: "/ogrenciler",
+        label: "Öğrenciler",
+        icon: Users,
+        help: "Öğrenci bilgilerini ve kişisel kayıt geçmişini inceleyin.",
+        actions: [["students", "Yeni öğrenci", UserRoundPlus]],
+      },
+      {
+        to: "/odalar",
+        label: "Odalar",
+        icon: BedDouble,
+        help: "Binalara göre odaları, boş yatakları ve bakım durumunu inceleyin.",
+      },
+      {
+        to: "/yerlestirmeler",
+        label: "Yerleştirmeler",
+        icon: ArrowLeftRight,
+        help: "Öğrencilerin yatak atamalarını ve oda değişikliklerini takip edin.",
+        actions: [
+          ["check-in", "Yatak ata", BedDouble],
+          ["transfer", "Oda değiştir", ArrowLeftRight],
+        ],
+      },
+    ],
+  },
+  {
+    label: "İşlemler",
+    role: "Yönetici",
+    help: "Ödemeler, izinler ve hareketler",
+    children: [
+      {
+        to: "/odemeler",
+        label: "Ödemeler",
+        icon: Wallet,
+        help: "Ücretleri, kalan borcu ve tahsilat makbuzlarını kontrol edin.",
+        actions: [["payments", "Ödeme al", Wallet]],
+      },
+      {
+        to: "/izinler",
+        label: "İzinler",
+        icon: CalendarPlus,
+        help: "İzin taleplerini inceleyin ve bekleyen başvuruları karara bağlayın.",
+        actions: [["leaves", "İzin talebi oluştur", CalendarPlus]],
+      },
+      {
+        to: "/giris-cikis",
+        label: "Giriş Çıkış",
+        icon: DoorOpen,
+        help: "Yurt giriş ve çıkış hareketlerini kaydedin.",
+      },
+    ],
+  },
+  {
+    label: "Yönetim",
+    role: "Yönetici",
+    help: "Ekip, raporlar ve hesap erişimi",
+    children: [
+      {
+        to: "/personel",
+        label: "Personel ve Görevler",
+        icon: Briefcase,
+        help: "Personel, görev ve çalışma kayıtlarını düzenleyin.",
+      },
+      {
+        to: "/raporlar",
+        label: "Raporlar",
+        icon: ChartColumn,
+        help: "Seçili gün ve bina için raporları inceleyin.",
+      },
+      {
+        to: "/kullanicilar",
+        label: "Kullanıcılar",
+        icon: ShieldCheck,
+        help: "Hesapların erişimini, bina kapsamını ve karar yetkilerini yönetin.",
+      },
+    ],
+  },
+];
+export const destinations = (role: string) =>
+  sections.filter((s) => s.role === role).flatMap((s) => s.children);
+export function currentPage(path: string) {
+  const root = "/" + path.split("/")[1];
+  return destinations("Yönetici").find((p) => p.to === root);
+}
+function Item({ item, compact }: { item: Destination; compact: boolean }) {
+  const pop = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const Icon = item.icon;
+  return (
+    <div className="rail-item">
+      <NavLink
+        to={item.to}
+        end={item.to === "/"}
+        aria-label={item.label}
+        title={item.label + " · " + item.help}
+      >
+        <Icon size={19} aria-hidden />
+        {!compact && item.label}
+      </NavLink>
+      {!compact && (
+        <>
+          <button
+            ref={trigger}
+            className="icon-btn"
+            aria-label={item.label + " hakkında"}
+            title={item.help}
+            onClick={() => {
+              const el = pop.current!,
+                rect = trigger.current!.getBoundingClientRect();
+              el.style.left =
+                Math.max(8, Math.min(innerWidth - 296, rect.right + 5)) + "px";
+              el.style.top =
+                Math.max(8, Math.min(innerHeight - 140, rect.top)) + "px";
+              el.togglePopover();
+            }}
+          >
+            <Info size={16} />
+          </button>
+          <div popover="auto" className="rail-info" ref={pop}>
+            {item.help}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+export function Navigation({
+  role,
+  compact = false,
+  resize,
+  map,
+}: {
+  role: string;
+  compact?: boolean;
+  resize?: () => void;
+  map?: () => void;
+}) {
+  const { pathname } = useLocation();
+  const [hidden, toggle] = useState<string[]>([]);
+  const active = currentPage(pathname);
+  useEffect(() => {
+    toggle((h) =>
+      h.filter(
+        (key) =>
+          !sections.find((s) => s.label === key)?.children.includes(active!),
+      ),
+    );
+  }, [active]);
+  return (
+    <div className="rail-content">
+      {resize && (
+        <button
+          className="rail-resize"
+          onClick={resize}
+          aria-label={compact ? "Menüyü genişlet" : "Menüyü daralt"}
+          aria-expanded={!compact}
+        >
+          <PanelLeft size={21} />
+          {!compact && "Menüyü daralt"}
+        </button>
+      )}
+      <div role="navigation" className="rail-nav" aria-label="Ana menü">
+        {sections
+          .filter((s) => s.role === role)
+          .map((group) => {
+            const expanded = compact || !hidden.includes(group.label);
+            const selected = active && group.children.includes(active);
+            return (
+              <section key={group.label}>
+                {!compact && (
+                  <button
+                    className="rail-group"
+                    aria-expanded={expanded}
+                    onClick={() =>
+                      toggle((h) =>
+                        expanded
+                          ? [...h, group.label]
+                          : h.filter((k) => k !== group.label),
+                      )
+                    }
+                  >
+                    {group.label}
+                    {selected && !expanded && " · " + active.label}
+                    <ChevronDown size={16} />
+                  </button>
+                )}
+                {expanded && (
+                  <>
+                    {!compact && <small>{group.help}</small>}
+                    {group.children.map((item) => (
+                      <Item item={item} key={item.to} compact={compact} />
+                    ))}
+                  </>
+                )}
+              </section>
+            );
+          })}
+      </div>
+      {map && (
+        <button className="rail-map" onClick={map} aria-label="Menü haritası">
+          <Map size={20} />
+          {!compact && "Menü haritası"}
+        </button>
+      )}
+    </div>
+  );
+}

@@ -60,7 +60,7 @@ try {
 | M13 | Orta | TypeScript türleri ve form ayrımı | Alan türleri, derleme ve gerçek form davranışı | Doğrulanacak | — |
 | M14 | Orta | Yazma işlemlerinin uçtan uca sınanması | SQL, API, tarayıcı, kayıt sonrası yenileme ve eski oturum | Doğrulanacak | — |
 | M15 | Orta | Hatanın doğru katmanla ilişkilendirilmesi | Yordam, kısıt ve tetikleyici için bağımsız kanıt ve geri alma | Doğrulandı | M15.sql altı ret, HTML ve PDF hata kaynağı eşleşmesi, dokuz sayfa ve taşma denetimi geçti. |
-| L01 | Düşük | Dar ekranda etkin menü | 768 pikselde Ödemeler ve ayrıntı görünümünde erişilebilir etkin bağlantı | Doğrulanacak | — |
+| L01 | Düşük | Dar ekranda etkin menü | 768 pikselde Ödemeler ve ayrıntı görünümünde erişilebilir etkin bağlantı | Doğrulandı | Chrome rail ve navigation 8/8. 768 pikselde açık çekmecede Ödemeler ve öğrenci ayrıntısının üst bağlantısı etkin. Harita, 72 piksel tercih ve geçmiş doğrulandı. |
 | L02 | Düşük | Escape sonrası odağın korunması | Kapanmış hızlı işlem menüsü başka bir alanın odağını almaz | Doğrulandı | Chrome menu-focus.spec.ts 1/1, açık ve kapalı menü, arama ve işlem penceresinden dönüş. |
 | L03 | Düşük | Tıklama alanlarının boyutu | Ana sayfa ve öğrenci bağlantıları dahil 44 × 44 CSS piksel hedefi | Doğrulanacak | — |
 | L04 | Düşük | Alan ipuçları ve sınırlarının karşıtlığı | İpucu metni en az 4,5 kat, anlamlı alan sınırı en az 3 kat | Doğrulanacak | — |

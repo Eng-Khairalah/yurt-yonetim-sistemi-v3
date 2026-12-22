@@ -231,3 +231,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - H02 — Yeni test veritabanında API 18/18. M04 sonrasında da bildirim sayısı sabit, yedi gerçek güncelleme ile iki hesap olayı ayrı doğrulandı. Sırada bildirim ekranı var.
 
 - Bildirimler — Üç rol için sayfalı gelen kutusu istek üzerine yükleniyor. Chrome 8/8, ESLint ve derleme geçti. Sonraki adım yerel Release ve menü doğrulaması.
+
+- L01 — Yönetim yan menüsü, grup ve sayfa açıklamaları, dar görünüm ve harita eklendi. ESLint, üretim derlemesi ve Chrome 8/8 geçti. Bina ve öğrenci menüleri ile bağlamsal eylemler ayrıca geliştirilecek.
