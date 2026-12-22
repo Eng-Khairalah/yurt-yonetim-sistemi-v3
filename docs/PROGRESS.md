@@ -289,3 +289,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 0068 — Hesap dizini bina müdürlerini sunucuda süzüyor. Katalog ve 58 ilişki doğrulandı. Yalıtılmış API sınamasında aynı binada iki müdür, eski oturumun reddi ve önceki binadan çıkış doğrulandı. Sırada Binalar sayfası var.
 
 - Binalar — Lint, derleme ve Chrome sınaması geçti. Bina ve oda bağlamı, düzenleme, yatak kaydı, doluluk ve müdür seçimi doğrulandı. Sırada geçmişi koruyan bina görevleri var.
+
+- 0069 — Bina ve görev geçmişi, gerekçeli iptal ve sürümlü değiştirme eklendi. 784 katalog satırı, 61 ilişki ve vardiya sınaması geçti. Yordam sınamasında iki hesap olayı ayrıca sayıldı ve boş kurulumda OUT01 geçti. Sırada API ve personel ekranı var.

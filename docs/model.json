@@ -592,12 +592,7 @@
     "name": "StaffDuty",
     "tr": "Personelin tarihli görev ataması",
     "index": 15,
-    "keys": [
-      [
-        "StaffId",
-        "StartAt"
-      ]
-    ],
+    "keys": [],
     "columns": [
       {
         "n": "Id",
@@ -626,6 +621,42 @@
       {
         "n": "EndAt",
         "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "BlockId",
+        "type": "int",
+        "nullable": true,
+        "ref": "Block"
+      },
+      {
+        "n": "CancelledAt",
+        "type": "datetime2(3)",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "n": "CancelledBy",
+        "type": "int",
+        "nullable": true,
+        "ref": "Account"
+      },
+      {
+        "n": "CancelReason",
+        "type": "nvarchar(240)",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "n": "PreviousId",
+        "type": "int",
+        "nullable": true,
+        "ref": "StaffDuty"
+      },
+      {
+        "n": "Version",
+        "type": "rowversion",
         "nullable": false,
         "ref": null
       }

@@ -9,6 +9,12 @@ IF OBJECT_ID(N'dbo.SeedVersion',N'U') IS NULL
                  AND name=N'DF_SeedVersion_RecordedAt')
     THROW 51900,N'Örnek veri sürüm tablosu eksik veya geçersiz.',3;
 
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id=OBJECT_ID('yys.StaffDuty')
+ AND name='UX_StaffDuty_Live' AND is_unique=1 AND is_disabled=0 AND has_filter=1
+ AND INDEX_COL('yys.StaffDuty',index_id,1)='StaffId' AND INDEX_COL('yys.StaffDuty',index_id,2)='StartAt'
+ AND filter_definition LIKE '%CancelledAt%IS NULL%')
+ THROW 51900,N'İptal edilmemiş vardiya anahtarı eksik.',1;
+
 -- M02. Satır sürümü sistemce üretilmeli ve yordam aynı uzunluğu kabul etmelidir.
 IF EXISTS (
     SELECT 1 FROM (VALUES(N'Block'),(N'Staff'),(N'Duty')) AS wanted(tbl)
@@ -42,7 +48,6 @@ IF EXISTS (
  (N'PaymentIntent',N'UQ_PaymentIntent_RequestKey',N'RequestKey'),
  (N'PaymentReversal',N'UQ_PaymentReversal_1',N'PaymentId'),
  (N'GateEvent',N'UQ_GateEvent_1',N'StayId,EventAt'),
- (N'StaffDuty',N'UQ_StaffDuty_1',N'StaffId,StartAt'),
  (N'AccountAssignmentHistory',N'UQ_AccountAssignmentHistory_Version',N'AccountId,AccountVersion'),
  (N'Account',N'UQ_Account_2',N'Username')) AS wanted(tbl,idx,cols)
  EXCEPT

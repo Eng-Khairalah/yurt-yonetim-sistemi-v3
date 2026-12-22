@@ -17,7 +17,16 @@ DECLARE @loginStaff int=SCOPE_IDENTITY();
 INSERT yys.Account(StaffId,Username,PasswordHash,[Role])
 VALUES(@loginStaff,@tag,CONVERT(nvarchar(36),NEWID()),N'Yönetici');
 DECLARE @actor int=SCOPE_IDENTITY();
+-- Askıya alma örneği tek başına da son müdürü korur.
+IF NOT EXISTS(SELECT 1 FROM yys.Account WHERE Id<>@actor AND [Role]=N'Yönetici' AND Enabled=1)
+BEGIN
+ INSERT yys.Staff(Code,[Name]) VALUES(@tag+N'Y',N'İkinci yönetici');
+ INSERT yys.Account(StaffId,Username,PasswordHash,[Role])
+ VALUES(SCOPE_IDENTITY(),@tag+N'Y',CONVERT(nvarchar(36),NEWID()),N'Yönetici');
+END;
 EXEC sys.sp_set_session_context @key=N'AccountId',@value=@actor;
+DECLARE @loginVersion binary(8)=(SELECT [Version] FROM yys.Account WHERE Id=@actor);
+EXEC sys.sp_set_session_context @key=N'AccountVersion',@value=@loginVersion;
 EXEC yys.usp_Block @tag, N'Yordam deneme binası';
 DECLARE @block int=(SELECT Id FROM yys.Block WHERE Code=@tag);
 BEGIN TRY
@@ -365,7 +374,9 @@ BEGIN CATCH
 END CATCH;
 IF NOT EXISTS (SELECT 1 FROM yys.vBeds WHERE StayId=@stay AND BedId=@b AND [State]=N'Dolu')
  OR NOT EXISTS (SELECT 1 FROM yys.Stay WHERE Id=@stay AND EndAt IS NULL)
- OR (SELECT COUNT(*) FROM yys.AuditEvent)<>@beforeExit
+ OR (SELECT COUNT(*) FROM yys.AuditEvent)<>@beforeExit+2
+ OR (SELECT COUNT(DISTINCT [Action]) FROM yys.AuditEvent WHERE Entity=N'Account' AND RecordId=@actor
+     AND [Action] IN(N'Askıya alma',N'Etkinleştirme'))<>2
  OR EXISTS (SELECT 1 FROM yys.LeaveRequest WHERE StayId=@stay AND [Status]=N'İptal')
     THROW 51940,N'Reddedilen ayrılma veriyi değiştirdi.',14;
 WAITFOR DELAY '00:00:00.025';
