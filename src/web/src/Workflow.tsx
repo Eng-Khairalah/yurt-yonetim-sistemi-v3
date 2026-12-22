@@ -70,6 +70,7 @@ const edits: Partial<Record<Action, string>> = {
   rooms: "Odayı düzenle",
   beds: "Yatağı düzenle",
   blocks: "Binayı düzenle",
+  assignments: "Görevi düzenle",
   staff: "Personeli düzenle",
   duties: "Görevi düzenle",
 };
@@ -611,6 +612,7 @@ export function Workflow({ kind, row, close }: Props) {
   const { can, data, beds, toast, refresh, sync } = useApp();
   const [title, submitLabel, success] = labels[kind];
   const editable = !!edits[kind] && !!row?.id;
+  const cancelling = kind === "assignments" && editable && row?.cancel === true;
   const housing = kind === "check-in" || kind === "transfer";
   const needs = needsStudent.includes(kind);
   const today = data.asOf.slice(0, 10);
@@ -896,12 +898,20 @@ export function Workflow({ kind, row, close }: Props) {
         };
       case "assignments":
       case "leaves": {
+        if (cancelling) return { ...original, cancel: true, reason: f.reason };
         if (f.endAt <= f.startAt)
           throw Error("Bitiş başlangıçtan sonra olmalıdır.");
         const period = { startAt: f.startAt, endAt: f.endAt };
         return kind === "leaves"
           ? { ...period, stayId: stay, reason: f.reason }
-          : { ...period, dutyId: Number(f.dutyId), staffId: Number(f.staffId) };
+          : {
+              ...period,
+              ...original,
+              reason: editable ? f.reason : undefined,
+              blockId: f.blockId ? Number(f.blockId) : null,
+              dutyId: Number(f.dutyId),
+              staffId: Number(f.staffId),
+            };
       }
       case "check-in":
         return { studentId, bedId };
@@ -965,7 +975,15 @@ export function Workflow({ kind, row, close }: Props) {
           : undefined;
       if (kind !== "payments") await api("/" + kind, body);
       refresh();
-      toast(receipt ? success + " Makbuz #" + receipt : success);
+      toast(
+        cancelling
+          ? "Görev iptal edildi."
+          : kind === "assignments" && editable
+            ? "Görev güncellendi."
+            : receipt
+              ? success + " Makbuz #" + receipt
+              : success,
+      );
       close();
     } catch (err) {
       const code = (err as Row).code;
@@ -1177,11 +1195,40 @@ export function Workflow({ kind, row, close }: Props) {
           </div>
         );
       case "assignments":
+        if (cancelling)
+          return (
+            <div className="stack">
+              <strong>
+                {row?.staffName} · {row?.dutyName} · {row?.blockName}
+              </strong>
+              <p>
+                {date(row?.startAt, true)} tarihli görev iptal edilecek. Kayıt
+                geçmişte korunacak.
+              </p>
+              {reasonBox("İptal gerekçesi")}
+            </div>
+          );
         return (
           <div className="form-grid">
             {dropdown("staffId", "Personel", data.staff)}
             {dropdown("dutyId", "Görev", data.duties)}
+            <label className="field span">
+              Bina
+              <select
+                name="blockId"
+                value={fields.blockId ?? ""}
+                onChange={(e) => change("blockId", e.target.value)}
+              >
+                <option value="">Genel</option>
+                {data.blocks.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.code} · {b.name}
+                  </option>
+                ))}
+              </select>
+            </label>
             {timeFields}
+            {editable && reasonBox("Değişiklik gerekçesi")}
           </div>
         );
       case "check-in":
@@ -1442,11 +1489,12 @@ export function Workflow({ kind, row, close }: Props) {
       </Modal>
     );
   const danger =
+    cancelling ||
     ["delete-draft", "reverse", "check-out"].includes(kind) ||
     ["İptal", "Reddedildi"].includes(row?.next);
   return (
     <Modal
-      title={editable ? edits[kind]! : title}
+      title={cancelling ? "Görevi iptal et" : editable ? edits[kind]! : title}
       close={dismiss}
       wide={housing}
     >
@@ -1555,9 +1603,11 @@ export function Workflow({ kind, row, close }: Props) {
             {!busy && <CircleCheck size={17} aria-hidden />}
             {busy
               ? "Kaydediliyor…"
-              : editable
-                ? "Değişiklikleri kaydet"
-                : submitLabel}
+              : cancelling
+                ? "İptali onayla"
+                : editable
+                  ? "Değişiklikleri kaydet"
+                  : submitLabel}
           </button>
         </div>
       </form>

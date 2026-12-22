@@ -44,6 +44,9 @@ export function Buildings() {
               <Link className="btn" to={"/kullanicilar?bina=" + b.id}>
                 Bina müdürleri
               </Link>
+              <Link className="btn" to={"/personel?bina=" + b.id}>
+                Personel ve vardiyalar
+              </Link>
             </div>
             <div className="toolbar">
               <button

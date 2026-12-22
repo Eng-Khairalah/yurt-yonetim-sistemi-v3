@@ -233,6 +233,7 @@ function Grid({
   source,
   columns,
   filters = {},
+  blockId,
   total,
   hint = "Listede ara",
 }: {
@@ -241,6 +242,7 @@ function Grid({
   source?: OperationList;
   columns: Column[];
   filters?: Filters;
+  blockId?: number;
   total?: (rows: Row[]) => ReactNode;
   hint?: string;
 }) {
@@ -257,7 +259,7 @@ function Grid({
   const { term } = search;
   const remote = useOperationList(
     source,
-    JSON.stringify({ ...state, pageSize: perPage }),
+    JSON.stringify({ ...state, blockId, pageSize: perPage }),
   );
   const fields = columns
     .map(([key]) => key)
@@ -743,8 +745,13 @@ export function Gate() {
 }
 
 export function Staff() {
-  const { can, open } = useApp();
-  const [tab, setTab] = useListState("ekip", 0);
+  const { can, open, data } = useApp();
+  const [params] = useSearchParams();
+  const block = data.blocks.find((b) => b.id === Number(params.get("bina")));
+  const [tab, setTab] = useListState(
+    "ekip",
+    block || params.get("cizelge") === "1" ? 1 : 0,
+  );
   const staff: Column[] = [
     ["code", "Sicil no"],
     ["name", "Ad soyad"],
@@ -783,9 +790,18 @@ export function Staff() {
       >
         <Start kind="staff">Personel ekle</Start>
         <Start kind="duties">Görev tanımla</Start>
-        <Start kind="assignments" primary>
-          Görev ata
-        </Start>
+        {block ? (
+          <button
+            className="btn primary"
+            onClick={() => open("assignments", { blockId: block.id })}
+          >
+            Görev ata
+          </button>
+        ) : (
+          <Start kind="assignments" primary>
+            Görev ata
+          </Start>
+        )}
       </Title>
       <Tabs
         labels={["Personel", "Görev çizelgesi", "Görev tanımları"]}
@@ -805,21 +821,63 @@ export function Staff() {
           />
         )}
         {tab === 1 && (
-          <Grid
-            name="Görev çizelgesi"
-            source="assignments"
-            columns={[
-              ["staffName", "Personel"],
-              ["dutyName", "Görev"],
-              when("startAt", "Başlangıç"),
-              when("endAt", "Bitiş"),
-            ]}
-            filters={{
-              active: "Devam eden",
-              past: "Tamamlanan",
-              next: "Yaklaşan",
-            }}
-          />
+          <>
+            {block && (
+              <div className="toolbar">
+                <strong>{block.name}</strong>
+                <Link className="btn" to="/binalar">
+                  Binalara dön
+                </Link>
+                <Link className="btn" to="/personel?cizelge=1">
+                  Tüm binalar
+                </Link>
+              </div>
+            )}
+            <Grid
+              name="Görev çizelgesi"
+              source="assignments"
+              blockId={block?.id}
+              columns={[
+                ["staffName", "Personel"],
+                ["dutyName", "Görev"],
+                ["blockName", "Bina"],
+                when("startAt", "Başlangıç"),
+                when("endAt", "Bitiş"),
+                action((r) =>
+                  r.cancelledAt ? (
+                    <span>İptal edildi · {r.cancelReason}</span>
+                  ) : r.editable ? (
+                    <div className="op-actions">
+                      <button
+                        className="link"
+                        onClick={() => open("assignments", r)}
+                      >
+                        Düzenle
+                      </button>
+                      <button
+                        className="link"
+                        onClick={() =>
+                          open("assignments", { ...r, cancel: true })
+                        }
+                      >
+                        İptal et
+                      </button>
+                    </div>
+                  ) : (
+                    <span>
+                      {r.endAt <= data.asOf ? "Tamamlandı" : "Devam ediyor"}
+                    </span>
+                  ),
+                ),
+              ]}
+              filters={{
+                cancelled: "İptal edilen",
+                active: "Devam eden",
+                past: "Tamamlanan",
+                next: "Yaklaşan",
+              }}
+            />
+          </>
         )}
         {tab === 2 && (
           <Grid name="Görev tanımları" source="duties" columns={duties} />
