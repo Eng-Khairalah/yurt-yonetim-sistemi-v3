@@ -87,6 +87,7 @@ api.MapNotifications();
 api.MapAdmissions();
 api.MapMoves();
 api.MapTickets();
+api.MapInternet();
 api.MapDepartures();
 administration.MapAccounts();
 administration.MapReads();

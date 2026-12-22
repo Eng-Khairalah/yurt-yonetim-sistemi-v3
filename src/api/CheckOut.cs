@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.WebUtilities;
 public sealed record CheckOutLeave(int Id, string Status, DateTime StartAt, DateTime EndAt, byte[] Version);
 public sealed record CheckOutPreview(int StayId, int StudentId, DateTime StartAt, int PlacementId, int BedId,
     int BlockId, string BlockCode, string RoomNumber, string BedCode, string Label,
-    decimal StayBalance, decimal Balance, CheckOutLeave[] Leaves, string? Preview = null, int? MoveId = null);
+    decimal StayBalance, decimal Balance, CheckOutLeave[] Leaves, string? Preview = null, int? MoveId = null, string? InternetStatus = null);
 
 public static class CheckOutEndpoints
 {

@@ -9,6 +9,7 @@ GET /api/dashboard
 GET /api/data
 GET /api/departures
 GET /api/identity
+GET /api/internet
 GET /api/moves
 GET /api/notifications
 GET /api/options/{kind}
@@ -43,6 +44,7 @@ POST /api/decide
 POST /api/delete-draft
 POST /api/duties
 POST /api/gate
+POST /api/internet
 POST /api/leaves
 POST /api/login
 POST /api/logout

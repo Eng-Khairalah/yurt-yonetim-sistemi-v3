@@ -267,3 +267,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 0060 — InternetAccess ile 27 tablo, 48 ilişki ve 672 katalog girdisi doğrulandı. Sırada erişim geçmişi var.
 
 - 0061 — InternetEvent ile 28 tablo, 50 ilişki ve 686 katalog girdisi doğrulandı. Sırada konaklama ile eşzamanlı erişim sona erdirme var.
+
+- 0062 — İnternet başvurusu ve durum geçişleri, bildirim, ayrılışta aynı işlemde süre sonu ve önizleme doğrulaması eklendi. internet ve local-departure 2/2 geçti. Gerçek ağ bağlantısı yok. Sırada ekranlar var.

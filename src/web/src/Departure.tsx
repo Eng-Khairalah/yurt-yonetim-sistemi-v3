@@ -6,6 +6,7 @@ type Preview = {
   label: string;
   leaveCount: number;
   pendingMove: boolean;
+  hasInternet: boolean;
   needsReview: boolean;
   preview: string;
 };
@@ -97,6 +98,7 @@ export function LocalDeparture({
                 : "Onayladığınızda konaklama sona erer ve yatak boşalır."}
             </p>
             <p>Ayrılışta iptal edilecek izin sayısı {preview.leaveCount}</p>
+            {preview.hasInternet && <p>Demo internet erişimi sona erecek.</p>}
             {preview.pendingMove && <p>Bekleyen yatak değişikliği talebi de kapanacak.</p>}
             <label className="field">
               Ayrılış gerekçesi

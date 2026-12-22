@@ -3,6 +3,7 @@ import { date, money } from "./shared";
 export type Departure = {
   stayId: number;
   moveId?: number | null;
+  internetStatus?: string | null;
   studentId: number;
   placementId: number;
   bedId: number;
@@ -34,6 +35,7 @@ export function DepartureReview({ review, confirmed, confirm }: Props) {
         Çıkış sayfasını kullanın.
       </p>
       <dl className="wf-review">
+        {review.internetStatus && <div><dt>Sona erecek demo erişimi</dt><dd>{review.internetStatus}</dd></div>}
         {review.moveId && <div><dt>Kapanacak taşıma talebi</dt><dd>#{review.moveId}</dd></div>}
         <div>
           <dt>Boşalacak yatak</dt>
