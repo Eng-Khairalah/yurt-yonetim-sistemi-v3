@@ -44,16 +44,30 @@ export async function collect(payment: Installment) {
   return receipt.id;
 }
 
-export function PaymentRecovery({
-  mandatory = false,
-  onDone,
-  onClose,
-}: {
+type RecoveryProps = {
   mandatory?: boolean;
   onDone?: () => void;
   onClose?: () => void;
-}) {
+};
+export function PaymentRecovery(props: RecoveryProps) {
   const { refresh, toast } = useApp();
+  return <Recovery {...props} refresh={refresh} toast={toast} />;
+}
+export function Recovery({
+  refresh,
+  toast,
+  prefix = "",
+  onBlocked,
+  mandatory = false,
+  onDone,
+  onClose,
+}: RecoveryProps & {
+  refresh: () => void;
+  toast: (s: string) => void;
+  prefix?: string;
+  onBlocked?: (b: boolean) => void;
+}) {
+  const intents = prefix + "/payment-intents";
   const [item, setItem] = useState<Intent>();
   const [problem, setProblem] = useState("");
   const [checking, setChecking] = useState(true);
@@ -64,10 +78,12 @@ export function PaymentRecovery({
     if (active.current) return;
     const seq = ++counter.current;
     setChecking(true);
+    onBlocked?.(true);
     try {
       const current = await api<Intent | undefined>(intents + "/current");
       if (seq !== counter.current) return;
       setItem(current);
+      onBlocked?.(!!current);
       setProblem("");
       if (current?.paymentId) refresh();
       if (!current && mandatory) {
@@ -81,7 +97,7 @@ export function PaymentRecovery({
     } finally {
       if (seq === counter.current) setChecking(false);
     }
-  }, [mandatory, refresh, onDone]);
+  }, [mandatory, refresh, onDone, intents, onBlocked]);
   useEffect(() => {
     void read();
     window.addEventListener("online", read);
@@ -111,7 +127,7 @@ export function PaymentRecovery({
           !latest.cancelledAt &&
           !latest.acknowledgedAt
         ) {
-          await api("/payments", {
+          await api(prefix + "/payments", {
             requestKey: item.requestKey,
             chargeId: item.chargeId,
             amount: item.amount.toFixed(2),
@@ -126,6 +142,7 @@ export function PaymentRecovery({
         );
         refresh();
         setItem(undefined);
+        onBlocked?.(false);
         onClose?.();
         return;
       }
@@ -142,7 +159,7 @@ export function PaymentRecovery({
     await read();
   }
 
-  if (!item && !problem && !mandatory) return null;
+  if (!item && !problem && (!mandatory || (prefix && !checking))) return null;
   return (
     <section
       className="panel stack payment-recovery"

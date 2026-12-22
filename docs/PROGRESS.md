@@ -199,3 +199,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - H02 — Binam kaydı sonlandır ve Yerleştirmeler inceleme kuyruğu eklendi. Chrome ve API senaryolarında paylaşılan 1042/1043 yerine bağımsız kurgu yerleştirmeler kullanıldı. İki sınama geçti.
 
 - H03 — 0045 öğrenci deneme ödemesi ve makbuz kaynağı eklendi. 496 katalog kaydı, PAY1 ve iki personel kesinti testi YYS_V3_Test_Pay_392e üzerinde geçti.
+
+- H03 — Öğrenci ücretleri ve ödeme kurtarma ekranı eklendi. Yenilemede yeni ödeme göndermeden mevcut makbuz bulunuyor. Yönetim ödeme listesinde Demo ayrımı gösteriliyor.

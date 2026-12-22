@@ -4,6 +4,7 @@ import { Building2, LogOut, RefreshCw } from "lucide-react";
 import { api, date, money, Loading, Failure, type User } from "./shared";
 import { useWorkspaceRefresh } from "./freshness";
 import "./portal.css";
+import { StudentLedger } from "./StudentLedger";
 import { LocalDeparture } from "./Departure";
 
 type LocalData = {
@@ -218,19 +219,11 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
                 ))}
                 {!student.leaves.length && <p>Henüz izin talebiniz yok.</p>}
               </section>
-              <section className="panel">
-                <h2>Ücretlerim</h2>
-                {student.charges.map((r, i) => (
-                  <div className="portal-line" key={i}>
-                    <strong>{r.name}</strong>
-                    <span>Vade {date(r.dueDate)}</span>
-                    <span>Kalan {money(r.balance)}</span>
-                  </div>
-                ))}
-                {!student.charges.length && <p>Henüz tahakkuk yok.</p>}
-              </section>
             </>
           )
+        )}
+        {!local && online && (
+          <StudentLedger revision={revision} refresh={refresh} />
         )}
       </main>
     </div>

@@ -472,7 +472,15 @@ export function Payments() {
     );
   const payments: Column[] = [
     student,
-    ["id", "Makbuz no"],
+    [
+      "id",
+      "Makbuz no",
+      (r) => (
+        <>
+          {r.id} {r.paymentMode === "Demo" && <strong>Deneme ödemesi</strong>}
+        </>
+      ),
+    ],
     when("paidAt", "Ödeme zamanı"),
     amount("amount", "Tutar"),
     [
