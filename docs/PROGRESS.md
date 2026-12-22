@@ -205,3 +205,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 0046 — Yerel yatak işlemleri için oda, bina, güncel sürüm ve boşluk denetimi doğrulandı. Kalıcı kaldırma gerekçesi ve sorumlu hesap saklanıyor.
 
 - Binam — Odalar, yatak ekleme ve gerekçeli kaldırma eklendi. Kaldırılmış yatağın düzenlenmesi kapatıldı. 4/4 sınama geçti.
+
+- M11 — Tutar, tarih, ücret türü ve açıklama öğrenci aramasından çıkarıldı. 4/4 test geçti.

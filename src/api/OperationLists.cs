@@ -63,7 +63,8 @@ public static partial class ReadRoutes
         if (request.Sort != "id") order += ",Id DESC";
         var term = SearchTerm(request.Q);
         var parts = AddressParts(term);
-        if (fields.Contains("studentName")) fields = [.. fields, "studentNumber"];
+        if (fields.Contains("studentName"))
+            fields = list == "placements" ? ["studentName","studentNumber","label"] : ["studentName","studentNumber"];
         var search = string.Join(" OR ", fields.Select(f => $"CHARINDEX(@term,CONVERT(nvarchar(max),[{SqlName(f)}],126))>0"));
         if (list == "placements")
             search = parts.Length switch

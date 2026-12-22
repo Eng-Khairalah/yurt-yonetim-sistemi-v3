@@ -55,7 +55,7 @@ try {
 | M08 | Orta | Örnek verinin sürümle izlenmesi | Öğrenci numarası ve bina kodu değiştikten sonra kayıpsız kurulum tekrarı | Doğrulandı | CheckSeed.ps1 iki kurulumda değişen 1042, 2001 ve C kodlarını, hesap ve erişim dosyasını korudu. Geri alma, iki eşzamanlı kurulum, profil uyuşmazlığı ve Legacy sınamaları geçti. |
 | M09 | Orta | Gerçek SQL nesnelerinin doğrulanması | Yalıtılmış kopyada kapalı tetikleyici ve değiştirilmiş tanım saptanır | Doğrulandı | CheckCatalog.ps1 ile 385 satır eşleşti. Tetikleyici, yordam, yetki, kısıt ve dizin sapmaları yakalandı. Geri alma sonrasında katalog tekrar eşleşti. |
 | M10 | Orta | İhtiyaca ve yetkiye göre veri yükleme | Eşdeğer veride istek sayısı, boyut, süre ve sunucuda sayfalama | Sayfa yüklemesi doğrulandı | Sekiz işlem listesi sunucuda sayfalanıyor. Chrome başlangıç, kapsam, liste karşılaştırması, gezinme ve H04 testleri 18/18 geçti. Ölçümler docs/startup-tr.md içinde. |
-| M11 | Orta | Ödeme aramasında alan sınırı | Sadece ücret türündeki Yurt ifadesi öğrenci eşleşmesi üretmez | Doğrulanacak | — |
+| M11 | Orta | Ödeme aramasında alan sınırı | Sadece ücret türündeki Yurt ifadesi öğrenci eşleşmesi üretmez | Doğrulandı | Üç Chrome arama sınaması ve sekiz liste karşılaştırması geçti. Türkçe ad, Arapça rakam, 24 kayıt, filtreler ve Yurt olumsuz örneği doğrulandı. |
 | M12 | Orta | Ödeme ve personel sekmeleri | Etkin durum, odak, klavye ve dar ekran görüntüsü | Doğrulanacak | — |
 | M13 | Orta | TypeScript türleri ve form ayrımı | Alan türleri, derleme ve gerçek form davranışı | Doğrulanacak | — |
 | M14 | Orta | Yazma işlemlerinin uçtan uca sınanması | SQL, API, tarayıcı, kayıt sonrası yenileme ve eski oturum | Doğrulanacak | — |
