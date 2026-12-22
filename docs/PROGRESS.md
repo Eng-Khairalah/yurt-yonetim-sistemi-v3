@@ -193,3 +193,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - AUTH — Kullanıcılar sayfası kişi seçimi, güvenli başlangıç erişimi, rol, bina, bağımsız karar izinleri, askıya alma ve etkinleştirme içerir. Yalıtılmış Chrome sınamaları geçti.
 
 - H02 — 0043 DepartureRequest, yerleştirme başına tek talep ve üç dış anahtar. Yeni referans ve dolu yalıtılmış örnek doğrulandı.
+
+- H02 — Bina müdürü için süreli önizleme ve onay, yurt müdürü inceleme kuyruğu ile yerleştirme değiştiğinde talep kapatma eklendi. YYS_V3_Test_Dept_473a üzerinde 5/5 test geçti.

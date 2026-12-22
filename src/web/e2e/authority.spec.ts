@@ -34,7 +34,7 @@ for (const [name, label, home] of [
       expect(items.length).toBeLessThanOrEqual(20);
       for(const item of items) {
         expect(item.label.startsWith(name==="bina-a" ? "A /" : "B /")).toBeTruthy();
-        expect(Object.keys(item).sort()).toEqual(["label","name","number"]);
+        expect(Object.keys(item).sort()).toEqual(["label","name","number","pendingDeparture","placementId"]);
       }
     }
     if (own.ok()) expect((await own.json()).summary.number).toBe("1042");

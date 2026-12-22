@@ -82,6 +82,7 @@ api.MapGet("/session",(ClaimsPrincipal u)=>Profile(u));
 api.MapPost("/logout",async (HttpContext ctx)=>{await ctx.SignOutAsync();return Results.NoContent();});
 var administration = api.MapGroup("").RequireAuthorization(p=>p.RequireRole("Yönetici"));
 api.MapPortals();
+api.MapDepartures();
 administration.MapAccounts();
 administration.MapReads();
 administration.MapWrites();
