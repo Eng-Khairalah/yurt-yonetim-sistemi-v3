@@ -1,0 +1,42 @@
+// YYS:regression
+import {test,expect} from "@playwright/test";
+import {login,testAccount} from "./util";
+
+test("H04 · bina devri sonrası odak dönüşü eski görünümü ve açık formu kapatır",async({page,browser,baseURL})=>{
+ await login(page);
+ const manager=await browser.newPage({baseURL});
+ const headers={"X-CSRF-TOKEN":(await (await page.request.get("/api/csrf")).json()).token};
+ const post=(op:string,data:object)=>page.request.post("/api/accounts/"+op,{headers,data});
+ const lookup=async()=> (await (await post("search",{kind:"hesap",q:"bina-a"})).json()).items[0];
+ const before=await lookup();
+ const blocks=(await (await page.request.get("/api/dashboard")).json()).blocks;
+ const target=blocks.find((b:{code:string})=>b.code==="B");
+ const assign=async(blockId:number)=>{
+  const {id,version,role}=await lookup();
+  expect((await post("manage",{action:"Atama",id,version,role,blockId})).status()).toBe(200);
+ };
+ const account=testAccount("bina-a");
+ async function enter(){
+   await manager.locator("[name=username]").fill(account.username);
+   await manager.locator("[name=password]").fill(account.password);
+   await manager.getByRole("button",{name:"Giriş yap"}).click();
+   await expect(manager.locator("main dl")).toBeVisible();
+ }
+ try{
+  await manager.goto("/");
+  await enter();
+  await manager.getByRole("button",{name:"Yatak ekle"}).first().click();
+  await manager.getByLabel("Yatak kodu").fill("DEVIR");
+  await assign(target.id);
+  await manager.bringToFront();
+  await manager.evaluate(()=>window.dispatchEvent(new Event("focus")));
+  await expect(manager.locator("[name=username]")).toBeVisible();
+  await expect(manager.getByRole("dialog")).toHaveCount(0);
+  await enter();
+  await expect(manager.locator("main")).toContainText(target.name);
+  await expect(manager.getByRole("heading",{name:"Oda 101",exact:true})).toHaveCount(0);
+ }finally{
+   await manager.close();
+   if((await lookup()).blockId!==before.blockId)await assign(before.blockId);
+ }
+});
