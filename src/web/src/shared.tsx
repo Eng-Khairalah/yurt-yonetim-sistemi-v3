@@ -27,7 +27,17 @@ export type Action =
   | "decide"
   | "delete-draft"
   | "gate";
-export type User = { id: number; username: string; role: string; name: string };
+export type User = {
+  id: number;
+  username: string;
+  role: string;
+  name: string;
+  roleLabel: string;
+  home: "/" | "/bina" | "/ogrenci";
+  blockName: string | null;
+  canDecideLeave: boolean;
+  canDecideMove: boolean;
+};
 export type VersionedName = {
   id: number;
   name: string;
@@ -95,12 +105,7 @@ export function useApp() {
   if (!v) throw Error("Oturum yok");
   return v;
 }
-export const allowed = (role: string, kind: Action) =>
-  role === "Yönetici" ||
-  (["payments", "reverse", "charges"].includes(kind)
-    ? role === "Muhasebe"
-    : !["staff", "duties", "assignments"].includes(kind) &&
-      role === "Operasyon");
+export const allowed: (role: string, kind: Action) => boolean = (role) => role === "Yönetici";
 export class ApiFailure extends Error {
   constructor(
     message: string,

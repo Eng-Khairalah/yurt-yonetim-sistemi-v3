@@ -185,3 +185,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - AUTH — YYS_V3_Test_Auth_f51c temiz kurulumu ve 6/6 test geçti. API veritabanı ve sürüm bağıyla oturumu yeniler. Genel yönetim uçları yalnız Yönetici rolüne açık. Portal kapsamları sırada.
 
 - AUTH — 0041 bina ve öğrenci sorguları yalnız ActiveSession üzerinden hedef seçer. YYS_V3_Test_Auth_f51c üzerinde müdür ve öğrenci erişim sınırları doğrulandı.
+
+- Portallar — Binam kapsamlı arama, öğrenci konaklama, bakiye, son izin ve ücret özeti eklendi. Doğrudan yönetim bağlantısı doğru ana sayfaya dönüyor. Ayrıntılı servis işlemleri henüz tamamlanmadı.

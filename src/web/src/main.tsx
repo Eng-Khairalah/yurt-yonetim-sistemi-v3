@@ -58,6 +58,7 @@ import {
   type Action,
 } from "./shared";
 import { useWorkspaceRefresh } from "./freshness";
+import { Portal } from "./Portal";
 import { Dashboard } from "./Dashboard";
 import { Workflow } from "./Workflow";
 import { Students, Rooms, Profile, RoomDetail } from "./Directory";
@@ -476,7 +477,7 @@ function Header({ logout }: { logout: () => void }) {
             {menu === "account" && (
               <div className="dropdown right">
                 <b>{user.name}</b>
-                <small>{user.role}</small>
+                <small>{user.roleLabel ?? user.role}</small>
                 <button onClick={logout}>
                   <LogOut />
                   Çıkış yap
@@ -491,7 +492,7 @@ function Header({ logout }: { logout: () => void }) {
             <div className="drawer">
               {nav}
               <small>
-                {user.name} · {user.role}
+                {user.name} · {user.roleLabel ?? user.role}
               </small>
               <button className="btn" onClick={logout}>
                 <LogOut />
@@ -656,8 +657,9 @@ function App() {
   if (issue) return <Failure error={issue} retry={() => again(attempt + 1)} />;
   if (user === undefined) return <Loading />;
   if (!user) return <LoginPage done={set} />;
+  const Home = user.home && user.home !== "/" ? Portal : Workspace;
   return (
-    <Workspace
+    <Home
       key={user.id}
       user={user}
       logout={async () => {
