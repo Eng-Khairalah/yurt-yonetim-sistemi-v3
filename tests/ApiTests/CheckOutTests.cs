@@ -15,7 +15,7 @@ public sealed partial class ApiTests
         using var other = Client();
         await Login(reviewer, accounts, "admin", "Yönetici");
         await Login(writer, accounts, "admin", "Yönetici");
-        await Login(other, accounts, "operasyon", "Operasyon");
+        await Login(other, accounts, "ikinci", "Yönetici");
         int stayId = await Read<int>(db, """
             SELECT s.Id FROM yys.Stay s JOIN yys.Student u ON u.Id=s.StudentId
             WHERE u.[Number]=N'1042' AND s.EndAt IS NULL

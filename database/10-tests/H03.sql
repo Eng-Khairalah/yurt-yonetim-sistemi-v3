@@ -11,6 +11,7 @@ SET XACT_ABORT ON;
 
 DECLARE @tag nvarchar(12)=N'H3'+LEFT(REPLACE(CONVERT(nvarchar(36),NEWID()),N'-',N''),10);
 DECLARE @now datetime2(3)=yys.LocalNow(),@actor int,@other int;
+DECLARE @scopeVersion binary(8);
 DECLARE @month date=DATEFROMPARTS(YEAR(@now),MONTH(@now),1);
 DECLARE @first uniqueidentifier=NEWID(),@second uniqueidentifier=NEWID(),@last uniqueidentifier=NEWID();
 DECLARE @drop uniqueidentifier=NEWID(),@timeout uniqueidentifier=NEWID();
@@ -44,6 +45,8 @@ END TRY BEGIN CATCH
 END CATCH;
 REVERT;
 EXEC sys.sp_set_session_context @key=N'AccountId',@value=@actor;
+SET @scopeVersion=(SELECT [Version] FROM yys.Account WHERE Id=@actor);
+EXEC sys.sp_set_session_context @key=N'AccountVersion',@value=@scopeVersion;
 EXECUTE AS USER=N'YysApp';
 BEGIN TRY
     EXEC yys.usp_Payment @charge,300,@first;
@@ -122,6 +125,8 @@ IF @receipt IS NULL THROW 51963,N'Makbuz bulunamadı.',14;
 UPDATE yys.PaymentIntent SET CreatedAt=DATEADD(minute,-21,CreatedAt),ExpiresAt=DATEADD(minute,-21,ExpiresAt)
 WHERE RequestKey=@first;
 EXEC sys.sp_set_session_context @key=N'AccountId',@value=@other;
+SET @scopeVersion=(SELECT [Version] FROM yys.Account WHERE Id=@other);
+EXEC sys.sp_set_session_context @key=N'AccountVersion',@value=@scopeVersion;
 EXECUTE AS USER=N'YysApp';
 EXEC yys.usp_PaymentIntent N'lookup';
 BEGIN TRY
@@ -138,6 +143,8 @@ END TRY BEGIN CATCH
 END CATCH;
 REVERT;
 EXEC sys.sp_set_session_context @key=N'AccountId',@value=@actor;
+SET @scopeVersion=(SELECT [Version] FROM yys.Account WHERE Id=@actor);
+EXEC sys.sp_set_session_context @key=N'AccountVersion',@value=@scopeVersion;
 EXECUTE AS USER=N'YysApp';
 EXEC yys.usp_PaymentIntent N'lookup';
 BEGIN TRY
@@ -193,5 +200,7 @@ IF (SELECT COUNT(*) FROM yys.Payment WHERE ChargeId=@charge)<>3
    OR @transactions<>0 OR @state<>0
     THROW 51963,N'Eşit taksitler, kapanan bakiye veya makbuzlar hatalı.',21;
 EXEC sys.sp_set_session_context @key=N'AccountId',@value=NULL;
+SET @scopeVersion=NULL;
+EXEC sys.sp_set_session_context @key=N'AccountVersion',@value=@scopeVersion;
 UPDATE yys.Account SET Enabled=0 WHERE Id IN (@actor,@other);
 PRINT N'H03 • 300 + 300 + 400 TL, üç makbuz, sıfır bakiye. Açık işlem yok.';

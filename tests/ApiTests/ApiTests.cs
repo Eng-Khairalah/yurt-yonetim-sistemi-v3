@@ -134,11 +134,16 @@ public sealed partial class ApiTests(ITestOutputHelper output)
         await Post(client, "logout", new { }, HttpStatusCode.NoContent);
         using var ended = await client.GetAsync("/api/session");
         Assert.Equal(HttpStatusCode.Unauthorized, ended.StatusCode);
-        await Login(client, accounts, "muhasebe", "Muhasebe");
+        await Login(client, accounts, "ogrenci", "Öğrenci");
         await Post(client, "check-in", checkIn, HttpStatusCode.Forbidden);
         Assert.Equal(0, await Read<int>(db, $"SELECT COUNT(*) FROM yys.Stay WHERE StudentId={studentId}"));
         await Post(client, "logout", new { }, HttpStatusCode.NoContent);
-        await Login(client, accounts, "operasyon", "Operasyon");
+        await Login(client, accounts, "admin", "Yönetici");
+        var staff = await Post(client, "staff", new { code="TEST99", name="İkinci Müdür" });
+        var second = await Post(client, "accounts/manage", new { action="Yeni", username="ikinci",
+            staffId=staff.GetProperty("id").GetInt32(), role="Yönetici" });
+        accounts = JsonSerializer.SerializeToElement(accounts.EnumerateArray().Append(
+            JsonSerializer.SerializeToElement(new { username="ikinci", password=second.GetProperty("initial").GetString() })));
 
         var version = await Read<byte[]>(db, $"SELECT [Version] FROM yys.Student WHERE Id={studentId}");
         var edit = new { id = studentId, number = "2300", firstName = "Kerem", lastName = "Güler",
@@ -164,10 +169,12 @@ public sealed partial class ApiTests(ITestOutputHelper output)
             WHERE u.[Number]='2003' AND c.[Period]='20261001'
             """);
         var payment = new { chargeId, amount = 125.75m, requestKey = Guid.NewGuid() };
+        await Post(client, "logout", new { }, HttpStatusCode.NoContent);
+        await Login(client, accounts, "bina-a", "Bina Müdürü");
         await Post(client, "payment-intents", payment, HttpStatusCode.Forbidden);
         await Post(client, "payments", payment, HttpStatusCode.Forbidden);
         await Post(client, "logout", new { }, HttpStatusCode.NoContent);
-        await Login(client, accounts, "muhasebe", "Muhasebe");
+        await Login(client, accounts, "ikinci", "Yönetici");
         await Post(client, "payment-intents", payment);
         var receipt = await Post(client, "payments", payment);
         var again = await Post(client, "payments", payment);
@@ -178,7 +185,9 @@ public sealed partial class ApiTests(ITestOutputHelper output)
         await Post(client, $"payment-intents/{payment.requestKey}/acknowledge", new { });
 
         // Sıralı çalışır. İlk durum raporlarından önce hiçbir örnek yatak değişmemelidir.
-        await CheckOut02(db, url, accounts, client);
+        using var restricted = new HttpClient(new HttpClientHandler {AllowAutoRedirect=false}) {BaseAddress=url};
+        await Login(restricted, accounts, "bina-a", "Bina Müdürü");
+        await CheckOut02(db, url, accounts, restricted);
         await PaymentIntent03(db, url, accounts, client);
     }
 

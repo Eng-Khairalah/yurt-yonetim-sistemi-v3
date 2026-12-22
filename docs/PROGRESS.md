@@ -211,3 +211,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - M12 — Erişilebilir sekmeler ve etkin panel ilişkileri eklendi. Web derleme ve lint geçti.
 
 - H04 — YYS_V3_Test_Auth_f51c iki Chrome bağlamında bina devri doğrulandı. İlk bina sınama sonunda geri atandı.
+
+- Rol geçişi — 0046 üzerinde RoleApi_411c 18/18 API testi, ayrı H03.sql üç makbuz ve sıfır bakiye doğrulandı. Eski rollerin yerine yetkili ve kısıtlı hesaplar kullanıldı.
