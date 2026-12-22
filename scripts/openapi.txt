@@ -8,6 +8,7 @@ GET /api/dashboard
 GET /api/data
 GET /api/departures
 GET /api/identity
+GET /api/notifications
 GET /api/options/{kind}
 GET /api/payment-intents/current
 GET /api/payment-intents/{key}
@@ -40,6 +41,7 @@ POST /api/gate
 POST /api/leaves
 POST /api/login
 POST /api/logout
+POST /api/notifications/{id}/read
 POST /api/operations/{list}/search
 POST /api/payment-intents
 POST /api/payment-intents/{key}/acknowledge

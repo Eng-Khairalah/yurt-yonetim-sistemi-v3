@@ -45,5 +45,19 @@ test("Öğrenci izin akışı, başka öğrenci reddi ve ayrı bina izni",async(
    expect((await student.post(path,{headers:self,data:decision})).status()).toBe(403);
    expect((await local.post(path,{headers:powers,data:decision})).status()).toBe(200);
    expect((await get()).status).toBe("Reddedildi");
+   const inbox=async(ctx:APIRequestContext)=>(await (await ctx.get("/api/notifications?page=1")).json()).items;
+   const notice=(await inbox(student))[0];
+   expect(notice.message).toBe("İzin talebi #"+next.id+" · Reddedildi");
+   expect(notice.readAt).toBeNull();
+   expect(JSON.stringify(await inbox(other))).not.toContain(notice.message);
+   const mark="/api/notifications/"+notice.id+"/read";
+   expect((await other.post(mark,{headers:foreign})).status()).toBe(403);
+   expect((await inbox(student))[0].readAt).toBeNull();
+   expect((await student.post(mark,{headers:self})).status()).toBe(204);
+   const read=(await inbox(student))[0];
+   expect(read.readAt).toBeTruthy();
+   expect(read.unread).toBe(notice.unread-1);
+   expect((await student.post(mark,{headers:self})).status()).toBe(204);
+   expect((await inbox(student))[0]).toEqual(read);
  }finally{await grant(false);await local.dispose();await student.dispose();await other.dispose();}
 });

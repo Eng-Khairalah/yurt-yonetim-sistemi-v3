@@ -83,6 +83,7 @@ api.MapPost("/logout",async (HttpContext ctx)=>{await ctx.SignOutAsync();return 
 var administration = api.MapGroup("").RequireAuthorization(p=>p.RequireRole("Yönetici"));
 api.MapPortals();
 api.MapPortalLeaves();
+api.MapNotifications();
 api.MapDepartures();
 administration.MapAccounts();
 administration.MapReads();
