@@ -307,3 +307,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - L06 — Sürümlü paketin bağlantı ve özet denetimleri geçti. Bu ara paket son teslim değildir. 5273 üzerinde 0070 ve Türkçe takvim açıldı. Sırada M14 kayıt ve oturum kapsamı var.
 
 - M14 — Chrome üzerinde oda kodu güncelleme, yatak düzenleme ve bakıma alma ile boş sayısının sıfıra düşmesi doğrulandı. Bina, personel ve görev iki oturumlu kayıt sınamalarıyla birlikte 4/4 geçti. Sırada oturum kaybı ve makbuz var.
+
+- M14 ve H03 — Oturum çerezi tarayıcıdan kaldırıldığında gerçek 401 alındı. Yeniden girişte tek makbuz bulundu. İkinci hesap makbuzu göremedi. 1044 bakiyesi 400 TL'den 387,25 TL'ye indi. Sırada iptal ve ret sınamaları var.

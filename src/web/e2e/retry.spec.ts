@@ -6,7 +6,7 @@ import {
   type Page,
   type Request,
 } from "@playwright/test";
-import { login } from "./util";
+import { login,testAccount } from "./util";
 
 type Charge = {
   chargeId: number;
@@ -234,6 +234,21 @@ test("UI01 FIN01 H03 • Kaydedilen makbuz, yanıt kaybı, kapatma ve yenileme",
   await expect(form).toHaveCount(0);
   await page.reload();
   await checkReceipt(main, receipt, 12.75);
+  expect(attempts).toHaveLength(1);
+
+  // Tarayıcı yalnız oturum çerezini kaybeder. Aynı sekmede gerçek 401 ve yeniden giriş.
+  await page.context().clearCookies({name:"yys.session"});
+  const unauthorized=page.waitForResponse(r=>r.status()===401&&new URL(r.url()).pathname.startsWith("/api/"));
+  await page.evaluate(()=>window.dispatchEvent(new Event("focus")));
+  await unauthorized;
+  await expect(page.locator("[name=username]")).toBeVisible();
+  await expect(region(main)).toHaveCount(0);
+  const account=testAccount("admin");
+  await page.locator("[name=username]").fill(account.username);
+  await page.locator("[name=password]").fill(account.password);
+  await button(page,"Giriş yap").click();
+  await checkReceipt(main, receipt, 12.75);
+  await ledger1044.verify(12.75,[receipt]);
   expect(attempts).toHaveLength(1);
 
   const other = await browser.newPage({ baseURL: process.env.YYS_TEST_URL });
