@@ -28,12 +28,18 @@ export type Action =
   | "delete-draft"
   | "gate";
 export type User = { id: number; username: string; role: string; name: string };
+export type VersionedName = {
+  id: number;
+  name: string;
+  version: string;
+  code?: string;
+};
 export type Common = {
   asOf: string;
-  blocks: Row[];
+  blocks: (VersionedName & { code: string })[];
   feeTypes: Row[];
-  staff: Row[];
-  duties: Row[];
+  staff: (VersionedName & { code: string; assignmentCount: number })[];
+  duties: VersionedName[];
   assignments: Row[];
   residents: Row[];
   placements: Row[];

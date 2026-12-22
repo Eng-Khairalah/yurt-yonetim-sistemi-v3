@@ -26,6 +26,12 @@
         "type": "nvarchar(80)",
         "nullable": false,
         "ref": null
+      },
+      {
+        "n": "Version",
+        "type": "rowversion",
+        "nullable": false,
+        "ref": null
       }
     ]
   },
@@ -110,6 +116,12 @@
         "type": "nvarchar(100)",
         "nullable": false,
         "ref": null
+      },
+      {
+        "n": "Version",
+        "type": "rowversion",
+        "nullable": false,
+        "ref": null
       }
     ]
   },
@@ -132,6 +144,12 @@
       {
         "n": "Name",
         "type": "nvarchar(80)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Version",
+        "type": "rowversion",
         "nullable": false,
         "ref": null
       }

@@ -31,6 +31,7 @@ import {
   type Row,
 } from "./shared";
 import { DepartureReview, type Departure } from "./DepartureReview";
+import { EditConflict } from "./EditConflict";
 import { collect, PaymentRecovery } from "./PaymentRecovery";
 import "./workflow.css";
 
@@ -601,6 +602,17 @@ export function Workflow({ kind, row, close }: Props) {
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [conflict, setConflict] = useState(false);
+  const master =
+    kind === "blocks" || kind === "staff" || kind === "duties"
+      ? kind
+      : undefined;
+  const latest =
+    conflict && master
+      ? data[master].find(
+          (r) => r.id === row?.id && r.version !== fields.version,
+        )
+      : undefined;
   const [uncertain, setUncertain] = useState(kind === "payments");
   const noPayment = useCallback(() => setUncertain(false), []);
   const submitting = useRef(false);
@@ -683,6 +695,7 @@ export function Workflow({ kind, row, close }: Props) {
   const amount = amountText(fields.amount ?? "");
   const validMoney = /^\d{1,10}([.]\d{1,2})?$/.test(amount) && +amount > 0;
   const cannotSubmit =
+    conflict ||
     busy ||
     sync.busy ||
     !!sync.stale ||
@@ -784,7 +797,8 @@ export function Workflow({ kind, row, close }: Props) {
   }
   function payload(): Row {
     const f = fields;
-    const original = editable ? { id: row!.id, version: row!.version } : {};
+    // Arka plan yenilemesi, kullanıcının düzenlemeye başladığı sürümü değiştiremez.
+    const original = editable ? { id: row!.id, version: f.version } : {};
     switch (kind) {
       case "students": {
         const birthDate = [f.year, f.month, f.day].join("-");
@@ -808,9 +822,9 @@ export function Workflow({ kind, row, close }: Props) {
       }
       case "blocks":
       case "staff":
-        return { id: original.id, code: f.code, name: f.name };
+        return { ...original, code: f.code, name: f.name };
       case "duties":
-        return { id: original.id, name: f.name };
+        return { ...original, name: f.name };
       case "rooms":
         return {
           ...original,
@@ -909,6 +923,10 @@ export function Workflow({ kind, row, close }: Props) {
         problem(
           "Ayrılış bilgileri değişti. Güncel bilgileri kontrol edip yeniden onaylayın.",
         );
+      } else if (master && editable && code === "stale") {
+        setConflict(true);
+        problem(failure(err));
+        refresh();
       } else if (housing && code === "bed_taken") {
         setBedId(undefined);
         problem("Bu yatak az önce doldu. Lütfen başka bir yatak seçin.");
@@ -1423,6 +1441,18 @@ export function Workflow({ kind, row, close }: Props) {
           <div className="error" tabIndex={-1} role="alert" ref={feedback}>
             {error}
           </div>
+        )}
+        {conflict && (
+          <EditConflict
+            latest={latest}
+            retry={refresh}
+            load={(current) => {
+              setFields({ ...current });
+              setConflict(false);
+              setDirty(false);
+              setError("");
+            }}
+          />
         )}
         <div className="modal-foot">
           <button

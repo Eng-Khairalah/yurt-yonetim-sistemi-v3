@@ -119,6 +119,7 @@ public sealed partial class ApiTests(ITestOutputHelper output)
             Assert.True(list.GetArrayLength()>0);
         }
         await CheckReports(client, db);
+        await CheckEditVersions(client, db, accounts);
 
         var studentId = await Read<int>(db, "SELECT Id FROM yys.Student WHERE [Number]='2300'");
         var bedId = await Read<int>(db, "SELECT BedId FROM yys.vBeds WHERE Label='F121-01' AND [State]=N'Boş'");

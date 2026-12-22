@@ -48,11 +48,11 @@ public static class WriteEndpoints
 public sealed record WriteResult(int Id);
 public sealed record StudentInput(string Number, string FirstName, string LastName, DateOnly BirthDate,
     string? Phone = null, int? Id = null, string? Version = null);
-public sealed record BlockInput(string Code, string Name, int? Id = null);
+public sealed record BlockInput(string Code, string Name, int? Id = null, string? Version = null);
 public sealed record RoomInput(int BlockId, string Number, bool Enabled = true, int? Id = null, string? Version = null);
 public sealed record BedInput(int RoomId, string Code, bool Enabled = true, int? Id = null, string? Version = null);
-public sealed record StaffInput(string Code, string Name, int? Id = null);
-public sealed record DutyInput(string Name, int? Id = null);
+public sealed record StaffInput(string Code, string Name, int? Id = null, string? Version = null);
+public sealed record DutyInput(string Name, int? Id = null, string? Version = null);
 public sealed record AssignmentInput(int StaffId, int DutyId, DateTime StartAt, DateTime EndAt);
 public sealed record CheckInInput(int StudentId, int BedId);
 public sealed record TransferInput(int PlacementId, int BedId);
@@ -171,7 +171,8 @@ internal sealed class WriteService(Db db, CancellationToken ct)
 
     public Task<WriteResult> Block(BlockInput r) => Execute("yys.usp_Block", new
     {
-        Code = Digits(Text(r.Code, 12, "Bina kodu")), Name = Text(r.Name, 80, "Bina adı"), Id = Existing(r.Id)
+        Code = Digits(Text(r.Code, 12, "Bina kodu")), Name = Text(r.Name, 80, "Bina adı"),
+        Id = Existing(r.Id), Version = Version(r.Id, r.Version)
     });
 
     public Task<WriteResult> Room(RoomInput r) => Execute("yys.usp_Room", new
@@ -188,12 +189,14 @@ internal sealed class WriteService(Db db, CancellationToken ct)
 
     public Task<WriteResult> Staff(StaffInput r) => Execute("yys.usp_Staff", new
     {
-        Code = Digits(Text(r.Code, 20, "Personel kodu")), Name = Text(r.Name, 100, "Ad soyad"), Id = Existing(r.Id)
+        Code = Digits(Text(r.Code, 20, "Personel kodu")), Name = Text(r.Name, 100, "Ad soyad"),
+        Id = Existing(r.Id), Version = Version(r.Id, r.Version)
     });
 
     public Task<WriteResult> Duty(DutyInput r) => Execute("yys.usp_Duty", new
     {
-        Name = Text(r.Name, 80, "Görev adı"), Id = Existing(r.Id)
+        Name = Text(r.Name, 80, "Görev adı"),
+        Id = Existing(r.Id), Version = Version(r.Id, r.Version)
     });
 
     public Task<WriteResult> Assign(AssignmentInput r) => Execute("yys.usp_Assign",

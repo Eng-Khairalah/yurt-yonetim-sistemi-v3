@@ -1,3 +1,19 @@
+-- M02. Satır sürümü sistemce üretilmeli ve yordam aynı uzunluğu kabul etmelidir.
+IF EXISTS (
+    SELECT 1 FROM (VALUES(N'Block'),(N'Staff'),(N'Duty')) AS wanted(tbl)
+    WHERE NOT EXISTS (
+        SELECT 1 FROM sys.columns c
+        WHERE c.object_id=OBJECT_ID(N'yys.'+wanted.tbl,N'U')
+          AND c.name=N'Version' AND c.system_type_id=TYPE_ID(N'timestamp')
+          AND c.max_length=8 AND c.is_nullable=0
+    ) OR NOT EXISTS (
+        SELECT 1 FROM sys.parameters p
+        WHERE p.object_id=OBJECT_ID(N'yys.usp_'+wanted.tbl,N'P')
+          AND p.name=N'@Version' AND p.system_type_id=TYPE_ID(N'binary')
+          AND p.max_length=8 AND p.is_output=0
+    )
+) THROW 51900,N'Düzenleme sürümü veya yordam parametresi eksik.',2;
+
 -- Mantıksal ek aday anahtarların fiziksel sırayla karşılaştırılması
 IF EXISTS (
  SELECT * FROM (VALUES (N'Block',N'UQ_Block_1',N'Code'),
