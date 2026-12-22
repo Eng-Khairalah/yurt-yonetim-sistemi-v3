@@ -49,6 +49,12 @@ export const sections: Section[] = [
         help: "Bina kapasitesini kontrol edin ve sakinleri bulun.",
       },
       {
+        to: "/bina/kabul",
+        label: "Kayıt ekle",
+        icon: UserRoundPlus,
+        help: "Binanıza yönlendirilen öğrenciye boş yatak atayın.",
+      },
+      {
         to: "/bina/odalar",
         label: "Odalar ve Yataklar",
         icon: BedDouble,

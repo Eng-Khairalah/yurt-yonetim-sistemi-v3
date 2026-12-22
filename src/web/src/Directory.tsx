@@ -818,6 +818,7 @@ function History({
   );
 }
 
+import { AssignAdmission } from "./Admissions";
 function StudentInfo({ detail }: { detail: Row }) {
   const { open, can } = useApp();
   const s = detail.student;
@@ -841,6 +842,9 @@ function StudentInfo({ detail }: { detail: Row }) {
   return (
     <>
       <Title title={s.name} subtitle={`Öğrenci no · ${s.number}`}>
+        {!stay && can("students") && (
+          <AssignAdmission id={s.id} version={s.version} />
+        )}
         {can("students") && (
           <button className="btn" onClick={() => open("students", s)}>
             <Pencil size={16} />

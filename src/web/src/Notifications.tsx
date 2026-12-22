@@ -18,6 +18,7 @@ function destination(home: string, topic: string) {
   if (topic === "İzin") return (home === "/" ? "" : home) + "/izinler";
   if (topic === "Ayrılış" && home === "/") return "/yerlestirmeler";
   if (topic === "Konaklama" && home === "/ogrenci") return "/ogrenci/konaklama";
+  if (topic === "Kabul" && home === "/bina") return "/bina/kabul";
   return home;
 }
 function Inbox({

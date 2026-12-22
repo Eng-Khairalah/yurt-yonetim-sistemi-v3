@@ -5,6 +5,7 @@ import { api, money, Loading, Failure, Modal, date, type User } from "./shared";
 import { Navigation, destinations } from "./Navigation";
 import { PortalLeaves } from "./PortalLeaves";
 import { Notifications } from "./Notifications";
+import { Admissions } from "./Admissions";
 import { useWorkspaceRefresh } from "./freshness";
 import "./portal.css";
 import { BuildingRooms } from "./BuildingRooms";
@@ -296,6 +297,9 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
           )}
         {pathname === "/ogrenci/ucretler" && online && (
           <StudentLedger revision={revision} refresh={refresh} />
+        )}
+        {pathname === "/bina/kabul" && online && (
+          <Admissions revision={revision} refresh={refresh} />
         )}
         {pathname === "/bina/odalar" && online && (
           <BuildingRooms revision={revision} refresh={refresh} />

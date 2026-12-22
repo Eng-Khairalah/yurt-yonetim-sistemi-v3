@@ -870,6 +870,9 @@ export function Workflow({ kind, row, close }: Props) {
           lastName: f.lastName,
           birthDate,
           phone: f.phone || null,
+          ...(!editable && f.admissionBlockId
+            ? { admissionBlockId: Number(f.admissionBlockId) }
+            : {}),
         };
       }
       case "blocks":
@@ -1100,6 +1103,23 @@ export function Workflow({ kind, row, close }: Props) {
             {input("lastName", "Soyad", 60)}
             <BirthFields value={fields} change={change} today={today} />
             {input("phone", "Telefon", 24, "tel", true)}
+            {!editable && (
+              <label className="field">
+                Kabul binası (isteğe bağlı)
+                <select
+                  name="admissionBlockId"
+                  value={fields.admissionBlockId ?? ""}
+                  onChange={(e) => change("admissionBlockId", e.target.value)}
+                >
+                  <option value="">Yalnız öğrenci kaydı</option>
+                  {data.blocks.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.code} · {b.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             <small className="muted span">
               Telefon bilgisi isteğe bağlıdır.
             </small>
