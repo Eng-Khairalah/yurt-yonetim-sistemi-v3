@@ -177,3 +177,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - M10 — React artık /data ve filtresiz /beds çağırmıyor. Yatak seçimi yalnız işlem açıldığında durum ve adres alıyor. Release 5273 hazır. Eski API erişimleri rol geçişinde sınırlandırılacak.
 
 - AUTH — 0038 AccountAssignmentHistory ayrı oluşturuldu. Hesap sürümü binary(8) olarak saklanır. YysApp doğrudan okuyamaz. Dolu sınama hedefi ve temiz referans doğrulandı.
+
+- AUTH — 0039 yalnız sınama hedeflerinde doğrulandı. Son müdür, tek öğrenci bağı, çift kimlik reddi ve geçmiş doğrulandı. Yeni kurulum için eski rol üretimi değiştirilecek.

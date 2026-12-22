@@ -615,12 +615,9 @@
   },
   {
     "name": "Account",
-    "tr": "Personelin oturum yetkisi",
+    "tr": "Oturum ve kişi bağı",
     "index": 16,
     "keys": [
-      [
-        "StaffId"
-      ],
       [
         "Username"
       ]
@@ -635,7 +632,7 @@
       {
         "n": "StaffId",
         "type": "int",
-        "nullable": false,
+        "nullable": true,
         "ref": "Staff"
       },
       {
@@ -659,6 +656,36 @@
       {
         "n": "Enabled",
         "type": "bit",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "StudentId",
+        "type": "int",
+        "nullable": true,
+        "ref": "Student"
+      },
+      {
+        "n": "BlockId",
+        "type": "int",
+        "nullable": true,
+        "ref": "Block"
+      },
+      {
+        "n": "CanDecideLeave",
+        "type": "bit",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "CanDecideMove",
+        "type": "bit",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Version",
+        "type": "rowversion",
         "nullable": false,
         "ref": null
       }
@@ -828,7 +855,12 @@
     "name": "AccountAssignmentHistory",
     "tr": "Hesap yetki geçmişi",
     "index": 20,
-    "keys": [],
+    "keys": [
+      [
+        "AccountId",
+        "AccountVersion"
+      ]
+    ],
     "columns": [
       {
         "n": "Id",
@@ -840,7 +872,7 @@
         "n": "AccountId",
         "type": "int",
         "nullable": false,
-        "ref": null
+        "ref": "Account"
       },
       {
         "n": "AccountVersion",
@@ -858,7 +890,7 @@
         "n": "BlockId",
         "type": "int",
         "nullable": true,
-        "ref": null
+        "ref": "Block"
       },
       {
         "n": "CanDecideLeave",
@@ -888,7 +920,7 @@
         "n": "ActorAccountId",
         "type": "int",
         "nullable": true,
-        "ref": null
+        "ref": "Account"
       },
       {
         "n": "ChangedAt",

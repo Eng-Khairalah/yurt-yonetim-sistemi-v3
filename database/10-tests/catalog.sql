@@ -43,7 +43,7 @@ IF EXISTS (
  (N'PaymentReversal',N'UQ_PaymentReversal_1',N'PaymentId'),
  (N'GateEvent',N'UQ_GateEvent_1',N'StayId,EventAt'),
  (N'StaffDuty',N'UQ_StaffDuty_1',N'StaffId,StartAt'),
- (N'Account',N'UQ_Account_1',N'StaffId'),
+ (N'AccountAssignmentHistory',N'UQ_AccountAssignmentHistory_Version',N'AccountId,AccountVersion'),
  (N'Account',N'UQ_Account_2',N'Username')) AS wanted(tbl,idx,cols)
  EXCEPT
  SELECT t.name,i.name,STRING_AGG(c.name,',') WITHIN GROUP(ORDER BY ic.key_ordinal)
@@ -58,6 +58,8 @@ IF EXISTS(SELECT * FROM sys.check_constraints WHERE is_disabled=1 OR is_not_trus
    SELECT * FROM (VALUES (N'Stay',N'UX_Stay_Open',N'StudentId'),
      (N'Placement',N'UX_Placement_Stay',N'StayId'),
      (N'Placement',N'UX_Placement_Bed',N'BedId'),
+     (N'Account',N'UX_Account_Staff',N'StaffId'),
+     (N'Account',N'UX_Account_Student',N'StudentId'),
      (N'PaymentIntent',N'UX_PaymentIntent_Open',N'AccountId')) x(tbl,idx,col)
    EXCEPT
    SELECT OBJECT_NAME(object_id),name,INDEX_COL('yys.'+OBJECT_NAME(object_id),index_id,1)
