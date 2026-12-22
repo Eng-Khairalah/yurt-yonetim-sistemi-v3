@@ -243,3 +243,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 0050 — Okunmamış bildirim sayısı aynı oturum sorgusuyla alınır. İzin, ayrılış ve konaklama bağlantıları rol kapsamındaki sayfalara açılır. Katalog ve altı hedefli senaryo geçti. Sırada yerel Release ve bina kabul işlemleri var.
 
 - 0051 — Admission tablosu, tek açık kabul ve tek konaklama bağı eklendi. Verify -Relations geçti. 0050 Release üç rol ile Chrome üzerinde açıldı. Sırada kilit altında aday ve yatak doğrulaması var.
+
+- 0052 — Yeni öğrenci ve aday ataması tek işlemde. Müdürün kabulü konaklama ve yatak kaydıyla aynı işlemde kapanıyor. İki bağımsız oturumdan yalnız biri başarılı oldu. Sırada yönetim ve bina kabul ekranları var.

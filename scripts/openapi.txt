@@ -1,5 +1,6 @@
 GET /api/availability
 GET /api/beds
+GET /api/building/admissions
 GET /api/building/departure/{id}
 GET /api/building/rooms
 GET /api/check-out/{stayId}/preview
@@ -25,9 +26,11 @@ GET /api/student/payment-intents/{key}
 GET /api/students/{id}
 POST /api/accounts/manage
 POST /api/accounts/search
+POST /api/admissions
 POST /api/assignments
 POST /api/beds
 POST /api/blocks
+POST /api/building/admissions
 POST /api/building/beds
 POST /api/building/departure
 POST /api/building/residents

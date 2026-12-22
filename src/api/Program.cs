@@ -84,6 +84,7 @@ var administration = api.MapGroup("").RequireAuthorization(p=>p.RequireRole("Yö
 api.MapPortals();
 api.MapPortalLeaves();
 api.MapNotifications();
+api.MapAdmissions();
 api.MapDepartures();
 administration.MapAccounts();
 administration.MapReads();

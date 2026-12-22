@@ -47,7 +47,7 @@ public static class WriteEndpoints
 
 public sealed record WriteResult(int Id);
 public sealed record StudentInput(string Number, string FirstName, string LastName, DateOnly BirthDate,
-    string? Phone = null, int? Id = null, string? Version = null);
+    string? Phone = null, int? Id = null, string? Version = null, int? AdmissionBlockId = null);
 public sealed record BlockInput(string Code, string Name, int? Id = null, string? Version = null);
 public sealed record RoomInput(int BlockId, string Number, bool Enabled = true, int? Id = null, string? Version = null);
 public sealed record BedInput(int RoomId, string Code, bool Enabled = true, int? Id = null, string? Version = null);
@@ -166,6 +166,12 @@ internal sealed class WriteService(Db db, CancellationToken ct)
             Id = Existing(r.Id), Version = Version(r.Id, r.Version)
         });
         args.Add("BirthDate", r.BirthDate.ToDateTime(TimeOnly.MinValue), DbType.Date);
+        if (r.AdmissionBlockId is int block)
+        {
+            if (r.Id != null) throw Invalid("Mevcut öğrenci için kabul atamasını kullanın.");
+            args.Add("BlockId", Key(block));
+            return Execute("yys.usp_AssignAdmission", args);
+        }
         return Execute("yys.usp_Student", args);
     }
 
