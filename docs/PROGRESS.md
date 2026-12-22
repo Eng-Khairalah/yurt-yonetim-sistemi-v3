@@ -217,3 +217,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - Rol geçişi — RoleWeb_cda5 üzerinde 10/10 Chrome testi geçti. 0046 Release sürümü 5273 üzerinde YYS_V3_Demo_Portals_f51c ile üç ana sayfada doğrulandı.
 
 - 0047 — Öğrenci ve bina müdürü izin akışı güncel oturumla kilit altında doğrulandı. Başka öğrencinin taslağına erişim ve yetkisiz karar reddedildi.
+
+- İzinler — öğrenci talebi ve bina karar arayüzü eklendi. YYS_V3_Test_Auth_f51c üzerinde Chrome ve API 4/4 geçti.

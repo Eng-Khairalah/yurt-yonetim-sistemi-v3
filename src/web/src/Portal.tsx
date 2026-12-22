@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { Building2, LogOut, RefreshCw } from "lucide-react";
-import { api, date, money, Loading, Failure, type User } from "./shared";
+import { api, money, Loading, Failure, type User } from "./shared";
+import { PortalLeaves } from "./PortalLeaves";
 import { useWorkspaceRefresh } from "./freshness";
 import "./portal.css";
 import { BuildingRooms } from "./BuildingRooms";
@@ -208,20 +209,16 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
                   ["Bekleyen izin", student.summary.pending],
                 ]}
               />
-              <section className="panel">
-                <h2>İzinlerim</h2>
-                {student.leaves.map((l, i) => (
-                  <div className="portal-line" key={i}>
-                    <span>
-                      {date(l.startAt, true)} – {date(l.endAt, true)}
-                    </span>
-                    <strong>{l.status}</strong>
-                  </div>
-                ))}
-                {!student.leaves.length && <p>Henüz izin talebiniz yok.</p>}
-              </section>
             </>
           )
+        )}
+        {(!local || user.canDecideLeave) && (
+          <PortalLeaves
+            local={local}
+            active={online && !!student?.summary.label}
+            revision={revision}
+            refresh={refresh}
+          />
         )}
         {!local && online && (
           <StudentLedger revision={revision} refresh={refresh} />

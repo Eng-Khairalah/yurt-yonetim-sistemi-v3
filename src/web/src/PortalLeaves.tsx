@@ -1,0 +1,230 @@
+import { useEffect, useState, type FormEvent } from "react";
+import { api, date, Modal, Status, Failure, Loading } from "./shared";
+type Request = {
+  id: number;
+  studentName: string;
+  version: string;
+  startAt: string;
+  endAt: string;
+  reason: string;
+  status: string;
+  total: number;
+  ownDraft: boolean;
+};
+type LeaveData = {
+  items: Request[];
+  timeline: { leaveRequestId: number; status: string; changedAt: string }[];
+};
+const path = "/portal/leaves";
+
+export function PortalLeaves({
+  revision,
+  refresh,
+  local,
+  active,
+}: {
+  revision: number;
+  refresh: () => void;
+  local: boolean;
+  active: boolean;
+}) {
+  const [page, go] = useState(1);
+  const [form, open] = useState(false);
+  const [busy, wait] = useState(false);
+  const [issue, fail] = useState("");
+  const [notice, tell] = useState("");
+  const [result, set] = useState<{
+    key: string;
+    data?: LeaveData;
+    error?: string;
+  }>();
+  const key = page + "/" + revision;
+  useEffect(() => {
+    const c = new AbortController();
+    api<LeaveData>(path + "?page=" + page, undefined, c.signal)
+      .then((data) => {
+        if (!c.signal.aborted) {
+          if (!data.items.length && page > 1) go(page - 1);
+          else set({ key, data });
+        }
+      })
+      .catch((e) => {
+        if (!c.signal.aborted) set({ key, error: e.message });
+      });
+    return () => c.abort();
+  }, [key, page]);
+  const current = result?.key === key ? result : undefined;
+  async function save(action: string, body: object) {
+    if (busy) return;
+    wait(true);
+    fail("");
+    tell("");
+    try {
+      await api(path, { ...body, action });
+      tell(
+        action === "Gönder"
+          ? "İzin talebi gönderildi."
+          : action === "Taslak"
+            ? "Taslak kaydedildi."
+            : "İzin güncellendi.",
+      );
+      if (form) go(1);
+      open(false);
+      refresh();
+    } catch (e) {
+      fail((e as Error).message);
+    } finally {
+      wait(false);
+    }
+  }
+  function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const submitter = (e.nativeEvent as SubmitEvent)
+      .submitter as HTMLButtonElement | null;
+    void save(
+      submitter?.value ?? "Taslak",
+      Object.fromEntries(new FormData(e.currentTarget)),
+    );
+  }
+  function action(row: Request, label: string, value = label) {
+    return (
+      <button
+        className="btn"
+        disabled={busy}
+        onClick={() => save(value, { id: row.id, version: row.version })}
+      >
+        {label}
+      </button>
+    );
+  }
+  return (
+    <section className="panel stack">
+      <h2>{local ? "İzin kararları" : "İzinlerim"}</h2>
+      {!local && active && (
+        <button
+          className="btn primary"
+          onClick={() => {
+            fail("");
+            open(true);
+          }}
+        >
+          Yeni izin talebi
+        </button>
+      )}
+      {notice && <p role="status">{notice}</p>}
+      {!form && issue && <p role="alert">{issue}</p>}
+      {current?.error ? (
+        <Failure error={current.error} retry={refresh} />
+      ) : !current?.data ? (
+        <Loading />
+      ) : (
+        <>
+          {!current.data.items.length && (
+            <p>
+              {local
+                ? "Bekleyen izin talebi yok."
+                : "Henüz izin talebiniz yok."}
+            </p>
+          )}
+          {current.data.items.map((row) => (
+            <article className="stack" key={row.id}>
+              <div className="portal-line">
+                <strong>
+                  {local ? row.studentName + " · " : ""}#{row.id}
+                </strong>
+                <Status value={row.status} />
+              </div>
+              <span>
+                {date(row.startAt, true)} – {date(row.endAt, true)}
+              </span>
+              <p>{row.reason}</p>
+              <ol>
+                {current.data?.timeline
+                  .filter((t) => t.leaveRequestId === row.id)
+                  .map((t, i) => (
+                    <li key={i}>
+                      {date(t.changedAt, true)} · {t.status}
+                    </li>
+                  ))}
+              </ol>
+              <div className="toolbar">
+                {local ? (
+                  <>
+                    {action(row, "Onayla", "Onaylandı")}
+                    {action(row, "Reddet", "Reddedildi")}
+                  </>
+                ) : (
+                  <>
+                    {row.status === "Taslak" && row.ownDraft && (
+                      <>
+                        {action(row, "Gönder")}
+                        {action(row, "Sil")}
+                      </>
+                    )}
+                    {row.status === "Bekliyor" && action(row, "Geri çek")}
+                  </>
+                )}
+              </div>
+            </article>
+          ))}
+          {(current.data.items[0]?.total ?? 0) > 20 && (
+            <nav>
+              <button
+                className="btn"
+                disabled={page === 1}
+                onClick={() => go(page - 1)}
+              >
+                Önceki
+              </button>{" "}
+              {page}{" "}
+              <button
+                className="btn"
+                disabled={page * 20 >= current.data.items[0].total}
+                onClick={() => go(page + 1)}
+              >
+                Sonraki
+              </button>
+            </nav>
+          )}
+        </>
+      )}
+      {form && (
+        <Modal
+          title="Yeni izin talebi"
+          close={() => {
+            if (!busy) open(false);
+          }}
+        >
+          <form className="account-editor" onSubmit={submit}>
+            <p>Türkiye saatiyle tarih ve saat seçin.</p>
+            <label className="field">
+              Başlangıç
+              <input name="startAt" type="datetime-local" required />
+            </label>
+            <label className="field">
+              Bitiş
+              <input name="endAt" type="datetime-local" required />
+            </label>
+            <label className="field">
+              Gerekçe
+              <textarea name="reason" required maxLength={240} />
+            </label>
+            {issue && <p role="alert">{issue}</p>}
+            <div className="toolbar">
+              <button className="btn" value="Taslak" disabled={busy || !active}>
+                Taslak kaydet
+              </button>
+              <button
+                className="btn primary"
+                value="Gönder"
+                disabled={busy || !active}
+              >
+                Gönder
+              </button>
+            </div>
+          </form>
+        </Modal>
+      )}
+    </section>
+  );
+}
