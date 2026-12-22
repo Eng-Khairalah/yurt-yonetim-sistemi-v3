@@ -128,13 +128,13 @@
     border-right: 1px solid var(--line);
     padding: 10px;
   }
-  .compact .rail-item {
+  :is(.compact, .slim) .rail-item {
     padding: 0;
     border: 0;
     margin: 0;
   }
-  .compact .rail-item a,
-  .compact .rail-content > button {
+  :is(.compact, .slim) .rail-item a,
+  :is(.compact, .slim) .rail-content > button {
     justify-content: center;
   }
   .top .bar {

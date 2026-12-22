@@ -28,14 +28,72 @@ type Destination = {
   icon: LucideIcon;
   help: string;
   actions?: Quick[];
+  needsLeave?: boolean;
 };
 type Section = {
   label: string;
   help: string;
-  role: "Yönetici";
+  role: "Yönetici" | "Bina Müdürü" | "Öğrenci";
   children: Destination[];
 };
 export const sections: Section[] = [
+  {
+    label: "Binam",
+    role: "Bina Müdürü",
+    help: "Yalnız görevli olduğunuz bina",
+    children: [
+      {
+        to: "/bina",
+        label: "Binam",
+        icon: House,
+        help: "Bina kapasitesini kontrol edin ve sakinleri bulun.",
+      },
+      {
+        to: "/bina/odalar",
+        label: "Odalar ve Yataklar",
+        icon: BedDouble,
+        help: "Oda ve yatak durumlarını inceleyin, boş yatakları yönetin.",
+      },
+      {
+        to: "/bina/izinler",
+        label: "İzin kararları",
+        icon: CalendarPlus,
+        help: "Binanızdaki bekleyen izin taleplerini değerlendirin.",
+        needsLeave: true,
+      },
+    ],
+  },
+  {
+    label: "Yurt yaşamı",
+    role: "Öğrenci",
+    help: "Kişisel konaklama ve işlemler",
+    children: [
+      {
+        to: "/ogrenci",
+        label: "Ana Sayfa",
+        icon: House,
+        help: "Güncel yerleşiminizi, borcunuzu ve bekleyen izinleri inceleyin.",
+      },
+      {
+        to: "/ogrenci/konaklama",
+        label: "Konaklamam",
+        icon: BedDouble,
+        help: "Kaldığınız binayı, odanızı ve yatağınızı kontrol edin.",
+      },
+      {
+        to: "/ogrenci/izinler",
+        label: "İzinlerim",
+        icon: CalendarPlus,
+        help: "İzin talebi oluşturun ve sonucunu buradan takip edin.",
+      },
+      {
+        to: "/ogrenci/ucretler",
+        label: "Ücretlerim",
+        icon: Wallet,
+        help: "Tahakkuklarınızı inceleyin, deneme ödemesi yapın ve makbuzlarınızı görüntüleyin.",
+      },
+    ],
+  },
   {
     label: "Yurt",
     role: "Yönetici",
@@ -125,8 +183,11 @@ export const sections: Section[] = [
     ],
   },
 ];
-export const destinations = (role: string) =>
-  sections.filter((s) => s.role === role).flatMap((s) => s.children);
+export const destinations = (role: string, leave = false) =>
+  sections
+    .filter((s) => s.role === role)
+    .flatMap((s) => s.children)
+    .filter((p) => !p.needsLeave || leave);
 export function currentPage(path: string) {
   const root = "/" + path.split("/")[1];
   return destinations("Yönetici").find((p) => p.to === root);
@@ -139,7 +200,7 @@ function Item({ item, compact }: { item: Destination; compact: boolean }) {
     <div className="rail-item">
       <NavLink
         to={item.to}
-        end={item.to === "/"}
+        end={["/", "/ogrenci", "/bina"].includes(item.to)}
         aria-label={item.label}
         title={item.label + " · " + item.help}
       >
@@ -175,18 +236,23 @@ function Item({ item, compact }: { item: Destination; compact: boolean }) {
 }
 export function Navigation({
   role,
+  leave = false,
   compact = false,
   resize,
   map,
 }: {
   role: string;
+  leave?: boolean;
   compact?: boolean;
   resize?: () => void;
   map?: () => void;
 }) {
   const { pathname } = useLocation();
   const [hidden, toggle] = useState<string[]>([]);
-  const active = currentPage(pathname);
+  const active =
+    role === "Yönetici"
+      ? currentPage(pathname)
+      : destinations(role, leave).find((p) => p.to === pathname);
   useEffect(() => {
     toggle((h) =>
       h.filter(
@@ -236,9 +302,11 @@ export function Navigation({
                 {expanded && (
                   <>
                     {!compact && <small>{group.help}</small>}
-                    {group.children.map((item) => (
-                      <Item item={item} key={item.to} compact={compact} />
-                    ))}
+                    {group.children
+                      .filter((item) => !item.needsLeave || leave)
+                      .map((item) => (
+                        <Item item={item} key={item.to} compact={compact} />
+                      ))}
                   </>
                 )}
               </section>

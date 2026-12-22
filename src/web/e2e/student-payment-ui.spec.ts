@@ -8,6 +8,7 @@ test("Öğrenci deneme ödemesi kayıp yanıt ve yenileme",async({page})=>{
  await page.locator("[name=password]").fill(account.password);
  await page.getByRole("button",{name:"Giriş yap"}).click();
  let sent=0;
+ await page.locator("main").getByRole("link",{name:"Ücretlerim"}).click();
  await page.route("**/api/student/payments",async route=>{
    sent++;
    const response=await route.fetch();

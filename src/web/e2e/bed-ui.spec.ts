@@ -8,6 +8,7 @@ test("Bina müdürü boş yatağı gerekçeyle kaldırır",async({page})=>{
  await page.locator("[name=username]").fill(account.username);
  await page.locator("[name=password]").fill(account.password);
  await page.getByRole("button",{name:"Giriş yap"}).click();
+ await page.locator("main").getByRole("link",{name:"Odalar ve Yataklar"}).click();
  const room=page.locator("article").filter({hasText:"Oda 101"}).first();
  await room.getByRole("button",{name:"Yatak ekle"}).click();
  const code=String(Date.now()).slice(-10);

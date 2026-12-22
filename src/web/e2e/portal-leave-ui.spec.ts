@@ -7,6 +7,7 @@ test("İzin taslağı, gönderim, geri çekme ve geçmiş", async ({ page }) => 
   await page.locator("[name=username]").fill(user.username);
   await page.locator("[name=password]").fill(user.password);
   await page.getByRole("button", { name: "Giriş yap" }).click();
+  await page.locator("main").getByRole("link",{name:"İzinlerim"}).click();
   await page.getByRole("button", { name: "Yeni izin talebi" }).click();
   const dialog = page.getByRole("dialog");
   const day = new Date(Date.now() + 36 * 86400000).toISOString().slice(0, 10);

@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { Navigate, useLocation } from "react-router-dom";
-import { Building2, LogOut, RefreshCw } from "lucide-react";
-import { api, money, Loading, Failure, type User } from "./shared";
+import { Link, Navigate, useLocation } from "react-router-dom";
+import { Building2, LogOut, RefreshCw, Menu } from "lucide-react";
+import { api, money, Loading, Failure, Modal, date, type User } from "./shared";
+import { Navigation, destinations } from "./Navigation";
 import { PortalLeaves } from "./PortalLeaves";
 import { Notifications } from "./Notifications";
 import { useWorkspaceRefresh } from "./freshness";
@@ -53,9 +54,25 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
     error?: string;
   }>();
   const local = user.home === "/bina";
+  const pages = destinations(user.role, user.canDecideLeave);
+  const route = pages.find((p) => p.to === pathname);
+  const home = pathname === user.home;
+  const [menu, show] = useState(false);
+  const [compact, shrink] = useState(
+    () => localStorage.getItem("yys.compact") === "1",
+  );
+  useEffect(() => {
+    show(false);
+    tell("");
+    start(undefined);
+  }, [pathname]);
+  const summary =
+    home ||
+    pathname === "/ogrenci/konaklama" ||
+    pathname === "/ogrenci/izinler";
   const key = JSON.stringify([revision, pathname, query, page]);
   useEffect(() => {
-    if (pathname !== user.home || !online) return;
+    if (!summary || !online) return;
     const c = new AbortController();
     const timer = setTimeout(
       async () => {
@@ -82,14 +99,40 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
       clearTimeout(timer);
       c.abort();
     };
-  }, [key, local, online, page, pathname, query, read, user.home]);
-  if (pathname !== user.home) return <Navigate to={user.home} replace />;
+  }, [key, local, online, page, pathname, query, read, summary]);
+  if (!route) return <Navigate to={user.home} replace />;
   const current = result?.key === key ? result : undefined;
   const building = current?.local;
   const student = current?.personal;
   return (
-    <div className="portal">
+    <div className={compact ? "portal slim" : "portal"}>
+      <aside className="rail-shell">
+        <Navigation
+          role={user.role}
+          leave={user.canDecideLeave}
+          compact={compact}
+          resize={() => {
+            localStorage.setItem("yys.compact", compact ? "0" : "1");
+            shrink(!compact);
+          }}
+          map={() => show(true)}
+        />
+      </aside>
+      {menu && (
+        <Modal title="Menü" close={() => show(false)}>
+          <div className="drawer">
+            <Navigation role={user.role} leave={user.canDecideLeave} />
+          </div>
+        </Modal>
+      )}
       <header>
+        <button
+          className="icon-btn portal-menu"
+          aria-label="Menü"
+          onClick={() => show(true)}
+        >
+          <Menu />
+        </button>
         <Building2 aria-hidden />
         <strong>YYS</strong>
         <span>
@@ -119,9 +162,20 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
         {notice && <p role="status">{notice}</p>}
         <div>
           <p className="muted">{local ? user.blockName : "Öğrenci portalı"}</p>
-          <h1>{local ? "Binam" : "Ana Sayfa"}</h1>
+          <h1>{route.label}</h1>
+          <p className="muted">{route.help}</p>
         </div>
-        {local && (
+        {home && (
+          <div className="portal-links">
+            {pages.slice(1).map(({ to, label, icon: Icon }) => (
+              <Link key={to} className="btn" to={to}>
+                <Icon size={18} />
+                {label}
+              </Link>
+            ))}
+          </div>
+        )}
+        {local && home && (
           <label className="field">
             Bina sakinlerinde ara
             <input
@@ -141,7 +195,7 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
             error="Çevrimdışısınız. Bağlantınızı kontrol edin."
             retry={refresh}
           />
-        ) : current?.error ? (
+        ) : !summary ? null : current?.error ? (
           <Failure error={current.error} retry={refresh} />
         ) : !current ? (
           <Loading />
@@ -199,33 +253,51 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
             </section>
           </>
         ) : (
-          student && (
-            <>
-              <Stats
-                values={[
-                  [
-                    "Konaklamam",
-                    student.summary.label ?? "Aktif konaklama yok",
-                  ],
-                  ["Kalan borç", money(student.summary.balance)],
-                  ["Bekleyen izin", student.summary.pending],
-                ]}
-              />
-            </>
-          )
+          student &&
+          (pathname === "/ogrenci/konaklama" ? (
+            <Stats
+              values={[
+                ["Yerleşim", student.summary.label ?? "Aktif konaklama yok"],
+                [
+                  "Başlangıç",
+                  student.summary.startAt
+                    ? date(student.summary.startAt, true)
+                    : "—",
+                ],
+                ["Öğrenci numarası", student.summary.number],
+              ]}
+            />
+          ) : (
+            home && (
+              <>
+                <Stats
+                  values={[
+                    [
+                      "Konaklamam",
+                      student.summary.label ?? "Aktif konaklama yok",
+                    ],
+                    ["Kalan borç", money(student.summary.balance)],
+                    ["Bekleyen izin", student.summary.pending],
+                  ]}
+                />
+              </>
+            )
+          ))
         )}
-        {(!local || user.canDecideLeave) && (
-          <PortalLeaves
-            local={local}
-            active={online && !!student?.summary.label}
-            revision={revision}
-            refresh={refresh}
-          />
-        )}
-        {!local && online && (
+        {pathname === user.home + "/izinler" &&
+          online &&
+          (!local || user.canDecideLeave) && (
+            <PortalLeaves
+              local={local}
+              active={online && !!student?.summary.label}
+              revision={revision}
+              refresh={refresh}
+            />
+          )}
+        {pathname === "/ogrenci/ucretler" && online && (
           <StudentLedger revision={revision} refresh={refresh} />
         )}
-        {local && online && (
+        {pathname === "/bina/odalar" && online && (
           <BuildingRooms revision={revision} refresh={refresh} />
         )}
       </main>

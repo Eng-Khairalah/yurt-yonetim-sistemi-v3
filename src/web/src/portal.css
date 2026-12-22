@@ -13,7 +13,7 @@
   padding: 12px 5%;
   border-bottom: 1px solid #dce4ee;
 }
-.portal header span {
+.portal header > span {
   flex: 1;
   min-width: 10rem;
 }
@@ -58,7 +58,7 @@
   .portal header {
     gap: 0.5rem;
   }
-  .portal header span {
+  .portal header > span {
     order: 2;
     flex-basis: 100%;
   }
@@ -70,5 +70,28 @@
   }
   .portal-line strong {
     flex-basis: 100%;
+  }
+}
+.portal-links {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+@media (min-width: 1001px) {
+  .portal {
+    margin-left: 250px;
+  }
+  .portal.slim {
+    margin-left: 72px;
+    --rail: 72px;
+  }
+  .portal:not(.slim) {
+    --rail: 250px;
+  }
+  .portal .portal-menu {
+    display: none;
+  }
+  .portal .rail-shell {
+    background: white;
   }
 }

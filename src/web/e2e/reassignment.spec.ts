@@ -20,7 +20,10 @@ test("H04 · bina devri sonrası odak dönüşü eski görünümü ve açık for
    await manager.locator("[name=username]").fill(account.username);
    await manager.locator("[name=password]").fill(account.password);
    await manager.getByRole("button",{name:"Giriş yap"}).click();
-   await expect(manager.locator("main dl")).toBeVisible();
+   await expect(manager.locator(".portal main h1")).toBeVisible();
+   if(new URL(manager.url()).pathname==="/bina")
+     await manager.locator("main").getByRole("link",{name:"Odalar ve Yataklar"}).click();
+   await expect(manager.locator("main article").first()).toBeVisible();
  }
  try{
   await manager.goto("/");

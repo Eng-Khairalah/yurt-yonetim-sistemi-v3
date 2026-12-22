@@ -32,9 +32,21 @@ for (const [login,home,heading] of [
       const residents=page.locator("section").filter({has:page.getByRole("heading",{name:/Bina sakinleri/})}).locator(".portal-line");
       await expect(residents).toHaveCount(1);
       await expect(residents).toContainText("1042");
+      await page.goto("/bina/izinler");
+      await expect(page).toHaveURL(/\/bina$/);
+      await page.getByRole("button",{name:"Menü",exact:true}).click();
+      await expect(page.getByRole("dialog").getByText("İzin kararları")).toHaveCount(0);
+      await page.keyboard.press("Escape");
     }else{
       await expect(page.locator("main")).toContainText("Ücretlerim");
       await expect(page.locator("main")).toContainText("İzinlerim");
+      await page.getByRole("button",{name:"Menü",exact:true}).click();
+      await page.getByRole("dialog").getByRole("link",{name:"Konaklamam"}).click();
+      await expect(page).toHaveURL(/\/ogrenci\/konaklama$/);
+      await page.reload();
+      await expect(page.locator("dl")).toContainText("Öğrenci numarası");
+      await page.goto("/bina/odalar");
+      await expect(page).toHaveURL(/\/ogrenci$/);
     }
     expect(forbidden).toEqual([]);
     await page.getByRole("button",{name:"Çıkış"}).click();

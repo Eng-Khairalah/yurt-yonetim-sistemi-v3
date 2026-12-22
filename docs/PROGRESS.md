@@ -237,3 +237,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - L03 — Altı genişlikte DOM alanı ve kesişim kontrolü, üretim derlemesi ve ESLint geçti. Sonraki adım alan karşıtlığı.
 
 - L04 — Öğrenci arama alanında hesaplanan renkler ölçüldü. Üretim derlemesi, ESLint ve Chrome 2/2 geçti. Sırada rol menüleri var.
+
+- Rol menüleri — Öğrenci konaklama, izin ve ücret sayfaları, bina odaları ve yetkiye bağlı izin kararları ayrı adreslere taşındı. Altı Chrome senaryosu ve giriş bekleyicisi düzeltildikten sonra H04 geçti. Sırada bildirim bağlantıları ve sayaç var.
