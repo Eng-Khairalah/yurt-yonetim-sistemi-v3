@@ -139,3 +139,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - M02 — 0030-edit-versions ile Block, Staff, Duty sürümleri Reads, Writes ve Workflow üzerinden doğrulanıyor. Dolu yükseltmede 30 özet eşleşti. SQL katalog ve sürüm denetimi, API 17/17, lint, TypeScript, Vite, Chrome SM01 ve üç düzenleme 4/4 geçti. Sırada M03 var.
 
 - M03 — 0031-labels, Reads, location, Workflow, Operations ve Q01–Q03, Q05 yenilendi. Queries.ps1 ve REP01 ile 12 sorgu, SQL, API 17/17, Vitest 26/26, lint ve derleme geçti. Chrome oda ayrıntısı ilk iki koşuda 12 saniyeyi aştı. Yeni hedeflerde normal ayarla ve ayrı AUTO_CLOSE OFF denemesinde M03 ve SM01 geçti. Süre sınırı değişmedi. Dalgalanmanın nedeni kesinleşmedi, M10 ölçümünde izlenecek. Sırada M04 var.
+
+- M04 — 0032-skip-identical izin, kayıt ve sürümü karşılaştırmadan önce doğrular. Testler de hesapla çalışır. İlk denemede işlem durumu alt sorgu içinde ölçüldü. Ölçümü okumadan önce ayırınca SQL, edit-versions, procedures, API 17/17, Chrome 4/4 geçti. Bildirim modülünden sonra tekrar sınanacak. Sırada 0033 izin durum geçmişi var.

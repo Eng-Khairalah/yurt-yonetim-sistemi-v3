@@ -12,6 +12,12 @@ DECLARE @code nvarchar(12)=N'M02'+LEFT(REPLACE(CONVERT(nvarchar(36),NEWID()),N'-
 DECLARE @first nvarchar(80)=@code+N' ilk', @saved nvarchar(80)=@code+N' güncel',
         @stale nvarchar(80)=@code+N' eski', @id int, @version binary(8), @after binary(8);
 
+INSERT yys.Staff(Code,[Name]) VALUES(@code+N'X',N'Sürüm sınaması');
+DECLARE @loginStaff int=SCOPE_IDENTITY();
+INSERT yys.Account(StaffId,Username,PasswordHash,[Role])
+VALUES(@loginStaff,@code,CONVERT(nvarchar(36),NEWID()),N'Yönetici');
+DECLARE @actor int=SCOPE_IDENTITY();
+EXEC sys.sp_set_session_context @key=N'AccountId',@value=@actor;
 EXEC yys.usp_Block @code,@first;
 SELECT @id=Id, @version=[Version] FROM yys.[Block] WHERE [Name]=@first;
 EXEC yys.usp_Block @code,@saved,@id,@version;
@@ -84,4 +90,6 @@ IF NOT EXISTS(SELECT 1 FROM yys.[Duty] WHERE Id=@id AND [Name]=@saved AND [Versi
    OR (SELECT COUNT(*) FROM yys.AuditEvent WHERE Entity=N'Duty' AND RecordId=@id AND [Action]=N'UPDATE')<>1
     THROW 51962,N'Duty kayıt veya işlem izi değişti.',14;
 
+EXEC sys.sp_set_session_context @key=N'AccountId',@value=NULL;
+UPDATE yys.Account SET Enabled=0 WHERE Id=@actor;
 SELECT N'M02' AS Test, 3 AS Guncelleme, 6 AS Reddedilen, @@TRANCOUNT AS AcikIslem;

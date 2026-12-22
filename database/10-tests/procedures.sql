@@ -12,6 +12,12 @@ SET XACT_ABORT ON;
 
 DECLARE @tag nvarchar(12)=N'SP'+LEFT(REPLACE(CONVERT(nvarchar(36),NEWID()),N'-',N''),10);
 DECLARE @other nvarchar(20)=@tag+N'2', @version binary(8), @missing int=-1;
+INSERT yys.Staff(Code,[Name]) VALUES(@tag+N'X',N'Yordam sınaması');
+DECLARE @loginStaff int=SCOPE_IDENTITY();
+INSERT yys.Account(StaffId,Username,PasswordHash,[Role])
+VALUES(@loginStaff,@tag,CONVERT(nvarchar(36),NEWID()),N'Yönetici');
+DECLARE @actor int=SCOPE_IDENTITY();
+EXEC sys.sp_set_session_context @key=N'AccountId',@value=@actor;
 EXEC yys.usp_Block @tag, N'Yordam deneme binası';
 DECLARE @block int=(SELECT Id FROM yys.Block WHERE Code=@tag);
 BEGIN TRY
@@ -192,6 +198,7 @@ FROM yys.Staff s LEFT JOIN yys.StaffDuty sd ON sd.StaffId=s.Id
 WHERE s.Id IN (@staff,@freeStaff) GROUP BY s.Id,s.[Name] ORDER BY s.Id;
 
 -- FIN01 • Para hareketleri, aynı isteğin tekrarı, makbuz iptali ve bakiye.
+EXEC sys.sp_set_session_context @key=N'AccountId',@value=NULL;
 INSERT yys.FeeType([Name]) VALUES(@tag);
 DECLARE @fee int=SCOPE_IDENTITY(),@period date=DATEFROMPARTS(YEAR(@today),MONTH(@today),1);
 DECLARE @due date=EOMONTH(@period), @key1 uniqueidentifier=NEWID(), @key2 uniqueidentifier=NEWID(), @key3 uniqueidentifier=NEWID();
@@ -314,9 +321,7 @@ PRINT N'LV01 • Onay korundu, çakışan başvuru bekliyor, taslak silindi, iki
 
 -- OUT01 • İptal edilen izinler, borçlu çıkış ve yeni konaklama.
 -- H02 • Hesabı ve izin sürümünü yalnız bu sınamanın ürettiği satırlarda değiştir.
-INSERT yys.Account(StaffId,Username,PasswordHash,[Role]) VALUES
-    (@staff,@tag,CONVERT(nvarchar(36),NEWID()),N'Yönetici');
-DECLARE @actor int=SCOPE_IDENTITY(),@stamp binary(32),@beforeExit int=(SELECT COUNT(*) FROM yys.AuditEvent);
+DECLARE @stamp binary(32),@beforeExit int=(SELECT COUNT(*) FROM yys.AuditEvent);
 EXEC sys.sp_set_session_context @key=N'AccountId',@value=@actor;
 EXEC yys.usp_CheckOutPreview @stay,@stamp OUTPUT;
 IF @stamp IS NULL THROW 51940,N'Önizleme sürümü üretilmedi.',18;
