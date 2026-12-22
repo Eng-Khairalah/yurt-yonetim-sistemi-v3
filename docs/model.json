@@ -1075,5 +1075,67 @@
         "ref": null
       }
     ]
+  },
+  {
+    "name": "Admission",
+    "tr": "Bina kabul yetkisi ve sonuçlanan konaklama",
+    "index": 23,
+    "keys": [],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "StudentId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Student"
+      },
+      {
+        "n": "BlockId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Block"
+      },
+      {
+        "n": "AssignedBy",
+        "type": "int",
+        "nullable": false,
+        "ref": "Account"
+      },
+      {
+        "n": "AssignedAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "ClosedBy",
+        "type": "int",
+        "nullable": true,
+        "ref": "Account"
+      },
+      {
+        "n": "ClosedAt",
+        "type": "datetime2(3)",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "n": "StayId",
+        "type": "int",
+        "nullable": true,
+        "ref": "Stay"
+      },
+      {
+        "n": "Version",
+        "type": "rowversion",
+        "nullable": false,
+        "ref": null
+      }
+    ]
   }
 ]

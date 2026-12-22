@@ -241,3 +241,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - Rol menüleri — Öğrenci konaklama, izin ve ücret sayfaları, bina odaları ve yetkiye bağlı izin kararları ayrı adreslere taşındı. Altı Chrome senaryosu ve giriş bekleyicisi düzeltildikten sonra H04 geçti. Sırada bildirim bağlantıları ve sayaç var.
 
 - 0050 — Okunmamış bildirim sayısı aynı oturum sorgusuyla alınır. İzin, ayrılış ve konaklama bağlantıları rol kapsamındaki sayfalara açılır. Katalog ve altı hedefli senaryo geçti. Sırada yerel Release ve bina kabul işlemleri var.
+
+- 0051 — Admission tablosu, tek açık kabul ve tek konaklama bağı eklendi. Verify -Relations geçti. 0050 Release üç rol ile Chrome üzerinde açıldı. Sırada kilit altında aday ve yatak doğrulaması var.
