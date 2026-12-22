@@ -1285,5 +1285,49 @@
         "ref": null
       }
     ]
+  },
+  {
+    "name": "TicketReply",
+    "tr": "Özel başvurunun tarih sıralı müdür yanıtları",
+    "index": 26,
+    "keys": [],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "ServiceTicketId",
+        "type": "int",
+        "nullable": false,
+        "ref": "ServiceTicket"
+      },
+      {
+        "n": "AccountId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Account"
+      },
+      {
+        "n": "Status",
+        "type": "nvarchar(20)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Body",
+        "type": "nvarchar(2000)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "CreatedAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      }
+    ]
   }
 ]

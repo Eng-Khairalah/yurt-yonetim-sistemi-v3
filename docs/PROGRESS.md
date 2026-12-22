@@ -257,3 +257,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - TX1 — Kontrollü hata sonrası yerleşim, talep sürümü, işlem izi ve bildirim sayısı değişmedi. Yeni yalıtılmış örnekte üç SQL testi geçti. Test.ps1 kapsamına eklendi. Tam koşum henüz yapılmadı. Sırada özel başvurular var.
 
 - 0057 — ServiceTicket tablosu, 25 tablo, 44 ilişki ve 637 katalog girdisi doğrulandı. Sırada başvuru yanıt geçmişi var.
+
+- 0058 — TicketReply ile 26 tablo, 46 ilişki ve 651 katalog girdisi doğrulandı. Sırada yetkili listeleme ve yanıt var.
