@@ -84,16 +84,16 @@ test("UI01, LV01 ve OUT01 • İki sekme, geçici çıkış, izin, kesin ayrıl�
     const other = await context.newPage();
     try {
       await other.goto(page.url());
-      await selectBed(other, "F124-02");
-      await selectBed(page, "F124-01");
+      await selectBed(other, "F / 124 / 02");
+      await selectBed(page, "F / 124 / 01");
       expect(entries).toBe(0);
       firstStay = (await submit(page, "check-in", "Yatak ata", "double")).id;
-      await expect(overview).toContainText("F124-01");
+      await expect(overview).toContainText("F / 124 / 01");
       expect(entries).toBe(1);
       const stale = await submit(other, "check-in", "Yatak ata", "click", 409);
       expect(stale.code).toBe("conflict");
       await expect(dialog(other)).toContainText("Şule Işık");
-      await expect(button(dialog(other), "F124-02 · Boş")).toHaveAttribute(
+      await expect(button(dialog(other), "F / 124 / 02 · Boş")).toHaveAttribute(
         "aria-pressed",
         "true",
       );
@@ -104,7 +104,7 @@ test("UI01, LV01 ve OUT01 • İki sekme, geçici çıkış, izin, kesin ayrıl�
       await other.close();
     }
     await page.reload();
-    await expect(overview).toContainText("F124-01");
+    await expect(overview).toContainText("F / 124 / 01");
     await expect(
       history(page, "Yatak geçmişi").locator("tbody tr"),
     ).toHaveCount(1);
@@ -122,7 +122,7 @@ test("UI01, LV01 ve OUT01 • İki sekme, geçici çıkış, izin, kesin ayrıl�
       await expect(form.locator("dd").last()).toHaveText(movement);
       await submit(page, "gate", "Geçişi kaydet", "enter");
       await expect(overview).toContainText(state);
-      await expect(overview).toContainText("F124-01");
+      await expect(overview).toContainText("F / 124 / 01");
     }
     await expect(
       history(page, "Geçici giriş ve çıkışlar").locator("tbody tr"),
@@ -164,7 +164,7 @@ test("UI01, LV01 ve OUT01 • İki sekme, geçici çıkış, izin, kesin ayrıl�
         await expect(button(request, "Taslağı sil")).toHaveCount(0);
       }
       await page.goto(profileUrl);
-      await expect(overview).toContainText("F124-01");
+      await expect(overview).toContainText("F / 124 / 01");
     }
     await expect(history(page, "İzinler")).toContainText("Onaylandı");
   });
@@ -178,7 +178,7 @@ test("UI01, LV01 ve OUT01 • İki sekme, geçici çıkış, izin, kesin ayrıl�
     await submit(page, "charges", "Ücret oluştur");
     await expect(overview).toContainText("25,50");
     await button(page, "Kesin ayrılış").click();
-    await expect(form).toContainText("F124-01");
+    await expect(form).toContainText("F / 124 / 01");
     await expect(
       form
         .locator("div")
@@ -197,14 +197,14 @@ test("UI01, LV01 ve OUT01 • İki sekme, geçici çıkış, izin, kesin ayrıl�
     await expect(overview).toContainText("25,50");
     await expect(history(page, "İzinler")).toContainText("İptal");
     await expect(page.getByRole("main")).toHaveAttribute("aria-busy", "false");
-    await selectBed(page, "F124-02");
-    await expect(button(form, "F124-01 · Boş")).toBeEnabled();
+    await selectBed(page, "F / 124 / 02");
+    await expect(button(form, "F / 124 / 01 · Boş")).toBeEnabled();
     const opened = await submit(page, "check-in", "Yatak ata", "enter");
     expect(opened.id).not.toBe(firstStay);
     expect(entries).toBe(2);
-    await expect(overview).toContainText("F124-02");
+    await expect(overview).toContainText("F / 124 / 02");
     await page.reload();
-    await expect(overview).toContainText("F124-02");
+    await expect(overview).toContainText("F / 124 / 02");
     await expect(overview).toContainText("25,50");
     const stays = history(page, "Konaklamalar").locator("tbody tr");
     await expect(stays).toHaveCount(2);

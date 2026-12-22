@@ -45,10 +45,27 @@ public static class ReadRoutes
         }).ToArray());
     }
 
+    // Bileşen içindeki \/ ile \\ kaçışlarını çöz. Yalnız kaçırılmamış / ayraçtır.
+    private static string[] AddressParts(string text)
+    {
+        var parts = new List<string> { "" };
+        for (var i = 0; i < text.Length; ++i)
+        {
+            if (text[i] == '/') parts.Add("");
+            else
+            {
+                if (text[i] == '\\' && i + 1 < text.Length && text[i + 1] is '\\' or '/') ++i;
+                parts[^1] += text[i];
+            }
+        }
+        return parts.Select(part => part.Trim()).ToArray();
+    }
+
     private const string StudentRows = """
         SELECT s.Id, s.[Number], s.FirstName, s.LastName, CONCAT(s.FirstName, N' ', s.LastName) AS [Name],
                s.BirthDate, s.Phone, s.[Version], t.Id AS StayId, v.PlacementId, v.BedId, v.Label,
-               v.RoomId, v.BlockId, ISNULL(m.Balance, 0) AS Balance, ISNULL(m.StayBalance, 0) AS StayBalance
+               v.RoomId, v.BlockId, v.BlockCode, v.RoomNumber, v.BedCode,
+               ISNULL(m.Balance, 0) AS Balance, ISNULL(m.StayBalance, 0) AS StayBalance
         FROM yys.Student s
         LEFT JOIN yys.Stay t ON t.StudentId = s.Id AND t.EndAt IS NULL
         LEFT JOIN yys.vBeds v ON v.StayId = t.Id
@@ -61,7 +78,7 @@ public static class ReadRoutes
         """;
 
     private const string RoomRows = """
-        SELECT r.Id, r.[Number], b.Id AS BlockId, b.Code AS BlockCode, CONCAT(b.Code, r.[Number]) AS Label,
+        SELECT r.Id, r.[Number], b.Id AS BlockId, b.Code AS BlockCode, yys.LocationLabel(b.Code, r.[Number], NULL) AS Label,
                r.Enabled, r.[Version], n.Capacity, n.Occupied, n.Available
         FROM yys.Room r JOIN yys.[Block] b ON b.Id = r.BlockId
         CROSS APPLY (
@@ -77,10 +94,31 @@ public static class ReadRoutes
         if (request.Page < 1 || request.PageSize is < 1 or > 100 || request.BlockId is <= 0)
             throw Invalid("Sayfa ve bina numarası pozitif, sayfa boyutu 1 ile 100 arasında olmalı.");
 
-        var term = SearchTerm(request.Q);
-        var match = rooms
-            ? "CHARINDEX(@term, Label) > 0 OR CHARINDEX(@term, BlockCode) > 0"
-            : "CHARINDEX(@term, [Name]) > 0 OR CHARINDEX(@term, Label) > 0";
+        var address = AddressParts(SearchTerm(request.Q));
+        // A101 ve A101-02 kısa biçimleri olası tüm adresleri getirir.
+        // A / 101 / 02 biçimi her bileşeni ayrı ve tam karşılaştırır.
+        var match = (rooms, address.Length) switch
+        {
+            (true, 1) => """
+                @term=N'' OR CHARINDEX(@term, CONCAT(x.BlockCode,x.[Number]))>0
+                OR (CHARINDEX(N'-',@term)>0 AND EXISTS (
+                    SELECT 1 FROM yys.Bed d WHERE d.RoomId=x.Id
+                    AND CHARINDEX(@term, CONCAT(x.BlockCode,x.[Number],N'-',d.Code))>0))
+                """,
+            (false, 1) => """
+                @term=N'' OR CHARINDEX(@term,x.[Number])>0 OR CHARINDEX(@term,x.[Name])>0
+                OR (x.BedId IS NOT NULL
+                    AND CHARINDEX(@term,CONCAT(x.BlockCode,x.RoomNumber,N'-',x.BedCode))>0)
+                """,
+            (true, 2 or 3) => """
+                x.BlockCode=@term AND x.[Number]=@roomPart
+                AND (@bedPart IS NULL OR EXISTS (
+                    SELECT 1 FROM yys.Bed d WHERE d.RoomId=x.Id AND d.Code=@bedPart))
+                """,
+            (false, 2 or 3) =>
+                "x.BlockCode=@term AND x.RoomNumber=@roomPart AND (@bedPart IS NULL OR x.BedCode=@bedPart)",
+            _ => "1=0"
+        };
         var filter = (rooms, request.Filter ?? "all") switch
         {
             (_, "all") => "1 = 1",
@@ -110,13 +148,17 @@ public static class ReadRoutes
         var sql = $"""
             SELECT x.* INTO #Matched FROM ({(rooms ? RoomRows : StudentRows)}) x
             WHERE (@blockId IS NULL OR BlockId = @blockId)
-              AND (@term = N'' OR CHARINDEX(@term, [Number]) > 0 OR {match})
+              AND ({match})
               AND ({filter});
             SELECT COUNT(*) FROM #Matched;
             SELECT * FROM #Matched ORDER BY {sort} {(request.Desc ? "DESC" : "ASC")}, Id
             OFFSET @skip ROWS FETCH NEXT @take ROWS ONLY;
             """;
-        var args = new { term, request.BlockId, skip = (request.Page - 1L) * request.PageSize, take = request.PageSize };
+        var args = new
+        {
+            term = address[0], roomPart = address.ElementAtOrDefault(1), bedPart = address.ElementAtOrDefault(2),
+            request.BlockId, skip = (request.Page - 1L) * request.PageSize, take = request.PageSize
+        };
         await using var cn = await db.OpenAsync(ct);
         using var results = await cn.QueryMultipleAsync(new CommandDefinition(sql, args, cancellationToken: ct));
         var total = await results.ReadSingleAsync<int>();
@@ -190,7 +232,7 @@ public static class ReadRoutes
     private const string Histories = $"""
         SELECT p.Id, p.StayId, s.Id AS StudentId, s.[Number] AS StudentNumber,
                CONCAT(s.FirstName, N' ', s.LastName) AS StudentName, p.BedId, b.RoomId, b.BlockId,
-               b.Label, p.StartAt, p.EndAt
+               b.Label, b.BlockCode, b.RoomNumber, b.BedCode, p.StartAt, p.EndAt
         FROM yys.Placement p JOIN yys.Stay t ON t.Id = p.StayId
         JOIN yys.Student s ON s.Id = t.StudentId JOIN yys.vBeds b ON b.BedId = p.BedId
         WHERE @id IS NULL OR s.Id = @id ORDER BY p.StartAt DESC, p.Id DESC;

@@ -121,7 +121,7 @@ IF NOT EXISTS (
 -- İki salt okunur yordamın sonucunu ve eşleşmeyen bina filtresini denetle.
 DECLARE @today date=CONVERT(date,yys.LocalNow());
 DECLARE @free TABLE(BedId int,RoomId int,BlockId int,BlockCode nvarchar(12),RoomNumber nvarchar(12),
-                    BedCode nvarchar(12),Label nvarchar(50),Enabled bit,[State] nvarchar(16),
+                    BedCode nvarchar(12),Label nvarchar(78),Enabled bit,[State] nvarchar(16),
                     PlacementId int,StayId int,StudentId int);
 DECLARE @report TABLE(Bina nvarchar(12),Oda nvarchar(12),KalanOgrenci int);
 INSERT @free EXEC yys.usp_Availability @missing;

@@ -321,8 +321,8 @@ test("H01 • Yeni öğrencinin tahakkuku ile tek tahsilat yapılır", async ({
 });
 
 for (const [action, endpoint, from, to, room] of [
-  ["Oda değiştir", "transfer", "2011", "2012", "C119"],
-  ["Yatak ata", "check-in", "2241", "2242", "D119"],
+  ["Oda değiştir", "transfer", "2011", "2012", "C / 119"],
+  ["Yatak ata", "check-in", "2241", "2242", "D / 119"],
 ] as const) {
   test(
     "H01 • " + action + " sırasında eski yatak tercihi ve araması temizlenir",
@@ -332,7 +332,7 @@ for (const [action, endpoint, from, to, room] of [
       async function select(code: string) {
         await field.fill(room);
         await form
-          .getByRole("button", { name: room + "-" + code + " · Boş" })
+          .getByRole("button", { name: room + " / " + code + " · Boş" })
           .click();
       }
       const pair = await switchStudents(
@@ -355,8 +355,8 @@ for (const [action, endpoint, from, to, room] of [
         endpoint === "check-in"
           ? { studentId: pair.target.student.id }
           : { placementId: pair.target.student.placementId };
-      const saved = await save(page, endpoint, pair, expected, room + "-02");
-      expect(saved.student.label).toBe(room + "-02");
+      const saved = await save(page, endpoint, pair, expected, room + " / 02");
+      expect(saved.student.label).toBe(room + " / 02");
     },
   );
 }

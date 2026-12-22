@@ -137,3 +137,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - H04 — freshness, main, shared, Directory, Operations ve Workflow aynı okuma döngüsüne bağlandı. SQL 2168 E119-02, 2190 F119-01, 2171 bakiye 962,50, 2201 bakiye 800, 2183 Reddedildi ile eşleşti. Lint, TypeScript, Vite ve Chrome 7/7 geçti. Sırada 0030 ve M02 var.
 
 - M02 — 0030-edit-versions ile Block, Staff, Duty sürümleri Reads, Writes ve Workflow üzerinden doğrulanıyor. Dolu yükseltmede 30 özet eşleşti. SQL katalog ve sürüm denetimi, API 17/17, lint, TypeScript, Vite, Chrome SM01 ve üç düzenleme 4/4 geçti. Sırada M03 var.
+
+- M03 — 0031-labels, Reads, location, Workflow, Operations ve Q01–Q03, Q05 yenilendi. Queries.ps1 ve REP01 ile 12 sorgu, SQL, API 17/17, Vitest 26/26, lint ve derleme geçti. Chrome oda ayrıntısı ilk iki koşuda 12 saniyeyi aştı. Yeni hedeflerde normal ayarla ve ayrı AUTO_CLOSE OFF denemesinde M03 ve SM01 geçti. Süre sınırı değişmedi. Dalgalanmanın nedeni kesinleşmedi, M10 ölçümünde izlenecek. Sırada M04 var.

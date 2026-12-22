@@ -2,11 +2,11 @@
 IF DB_NAME() NOT LIKE 'YYS[_]V3[_]Test[_]%' THROW 51989,N'Test hedefi gerekli.',1;
 DECLARE @ipek int=(SELECT Id FROM yys.Student WHERE [Number]='1042');
 DECLARE @sule int=(SELECT Id FROM yys.Student WHERE [Number]='1045');
-IF NOT EXISTS(SELECT 1 FROM yys.vBeds WHERE StudentId=@ipek AND Label='B204-01')
+IF NOT EXISTS(SELECT 1 FROM yys.vBeds WHERE StudentId=@ipek AND Label='B / 204 / 01')
  OR (SELECT COUNT(*) FROM yys.Placement p JOIN yys.Stay s ON s.Id=p.StayId WHERE s.StudentId=@ipek)<>2
  OR (SELECT COUNT(*) FROM yys.Payment p JOIN yys.vBalances b ON b.ChargeId=p.ChargeId WHERE b.StudentId=@ipek AND b.Balance=700 AND p.Amount=300)<>1
  THROW 51989,N'UI06 devir veya makbuz farkı.',2;
-IF NOT EXISTS(SELECT 1 FROM yys.vBeds WHERE StudentId=@sule AND Label='F124-02')
+IF NOT EXISTS(SELECT 1 FROM yys.vBeds WHERE StudentId=@sule AND Label='F / 124 / 02')
  OR (SELECT COUNT(*) FROM yys.Stay WHERE StudentId=@sule)<>2
  OR NOT EXISTS(SELECT 1 FROM yys.vBalances b JOIN yys.Stay s ON s.Id=b.StayId WHERE b.StudentId=@sule AND s.EndAt IS NOT NULL AND b.Balance=25.50)
  OR (SELECT COUNT(*) FROM yys.GateEvent g JOIN yys.Stay s ON s.Id=g.StayId WHERE s.StudentId=@sule)<>2
@@ -16,7 +16,7 @@ IF (SELECT COUNT(*) FROM yys.StaffDuty d JOIN yys.Staff p ON p.Id=d.StaffId WHER
  THROW 51989,N'HR01 vardiya sayısı hatalı.',4;
 IF (SELECT COUNT(*) FROM yys.Student u JOIN yys.vBeds v ON v.StudentId=u.Id
     WHERE u.[Number]='95001' AND u.LastName=N'Şimşekçi' AND u.BirthDate='20040229'
-      AND v.Label=N'F123-03')<>1
+      AND v.Label=N'F / 123 / 03')<>1
  THROW 51989,N'UI01 kayıt, düzenleme veya ilk yatak farkı.',5;
 IF (SELECT COUNT(*) FROM yys.Student u JOIN yys.vBalances b ON b.StudentId=u.Id
     JOIN yys.Payment p ON p.ChargeId=b.ChargeId

@@ -230,7 +230,9 @@ for (const role of ["admin", "operasyon", "muhasebe"] as const) {
     const field = page.getByRole("combobox", { name: "Genel arama" });
     await expect(field).toBeFocused();
     await field.fill("A101");
-    await expect(page.getByRole("option", { name: /A101.*Oda/ })).toBeVisible();
+    await expect(
+      page.getByRole("option", { name: /A \/ 101.*Oda/ }),
+    ).toBeVisible();
     await field.fill("zzzxxyyv123456");
     await expect(page.getByText(/Eşleşme yok/)).toBeVisible();
     await page.keyboard.press("Escape");

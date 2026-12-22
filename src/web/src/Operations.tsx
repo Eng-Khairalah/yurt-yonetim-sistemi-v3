@@ -12,7 +12,6 @@ import {
 import {
   api,
   date,
-  digits,
   Empty,
   Failure,
   Loading,
@@ -24,6 +23,7 @@ import {
   type User,
   type Row,
 } from "./shared";
+import { locationSearch } from "./location";
 import "./operations.css";
 
 // Listeye geri dönüldüğünde kişisel arama metni yalnızca sekme belleğinden okunur.
@@ -161,22 +161,28 @@ function Grid({
   });
   const update = (patch: Partial<typeof state>) =>
     setState({ ...state, page: 1, ...patch });
-  const term = digits(state.q).trim().toLocaleLowerCase("tr-TR");
+  const search = locationSearch(state.q);
+  const { term } = search;
   const matches = filters[state.filter]?.[1];
   const fields = columns
     .map(([key]) => key)
     .filter(Boolean)
     .concat("studentNumber");
-  const list = rows.filter(
-    (row) =>
-      (!matches || matches(row)) &&
-      (!term ||
-        fields.some((key) =>
-          String(row[key] ?? "")
-            .toLocaleLowerCase("tr-TR")
-            .includes(term),
-        )),
-  );
+  const list = rows.filter((row) => {
+    if (matches && !matches(row)) return false;
+    if (!term) return true;
+    const block = row.blockCode ?? row.bina;
+    const room = row.roomNumber ?? row.oda;
+    if (block && room) {
+      const found = search.matches(block, room, row.bedCode ?? row.yatak);
+      if (found || search.exact) return found;
+    }
+    return fields.some((key) =>
+      String(row[key] ?? "")
+        .toLocaleLowerCase("tr-TR")
+        .includes(term),
+    );
+  });
   if (state.sort)
     list.sort((a, b) => {
       const x = a[state.sort],

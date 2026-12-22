@@ -33,7 +33,7 @@ function Invoke-YysSuite([string]$Target,[string]$Kind) {
             Push-Location "$Root/src/web"
             try {
                 [string[]]$specs = if ($Kind -eq 'reports') { 'reports.spec.ts' } else {
-                    @('cards.spec.ts','classroom.spec.ts','lifecycle.spec.ts','navigation.spec.ts','retry.spec.ts','signup.spec.ts','versions.spec.ts','zoom.spec.ts')
+                    @('cards.spec.ts','classroom.spec.ts','labels.spec.ts','lifecycle.spec.ts','navigation.spec.ts','retry.spec.ts','signup.spec.ts','versions.spec.ts','zoom.spec.ts')
                 }
                 node node_modules/@playwright/test/cli.js test @specs --output "$evidence/$Kind"
             } finally { Pop-Location }
@@ -64,7 +64,7 @@ try {
         if ($again -match 'Uygulandı') { throw 'Tekrarlı geçiş' }
         & "$Root/scripts/CheckMigration.ps1" $database
         & "$Root/scripts/Verify.ps1" $database -Relations
-        foreach ($file in '10-tests/catalog','10-tests/edit-versions','10-tests/DB01','10-tests/procedures','10-tests/DB02','10-tests/TR01','07-transactions/TX01','10-tests/H03') {
+        foreach ($file in '10-tests/catalog','10-tests/labels','10-tests/edit-versions','10-tests/DB01','10-tests/procedures','10-tests/DB02','10-tests/TR01','07-transactions/TX01','10-tests/H03') {
             Write-Output $file
             Invoke-YysScenario $database $file
         }

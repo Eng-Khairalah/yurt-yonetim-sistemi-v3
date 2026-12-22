@@ -48,7 +48,7 @@ BEGIN
     LEFT JOIN yys.vBeds b ON b.StayId=h.Id
     LEFT JOIN (SELECT StudentId,SUM(Balance) AS Balance FROM yys.vBalances GROUP BY StudentId) m ON m.StudentId=s.Id
     WHERE CHARINDEX(@term,s.[Number])>0 OR CHARINDEX(@term,CONCAT(s.FirstName,N' ',s.LastName))>0
-       OR CHARINDEX(@term,b.Label)>0;
+       OR (b.BedId IS NOT NULL AND CHARINDEX(@term,CONCAT(b.BlockCode,b.RoomNumber,N'-',b.BedCode))>0);
     SELECT @count=COUNT(*) FROM #Matched;
     SELECT TOP (20) * INTO #Page FROM #Matched ORDER BY [Number],Id;
     SET @elapsed=DATEDIFF_BIG(microsecond,@start,SYSUTCDATETIME());

@@ -54,7 +54,9 @@ test("UI06 • Dört göstergeyi süzülmüş listelerin tüm sayfalarıyla kar�
   const free = beds.filter((b) => b.state === "Boş");
   const byRoom = new Map<string, number>();
   for (const bed of free) {
-    const room = bed.blockCode + bed.roomNumber;
+    const room = [bed.blockCode, bed.roomNumber]
+      .map((code) => code.replace(/[\\/]/g, "\\$&"))
+      .join(" / ");
     byRoom.set(room, (byRoom.get(room) ?? 0) + 1);
   }
   const overdue = data.charges.filter(

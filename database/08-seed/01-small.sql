@@ -19,9 +19,9 @@ DECLARE @x int=(SELECT s.Id FROM yys.Stay s JOIN yys.Student u ON u.Id=s.Student
  @z int=(SELECT s.Id FROM yys.Stay s JOIN yys.Student u ON u.Id=s.StudentId WHERE u.[Number]='1044');
 INSERT yys.Placement(StayId,BedId,StartAt,EndAt)
 SELECT v.stay,b.BedId,v.t1,v.t2 FROM (VALUES
- (@x,'A101-02','2026-09-01T10:00:00',NULL),(@y,'B204-01','2026-09-01T10:00:00','2026-09-15T10:00:00'),
- (@y,'A101-01','2026-09-15T10:00:00',NULL),(@z,'B205-01','2026-09-01T10:00:00','2026-09-30T10:00:00')) v(stay,label,t1,t2)
- JOIN yys.vBeds b ON b.Label=v.label;
+ (@x,N'A',N'101',N'02','2026-09-01T10:00:00',NULL),(@y,N'B',N'204',N'01','2026-09-01T10:00:00','2026-09-15T10:00:00'),
+ (@y,N'A',N'101',N'01','2026-09-15T10:00:00',NULL),(@z,N'B',N'205',N'01','2026-09-01T10:00:00','2026-09-30T10:00:00')) v(stay,blockCode,roomNumber,bedCode,t1,t2)
+ JOIN yys.vBeds b ON b.BlockCode=v.blockCode AND b.RoomNumber=v.roomNumber AND b.BedCode=v.bedCode;
 INSERT yys.FeeType(Name) VALUES(N'Yurt'),(N'Depozito');
 DECLARE @f int=(SELECT Id FROM yys.FeeType WHERE Name=N'Yurt');
 INSERT yys.Charge(StayId,FeeTypeId,[Period],DueDate,Amount) VALUES

@@ -33,6 +33,7 @@ import {
 import { DepartureReview, type Departure } from "./DepartureReview";
 import { EditConflict } from "./EditConflict";
 import { collect, PaymentRecovery } from "./PaymentRecovery";
+import { locationSearch, roomLabel } from "./location";
 import "./workflow.css";
 
 type Props = { kind: Action; row?: Row; close: () => void };
@@ -319,15 +320,14 @@ function BedChooser({
   const building = beds.filter((b) => !block || b.blockId === block);
   const rooms = [
     ...new Map(
-      building.map((b) => [b.roomId, b.blockCode + b.roomNumber]),
+      building.map((b) => [b.roomId, roomLabel(b.blockCode, b.roomNumber)]),
     ).entries(),
   ];
+  const search = locationSearch(q);
   const visible = building.filter(
     (b) =>
       (!room || b.roomId === room) &&
-      b.label
-        .toLocaleLowerCase("tr-TR")
-        .includes(digits(q.trim()).toLocaleLowerCase("tr-TR")),
+      search.matches(b.blockCode, b.roomNumber, b.bedCode),
   );
   const groups = new Map<number, Row[]>();
   for (const bed of visible) {
@@ -380,6 +380,7 @@ function BedChooser({
             type="search"
             value={q}
             placeholder="Oda veya yatak kodu"
+            aria-describedby="bed-address-hint"
             onChange={(e) => setQ(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter") e.preventDefault();
@@ -387,6 +388,10 @@ function BedChooser({
           />
         </label>
       </div>
+      <small id="bed-address-hint" className="muted">
+        Bina / Oda / Yatak biçimiyle tam adres arayın. Kısa kodlar birden fazla
+        sonuç verebilir.
+      </small>
       {!visible.length ? (
         <Hint>Yatak bulunamadı. Bina, oda veya arama ölçütünü değiştirin.</Hint>
       ) : (
@@ -399,8 +404,7 @@ function BedChooser({
           {[...groups].map(([id, group]) => (
             <section key={id}>
               <h3>
-                {group[0].blockCode}
-                {group[0].roomNumber}
+                {roomLabel(group[0].blockCode, group[0].roomNumber)}
                 <small>
                   {group.filter((b) => b.state === "Boş").length} boş
                 </small>
@@ -1087,7 +1091,9 @@ export function Workflow({ kind, row, close }: Props) {
                   readOnly
                   value={
                     row.roomLabel ||
-                    (row.id ? row.blockCode + row.roomNumber : row.label) ||
+                    (row.id
+                      ? roomLabel(row.blockCode, row.roomNumber)
+                      : row.label) ||
                     row.roomId
                   }
                 />

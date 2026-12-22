@@ -229,6 +229,8 @@
   border-top: 1px solid var(--line);
 }
 .wf-beds h3 {
+  overflow-wrap: anywhere;
+  gap: 0.5rem;
   font-size: 0.9375rem;
   font-weight: 600;
   margin: 0 0 0.5rem;

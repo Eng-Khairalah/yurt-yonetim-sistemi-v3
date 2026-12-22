@@ -21,8 +21,8 @@ SET XACT_ABORT ON;
 DECLARE @student int, @stay int, @old int, @bed int, @charge int;
 SELECT @student = s.Id, @stay = b.StayId, @old = b.PlacementId
 FROM yys.Student s JOIN yys.vBeds b ON b.StudentId = s.Id
-WHERE s.[Number] = N'1042' AND b.[Label] = N'A101-02' AND b.[State] = N'Dolu';
-SELECT @bed = BedId FROM yys.vBeds WHERE [Label] = N'B204-01' AND [State] = N'Boş';
+WHERE s.[Number] = N'1042' AND b.BlockCode=N'A' AND b.RoomNumber=N'101' AND b.BedCode=N'02' AND b.[State] = N'Dolu';
+SELECT @bed = BedId FROM yys.vBeds WHERE BlockCode=N'B' AND RoomNumber=N'204' AND BedCode=N'01' AND [State] = N'Boş';
 SELECT @charge = ChargeId FROM yys.vBalances
 WHERE StudentId = @student AND StayId = @stay AND Amount = 1000 AND Balance = 1000;
 IF @old IS NULL OR @bed IS NULL OR @charge IS NULL
@@ -39,7 +39,7 @@ EXEC yys.usp_TransferBed @PlacementId = @old, @BedId = @bed;
 IF NOT EXISTS (
     SELECT 1 FROM yys.Placement p JOIN yys.Placement q ON q.StayId = p.StayId
     WHERE p.Id = @old AND p.EndAt = q.StartAt AND q.BedId = @bed AND q.EndAt IS NULL
-) OR NOT EXISTS (SELECT 1 FROM yys.vBeds WHERE [Label] = N'A101-02' AND [State] = N'Boş')
+) OR NOT EXISTS (SELECT 1 FROM yys.vBeds WHERE BlockCode=N'A' AND RoomNumber=N'101' AND BedCode=N'02' AND [State] = N'Boş')
     THROW 51952, N'Devir sonucu beklenenden farklı.', 1;
 
 DECLARE @key uniqueidentifier = NEWID();

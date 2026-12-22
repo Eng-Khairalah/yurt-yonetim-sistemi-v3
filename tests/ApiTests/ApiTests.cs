@@ -108,22 +108,23 @@ public sealed partial class ApiTests(ITestOutputHelper output)
         var first=students.GetProperty("items")[0];
         Assert.Equal("1042",first.GetProperty("number").GetString());
         var details=await client.GetFromJsonAsync<JsonElement>("/api/students/"+first.GetProperty("id").GetInt32());
-        Assert.Equal("A101-02",details.GetProperty("student").GetProperty("label").GetString());
+        Assert.Equal("A / 101 / 02",details.GetProperty("student").GetProperty("label").GetString());
         var rooms=await Post(client,"rooms/search",new { q="B٢٠٤" });
         Assert.Equal(1,rooms.GetProperty("total").GetInt32());
         var roomId=rooms.GetProperty("items")[0].GetProperty("id").GetInt32();
         var room=await client.GetFromJsonAsync<JsonElement>("/api/rooms/"+roomId);
-        Assert.Equal("B204",room.GetProperty("label").GetString());
+        Assert.Equal("B / 204",room.GetProperty("label").GetString());
         foreach(var path in new[]{"beds","availability","report"}) {
             var list=await client.GetFromJsonAsync<JsonElement>("/api/"+path);
             Assert.True(list.GetArrayLength()>0);
         }
         await CheckReports(client, db);
+        await CheckLocationLabels(client);
         await CheckEditVersions(client, db, accounts);
 
         var studentId = await Read<int>(db, "SELECT Id FROM yys.Student WHERE [Number]='2300'");
-        var bedId = await Read<int>(db, "SELECT BedId FROM yys.vBeds WHERE Label='F121-01' AND [State]=N'Boş'");
-        var destination = await Read<int>(db, "SELECT BedId FROM yys.vBeds WHERE Label='F121-02' AND [State]=N'Boş'");
+        var bedId = await Read<int>(db, "SELECT BedId FROM yys.vBeds WHERE BlockCode=N'F' AND RoomNumber=N'121' AND BedCode=N'01' AND [State]=N'Boş'");
+        var destination = await Read<int>(db, "SELECT BedId FROM yys.vBeds WHERE BlockCode=N'F' AND RoomNumber=N'121' AND BedCode=N'02' AND [State]=N'Boş'");
         var checkIn = new { studentId, bedId };
         using var noToken = await client.PostAsJsonAsync("/api/check-in", checkIn);
         Assert.Equal(HttpStatusCode.Forbidden, noToken.StatusCode);
