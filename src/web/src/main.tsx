@@ -58,6 +58,7 @@ import { Accounts } from "./Accounts";
 import { MoveDesk } from "./Moves";
 import { TicketDesk } from "./Tickets";
 import { InternetDesk } from "./Internet";
+import { ProgramDesk } from "./Programs";
 import { Dashboard } from "./Dashboard";
 import { Workflow } from "./Workflow";
 import { Students, Rooms, Profile, RoomDetail } from "./Directory";
@@ -687,6 +688,7 @@ const router = createBrowserRouter([
       { path: "tasima", element: <MoveDesk /> },
       { path: "basvuru", element: <TicketDesk /> },
       { path: "internet", element: <InternetDesk /> },
+      { path: "programlar", element: <ProgramDesk /> },
       { path: "*", element: <Navigate to="/" replace /> },
     ],
   },

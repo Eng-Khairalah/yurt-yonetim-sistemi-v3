@@ -102,6 +102,18 @@ export const sections: Section[] = [
         help: "İzin talebi oluşturun ve sonucunu buradan takip edin.",
       },
       {
+        to: "/ogrenci/programlar",
+        label: "Programlar",
+        icon: CalendarPlus,
+        help: "Yurt etkinliklerini inceleyin ve açık programlara başvurun.",
+      },
+      {
+        to: "/ogrenci/basvurularim",
+        label: "Başvurularım",
+        icon: CalendarPlus,
+        help: "Program başvurularınızın sonucunu takip edin.",
+      },
+      {
         to: "/ogrenci/internet",
         label: "İnternet",
         icon: Wifi,
@@ -174,6 +186,12 @@ export const sections: Section[] = [
         icon: Wallet,
         help: "Ücretleri, kalan borcu ve tahsilat makbuzlarını kontrol edin.",
         actions: [["payments", "Ödeme al", Wallet]],
+      },
+      {
+        to: "/programlar",
+        label: "Programlar",
+        icon: CalendarPlus,
+        help: "Etkinlikleri ve katılım taleplerini yönetin.",
       },
       {
         to: "/internet",

@@ -15,6 +15,14 @@ type Notice = {
 };
 
 function destination(home: string, topic: string) {
+  const program = /^(Program|Katılım)\/(\d+)$/.exec(topic);
+  if (home === "/ogrenci" && program)
+    return (
+      "/ogrenci/" +
+      (program[1] === "Program" ? "programlar" : "basvurularim") +
+      "?id=" +
+      program[2]
+    );
   if (topic === "İzin") return (home === "/" ? "" : home) + "/izinler";
   if (topic === "Ayrılış" && home === "/") return "/yerlestirmeler";
   if (topic === "Konaklama" && home === "/ogrenci") return "/ogrenci/konaklama";
