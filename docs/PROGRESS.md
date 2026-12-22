@@ -169,3 +169,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - M10 — Özet ekranında /data ve /beds isteği sıfır. Liste ve işlem kapsamları ile sunucu sayfalaması açık.
 
 - M10 — Measure-Startup.ps1 ile aynı test verisinde beş tur ve ikinci doğrulama tamamlandı. Ölçüm yalnız yerel test sunucusunu kabul eder.
+
+- M10 — docs/startup-tr.md içinde başlangıç karşılaştırması ve tekrar koşulları kaydedildi.
