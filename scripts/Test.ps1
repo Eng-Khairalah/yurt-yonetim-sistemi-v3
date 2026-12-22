@@ -63,6 +63,7 @@ try {
         $again = & "$Root/scripts/Migrate.ps1" $database
         if ($again -match 'Uygulandı') { throw 'Tekrarlı geçiş' }
         & "$Root/scripts/CheckMigration.ps1" $database
+        & "$Root/scripts/CheckCatalog.ps1"
         & "$Root/scripts/CheckSeed.ps1" -OnlyData
         & "$Root/scripts/CheckHistoricalUpgrade.ps1"
         & "$Root/scripts/Verify.ps1" $database -Relations

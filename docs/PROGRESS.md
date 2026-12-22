@@ -155,3 +155,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - M08.a — 0037-seed-version ile dbo.SeedVersion eklendi. catalog.sql yeni teknik tablonun anahtarını, kısıtını ve varsayılanını doğruladı. Dolu hedefte Legacy 0, bilinmeyen kurulum zamanı ve uygulama yetki sınırı doğrulandı. Sırada tek işlemde örnek veriyi yükleme ve yeniden kurulum deneyi var.
 
 - M08 — Seed.ps1, Site, Setup ve Db ile yükleme sürümle korunur. CheckMigration 37 geçiş ve beş ret geçti. Çalışan Release dosyası kilitli olduğundan aynı kaynakların ayrı kopyasında CheckSeed ve iki gerçek Setup çalıştırıldı. Mevcut süreç durdurulmadı. Sırada M09 katalog doğrulaması var.
+
+- M09 — Catalog, VerifyCatalog ve Verify -Relations gerçek nesneleri denetler. ExportCatalog ile yeni hedefte 385 satır türetildi. Dolu yükseltme, beş olumsuz deney ve geri alma geçti. Yeni geçişlerde referansı temiz hedeften yeniden üret ve farkı incele. Sırada M15 kanıtları var.

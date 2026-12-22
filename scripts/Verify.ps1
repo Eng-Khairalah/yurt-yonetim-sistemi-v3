@@ -37,3 +37,4 @@ SELECT COUNT(*) AS Iliskiler FROM #links;
 "@
 }
 Invoke-YysSql $Database $query
+if($Relations){ & "$PSScriptRoot/VerifyCatalog.ps1" $Database }
