@@ -1013,5 +1013,67 @@
         "ref": null
       }
     ]
+  },
+  {
+    "name": "Notification",
+    "tr": "Alıcının kişi ve bina bağıyla sınırlandırılmış uygulama içi bildirimler",
+    "index": 22,
+    "keys": [],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "AccountId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Account"
+      },
+      {
+        "n": "StudentId",
+        "type": "int",
+        "nullable": true,
+        "ref": "Student"
+      },
+      {
+        "n": "StaffId",
+        "type": "int",
+        "nullable": true,
+        "ref": "Staff"
+      },
+      {
+        "n": "BlockId",
+        "type": "int",
+        "nullable": true,
+        "ref": "Block"
+      },
+      {
+        "n": "Topic",
+        "type": "nvarchar(30)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Message",
+        "type": "nvarchar(160)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "CreatedAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "ReadAt",
+        "type": "datetime2(3)",
+        "nullable": true,
+        "ref": null
+      }
+    ]
   }
 ]

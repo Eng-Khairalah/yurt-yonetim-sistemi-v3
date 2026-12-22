@@ -223,3 +223,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - L02 — ESLint, üretim derlemesi ve yalıtılmış Chrome testi geçti. Kapalı menü arama odağını almıyor. Sırada öğrenci seçimi var.
 
 - L05 — Derleme ve ESLint geçti. İlk Escape seçenekleri kapatır, ikincisi pencereden çıkar. L02 testi bu iki odağı da denetler. Sırada kapsamlı bildirimler var.
+
+- 0048 — Notification tablosu ve okuma zamanı denetimi eklendi. Verify -Relations geçti (22 tablo, 32 ilişki). Sonraki adım işlem içi üretim ve alıcı denetimi.
