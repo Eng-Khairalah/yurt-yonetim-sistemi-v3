@@ -1,6 +1,7 @@
 GET /api/availability
 GET /api/beds
 GET /api/building/departure/{id}
+GET /api/building/rooms
 GET /api/check-out/{stayId}/preview
 GET /api/csrf
 GET /api/dashboard
@@ -25,6 +26,7 @@ POST /api/accounts/search
 POST /api/assignments
 POST /api/beds
 POST /api/blocks
+POST /api/building/beds
 POST /api/building/departure
 POST /api/building/residents
 POST /api/charges

@@ -201,3 +201,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - H03 — 0045 öğrenci deneme ödemesi ve makbuz kaynağı eklendi. 496 katalog kaydı, PAY1 ve iki personel kesinti testi YYS_V3_Test_Pay_392e üzerinde geçti.
 
 - H03 — Öğrenci ücretleri ve ödeme kurtarma ekranı eklendi. Yenilemede yeni ödeme göndermeden mevcut makbuz bulunuyor. Yönetim ödeme listesinde Demo ayrımı gösteriliyor.
+
+- 0046 — Yerel yatak işlemleri için oda, bina, güncel sürüm ve boşluk denetimi doğrulandı. Kalıcı kaldırma gerekçesi ve sorumlu hesap saklanıyor.

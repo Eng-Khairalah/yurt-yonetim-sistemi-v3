@@ -262,6 +262,24 @@
         "type": "rowversion",
         "nullable": false,
         "ref": null
+      },
+      {
+        "n": "RetiredAt",
+        "type": "datetime2(3)",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "n": "RetiredBy",
+        "type": "int",
+        "nullable": true,
+        "ref": "Account"
+      },
+      {
+        "n": "RetirementReason",
+        "type": "nvarchar(240)",
+        "nullable": true,
+        "ref": null
       }
     ]
   },
