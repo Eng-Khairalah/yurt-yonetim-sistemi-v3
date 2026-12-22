@@ -24,18 +24,27 @@ SELECT v.stay,b.BedId,v.t1,v.t2 FROM (VALUES
  JOIN yys.vBeds b ON b.BlockCode=v.blockCode AND b.RoomNumber=v.roomNumber AND b.BedCode=v.bedCode;
 INSERT yys.FeeType(Name) VALUES(N'Yurt'),(N'Depozito');
 DECLARE @f int=(SELECT Id FROM yys.FeeType WHERE Name=N'Yurt');
-INSERT yys.Charge(StayId,FeeTypeId,[Period],DueDate,Amount) VALUES
- (@x,@f,'20260901','20260905',1000),(@y,@f,'20260901','20260905',1000),(@z,@f,'20260901','20260905',800);
+INSERT yys.Charge(StayId,FeeTypeId,[Period],DueDate,Amount,IssuedAt) VALUES
+ (@x,@f,'20260901','20260905',1000,'2026-09-01T18:00:00'),(@y,@f,'20260901','20260905',1000,'2026-09-01T18:00:00'),(@z,@f,'20260901','20260905',800,'2026-09-01T18:00:00');
 DECLARE @cy int=(SELECT Id FROM yys.Charge WHERE StayId=@y),@cz int=(SELECT Id FROM yys.Charge WHERE StayId=@z);
 INSERT yys.Payment(ChargeId,Amount,RequestKey,PaidAt) VALUES
  (@cy,300,'40000000-0000-4000-8000-000000000001','20260905'),
  (@cy,200,'40000000-0000-4000-8000-000000000002','20260906'),
  (@cz,400,'40000000-0000-4000-8000-000000000003','20260910');
 INSERT yys.PaymentReversal(PaymentId,Reason,ReversedAt) SELECT Id,N'Mükerrer makbuz','20260907' FROM yys.Payment WHERE Amount=200;
-INSERT yys.LeaveRequest(StayId,StartAt,EndAt,Reason) VALUES
+DECLARE @sampleLeaves TABLE(Id int PRIMARY KEY);
+INSERT yys.LeaveRequest(StayId,StartAt,EndAt,Reason)
+OUTPUT inserted.Id INTO @sampleLeaves VALUES
  (@x,'20261014','20261016',N'Aile ziyareti'),(@y,'20261012','20261013',N'Gezi'),(@y,'20261020','20261021',N'Sınav');
 UPDATE yys.LeaveRequest SET [Status]=N'Bekliyor' WHERE StayId IN (@x,@y);
 UPDATE yys.LeaveRequest SET [Status]=IIF(StayId=@x,N'Onaylandı',N'Reddedildi') WHERE StartAt<'20261017';
+-- Yalnız bu işlemde oluşturulmuş kurgusal izinlerin örnek takvimini sabitle.
+-- İşlemin gerçek denetim zamanı AuditEvent üzerinde olduğu gibi kalır.
+UPDATE h SET Origin=N'Örnek',
+ ChangedAt=DATEADD(minute,CASE h.[Status] WHEN N'Taslak' THEN 0 WHEN N'Bekliyor' THEN 1 ELSE 2 END,
+                     CONVERT(datetime2(3),'2026-10-10T09:00:00'))
+FROM yys.LeaveStatusHistory h JOIN @sampleLeaves f ON f.Id=h.LeaveRequestId
+WHERE h.Origin=N'İşlem' AND h.AccountId IS NULL;
 INSERT yys.GateEvent(StayId,Direction,EventAt) VALUES(@x,N'Çıkış','2026-10-14T08:30:00');
 INSERT yys.Staff(Code,Name) VALUES('P01',N'Elif Aydın'),('P02',N'Kerem Doğan'),('P03',N'Selin Aksoy');
 INSERT yys.Duty(Name) VALUES(N'Resepsiyon'),(N'Kat denetimi');

@@ -143,3 +143,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - M04 — 0032-skip-identical izin, kayıt ve sürümü karşılaştırmadan önce doğrular. Testler de hesapla çalışır. İlk denemede işlem durumu alt sorgu içinde ölçüldü. Ölçümü okumadan önce ayırınca SQL, edit-versions, procedures, API 17/17, Chrome 4/4 geçti. Bildirim modülünden sonra tekrar sınanacak. Sırada 0033 izin durum geçmişi var.
 
 - M05.a — 0033-leave-status-history ve model.json ile LeaveStatusHistory eklendi. İki yalıtılmış hedefte uygulandı. Dolu yükseltmede 19 tablo, 98 alan, 19 PK, 17 mevcut FK ve YysApp izinleri doğrulandı. Sırada 0034 ilişkiler, zaman kayıtları ve yeni örneğin takvimi var.
+
+- M05.b — 0034-record-history ile iki FK, durum dizini, geçmiş tetikleyicileri ve Charge.IssuedAt eklendi. 19 tablo, 99 alan, 19 FK doğrulandı. Geçişte 2.572 iz aynı kaldı. Özgün veride 84 izin gözlemi ve 402 tarihsiz tahakkuk var. İki örnek veri betiği yeni kurguyu sabit takvimle kaydeder. TR01 ve procedures geçti. Sırada 0035, Q07 ve Q09 var.

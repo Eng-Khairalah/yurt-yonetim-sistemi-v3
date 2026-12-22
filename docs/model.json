@@ -396,6 +396,12 @@
         "type": "decimal(12,2)",
         "nullable": false,
         "ref": null
+      },
+      {
+        "n": "IssuedAt",
+        "type": "datetime2(3)",
+        "nullable": true,
+        "ref": null
       }
     ]
   },
@@ -790,7 +796,7 @@
         "n": "LeaveRequestId",
         "type": "int",
         "nullable": false,
-        "ref": null
+        "ref": "LeaveRequest"
       },
       {
         "n": "Status",
@@ -808,7 +814,7 @@
         "n": "AccountId",
         "type": "int",
         "nullable": true,
-        "ref": null
+        "ref": "Account"
       },
       {
         "n": "Origin",

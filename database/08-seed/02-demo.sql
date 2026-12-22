@@ -70,8 +70,9 @@ BEGIN TRY
     IF (SELECT COUNT(*) FROM @active a JOIN yys.Placement p ON p.StayId=a.StayId)<>240
         THROW 51931,N'Yerleştirme sayısı beklenenden farklı.',1;
 
-    INSERT yys.Charge(StayId,FeeTypeId,[Period],DueDate,Amount)
-    SELECT a.StayId,@fee,p.dt,DATEADD(day,4,p.dt),1000 FROM @active a
+    INSERT yys.Charge(StayId,FeeTypeId,[Period],DueDate,Amount,IssuedAt)
+    SELECT a.StayId,@fee,p.dt,DATEADD(day,4,p.dt),1000,
+           DATEADD(hour,18,CONVERT(datetime2(3),p.dt)) FROM @active a
     CROSS JOIN (VALUES(CONVERT(date,'20260901')),(CONVERT(date,'20261001'))) p(dt);
     -- Eylül tam ödendi. Ekim ayında eşit sayıda tam, yarım ve ödenmemiş tahakkuk var.
     INSERT yys.Payment(ChargeId,Amount,RequestKey,PaidAt)
@@ -81,15 +82,26 @@ BEGIN TRY
     FROM @active a JOIN yys.Charge c ON c.StayId=a.StayId
     WHERE MONTH(c.[Period])=9 OR a.n%3<>2;
 
+    DECLARE @sampleLeaves TABLE(Id int PRIMARY KEY);
     INSERT yys.LeaveRequest(StayId,StartAt,EndAt,Reason)
+    OUTPUT inserted.Id INTO @sampleLeaves
     SELECT a.StayId,'2026-10-14T12:00:00','2026-10-16T18:00:00',N'Aile ziyareti'
     FROM @active a WHERE a.n%12 IN (0,1);
     INSERT yys.LeaveRequest(StayId,StartAt,EndAt,Reason)
+    OUTPUT inserted.Id INTO @sampleLeaves
     SELECT a.StayId,'2026-10-20T09:00:00','2026-10-21T20:00:00',N'Üniversiteler arası etkinlik'
     FROM @active a WHERE a.n%12 IN (2,3);
     UPDATE l SET [Status]=N'Bekliyor' FROM yys.LeaveRequest l JOIN @active a ON a.StayId=l.StayId WHERE a.n%12<>3;
     UPDATE l SET [Status]=CASE WHEN a.n%12=0 THEN N'Onaylandı' ELSE N'Reddedildi' END
     FROM yys.LeaveRequest l JOIN @active a ON a.StayId=l.StayId WHERE a.n%12 IN (0,1);
+
+    -- Yalnız bu işlemde oluşturulmuş kurgusal izinlerin örnek takvimini sabitle.
+    -- İşlemin gerçek denetim zamanı AuditEvent üzerinde olduğu gibi kalır.
+    UPDATE h SET Origin=N'Örnek',
+     ChangedAt=DATEADD(minute,CASE h.[Status] WHEN N'Taslak' THEN 0 WHEN N'Bekliyor' THEN 1 ELSE 2 END,
+                         CONVERT(datetime2(3),'2026-10-10T09:00:00'))
+    FROM yys.LeaveStatusHistory h JOIN @sampleLeaves f ON f.Id=h.LeaveRequestId
+    WHERE h.Origin=N'İşlem' AND h.AccountId IS NULL;
 
     INSERT yys.GateEvent(StayId,Direction,EventAt)
     SELECT a.StayId,g.yon,DATEADD(minute,a.n%55,CONVERT(datetime2(3),g.an))
