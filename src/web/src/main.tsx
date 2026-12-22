@@ -1,4 +1,5 @@
 import { PaymentRecovery } from "./PaymentRecovery";
+import { Notifications } from "./Notifications";
 import {
   useState,
   useEffect,
@@ -434,6 +435,7 @@ function Header({ logout }: { logout: () => void }) {
           </div>
         </nav>
         <div className="tools">
+          <Notifications beforeOpen={() => set("")} />
           <button
             className="searchbtn"
             aria-label="Ara"

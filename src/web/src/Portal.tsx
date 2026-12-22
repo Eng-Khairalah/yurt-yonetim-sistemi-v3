@@ -3,6 +3,7 @@ import { Navigate, useLocation } from "react-router-dom";
 import { Building2, LogOut, RefreshCw } from "lucide-react";
 import { api, money, Loading, Failure, type User } from "./shared";
 import { PortalLeaves } from "./PortalLeaves";
+import { Notifications } from "./Notifications";
 import { useWorkspaceRefresh } from "./freshness";
 import "./portal.css";
 import { BuildingRooms } from "./BuildingRooms";
@@ -97,6 +98,7 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
         <button className="btn" onClick={refresh} aria-label="Yenile">
           <RefreshCw size={18} />
         </button>
+        <Notifications />
         <button className="btn" onClick={logout}>
           <LogOut size={18} />
           Çıkış

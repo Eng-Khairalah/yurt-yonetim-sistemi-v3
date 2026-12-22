@@ -229,3 +229,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 0049 — Alıcı, kişi, bina ve izin yetkisiyle filtrelenen bildirimler. Yalıtılmış portal-leaves testi, diğer öğrenci reddi ve tekrarlı okuma geçti. API 18/18. Sırada H02 ve M04 kanıtları var.
 
 - H02 — Yeni test veritabanında API 18/18. M04 sonrasında da bildirim sayısı sabit, yedi gerçek güncelleme ile iki hesap olayı ayrı doğrulandı. Sırada bildirim ekranı var.
+
+- Bildirimler — Üç rol için sayfalı gelen kutusu istek üzerine yükleniyor. Chrome 8/8, ESLint ve derleme geçti. Sonraki adım yerel Release ve menü doğrulaması.
