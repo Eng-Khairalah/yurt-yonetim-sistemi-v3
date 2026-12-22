@@ -1,0 +1,45 @@
+// YYS:regression
+import {test,expect} from "@playwright/test";
+import {login} from "./util";
+test("Bina, oda ve yatak kaydı doğru üst kayıtla kalıcıdır",async({page})=>{
+ await login(page);
+ await page.goto("/binalar");
+ const code="Z"+String(Date.now()).slice(-8);
+ const dialog=page.getByRole("dialog");
+ const card=page.locator(".building-grid article").filter({hasText:code});
+ const save=async(name:string)=>{
+ await dialog.getByRole("button",{name}).click();
+ await expect(dialog).toBeHidden();
+ await page.reload();
+ };
+ await page.getByRole("button",{name:"Yeni bina",exact:true}).first().click();
+ await dialog.getByLabel("Bina kodu").fill(code);
+ await dialog.getByLabel("Bina adı").fill("Göl");
+ await save("Binayı kaydet");
+ await card.getByText("Binayı düzenle").click();
+ await dialog.getByLabel("Bina adı").fill("Göl Evleri");
+ await save("Değişiklikleri kaydet");
+ await expect(card).toContainText("Göl Evleri");
+ await card.getByText("Bina müdürleri").click();
+ await expect(page.getByText("Eşleşen kayıt yok.")).toBeVisible();
+ await page.getByText("Kullanıcı oluştur").click();
+ await expect(dialog.getByLabel("Rol")).toHaveValue("Bina Müdürü");
+ await expect(dialog.locator("select[name=block] option:checked")).toContainText(code);
+ await dialog.getByText("Vazgeç").click();
+ await page.getByText("Binalara dön").click();
+ await card.getByText("Oda ekle").click();
+ await expect(dialog.locator("select[name=blockId] option:checked")).toContainText(code);
+ await dialog.getByLabel("Oda numarası").fill("301");
+ await save("Odayı kaydet");
+ await card.getByText("Odalar ve yataklar").click();
+ await expect(page.locator("tbody tr")).toHaveCount(1);
+ await page.locator("tbody a").filter({hasText:code}).first().click();
+ await page.getByText("Yatak ekle").click();
+ await dialog.getByLabel("Yatak kodu").fill("Z97");
+ await save("Yatağı kaydet");
+ await expect(page.locator(".directory-beds")).toContainText("Z97");
+ await page.goto("/binalar");
+ await expect(card).toContainText("1 boş yatak");
+ await page.setViewportSize({width:360,height:800});
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});

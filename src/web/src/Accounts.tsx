@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { api, Failure, Loading, Modal, Title, useApp } from "./shared";
 import "./accounts.css";
 
@@ -16,21 +17,23 @@ type Account = {
 };
 type Action =
   "Yeni" | "Atama" | "Yetki" | "Parola" | "Askıya al" | "Etkinleştir";
-type Edit = { action: Action; row?: Account };
+type Edit = { action: Action; row?: Account; blockId?: number };
 const roleLabel = (role: string) =>
   role === "Yönetici" ? "Yurt Müdürü" : role;
 
 function Directory<T extends Person | Account>({
   kind,
+  blockId,
   render,
 }: {
   kind: string;
+  blockId?: number;
   render: (item: T) => React.ReactNode;
 }) {
   const { revision, refresh } = useApp();
   const [q, search] = useState("");
   const [page, go] = useState(1);
-  const key = JSON.stringify([kind, q, page, revision]);
+  const key = JSON.stringify([kind, q, page, revision, blockId]);
   const [result, set] = useState<{
     key: string;
     items?: T[];
@@ -42,7 +45,7 @@ function Directory<T extends Person | Account>({
     const timer = setTimeout(() => {
       api<{ items: T[]; more: boolean }>(
         "/accounts/search",
-        { kind, q, page },
+        { kind, q, page, blockId },
         c.signal,
       )
         .then((r) => {
@@ -56,7 +59,7 @@ function Directory<T extends Person | Account>({
       clearTimeout(timer);
       c.abort();
     };
-  }, [key, kind, page, q]);
+  }, [key, kind, page, q, blockId]);
   const current = result?.key === key ? result : undefined;
   return (
     <div className="account-directory">
@@ -115,7 +118,11 @@ function Editor({ edit, close }: { edit: Edit; close: () => void }) {
   const { action, row } = edit;
   const { data, refresh, toast } = useApp();
   const [role, setRole] = useState(
-    row?.role === "Yönetici" ? "Yönetici" : row ? "Bina Müdürü" : "Öğrenci",
+    row?.role === "Yönetici"
+      ? "Yönetici"
+      : row || edit.blockId
+        ? "Bina Müdürü"
+        : "Öğrenci",
   );
   const [person, select] = useState<Person>();
   const [busy, wait] = useState(false);
@@ -233,7 +240,7 @@ function Editor({ edit, close }: { edit: Edit; close: () => void }) {
                   <select
                     name="block"
                     required
-                    defaultValue={row?.blockId ?? ""}
+                    defaultValue={row?.blockId ?? edit.blockId ?? ""}
                   >
                     <option value="">Bina seçin</option>
                     {data.blocks.map((b) => (
@@ -325,22 +332,40 @@ function Editor({ edit, close }: { edit: Edit; close: () => void }) {
 export function Accounts() {
   const { user, data } = useApp();
   const [edit, open] = useState<Edit>();
+  const [params] = useSearchParams();
+  const selected = data.blocks.find((b) => b.id === Number(params.get("bina")));
   return (
     <div className="stack">
       <Title
         title="Kullanıcılar"
-        subtitle="Kişi bağları, bina atamaları ve erişim yetkileri"
+        subtitle={
+          selected
+            ? selected.name + " · Bina müdürleri"
+            : "Kişi bağları, bina atamaları ve erişim yetkileri"
+        }
       >
         <button
           className="btn primary"
-          onClick={() => open({ action: "Yeni" })}
+          onClick={() => open({ action: "Yeni", blockId: selected?.id })}
         >
           Kullanıcı oluştur
         </button>
       </Title>
+      {selected && (
+        <div className="toolbar">
+          <Link className="btn" to="/binalar">
+            Binalara dön
+          </Link>
+          <Link className="btn" to="/kullanicilar">
+            Tüm kullanıcılar ve atamalar
+          </Link>
+        </div>
+      )}
       <section className="panel account-panel">
         <Directory<Account>
           kind="hesap"
+          key={selected?.id ?? 0}
+          blockId={selected?.id}
           render={(row) => {
             const block = data.blocks.find((b) => b.id === row.blockId);
             const retired = ["Operasyon", "Muhasebe"].includes(row.role);

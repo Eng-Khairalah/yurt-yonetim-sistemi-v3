@@ -55,6 +55,7 @@ import {
 import { useWorkspaceRefresh } from "./freshness";
 import { Portal } from "./Portal";
 import { Accounts } from "./Accounts";
+import { Buildings } from "./Buildings";
 import { MoveDesk } from "./Moves";
 import { TicketDesk } from "./Tickets";
 import { InternetDesk } from "./Internet";
@@ -676,6 +677,7 @@ const router = createBrowserRouter([
       { index: true, element: <Dashboard /> },
       { path: "ogrenciler", element: <Students /> },
       { path: "ogrenciler/:id", element: <Profile /> },
+      { path: "binalar", element: <Buildings /> },
       { path: "odalar", element: <Rooms /> },
       { path: "odalar/:id", element: <RoomDetail /> },
       { path: "odemeler", element: <Payments /> },

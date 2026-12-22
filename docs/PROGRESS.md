@@ -287,3 +287,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - Program örnekleri — Testte iki uygulama sonunda dört kayıt kaldı. Lint ve derleme geçti. 5273 numaralı bağlantı noktasında ayrı gösterim kurulumu 0067 sürümüne yükseltildi. Chrome üç rolü, dört durumu ve Türkçe aramayı doğruladı. Sırada bina yönetimi var.
 
 - 0068 — Hesap dizini bina müdürlerini sunucuda süzüyor. Katalog ve 58 ilişki doğrulandı. Yalıtılmış API sınamasında aynı binada iki müdür, eski oturumun reddi ve önceki binadan çıkış doğrulandı. Sırada Binalar sayfası var.
+
+- Binalar — Lint, derleme ve Chrome sınaması geçti. Bina ve oda bağlamı, düzenleme, yatak kaydı, doluluk ve müdür seçimi doğrulandı. Sırada geçmişi koruyan bina görevleri var.

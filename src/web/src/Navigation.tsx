@@ -3,6 +3,7 @@ import { NavLink, useLocation } from "react-router-dom";
 import {
   ArrowLeftRight,
   BedDouble,
+  Building2,
   CalendarPlus,
   ChartColumn,
   ChevronDown,
@@ -156,6 +157,13 @@ export const sections: Section[] = [
         icon: Users,
         help: "Öğrenci bilgilerini ve kişisel kayıt geçmişini inceleyin.",
         actions: [["students", "Yeni öğrenci", UserRoundPlus]],
+      },
+      {
+        to: "/binalar",
+        label: "Binalar",
+        icon: Building2,
+        help: "Bina doluluğunu inceleyin, odaları ve müdürleri yönetin.",
+        actions: [["blocks", "Yeni bina", Building2]],
       },
       {
         to: "/odalar",

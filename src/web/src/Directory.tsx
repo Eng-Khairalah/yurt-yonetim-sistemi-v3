@@ -104,7 +104,10 @@ function Directory({ rooms }: { rooms: boolean }) {
     filter: "all",
     sort: rooms ? "label" : "number",
     desc: false,
-    blockId: null,
+    blockId:
+      data.blocks.find(
+        (b) => b.id === Number(new URLSearchParams(search).get("bina")),
+      )?.id ?? null,
     page: 1,
     pageSize: 20,
   };
