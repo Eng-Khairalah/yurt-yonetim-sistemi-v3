@@ -291,3 +291,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - Binalar — Lint, derleme ve Chrome sınaması geçti. Bina ve oda bağlamı, düzenleme, yatak kaydı, doluluk ve müdür seçimi doğrulandı. Sırada geçmişi koruyan bina görevleri var.
 
 - 0069 — Bina ve görev geçmişi, gerekçeli iptal ve sürümlü değiştirme eklendi. 784 katalog satırı, 61 ilişki ve vardiya sınaması geçti. Yordam sınamasında iki hesap olayı ayrıca sayıldı ve boş kurulumda OUT01 geçti. Sırada API ve personel ekranı var.
+
+- Vardiya API — Bina ve iptal filtreleri eklendi. Türkçe SQL parametre adı düzeltildi. Derleme, işlem listesi ve eşzamanlı güncelleme ile iptal testi geçti. Sırada bina üzerinden atama ekranı var.

@@ -30,16 +30,21 @@ public static partial class ReadRoutes
             new() { ["enter"]="Direction=N'Giriş'", ["exit"]="Direction=N'Çıkış'" }),
         "staff" => new("""
             SELECT s.Id,s.Code,s.[Name],s.[Version],COUNT(d.Id) AS AssignmentCount
-            FROM yys.Staff s LEFT JOIN yys.StaffDuty d ON d.StaffId=s.Id
+            FROM yys.Staff s LEFT JOIN yys.StaffDuty d ON d.StaffId=s.Id AND d.CancelledAt IS NULL
             GROUP BY s.Id,s.Code,s.[Name],s.[Version]
             """, "code name assignmentCount", "Code", new() {
                 ["idle"]="AssignmentCount=0", ["assigned"]="AssignmentCount>0"
             }),
         "assignments" => new("""
-            SELECT a.Id,a.StaffId,a.DutyId,s.[Name] AS StaffName,d.[Name] AS DutyName,a.StartAt,a.EndAt
+            SELECT a.Id,a.StaffId,a.DutyId,s.[Name] AS StaffName,d.[Name] AS DutyName,a.StartAt,a.EndAt,
+                a.BlockId,COALESCE(b.[Name],N'Genel') BlockName,a.[Version],a.CancelledAt,a.CancelReason,a.PreviousId,
+                CONVERT(bit,IIF(a.CancelledAt IS NULL AND a.StartAt>@now,1,0)) AS Editable
             FROM yys.StaffDuty a JOIN yys.Staff s ON s.Id=a.StaffId JOIN yys.Duty d ON d.Id=a.DutyId
-            """, "staffName dutyName startAt endAt", "StartAt DESC", new() {
-                ["active"]="StartAt<=@now AND @now<EndAt", ["past"]="EndAt<=@now", ["next"]="StartAt>@now"
+            LEFT JOIN yys.[Block] b ON b.Id=a.BlockId
+            """, "staffName dutyName blockName startAt endAt", "StartAt DESC", new() {
+                ["active"]="CancelledAt IS NULL AND StartAt<=@now AND @now<EndAt",
+                ["past"]="CancelledAt IS NULL AND EndAt<=@now", ["next"]="Editable=1",
+                ["cancelled"]="CancelledAt IS NOT NULL"
             }),
         "duties" => new("SELECT Id,[Name],[Version] FROM yys.Duty", "name", "[Name]", new()),
         _ => throw Invalid("Geçersiz işlem listesi.")
@@ -47,13 +52,15 @@ public static partial class ReadRoutes
 
     private static async Task<IResult> OperationsAsync(string list, SearchRequest request, Db db, CancellationToken ct)
     {
-        if (request.Page < 1 || request.PageSize is < 1 or > 100 || request.BlockId != null)
+        if (request.Page < 1 || request.PageSize is < 1 or > 100 ||
+            (request.BlockId != null && (list != "assignments" || request.BlockId <= 0)))
             throw Invalid("Liste parametreleri geçersiz.");
         var spec = ResolveList(list);
         static string SqlName(string key) => char.ToUpperInvariant(key[0]) + key[1..];
         var fields = spec.Columns.Split(' ');
         var where = string.IsNullOrEmpty(request.Filter) ? "1=1" :
             spec.Filters.GetValueOrDefault(request.Filter) ?? throw Invalid("Liste filtresi geçersiz.");
+        if (request.BlockId != null) where = $"({where}) AND BlockId=@blockId";
         var order = spec.Order;
         if (!string.IsNullOrEmpty(request.Sort))
         {
@@ -86,7 +93,7 @@ public static partial class ReadRoutes
                 OFFSET (@current-1)*@size ROWS FETCH NEXT @size ROWS ONLY;
             """;
         var args = new { term, block=parts[0], room=parts.ElementAtOrDefault(1), bed=parts.ElementAtOrDefault(2),
-            size=request.PageSize, request.Page };
+            size=request.PageSize, request.Page, request.BlockId };
         await using var cn = await db.OpenAsync(ct);
         using var rows = await cn.QueryMultipleAsync(new CommandDefinition(sql, args, cancellationToken: ct));
         var result = await rows.ReadSingleAsync<(int Total, int Page, decimal Amount)>();

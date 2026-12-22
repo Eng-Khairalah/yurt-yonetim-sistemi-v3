@@ -53,7 +53,8 @@ public sealed record RoomInput(int BlockId, string Number, bool Enabled = true, 
 public sealed record BedInput(int RoomId, string Code, bool Enabled = true, int? Id = null, string? Version = null);
 public sealed record StaffInput(string Code, string Name, int? Id = null, string? Version = null);
 public sealed record DutyInput(string Name, int? Id = null, string? Version = null);
-public sealed record AssignmentInput(int StaffId, int DutyId, DateTime StartAt, DateTime EndAt);
+public sealed record AssignmentInput(int StaffId, int DutyId, DateTime StartAt, DateTime EndAt,
+    int? BlockId = null, int? Id = null, string? Version = null, string? Reason = null, bool Cancel = false);
 public sealed record CheckInInput(int StudentId, int BedId);
 public sealed record TransferInput(int PlacementId, int BedId);
 public sealed record CheckOutInput(int StayId, bool ConfirmDebt = false, string? Preview = null);
@@ -205,8 +206,20 @@ internal sealed class WriteService(Db db, CancellationToken ct)
         Id = Existing(r.Id), Version = Version(r.Id, r.Version)
     });
 
-    public Task<WriteResult> Assign(AssignmentInput r) => Execute("yys.usp_Assign",
-        Interval(r.StartAt, r.EndAt, new { StaffId = Key(r.StaffId), DutyId = Key(r.DutyId) }));
+    public Task<WriteResult> Assign(AssignmentInput r)
+    {
+        var id = Existing(r.Id);
+        var version = Version(id, r.Version);
+        if (id is null && (r.Cancel || r.Reason != null))
+            throw Invalid("Değiştirilecek görevi seçin.");
+        var reason = id.HasValue ? Text(r.Reason, 240, "Gerekçe") : null;
+        if (r.Cancel)
+            return Execute("yys.usp_Assign", new { Id=id, Version=version, Reason=reason, r.Cancel });
+        return Execute("yys.usp_Assign", Interval(r.StartAt, r.EndAt, new {
+            StaffId = Key(r.StaffId), DutyId = Key(r.DutyId), BlockId = Existing(r.BlockId),
+            Id=id, Version=version, Reason=reason
+        }));
+    }
 
     public Task<WriteResult> CheckIn(CheckInInput r) => Execute("yys.usp_CheckIn",
         new { StudentId = Key(r.StudentId), BedId = Key(r.BedId) });

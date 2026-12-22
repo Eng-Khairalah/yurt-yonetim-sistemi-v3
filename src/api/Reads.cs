@@ -237,10 +237,11 @@ public static partial class ReadRoutes
         SELECT Id, Code, [Name], [Version] FROM yys.[Block] ORDER BY Code, Id;
         SELECT Id, [Name] FROM yys.FeeType ORDER BY [Name], Id;
         SELECT s.Id, s.Code, s.[Name], s.[Version], COUNT(d.Id) AS AssignmentCount
-        FROM yys.Staff s LEFT JOIN yys.StaffDuty d ON d.StaffId = s.Id
+        FROM yys.Staff s LEFT JOIN yys.StaffDuty d ON d.StaffId = s.Id AND d.CancelledAt IS NULL
         GROUP BY s.Id, s.Code, s.[Name], s.[Version] ORDER BY s.Code, s.Id;
         SELECT Id, [Name], [Version] FROM yys.Duty ORDER BY [Name], Id;
-        SELECT a.Id, a.StaffId, a.DutyId, s.[Name] AS StaffName, d.[Name] AS DutyName, a.StartAt, a.EndAt
+        SELECT a.Id, a.StaffId, a.DutyId, s.[Name] AS StaffName, d.[Name] AS DutyName, a.StartAt, a.EndAt,
+               a.BlockId, a.CancelledAt, a.CancelReason, a.PreviousId, a.[Version]
         FROM yys.StaffDuty a JOIN yys.Staff s ON s.Id = a.StaffId JOIN yys.Duty d ON d.Id = a.DutyId
         ORDER BY a.StartAt DESC, a.Id DESC;
         """ + StudentRows + " WHERE t.Id IS NOT NULL ORDER BY s.[Number], s.Id;";
