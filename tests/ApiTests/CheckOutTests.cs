@@ -87,7 +87,10 @@ public sealed partial class ApiTests
         Assert.NotEqual(first.PlacementId, transferred.PlacementId);
 
         var chargeId = await Read<int>(db, $"SELECT Id FROM yys.Charge WHERE StayId={stayId}");
-        await Post(writer, "payments", new { chargeId, amount = 300.01m, requestKey = Guid.NewGuid() });
+        var payment = new { chargeId, amount = 300.01m, requestKey = Guid.NewGuid() };
+        await Post(writer, "payment-intents", payment);
+        await Post(writer, "payments", payment);
+        await Post(writer, $"payment-intents/{payment.requestKey}/acknowledge", new { });
         await Reject("Borç değişti", transferred.Preview);
         var paid = await Preview();
         Assert.Equal(699.99m, paid.StayBalance);

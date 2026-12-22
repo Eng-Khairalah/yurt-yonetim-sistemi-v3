@@ -14,6 +14,8 @@ public sealed partial class ApiTests(ITestOutputHelper output)
     [InlineData(51008, 400, "amount")]
     [InlineData(51012, 409, "request_key")]
     [InlineData(51015, 403, "forbidden")]
+    [InlineData(51016, 409, "payment_intent")]
+    [InlineData(51017, 403, "forbidden")]
     [InlineData(2627, 409, "conflict")]
     [InlineData(1205, 409, "busy")]
     [InlineData(-2, 503, "database")]
@@ -159,18 +161,22 @@ public sealed partial class ApiTests(ITestOutputHelper output)
             WHERE u.[Number]='2003' AND c.[Period]='20261001'
             """);
         var payment = new { chargeId, amount = 125.75m, requestKey = Guid.NewGuid() };
+        await Post(client, "payment-intents", payment, HttpStatusCode.Forbidden);
         await Post(client, "payments", payment, HttpStatusCode.Forbidden);
         await Post(client, "logout", new { }, HttpStatusCode.NoContent);
         await Login(client, accounts, "muhasebe", "Muhasebe");
+        await Post(client, "payment-intents", payment);
         var receipt = await Post(client, "payments", payment);
         var again = await Post(client, "payments", payment);
         Assert.Equal(receipt.GetProperty("id").GetInt32(), again.GetProperty("id").GetInt32());
         await Post(client, "payments", payment with { amount = 100m }, HttpStatusCode.Conflict);
         Assert.Equal(1, await Read<int>(db, $"SELECT COUNT(*) FROM yys.Payment WHERE ChargeId={chargeId}"));
         Assert.Equal(874.25m, await Read<decimal>(db, $"SELECT Balance FROM yys.vBalances WHERE ChargeId={chargeId}"));
+        await Post(client, $"payment-intents/{payment.requestKey}/acknowledge", new { });
 
         // Sıralı çalışır. İlk durum raporlarından önce hiçbir örnek yatak değişmemelidir.
         await CheckOut02(db, url, accounts, client);
+        await PaymentIntent03(db, url, accounts, client);
     }
 
     async Task CheckReports(HttpClient client, SqlConnection db)

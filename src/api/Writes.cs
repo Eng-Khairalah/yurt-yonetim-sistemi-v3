@@ -35,6 +35,7 @@ public static class WriteEndpoints
         Map<TransferInput>("/transfer", operations, (s, r) => s.Transfer(r));
         api.MapCheckOut(admin, operations);
         Map<ChargeInput>("/charges", finance, (s, r) => s.Charge(r));
+        api.MapPaymentIntents(admin, finance);
         Map<PaymentInput>("/payments", finance, (s, r) => s.Payment(r));
         Map<ReverseInput>("/reverse", finance, (s, r) => s.Reverse(r));
         Map<LeaveInput>("/leaves", operations, (s, r) => s.Leave(r));
@@ -58,6 +59,7 @@ public sealed record TransferInput(int PlacementId, int BedId);
 public sealed record CheckOutInput(int StayId, bool ConfirmDebt = false, string? Preview = null);
 public sealed record ChargeInput(int StayId, int FeeTypeId, DateOnly Period, DateOnly DueDate,
     [property: JsonConverter(typeof(LiraConverter))] decimal Amount);
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record PaymentInput(int ChargeId,
     [property: JsonConverter(typeof(LiraConverter))] decimal Amount, Guid RequestKey);
 public sealed record ReverseInput(int PaymentId, string Reason);
@@ -217,13 +219,16 @@ internal sealed class WriteService(Db db, CancellationToken ct)
         return Execute("yys.usp_Charge", args);
     }
 
-    public Task<WriteResult> Payment(PaymentInput r)
+    // Hazırlık ve tahsilat aynı tutar, kayıt ve anahtar doğrulamasını kullanır.
+    internal static DynamicParameters PaymentParameters(PaymentInput r)
     {
         if (r.RequestKey == Guid.Empty) throw Invalid("Ödeme istek anahtarı gerekli.");
         var args = new DynamicParameters(new { ChargeId = Key(r.ChargeId), r.RequestKey });
         args.Add("Amount", Money(r.Amount), DbType.Decimal, precision: 12, scale: 2);
-        return Execute("yys.usp_Payment", args);
+        return args;
     }
+
+    public Task<WriteResult> Payment(PaymentInput r) => Execute("yys.usp_Payment", PaymentParameters(r));
 
     public Task<WriteResult> Reverse(ReverseInput r) => Execute("yys.usp_Reverse",
         new { PaymentId = Key(r.PaymentId), Reason = Text(r.Reason, 240, "İptal gerekçesi") });
