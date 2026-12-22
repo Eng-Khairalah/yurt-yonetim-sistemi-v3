@@ -37,6 +37,8 @@ public sealed class Db(IHttpContextAccessor accessor)
         catch { await cn.DisposeAsync(); throw; }
     }
 
+    public string PaymentMode => accessor.HttpContext?.User.IsInRole("Öğrenci")==true ? "Demo" : "Personel";
+
     public async Task<SqlConnection> OpenAsync(CancellationToken ct = default)
     {
         var cn = await Connect(ct);

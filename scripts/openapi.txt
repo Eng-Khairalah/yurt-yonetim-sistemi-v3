@@ -16,6 +16,9 @@ GET /api/reports/{id}
 GET /api/rooms/{id}
 GET /api/session
 GET /api/student/home
+GET /api/student/ledger
+GET /api/student/payment-intents/current
+GET /api/student/payment-intents/{key}
 GET /api/students/{id}
 POST /api/accounts/manage
 POST /api/accounts/search
@@ -43,6 +46,10 @@ POST /api/reverse
 POST /api/rooms
 POST /api/rooms/search
 POST /api/staff
+POST /api/student/payment-intents
+POST /api/student/payment-intents/{key}/acknowledge
+POST /api/student/payment-intents/{key}/cancel
+POST /api/student/payments
 POST /api/students
 POST /api/students/search
 POST /api/transfer

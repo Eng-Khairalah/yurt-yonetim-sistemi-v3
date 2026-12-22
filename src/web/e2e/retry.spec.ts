@@ -238,7 +238,21 @@ test("UI01 FIN01 H03 • Kaydedilen makbuz, yanıt kaybı, kapatma ve yenileme",
 
   const other = await browser.newPage({ baseURL: process.env.YYS_TEST_URL });
   try {
-    await login(other, "muhasebe");
+    // İkinci yetkili hesap da aynı işlemi yapabilir, ancak ilk hesabın makbuzunu devralamaz.
+    const headers={"X-CSRF-TOKEN":(await (await page.request.get("/api/csrf")).json()).token};
+    const code=String(Date.now()).slice(-10);
+    const staff=await page.request.post("/api/staff",{headers,data:{code,name:"Tahsilat sınaması"}});
+    expect(staff.status()).toBe(200);
+    const username="ikinci-"+code;
+    const created=await page.request.post("/api/accounts/manage",{headers,data:{
+      action:"Yeni",staffId:(await staff.json()).id,username,role:"Yönetici"
+    }});
+    expect(created.status()).toBe(200);
+    await other.goto("/");
+    await other.locator("[name=username]").fill(username);
+    await other.locator("[name=password]").fill((await created.json()).initial);
+    await other.getByRole("button",{name:"Giriş yap"}).click();
+    await expect(other.locator(".metrics")).toBeVisible();
     expect((await other.request.get(current)).status()).toBe(204);
     await expect(region(other.getByRole("main"))).toHaveCount(0);
     const denied = await other.request.get(

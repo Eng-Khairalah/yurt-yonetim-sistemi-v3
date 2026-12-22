@@ -31,6 +31,7 @@ public static class PaymentIntentEndpoints
         Db db, CancellationToken ct)
     {
         args.Add("Action", action, DbType.String, size: 20);
+        args.Add("Mode", db.PaymentMode);
         await using var cn = await db.OpenAsync(ct);
         return await cn.QuerySingleOrDefaultAsync<PaymentIntent>(new CommandDefinition(
             "yys.usp_PaymentIntent", args, commandType: CommandType.StoredProcedure, cancellationToken: ct));

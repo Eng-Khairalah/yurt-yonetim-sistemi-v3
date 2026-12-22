@@ -231,7 +231,12 @@ internal sealed class WriteService(Db db, CancellationToken ct)
         return args;
     }
 
-    public Task<WriteResult> Payment(PaymentInput r) => Execute("yys.usp_Payment", PaymentParameters(r));
+    public Task<WriteResult> Payment(PaymentInput r)
+    {
+        var args=PaymentParameters(r);
+        args.Add("Mode",db.PaymentMode);
+        return Execute("yys.usp_Payment",args);
+    }
 
     public Task<WriteResult> Reverse(ReverseInput r) => Execute("yys.usp_Reverse",
         new { PaymentId = Key(r.PaymentId), Reason = Text(r.Reason, 240, "İptal gerekçesi") });

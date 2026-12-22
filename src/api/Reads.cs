@@ -273,8 +273,9 @@ public static partial class ReadRoutes
     private const string PaymentsSql = """
         SELECT p.Id, p.ChargeId, c.StayId, s.Id AS StudentId, s.[Number] AS StudentNumber,
                CONCAT(s.FirstName, N' ', s.LastName) AS StudentName, p.Amount, p.PaidAt,
-               r.Id AS ReversalId, r.ReversedAt, r.Reason
-        FROM yys.Payment p JOIN yys.Charge c ON c.Id = p.ChargeId JOIN yys.Stay t ON t.Id = c.StayId
+               r.Id AS ReversalId, r.ReversedAt, r.Reason, origin.PaymentMode
+        FROM yys.Payment p JOIN yys.vPaymentOrigin origin ON origin.Id=p.Id
+        JOIN yys.Charge c ON c.Id = p.ChargeId JOIN yys.Stay t ON t.Id = c.StayId
         JOIN yys.Student s ON s.Id = t.StudentId LEFT JOIN yys.PaymentReversal r ON r.PaymentId = p.Id
         """;
 
