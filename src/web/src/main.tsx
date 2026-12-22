@@ -59,6 +59,7 @@ import {
 } from "./shared";
 import { useWorkspaceRefresh } from "./freshness";
 import { Portal } from "./Portal";
+import { Accounts } from "./Accounts";
 import { Dashboard } from "./Dashboard";
 import { Workflow } from "./Workflow";
 import { Students, Rooms, Profile, RoomDetail } from "./Directory";
@@ -81,6 +82,7 @@ const pages = [
   ["/giris-cikis", "Giriş Çıkış"],
   ["/personel", "Personel ve Görevler"],
   ["/raporlar", "Raporlar"],
+  ["/kullanicilar", "Kullanıcılar"],
 ];
 const quick: [Action, string, typeof Plus][] = [
   ["students", "Yeni öğrenci", UserRoundPlus],
@@ -692,6 +694,7 @@ const router = createBrowserRouter([
       { path: "giris-cikis", element: <Gate /> },
       { path: "personel", element: <Staff /> },
       { path: "raporlar", element: <Reports /> },
+      { path: "kullanicilar", element: <Accounts /> },
       { path: "*", element: <Navigate to="/" replace /> },
     ],
   },

@@ -189,3 +189,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - Portallar — Binam kapsamlı arama, öğrenci konaklama, bakiye, son izin ve ücret özeti eklendi. Doğrudan yönetim bağlantısı doğru ana sayfaya dönüyor. Ayrıntılı servis işlemleri henüz tamamlanmadı.
 
 - AUTH — 0042 dizin ve hesap yönetimi 463 katalog satırı ve 5/5 test ile doğrulandı. 0041 Release gösterimi yeni YYS_V3_Demo_Portals_f51c hedefiyle 5273 üzerinde doğrulandı. Önceki veritabanları korunuyor.
+
+- AUTH — Kullanıcılar sayfası kişi seçimi, güvenli başlangıç erişimi, rol, bina, bağımsız karar izinleri, askıya alma ve etkinleştirme içerir. Yalıtılmış Chrome sınamaları geçti.
