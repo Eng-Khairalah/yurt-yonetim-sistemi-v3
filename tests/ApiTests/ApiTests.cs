@@ -16,6 +16,7 @@ public sealed partial class ApiTests(ITestOutputHelper output)
     [InlineData(51015, 403, "forbidden")]
     [InlineData(51016, 409, "payment_intent")]
     [InlineData(51017, 403, "forbidden")]
+    [InlineData(51026, 400, "report_day")]
     [InlineData(2627, 409, "conflict")]
     [InlineData(1205, 409, "busy")]
     [InlineData(-2, 503, "database")]
@@ -183,6 +184,7 @@ public sealed partial class ApiTests(ITestOutputHelper output)
 
     async Task CheckReports(HttpClient client, SqlConnection db)
     {
+        await ReportDay06(client, db);
         // Rapor dosyaları yerine temel tablolardan bağımsız kontrol toplamları.
         string[] counts =
         [

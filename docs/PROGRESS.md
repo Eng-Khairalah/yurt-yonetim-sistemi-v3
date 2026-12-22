@@ -149,3 +149,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - M05 — 0035-historical-queries, Q07, Q09 ve Operations geçmişin kanıtlanabilir bölümünü kullanır. CheckHistoricalUpgrade ile 26 geçişten yükseltmede 7 özgün iz değişmedi. SQL zaman sınırları, 12 sorgu, SM01, lint ve yapı geçti. Kestrel sorgu dosyalarının özetleri eşleşti. REP01 ve API 17/17 geçti. Sırada tarihli raporların kanıtı ve M06 var.
 
 - M05.c — docs/history-tr.md ile zaman sınırları, ilk gözlem, belirsiz tarihler ve örnek takvim açıklandı. Beş bağlantı ve on iki sorgu çıktısının evidence/queries.txt ile karşılaştırması geçti. Sırada 0036 ve M06 var.
+
+- M06 — 0036-report-day, Reads, ApiError ve Operations gün sınırını İstanbul saatine göre uyguluyor. URL bina ve tarih seçimini koruyor. SQL gece yarısı, API 18/18, Chrome ar-SA / Los Angeles iki tarih deneyi ve SM01 3/3, lint ve derleme geçti. Görünür takvim yerelleştirmesi A adımında yapılacak. M07 önceden doğrulandı. Sırada 0037 ve M08 var.

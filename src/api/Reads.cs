@@ -301,13 +301,14 @@ public static class ReadRoutes
     {
         if (blockId is <= 0) throw Invalid("Bina numarası pozitif olmalı.");
         DateTime day = default;
-        if (asOf is not null && (!DateTime.TryParseExact(asOf, "yyyy-MM-dd", CultureInfo.InvariantCulture,
-            DateTimeStyles.None, out day) || day == DateTime.MaxValue.Date))
+        if (asOf is not null && (asOf.Length != 10 || !DateTime.TryParseExact(asOf, "yyyy-MM-dd",
+            CultureInfo.InvariantCulture, DateTimeStyles.None, out day)))
             throw Invalid("Rapor gününü yıl-ay-gün biçiminde girin.");
         await using var cn = await db.OpenAsync(ct);
-        if (asOf is null)
-            day = await cn.ExecuteScalarAsync<DateTime>(new CommandDefinition(
-                "SELECT CONVERT(date, yys.LocalNow())", cancellationToken: ct));
+        var today = await cn.ExecuteScalarAsync<DateTime>(new CommandDefinition(
+            "SELECT CONVERT(date, yys.LocalNow())", cancellationToken: ct));
+        if (asOf is null) day = today;
+        if (day > today) throw ApiError.ReportDay();
         var args = new DynamicParameters();
         args.Add("AsOf", day, DbType.Date);
         args.Add("BlockId", blockId, DbType.Int32);

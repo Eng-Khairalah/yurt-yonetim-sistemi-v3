@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import {
   ArrowDown,
   ArrowUp,
@@ -880,10 +880,44 @@ function Result({ path, report }: { path: string; report: number }) {
 }
 
 export function Reports() {
-  const { data, revision } = useApp();
-  const [report, setReport] = useListState("rapor", 0);
-  const [asOf, setDate] = useListState("tarih", data.asOf.slice(0, 10));
-  const [block, setBlock] = useListState("bina", "");
+  const { data, revision, refresh } = useApp();
+  const [filters, setFilters] = useSearchParams();
+  const index = Number(filters.get("rapor"));
+  const report = Number.isInteger(index) && reports[index] ? index : 0;
+  const today = data.asOf.slice(0, 10);
+  const asOf = filters.get("asOf") ?? today;
+  const block = filters.get("blockId") ?? "";
+  const [year, month, day] = asOf.split("-").map(Number);
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const days = [0, 31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  const validDate =
+    /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(asOf) &&
+    year > 0 &&
+    day >= 1 &&
+    day <= days[month];
+  const dateError = !validDate
+    ? "Geçerli bir rapor günü seçin."
+    : asOf > today
+      ? "İstanbul saatine göre bugün veya daha eski bir gün seçin."
+      : "";
+
+  function changeFilter(key: string, value: string) {
+    const next = new URLSearchParams(filters);
+    if (value === "" && key !== "asOf") next.delete(key);
+    else next.set(key, value);
+    setFilters(next, { replace: true, preventScrollReset: true });
+  }
+
+  useEffect(() => {
+    // Sunucunun İstanbul duvar saatini kullan. Yalnızca gün belirtilmediyse
+    // yeni gün seçilir. Kullanıcının belirlediği tarih ve bina korunur.
+    const [hour, minute, second] = data.asOf.slice(11).split(":").map(Number);
+    const elapsed = (hour * 3600 + minute * 60 + second) * 1000;
+    if (!Number.isFinite(elapsed) || elapsed < 0 || elapsed >= 86400000) return;
+    const timer = window.setTimeout(refresh, 86400000 - elapsed + 100);
+    return () => window.clearTimeout(timer);
+  }, [data.asOf, refresh]);
+
   const query = new URLSearchParams();
   if (!report) query.set("asOf", asOf);
   if (block) query.set("blockId", block);
@@ -904,7 +938,7 @@ export function Reports() {
             Rapor
             <select
               value={report}
-              onChange={(e) => setReport(Number(e.target.value))}
+              onChange={(e) => changeFilter("rapor", e.target.value)}
             >
               {reports.map(([label], i) => (
                 <option value={i} key={label}>
@@ -917,7 +951,10 @@ export function Reports() {
           {report < 2 && (
             <label className="field">
               Bina
-              <select value={block} onChange={(e) => setBlock(e.target.value)}>
+              <select
+                value={block}
+                onChange={(e) => changeFilter("blockId", e.target.value)}
+              >
                 <option value="">Tüm binalar</option>
                 {data.blocks.map((b) => (
                   <option key={b.id} value={b.id}>
@@ -932,19 +969,21 @@ export function Reports() {
               Gün
               <input
                 type="date"
-                value={asOf}
+                value={validDate ? asOf : ""}
                 required
-                max={data.asOf.slice(0, 10)}
-                onChange={(e) => setDate(e.target.value)}
+                max={today}
+                aria-invalid={!!dateError}
+                aria-describedby={dateError ? "report-day-error" : undefined}
+                onChange={(e) => changeFilter("asOf", e.target.value)}
               />
             </label>
           )}
         </div>
         <p className="muted">{reports[report][1]}</p>
       </section>
-      {!report && (!asOf || asOf > data.asOf.slice(0, 10)) ? (
-        <p role="alert" className="error">
-          Bugün veya daha eski bir gün seçin.
+      {!report && dateError ? (
+        <p role="alert" className="error" id="report-day-error">
+          {dateError}
         </p>
       ) : (
         <Result key={path + ":" + revision} path={path} report={report} />

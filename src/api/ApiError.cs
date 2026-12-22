@@ -3,6 +3,8 @@ public sealed class ApiError(int status,string code,string message) : Exception(
 {
     public int Status { get; } = status;
     public string Code { get; } = code;
+    public static ApiError ReportDay() =>
+        new(400, "report_day", "İstanbul saatine göre bugün veya daha eski bir gün seçin.");
     public static ApiError FromSql(int number) => number switch {
         51001 => new(404,"not_found","Kayıt bulunamadı."),
         51002 or 2601 or 2627 => new(409,"conflict","Bu kayıt zaten var veya işlemle çakışıyor."),
@@ -17,6 +19,7 @@ public sealed class ApiError(int status,string code,string message) : Exception(
         51016 => new(409,"payment_intent","Ödeme isteğinin durumu değişti. Sonucu kontrol edin."),
         51015 or 51017 => new(403,"forbidden","Bu işlem için yetkiniz yok."),
         51014 or 1205 => new(409,"busy","Kayıt kullanımda. Tekrar deneyin."),
+        51026 => ReportDay(),
         51004 or 515 or 547 or 8115 or 2628 or 241 => new(400,"invalid","Değerleri, tarih aralığını ve ilişkili kayıtları kontrol edin."),
         _ => new(503,"database","Veritabanına şu anda erişilemiyor.")
     };
