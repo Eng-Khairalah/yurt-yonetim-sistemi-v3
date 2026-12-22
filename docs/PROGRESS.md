@@ -159,3 +159,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - M09 — Catalog, VerifyCatalog ve Verify -Relations gerçek nesneleri denetler. ExportCatalog ile yeni hedefte 385 satır türetildi. Dolu yükseltme, beş olumsuz deney ve geri alma geçti. Yeni geçişlerde referansı temiz hedeften yeniden üret ve farkı incele. Sırada M15 kanıtları var.
 
 - M15 — M15.sql dolu test kopyasında altı reddi ayrı ayrı doğruladı. Açık işlem kalmadı. Test.ps1 içinde DB02 sonrasında çalışır. Sırada rapor HTML ve PDF, savunma ve sınama kanıtlarının düzeltilmesi var.
+
+- R0 — cf0d31a uzak dal ile eşleşti. İnceleme hedefinde 37 geçiş ve 385 katalog satırı doğrulandı. audit-remediation-tr.md R0–R11 eşlemesi eklendi. Sırada L07 grup keşfi ve yöntem sözleşmesi, ardından M15 belgeleri var.

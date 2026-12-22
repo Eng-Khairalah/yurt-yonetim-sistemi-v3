@@ -76,3 +76,24 @@ try {
 - [ ] Üç rolün yetkileri, bina sınırları ve öğrencinin yalnızca kendi verilerine erişimi kontrol edildi.
 - [ ] Son SQL, API ve tarayıcı sonuçları önceki çalışmalardan ayrıldı.
 - [ ] Yeni teslim paketinin temiz kurulumu, bağlantıları ve dokuz bölümü doğrulandı.
+
+## Devam aşamaları ve kabul kanıtları
+
+Başlangıç noktası cf0d31a. Üstteki 26 satır bulgu düzeyini gösterir. Bir aşama ancak tüm bağımlı sınamaları geçtiğinde kapanır.
+
+| Aşama | Uygulama alanı | Kabul kanıtı ve kalan iş |
+|---|---|---|
+| R0 | Git, SchemaMigration, Verify | Uzak dal eşleşti. İnceleme hedefinde 37 geçiş, 19 iş tablosu, 19 FK, 385 katalog satırı, 38 HTTP yolu doğrulandı. |
+| R1 | Test.ps1, SQL ve rapor | L07 yöntem ve yol sözleşmesi ile grup keşfi ilk iş. M15.sql geçti, HTML, PDF ve savunma düzeltmeleri açık. |
+| R2 | Account, yetki geçmişi, Db ve oturum | AUTH1–3 ve DB1 ile eski hesap, sürüm iptali, bina ve öğrenci kapsamı sınanacak. |
+| R3 | main, Workflow, Operations | UI1 dört dil ve farklı saat dilimi, UI2 dört genişlik ve klavye. L01–05 ile M12 açık. |
+| R4 | Yönetim, personel ve mali işlemler | ADM1 ve M14 ile gerçek kayıt, düzenleme, iptal ve yeniden açma gerekli. |
+| R5 | Bina yönetimi ve yerleştirme | REG1, TX1, AUTH1 ve AUTH3. Borçlu ayrılışta H02, yeniden atamada H04 açık. |
+| R6 | Öğrenci ana sayfası ve kişisel kayıtlar | AUTH2 ve PAY1. Başkasının kaydına erişim reddi ve H03 tekrarı gerekli. |
+| R7 | İzin, taşıma, ödeme, şikâyet, internet, program ve bildirim | REQ1, PAY1, SVC1, EVT1. İki taraflı durum, SQL ve M04 bildirim kontrolü açık. |
+| R8 | Sayfalı sorgular ve tür denetimi | M10–13. Aynı örnekte yük, süre, arama ve klavye ölçümü gerekli. |
+| R9 | Test.ps1 -Screenshots | Üç rol, bağımsız oturumlar, yarış ve geri alma dahil tam koşum bekliyor. |
+| R10 | Sözlük, ER, rapor ve savunma | On iki sorgu, dokuz teslim bölümü, PDF ve kaynak eşliği bekliyor. |
+| R11 | Package, Setup ve Start | L06 bağlantılar, yeni ZIP üzerinden temiz kurulum ve üç oturum bekliyor. |
+
+Release kontrolünde context, departure, freshness ve retry dosyalarındaki 15 Chrome deneyi geçti. payment-browser.sql tek makbuz ve iki eşit taksit durumlarını doğruladı. Bunlar mevcut rollerle sınırlıdır.
