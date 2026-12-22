@@ -259,3 +259,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 0057 — ServiceTicket tablosu, 25 tablo, 44 ilişki ve 637 katalog girdisi doğrulandı. Sırada başvuru yanıt geçmişi var.
 
 - 0058 — TicketReply ile 26 tablo, 46 ilişki ve 651 katalog girdisi doğrulandı. Sırada yetkili listeleme ve yanıt var.
+
+- 0059 — Başvuru ve yanıt işlemleri yetki ve sürüm denetimiyle kaydediliyor. Bildirim gövdesine konu ve açıklama yazılmıyor. Dört ayrı oturumda gizlilik ve işlem akışı geçti. Sırada Chrome sınaması var.

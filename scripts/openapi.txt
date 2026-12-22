@@ -25,6 +25,7 @@ GET /api/student/ledger
 GET /api/student/payment-intents/current
 GET /api/student/payment-intents/{key}
 GET /api/students/{id}
+GET /api/tickets
 POST /api/accounts/manage
 POST /api/accounts/search
 POST /api/admissions
@@ -63,4 +64,5 @@ POST /api/student/payment-intents/{key}/cancel
 POST /api/student/payments
 POST /api/students
 POST /api/students/search
+POST /api/tickets
 POST /api/transfer
