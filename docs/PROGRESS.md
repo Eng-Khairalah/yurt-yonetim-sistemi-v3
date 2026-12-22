@@ -203,3 +203,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - H03 — Öğrenci ücretleri ve ödeme kurtarma ekranı eklendi. Yenilemede yeni ödeme göndermeden mevcut makbuz bulunuyor. Yönetim ödeme listesinde Demo ayrımı gösteriliyor.
 
 - 0046 — Yerel yatak işlemleri için oda, bina, güncel sürüm ve boşluk denetimi doğrulandı. Kalıcı kaldırma gerekçesi ve sorumlu hesap saklanıyor.
+
+- Binam — Odalar, yatak ekleme ve gerekçeli kaldırma eklendi. Kaldırılmış yatağın düzenlenmesi kapatıldı. 4/4 sınama geçti.

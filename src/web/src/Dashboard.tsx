@@ -139,7 +139,7 @@ export function Dashboard() {
           </div>
           <div className="capacity-note">
             <Building2 /> {physical} yataktan {physical - capacity} tanesi
-            bakımda.
+            kullanım dışı.
           </div>
         </section>
         <section className="panel">

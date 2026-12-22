@@ -718,7 +718,11 @@ function RoomInfo({ room }: { room: Row }) {
                     </Link>
                   ) : !b.enabled ? (
                     <span className="muted">
-                      {room.enabled ? "Yatak bakımda" : "Oda kapalı"}
+                      {b.state === "Kaldırıldı"
+                        ? "Kalıcı olarak kaldırıldı"
+                        : room.enabled
+                          ? "Yatak bakımda"
+                          : "Oda kapalı"}
                     </span>
                   ) : (
                     can("check-in") && (
@@ -732,7 +736,7 @@ function RoomInfo({ room }: { room: Row }) {
                       </button>
                     )
                   )}
-                  {can("beds") && (
+                  {can("beds") && b.state !== "Kaldırıldı" && (
                     <button
                       className="icon-btn"
                       aria-label={`${b.label} yatağını düzenle`}

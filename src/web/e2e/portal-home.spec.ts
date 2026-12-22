@@ -26,8 +26,9 @@ for (const [login,home,heading] of [
     }
     if(home==="/bina"){
       await page.getByRole("searchbox").fill("1042");
-      await expect(page.locator(".portal-line")).toHaveCount(1);
-      await expect(page.locator(".portal-line")).toContainText("1042");
+      const residents=page.locator("section").filter({has:page.getByRole("heading",{name:/Bina sakinleri/})}).locator(".portal-line");
+      await expect(residents).toHaveCount(1);
+      await expect(residents).toContainText("1042");
     }else{
       await expect(page.locator("main")).toContainText("Ücretlerim");
       await expect(page.locator("main")).toContainText("İzinlerim");

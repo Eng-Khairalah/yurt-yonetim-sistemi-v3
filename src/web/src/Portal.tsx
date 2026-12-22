@@ -4,6 +4,7 @@ import { Building2, LogOut, RefreshCw } from "lucide-react";
 import { api, date, money, Loading, Failure, type User } from "./shared";
 import { useWorkspaceRefresh } from "./freshness";
 import "./portal.css";
+import { BuildingRooms } from "./BuildingRooms";
 import { StudentLedger } from "./StudentLedger";
 import { LocalDeparture } from "./Departure";
 
@@ -224,6 +225,9 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
         )}
         {!local && online && (
           <StudentLedger revision={revision} refresh={refresh} />
+        )}
+        {local && online && (
+          <BuildingRooms revision={revision} refresh={refresh} />
         )}
       </main>
     </div>
