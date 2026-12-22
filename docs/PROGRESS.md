@@ -147,3 +147,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - M05.b — 0034-record-history ile iki FK, durum dizini, geçmiş tetikleyicileri ve Charge.IssuedAt eklendi. 19 tablo, 99 alan, 19 FK doğrulandı. Geçişte 2.572 iz aynı kaldı. Özgün veride 84 izin gözlemi ve 402 tarihsiz tahakkuk var. İki örnek veri betiği yeni kurguyu sabit takvimle kaydeder. TR01 ve procedures geçti. Sırada 0035, Q07 ve Q09 var.
 
 - M05 — 0035-historical-queries, Q07, Q09 ve Operations geçmişin kanıtlanabilir bölümünü kullanır. CheckHistoricalUpgrade ile 26 geçişten yükseltmede 7 özgün iz değişmedi. SQL zaman sınırları, 12 sorgu, SM01, lint ve yapı geçti. Kestrel sorgu dosyalarının özetleri eşleşti. REP01 ve API 17/17 geçti. Sırada tarihli raporların kanıtı ve M06 var.
+
+- M05.c — docs/history-tr.md ile zaman sınırları, ilk gözlem, belirsiz tarihler ve örnek takvim açıklandı. Beş bağlantı ve on iki sorgu çıktısının evidence/queries.txt ile karşılaştırması geçti. Sırada 0036 ve M06 var.
