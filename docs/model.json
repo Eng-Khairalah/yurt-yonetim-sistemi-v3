@@ -773,5 +773,49 @@
         "ref": null
       }
     ]
+  },
+  {
+    "name": "LeaveStatusHistory",
+    "tr": "İzin durum geçmişi",
+    "index": 19,
+    "keys": [],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "LeaveRequestId",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Status",
+        "type": "nvarchar(16)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "ChangedAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "AccountId",
+        "type": "int",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "n": "Origin",
+        "type": "nvarchar(16)",
+        "nullable": false,
+        "ref": null
+      }
+    ]
   }
 ]

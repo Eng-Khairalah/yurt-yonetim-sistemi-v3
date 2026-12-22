@@ -141,3 +141,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - M03 — 0031-labels, Reads, location, Workflow, Operations ve Q01–Q03, Q05 yenilendi. Queries.ps1 ve REP01 ile 12 sorgu, SQL, API 17/17, Vitest 26/26, lint ve derleme geçti. Chrome oda ayrıntısı ilk iki koşuda 12 saniyeyi aştı. Yeni hedeflerde normal ayarla ve ayrı AUTO_CLOSE OFF denemesinde M03 ve SM01 geçti. Süre sınırı değişmedi. Dalgalanmanın nedeni kesinleşmedi, M10 ölçümünde izlenecek. Sırada M04 var.
 
 - M04 — 0032-skip-identical izin, kayıt ve sürümü karşılaştırmadan önce doğrular. Testler de hesapla çalışır. İlk denemede işlem durumu alt sorgu içinde ölçüldü. Ölçümü okumadan önce ayırınca SQL, edit-versions, procedures, API 17/17, Chrome 4/4 geçti. Bildirim modülünden sonra tekrar sınanacak. Sırada 0033 izin durum geçmişi var.
+
+- M05.a — 0033-leave-status-history ve model.json ile LeaveStatusHistory eklendi. İki yalıtılmış hedefte uygulandı. Dolu yükseltmede 19 tablo, 98 alan, 19 PK, 17 mevcut FK ve YysApp izinleri doğrulandı. Sırada 0034 ilişkiler, zaman kayıtları ve yeni örneğin takvimi var.
