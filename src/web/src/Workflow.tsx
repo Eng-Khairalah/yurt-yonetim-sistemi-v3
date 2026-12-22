@@ -111,11 +111,14 @@ function Hint({ children }: { children: ReactNode }) {
 }
 
 // Önceki sonucu bir sonraki aramanın yanıtı gibi göstermemek için her isteği girdisine bağla.
-function useLookup<T>(path: string, payload?: string) {
+function useLookup<T>(path: string, payload?: string, pinned = false) {
+  const { sync } = useApp();
+  const read = pinned ? undefined : sync.read;
   const [attempt, setAttempt] = useState(0);
   const key = JSON.stringify([path, payload, attempt]);
   const [result, setResult] = useState<{
     key: string;
+    owner: typeof read;
     data?: T;
     error?: string;
   }>();
@@ -124,13 +127,26 @@ function useLookup<T>(path: string, payload?: string) {
     const abort = new AbortController();
     const timer = window.setTimeout(
       () => {
-        api<T>(path, payload ? JSON.parse(payload) : undefined, abort.signal)
+        const request =
+          read && !payload
+            ? read<T>(path, abort.signal)
+            : api<T>(
+                path,
+                payload ? JSON.parse(payload) : undefined,
+                abort.signal,
+              );
+        request
           .then((data) => {
-            if (!abort.signal.aborted) setResult({ key, data });
+            if (!abort.signal.aborted) setResult({ key, owner: read, data });
           })
           .catch((error) => {
-            if (!abort.signal.aborted)
-              setResult({ key, error: failure(error) });
+            if (abort.signal.aborted) return;
+            setResult((old) => ({
+              key,
+              owner: read,
+              data: !payload && old?.key === key ? old.data : undefined,
+              error: failure(error),
+            }));
           });
       },
       payload ? 220 : 0,
@@ -139,9 +155,12 @@ function useLookup<T>(path: string, payload?: string) {
       window.clearTimeout(timer);
       abort.abort();
     };
-  }, [key, path, payload]);
+  }, [key, path, payload, read]);
+  const same = result?.key === key ? result : undefined;
+  const pending = !!path && (!same || same.owner !== read);
   return {
-    ...(result?.key === key ? result : {}),
+    ...(pending && payload ? {} : same),
+    pending,
     retry: () => setAttempt((n) => n + 1),
   };
 }
@@ -538,7 +557,7 @@ function RoomSearch({
 }
 
 export function Workflow({ kind, row, close }: Props) {
-  const { can, data, beds, toast, refresh } = useApp();
+  const { can, data, beds, toast, refresh, sync } = useApp();
   const [title, submitLabel, success] = labels[kind];
   const editable = !!edits[kind] && !!row?.id;
   const housing = kind === "check-in" || kind === "transfer";
@@ -572,7 +591,12 @@ export function Workflow({ kind, row, close }: Props) {
         (row?.preferredBedId || row?.chargeId ? undefined : row?.id)),
   );
   const [bedId, setBedId] = useState<number | undefined>(row?.preferredBedId);
-  const [freshBeds, setFreshBeds] = useState<Row[]>();
+  const [basis, setBasis] = useState<{
+    student: number;
+    stay: number | null;
+    placement: number | null;
+    gate?: number;
+  }>();
   const [chargeId, setChargeId] = useState<number | undefined>(row?.chargeId);
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -581,7 +605,13 @@ export function Workflow({ kind, row, close }: Props) {
   const noPayment = useCallback(() => setUncertain(false), []);
   const submitting = useRef(false);
   const feedback = useRef<HTMLDivElement>(null);
-  const profile = useLookup<Row>(studentId ? "/students/" + studentId : "");
+  // H02. Ayrılış önizlemesi arka planda yenilenip eski onayı devralamaz.
+  // Kilit altındaki yordam değişikliği 409 ile bildirir, ardından iki okuma da yenilenir.
+  const profile = useLookup<Row>(
+    studentId ? "/students/" + studentId : "",
+    undefined,
+    kind === "check-out",
+  );
   const student = profile.data?.student as Row | undefined;
   const stay = student?.stayId;
   const charges: Row[] = (profile.data?.charges ?? []).filter(
@@ -594,6 +624,8 @@ export function Workflow({ kind, row, close }: Props) {
       : undefined;
   const departure = useLookup<Departure>(
     kind === "check-out" && stay ? "/check-out/" + stay + "/preview" : "",
+    undefined,
+    true,
   );
   const reviewed =
     departure.data?.studentId === studentId && departure.data?.stayId === stay
@@ -601,7 +633,37 @@ export function Workflow({ kind, row, close }: Props) {
       : undefined;
   const last = (profile.data?.gates ?? []).find((g: Row) => g.stayId === stay);
   const direction = last?.direction === "Çıkış" ? "Giriş" : "Çıkış";
-  const available = freshBeds ?? beds;
+  // Yatak değişimi iznin konaklamasını değiştirmez. Devir, kapı hareketi
+  // ve tahsilat ise daha dar bir işlem bağlamına bağlıdır.
+  useEffect(() => {
+    if (!basis && student && student.id === studentId)
+      setBasis({
+        student: student.id,
+        stay: student.stayId,
+        placement: student.placementId,
+        gate: last?.id,
+      });
+  }, [basis, student, studentId, last?.id]);
+  const replaced =
+    needs &&
+    basis &&
+    student &&
+    (basis.student !== student.id ||
+      (kind !== "payments" && basis.stay !== stay) ||
+      (kind === "transfer" && basis.placement !== student.placementId) ||
+      (kind === "gate" && basis.gate !== last?.id));
+  const newBalance =
+    kind === "payments" &&
+    fields.reviewedBalance !== undefined &&
+    fields.reviewedBalance !== charge?.balance;
+  const changedRecord =
+    ((kind === "decide" || kind === "delete-draft") &&
+      !data.leaves.some(
+        (l) => l.id === row?.id && l.version === row?.version,
+      )) ||
+    (kind === "reverse" &&
+      !data.payments.some((p) => p.id === row?.id && !p.reversalId));
+  const available = beds;
   const bed = available.find((b) => b.bedId === bedId && b.state === "Boş");
   const reason =
     student && kind === "check-in" && stay
@@ -622,6 +684,14 @@ export function Workflow({ kind, row, close }: Props) {
   const validMoney = /^\d{1,10}([.]\d{1,2})?$/.test(amount) && +amount > 0;
   const cannotSubmit =
     busy ||
+    sync.busy ||
+    !!sync.stale ||
+    profile.pending ||
+    !!profile.error ||
+    !!replaced ||
+    newBalance ||
+    changedRecord ||
+    (needs && !basis) ||
     !can(kind) ||
     !!reason ||
     (needs && (!student || student.id !== studentId)) ||
@@ -676,7 +746,16 @@ export function Workflow({ kind, row, close }: Props) {
       close();
   }
   function change(key: string, value: unknown) {
-    setFields((prev) => ({ ...prev, [key]: value }));
+    if (kind === "payments" && key === "amount") {
+      if (value && charge) setChargeId(charge.chargeId);
+      setFields((prev) => ({
+        ...prev,
+        amount: value,
+        reviewedBalance: value
+          ? (prev.reviewedBalance ?? charge?.balance)
+          : undefined,
+      }));
+    } else setFields((prev) => ({ ...prev, [key]: value }));
     setDirty(true);
     if (!uncertain) setError("");
   }
@@ -694,7 +773,7 @@ export function Workflow({ kind, row, close }: Props) {
     setStudentId(s?.id);
     setChargeId(undefined);
     if (!s) setBedId(undefined);
-    setFreshBeds(undefined);
+    setBasis(undefined);
     setFields(newStudentFields());
     setError("");
     setDirty(false);
@@ -832,17 +911,13 @@ export function Workflow({ kind, row, close }: Props) {
         );
       } else if (housing && code === "bed_taken") {
         setBedId(undefined);
-        setFreshBeds([]);
-        try {
-          setFreshBeds(await api<Row[]>("/beds"));
-          problem("Bu yatak az önce doldu. Lütfen başka bir yatak seçin.");
-        } catch {
-          problem("Bu yatak az önce doldu. Yatak listesi yenilenemedi.");
-        }
+        problem("Bu yatak az önce doldu. Lütfen başka bir yatak seçin.");
+        refresh();
       } else if (kind === "payments") {
         setUncertain(true);
         problem(failure(err));
       } else {
+        if ((err as Row).status === 409) refresh();
         problem(failure(err));
       }
       submitting.current = false;
@@ -1284,7 +1359,7 @@ export function Workflow({ kind, row, close }: Props) {
               {needs &&
                 (!studentId ? (
                   <StudentSearch kind={kind} choose={pick} />
-                ) : profile.error ? (
+                ) : profile.error && !student ? (
                   <Failure error={profile.error} retry={profile.retry} />
                 ) : !student ? (
                   <Loading />
@@ -1316,18 +1391,32 @@ export function Workflow({ kind, row, close }: Props) {
               )}
             </>
           )}
-          {freshBeds && !freshBeds.length && error && (
-            <button
-              className="btn"
-              type="button"
-              onClick={() =>
-                api<Row[]>("/beds")
-                  .then(setFreshBeds)
-                  .catch((e) => problem(failure(e)))
-              }
-            >
-              Yatakları yenile
-            </button>
+          {sync.stale && <Failure error={sync.stale} retry={refresh} />}
+          {profile.error && student && !sync.stale && (
+            <Failure error={profile.error} retry={refresh} />
+          )}
+          {(replaced || changedRecord) && (
+            <p role="alert" className="error">
+              Kayıt başka bir oturumda değişti. İşlemi kapatıp güncel kaydı
+              açın.
+            </p>
+          )}
+          {newBalance && (
+            <div className="error" role="alert">
+              Bakiye değişti. Güncel tahakkuku kontrol edin.
+              <button
+                type="button"
+                className="btn"
+                onClick={() => change("amount", "")}
+              >
+                Tutarı temizle
+              </button>
+            </div>
+          )}
+          {housing && bedId && !bed && (
+            <p role="alert" className="error">
+              Bu yatak az önce doldu. Lütfen başka bir yatak seçin.
+            </p>
           )}
         </fieldset>
         {error && (

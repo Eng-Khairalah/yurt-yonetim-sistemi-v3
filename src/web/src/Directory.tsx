@@ -571,7 +571,11 @@ export function RoomDetail() {
 function Details({ room }: { room: boolean }) {
   const { id } = useParams();
   const { key, state } = useLocation();
-  const { user, revision, setStudent } = useApp();
+  const {
+    user,
+    sync: { read },
+    setStudent,
+  } = useApp();
   const navigate = useNavigate();
   const [record, setRecord] = useState<Row | undefined>(
     () => historyCache.get(user)?.get(key)?.detail,
@@ -581,11 +585,14 @@ function Details({ room }: { room: boolean }) {
   const back = state?.directoryBack;
   useEffect(() => {
     const abort = new AbortController();
-    api(
-      `/${room ? "rooms" : "students"}/${encodeURIComponent(id ?? "")}`,
-      undefined,
-      abort.signal,
-    )
+    const recordId = encodeURIComponent(id ?? "");
+    const detail = room
+      ? Promise.all([
+          read<Row>("/rooms/" + recordId, abort.signal),
+          read<Row[]>("/beds?roomId=" + recordId, abort.signal),
+        ]).then(([metadata, slots]) => ({ ...metadata, slots }))
+      : read<Row>("/students/" + recordId, abort.signal);
+    detail
       .then((row) => {
         if (abort.signal.aborted) return;
         setRecord(row);
@@ -596,7 +603,7 @@ function Details({ room }: { room: boolean }) {
         if (!abort.signal.aborted) setError(e.message);
       });
     return () => abort.abort();
-  }, [id, room, user, revision, key, attempt]);
+  }, [id, room, user, read, key, attempt]);
 
   useEffect(() => {
     if (!room && record && !error) {
@@ -641,9 +648,12 @@ function Details({ room }: { room: boolean }) {
 }
 
 function RoomInfo({ room }: { room: Row }) {
-  const { open, can, data, beds } = useApp();
+  const { open, can, data } = useApp();
   const block = data.blocks.find((b) => b.id === room.blockId);
-  const slots = beds.filter((b) => b.roomId === room.id);
+  // Başlık sayıları ve kartlar aynı oda yanıtından hesaplanır.
+  const slots: Row[] = room.slots;
+  const occupied = slots.filter((b) => b.state === "Dolu").length;
+  const available = slots.filter((b) => b.state === "Boş").length;
   return (
     <>
       <Title title={`${room.label} odası`} subtitle={block?.name}>
@@ -673,7 +683,7 @@ function RoomInfo({ room }: { room: Row }) {
           <h2>Yataklar</h2>
           <span className="muted">
             {room.enabled
-              ? `${room.capacity} kullanılabilir · ${room.occupied} dolu · ${room.available} boş`
+              ? `${occupied + available} kullanılabilir · ${occupied} dolu · ${available} boş`
               : "Oda kullanıma kapalı"}
           </span>
         </div>

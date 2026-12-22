@@ -6,6 +6,7 @@ import {
   type ReactNode,
 } from "react";
 import { X, Inbox, AlertCircle, LoaderCircle } from "lucide-react";
+import type { Reader } from "./freshness";
 
 export type Row = Record<string, any>;
 export type Action =
@@ -47,6 +48,7 @@ export type Context = {
   can: (kind: Action) => boolean;
   refresh: () => void;
   revision: number;
+  sync: { read: Reader; busy: boolean; stale: string };
   data: Common;
   beds: Row[];
   summary: Row;
@@ -76,6 +78,10 @@ export class ApiFailure extends Error {
   }
 }
 let token: Promise<string> | undefined;
+export function endSession() {
+  token = undefined;
+  window.dispatchEvent(new Event("sessionend"));
+}
 export async function api<T = Row>(
   path: string,
   body?: unknown,
@@ -93,6 +99,7 @@ export async function api<T = Row>(
       init.body = JSON.stringify(body);
     }
     const res = await fetch("/api" + path, init);
+    signal?.throwIfAborted();
     if (
       ["/login", "/logout"].includes(path) ||
       res.status === 401 ||
@@ -101,8 +108,7 @@ export async function api<T = Row>(
       token = undefined;
     if (!res.ok) {
       const problem = await res.json().catch(() => ({}));
-      if (res.status === 401 && !["/session", "/login"].includes(path))
-        window.dispatchEvent(new Event("sessionend"));
+      if (res.status === 401 && path !== "/login") endSession();
       throw new ApiFailure(
         problem.title || "İşlem gerçekleştirilemedi.",
         res.status,
@@ -207,7 +213,7 @@ export const Failure = ({
   <div className="empty error" role="alert">
     <AlertCircle />
     {error}
-    <button className="btn" onClick={retry}>
+    <button type="button" className="btn" onClick={retry}>
       Tekrar dene
     </button>
   </div>

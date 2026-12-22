@@ -133,3 +133,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - H03.c — PaymentIntents, Writes ve ApiError ile hazırlama, okuma, iptal ve makbuz onayı eklendi. PaymentIntentTests ve CheckOutTests dahil 17/17 geçti. İki oturumun aynı anahtarla eşzamanlı tahsilatı tek makbuz verdi. Sırada Chrome yanıt kaybı var.
 
 - H03 — PaymentRecovery oturum sahibinin açık isteğini bulur. Chrome yanıt kaybı ve tekrar sınamaları, SM01 ve bağımsız payment-browser.sql geçti. 1044 için tek 12,75 TL makbuz ve 387,25 TL bakiye, 2221 için iki 250 TL makbuz ve sıfır bakiye. Sırada H04 var.
+
+- H04 — freshness, main, shared, Directory, Operations ve Workflow aynı okuma döngüsüne bağlandı. SQL 2168 E119-02, 2190 F119-01, 2171 bakiye 962,50, 2201 bakiye 800, 2183 Reddedildi ile eşleşti. Lint, TypeScript, Vite ve Chrome 7/7 geçti. Sırada 0030 ve M02 var.

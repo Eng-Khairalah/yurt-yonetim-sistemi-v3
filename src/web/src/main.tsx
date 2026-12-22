@@ -56,6 +56,7 @@ import {
   type Common,
   type Action,
 } from "./shared";
+import { useWorkspaceRefresh } from "./freshness";
 import { Dashboard } from "./Dashboard";
 import { Workflow } from "./Workflow";
 import { Students, Rooms, Profile, RoomDetail } from "./Directory";
@@ -204,7 +205,7 @@ function Palette({
   close: () => void;
   pick: (kind: Action) => void;
 }) {
-  const { can } = useApp(),
+  const { can, revision } = useApp(),
     navigate = useNavigate();
   const [term, query] = useState(""),
     [remote, results] = useState<Row[]>([]),
@@ -246,7 +247,7 @@ function Palette({
       clearTimeout(id);
       c.abort();
     };
-  }, [text, attempt]);
+  }, [text, attempt, revision]);
   const choices: Row[] = [
     ...remote,
     ...[
@@ -503,27 +504,29 @@ function Header({ logout }: { logout: () => void }) {
   );
 }
 function Workspace({ user, logout }: { user: User; logout: () => void }) {
+  const { revision, refresh, online, read } = useWorkspaceRefresh(user);
   const [model, update] = useState<{
       summary: Row;
       beds: Row[];
       data: Common;
     }>(),
     [issue, fail] = useState(""),
-    [revision, bump] = useState(0),
     [student, setStudent] = useState<Row>(),
     [task, form] = useState<{ kind: Action; row?: Row }>(),
     [message, toast] = useState(""),
     [busy, setBusy] = useState(true);
-  const refresh = useCallback(() => bump((v) => v + 1), []);
+  const stale = !online
+    ? "Çevrimdışısınız. Bilgiler güncel olmayabilir."
+    : issue;
   const closeTask = useCallback(() => form(undefined), []);
   useEffect(() => {
     const c = new AbortController();
     setBusy(true);
     fail("");
     Promise.all([
-      api("/dashboard", undefined, c.signal),
-      api<Row[]>("/beds", undefined, c.signal),
-      api<Common>("/data", undefined, c.signal),
+      read<Row>("/dashboard", c.signal),
+      read<Row[]>("/beds", c.signal),
+      read<Common>("/data", c.signal),
     ])
       .then(([summary, beds, data]) => {
         if (!c.signal.aborted) update({ summary, beds, data });
@@ -535,7 +538,7 @@ function Workspace({ user, logout }: { user: User; logout: () => void }) {
         if (!c.signal.aborted) setBusy(false);
       });
     return () => c.abort();
-  }, [revision]);
+  }, [read]);
   useEffect(() => {
     if (message) {
       const id = setTimeout(() => toast(""), 4000);
@@ -551,6 +554,7 @@ function Workspace({ user, logout }: { user: User; logout: () => void }) {
         user,
         revision,
         refresh,
+        sync: { read, busy, stale },
         student,
         setStudent,
         toast,
@@ -568,9 +572,9 @@ function Workspace({ user, logout }: { user: User; logout: () => void }) {
             Güncelleniyor…
           </div>
         )}
-        {issue && (
+        {stale && (
           <Failure
-            error={"Veriler güncel olmayabilir. " + issue}
+            error={online ? "Veriler güncel olmayabilir. " + stale : stale}
             retry={refresh}
           />
         )}
@@ -625,6 +629,7 @@ function App() {
   if (!user) return <LoginPage done={set} />;
   return (
     <Workspace
+      key={user.id}
       user={user}
       logout={async () => {
         try {

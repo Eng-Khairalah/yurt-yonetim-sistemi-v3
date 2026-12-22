@@ -21,16 +21,19 @@ import {
   Title,
   useApp,
   type Action,
+  type User,
   type Row,
 } from "./shared";
 import "./operations.css";
 
 // Listeye geri dönüldüğünde kişisel arama metni yalnızca sekme belleğinden okunur.
-const recent = new Map<string, unknown>();
+const sessionLists = new WeakMap<User, Map<string, unknown>>();
 function useListState<T>(name: string, initial: T): [T, (value: T) => void] {
   const { key, pathname } = useLocation();
   const { user } = useApp();
-  const id = user.id + ":" + pathname + ":" + key + ":" + name;
+  const recent = sessionLists.get(user) ?? new Map<string, unknown>();
+  if (!sessionLists.has(user)) sessionLists.set(user, recent);
+  const id = pathname + ":" + key + ":" + name;
   const [saved, setSaved] = useState(() => ({
     id,
     value: (recent.get(id) as T | undefined) ?? initial,
