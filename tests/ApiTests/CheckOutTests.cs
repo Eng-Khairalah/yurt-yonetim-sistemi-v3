@@ -45,6 +45,7 @@ public sealed partial class ApiTests
         Task<string> State() => Read<string>(db, $"""
             SELECT (SELECT
               (SELECT COUNT_BIG(*) FROM yys.AuditEvent) AS AuditCount,
+              (SELECT COUNT_BIG(*) FROM yys.Notification) AS NotificationCount,
               (SELECT Id,StudentId,StartAt,EndAt FROM yys.Stay WHERE Id IN ({stayId},{otherStay})
                   ORDER BY Id FOR JSON PATH,INCLUDE_NULL_VALUES) AS Stays,
               (SELECT Id,StayId,BedId,StartAt,EndAt FROM yys.Placement WHERE StayId IN ({stayId},{otherStay})

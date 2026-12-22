@@ -45,6 +45,7 @@ DECLARE @records TABLE(Entity sysname PRIMARY KEY,RecordId int NOT NULL,InitialV
 INSERT @records VALUES(N'Student',@student,@vs),(N'Block',@block,@vb),(N'Room',@room,@vr),
                       (N'Bed',@bed,@vy),(N'Staff',@staff,@vp),(N'Duty',@duty,@vg);
 SET @before=(SELECT COUNT(*) FROM yys.AuditEvent WHERE AccountId=@actor);
+DECLARE @notifications bigint=(SELECT COUNT_BIG(*) FROM yys.Notification);
 IF @before<>6 THROW 51967,N'Altı ekleme işlemi izlenemedi.',3;
 
 -- Değerler aynı. NULL telefon dahil tek satıra yazılmamalı.
@@ -63,6 +64,7 @@ IF NOT EXISTS(SELECT 1 FROM yys.Student WHERE Id=@student AND Phone IS NULL AND 
  OR NOT EXISTS(SELECT 1 FROM yys.Staff WHERE Id=@staff AND [Version]=@vp)
  OR NOT EXISTS(SELECT 1 FROM yys.Duty WHERE Id=@duty AND [Version]=@vg)
  OR (SELECT COUNT(*) FROM yys.AuditEvent WHERE AccountId=@actor)<>@before
+ OR (SELECT COUNT_BIG(*) FROM yys.Notification)<>@notifications
     THROW 51967,N'Özdeş kayıt sürümü veya işlem izi değişti.',4;
 
 -- Eşitlik denetimi, yetki ve kayıt varlığı kontrollerini aşamaz.
@@ -168,7 +170,11 @@ IF @@TRANCOUNT<>0 OR XACT_STATE()<>0
     THROW 51967,N'Özdeş kayıttan sonra işlem açık kaldı.',17;
 IF NOT EXISTS(SELECT 1 FROM yys.Student WHERE Id=@student AND Phone IS NULL AND [Version]=@cleared)
  OR (SELECT COUNT(*) FROM yys.AuditEvent WHERE AccountId=@actor AND [Action]=N'UPDATE')<>7
- OR (SELECT COUNT(*) FROM yys.AuditEvent WHERE AccountId=@actor)<>@before+7
+ OR (SELECT COUNT(*) FROM yys.AuditEvent WHERE AccountId=@actor AND Entity<>N'Account')<>@before+7
+ OR (SELECT COUNT(*) FROM yys.AuditEvent WHERE AccountId=@actor AND Entity=N'Account')<>2
+ OR (SELECT COUNT(DISTINCT [Action]) FROM yys.AuditEvent WHERE AccountId=@actor
+       AND Entity=N'Account' AND RecordId=@actor AND [Action] IN(N'Askıya alma',N'Etkinleştirme'))<>2
+ OR (SELECT COUNT_BIG(*) FROM yys.Notification)<>@notifications
     THROW 51967,N'NULL değişikliği sonrası sürüm veya işlem izi hatalı.',16;
 EXEC sys.sp_set_session_context @key=N'AccountId',@value=NULL;
 UPDATE yys.Account SET Enabled=0 WHERE Id=@actor;

@@ -225,3 +225,7 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - L05 — Derleme ve ESLint geçti. İlk Escape seçenekleri kapatır, ikincisi pencereden çıkar. L02 testi bu iki odağı da denetler. Sırada kapsamlı bildirimler var.
 
 - 0048 — Notification tablosu ve okuma zamanı denetimi eklendi. Verify -Relations geçti (22 tablo, 32 ilişki). Sonraki adım işlem içi üretim ve alıcı denetimi.
+
+- 0049 — Alıcı, kişi, bina ve izin yetkisiyle filtrelenen bildirimler. Yalıtılmış portal-leaves testi, diğer öğrenci reddi ve tekrarlı okuma geçti. API 18/18. Sırada H02 ve M04 kanıtları var.
+
+- H02 — Yeni test veritabanında API 18/18. M04 sonrasında da bildirim sayısı sabit, yedi gerçek güncelleme ile iki hesap olayı ayrı doğrulandı. Sırada bildirim ekranı var.
