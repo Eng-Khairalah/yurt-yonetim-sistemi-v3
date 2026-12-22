@@ -305,3 +305,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - Türkçe tarih alanları — Rapor, izin, ücret, vardiya ve program seçimleri ortak takvime geçti. Mobil ar-SA, Los Angeles, dokunma, iç pencere, odak dönüşü ve klavye geçti. H01 izin ve ücret, H04 çevrimdışı, M06 gece yarısı, personel, program ve öğrenci izni geçti.
 
 - L06 — Sürümlü paketin bağlantı ve özet denetimleri geçti. Bu ara paket son teslim değildir. 5273 üzerinde 0070 ve Türkçe takvim açıldı. Sırada M14 kayıt ve oturum kapsamı var.
+
+- M14 — Chrome üzerinde oda kodu güncelleme, yatak düzenleme ve bakıma alma ile boş sayısının sıfıra düşmesi doğrulandı. Bina, personel ve görev iki oturumlu kayıt sınamalarıyla birlikte 4/4 geçti. Sırada oturum kaybı ve makbuz var.
