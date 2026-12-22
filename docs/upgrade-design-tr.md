@@ -1,6 +1,6 @@
 # Genişletme için mantıksal tasarım
 
-Bu belge ileri geçişlerden önceki tasarım kararlarını ve sınanacak koşulları kaydeder. Uygulanan fiziksel alanlar [modelde](model.json), gerçekleşen deneyler [günlükte](PROGRESS.md) izlenir. Ders kapsamındaki yerleşim, tahsilat, izin, personel ve raporlama korunur. Öğrenci portalı, programlar, bildirimler ve hizmet yönetimi proje genişletmeleridir.
+Bu belge ileri geçişlerden önceki tasarım kararlarını ve sınanacak koşulları kaydeder. Uygulanan fiziksel alanlar [modelde](model.json), gerçekleşen deneyler depodaki `docs/PROGRESS.md` dosyasında izlenir. Ders kapsamındaki yerleşim, tahsilat, izin, personel ve raporlama korunur. Öğrenci portalı, programlar, bildirimler ve hizmet yönetimi proje genişletmeleridir.
 
 ## Bağımlılıklar ve bütünlük
 

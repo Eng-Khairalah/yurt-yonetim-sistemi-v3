@@ -37,7 +37,7 @@ try {
 
 ## Uygulama sırası ve kanıt
 
-Önce H01, M01 ve M07, sonra H02–H04. Ardından veri bütünlüğü, tarihsel sorgular, roller, kapsamlı erişim denetimi, hizmetler, erişilebilirlik ve teslim sınamaları gelir. Kodlar birer sınama kimliğidir. Durum yalnız yeni bir kanıtla değişir. Her adımın değişen dosyası, sonucu ve sonraki işi [ilerleme günlüğünde](PROGRESS.md) bulunur. Eski test sayıları bu koşuma ait değildir.
+Önce H01, M01 ve M07, sonra H02–H04. Ardından veri bütünlüğü, tarihsel sorgular, roller, kapsamlı erişim denetimi, hizmetler, erişilebilirlik ve teslim sınamaları gelir. Kodlar birer sınama kimliğidir. Durum yalnız yeni bir kanıtla değişir. Her adımın değişen dosyası, sonucu ve sonraki işi depodaki `docs/PROGRESS.md` dosyasında bulunur. Eski test sayıları bu koşuma ait değildir.
 
 | Kod | Öncelik | Konu | Kabul sınaması | Durum | Sonuç ve kanıt |
 | --- | --- | --- | --- | --- | --- |
@@ -65,7 +65,7 @@ try {
 | L03 | Düşük | Tıklama alanlarının boyutu | Ana sayfa ve öğrenci bağlantıları dahil 44 × 44 CSS piksel hedefi | Ölçülen bağlantılar doğrulandı | Chrome targets 1/1. 320, 360, 768, 1024, 1366 ve 1920 pikselde marka, gösterge ve yan menü bağlantıları en az 44 × 44, çakışma yok. |
 | L04 | Düşük | Alan ipuçları ve sınırlarının karşıtlığı | İpucu metni en az 4,5 kat, anlamlı alan sınırı en az 3 kat | Doğrulandı | Chrome contrast ve targets 2/2. #70838a sınır beyazda 3,96 ve #f5f8f9 üzerinde 3,71. #526872 ipucu beyazda 5,86. |
 | L05 | Düşük | Öğrenci seçiminde etkin seçeneğin duyurulması | Klavye ile seçim, etkin seçenek kimliği ve boş sonuç | Doğrulandı | Chrome workflow-combo ve menu-focus 2/2. Oklar, Enter, boş sonuç, seçim ve iki aşamalı Escape doğrulandı. |
-| L06 | Düşük | Teslim dizini bağlantıları | Depo, Uygulama ve teslim dizininde tüm bağlantılar ve ZIP denetimi | Doğrulanacak | — |
+| L06 | Düşük | Teslim dizini bağlantıları | Depo, Uygulama ve teslim dizininde tüm bağlantılar ve ZIP denetimi | Doğrulandı | Depoda 74, çıkarılan pakette 112, Uygulama içinde 74 bağlantı geçti. ZIP içindeki 562 dosyanın özeti eşleşti. Önceki teslim korundu. |
 | L07 | Düşük | OpenAPI ve test keşfi | Yol ve HTTP yöntemi eşleşmesi, eksik veya yinelenen test grubu denetimi | Doğrulandı | Canlı OpenAPI 38 yolda 39 işlemle eşleşti. Beş olumsuz denetim ve otomatik ekleme geçti. Playwright 16 dosyada 41 testi tekil topladı. |
 
 ## Gösterim ve teslim

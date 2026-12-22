@@ -54,7 +54,7 @@ node ./scripts/Report.cjs
 
 Testler dört ayrı SQL hedefinde çalışır. İkinci bir test koşumunu aynı anda başlatmayın. Tarayıcı görselleri için `-Screenshots` isteğe bağlıdır. Test verileri ve tanı kayıtları yerelde kalır. Sonuçların açıklaması [test defterinde](docs/tests-tr.md), izlenebilirliği [kabul matrisindedir](docs/requirements-tr.md).
 
-Rapor HTML kaynağından çevrimdışı yazdırılır. Paketleme betiği dokuz konu dizinini, kaynakların çalıştırılabilir kopyasını, [dizini](docs/teslim-tr.md) ve SHA-256 listesini üretir. `submission/` ve `YYS-V3-Teslim.zip` aynı içeriği taşır. Önceki tanınan çıktı `.local/paket-*` altına taşınır. ZIP içindeki Uygulama kopyası yeniden paketlemede Kaynaklar.txt listesini kullanır.
+Paketleme betiği dokuz konu dizinini, çalıştırılabilir kaynakları, [kaynak dizinini](docs/teslim-tr.md) ve SHA-256 listesini `.local/inceleme-<sürüm>` altında üretir. Sürümlü ZIP yeniden açılır. Betik dosya özetlerini ve yerel bağlantıları denetler. `acilan/OKU.md` konu dizinlerine gider. Önceki teslim yerinde kalır.
 
 ## Tasarım ve sınırlar
 
