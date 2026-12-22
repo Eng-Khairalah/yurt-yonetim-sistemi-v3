@@ -929,5 +929,71 @@
         "ref": null
       }
     ]
+  },
+  {
+    "name": "DepartureRequest",
+    "tr": "Yerleştirme ayrılış talebi",
+    "index": 21,
+    "keys": [
+      [
+        "PlacementId"
+      ]
+    ],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "PlacementId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Placement"
+      },
+      {
+        "n": "AccountId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Account"
+      },
+      {
+        "n": "Reason",
+        "type": "nvarchar(400)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "RequestedAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Escalated",
+        "type": "bit",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "ClosedAt",
+        "type": "datetime2(3)",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "n": "ClosedBy",
+        "type": "int",
+        "nullable": true,
+        "ref": "Account"
+      },
+      {
+        "n": "Outcome",
+        "type": "nvarchar(16)",
+        "nullable": true,
+        "ref": null
+      }
+    ]
   }
 ]
