@@ -8,6 +8,8 @@
   line-height: 1.5;
   --ink: #192d36;
   --muted: #586d78;
+  --field-edge: #70838a;
+  --field-hint: #526872;
   --line: #dce4e7;
   --brand: #00776f;
   --soft: #e2f5f1;
@@ -89,7 +91,7 @@ select,
 textarea {
   min-height: 44px;
   max-width: 100%;
-  border: 1px solid #bdcdd1;
+  border: 1px solid var(--field-edge);
   border-radius: 9px;
   color: var(--ink);
   background: white;
@@ -97,8 +99,10 @@ textarea {
   padding: 9px 12px;
   min-width: 0;
 }
-input::placeholder {
-  color: #70838a;
+input::placeholder,
+textarea::placeholder {
+  color: var(--field-hint);
+  opacity: 1;
 }
 input:focus,
 textarea:focus,

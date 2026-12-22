@@ -235,3 +235,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - L01 — Yönetim yan menüsü, grup ve sayfa açıklamaları, dar görünüm ve harita eklendi. ESLint, üretim derlemesi ve Chrome 8/8 geçti. Bina ve öğrenci menüleri ile bağlamsal eylemler ayrıca geliştirilecek.
 
 - L03 — Altı genişlikte DOM alanı ve kesişim kontrolü, üretim derlemesi ve ESLint geçti. Sonraki adım alan karşıtlığı.
+
+- L04 — Öğrenci arama alanında hesaplanan renkler ölçüldü. Üretim derlemesi, ESLint ve Chrome 2/2 geçti. Sırada rol menüleri var.
