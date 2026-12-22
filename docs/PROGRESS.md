@@ -183,3 +183,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - AUTH — 0040 etkin kimlik, oturum, yazma yetkisi ve hesap yönetimi yordamları. Yeniden oluşturma ve dolu hedef doğrulandı. İstemci ve API bağlantısı sırada.
 
 - AUTH — YYS_V3_Test_Auth_f51c temiz kurulumu ve 6/6 test geçti. API veritabanı ve sürüm bağıyla oturumu yeniler. Genel yönetim uçları yalnız Yönetici rolüne açık. Portal kapsamları sırada.
+
+- AUTH — 0041 bina ve öğrenci sorguları yalnız ActiveSession üzerinden hedef seçer. YYS_V3_Test_Auth_f51c üzerinde müdür ve öğrenci erişim sınırları doğrulandı.

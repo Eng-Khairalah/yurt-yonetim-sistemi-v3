@@ -22,6 +22,22 @@ for (const [name, label, home] of [
     expect(user).not.toHaveProperty("version");
     expect(await (await request.get("/api/session")).json()).toEqual(user);
     const headers = await csrf();
+    const local = await request.post("/api/building/residents", {
+      headers, data: {q:"",blockId:99999}
+    });
+    const own = await request.get("/api/student/home?studentId=99999");
+    expect(local.status()).toBe(home==="/bina" ? 200 : 403);
+    expect(own.status()).toBe(home==="/ogrenci" ? 200 : 403);
+    if (local.ok()) {
+      const {items,summary,total} = await local.json();
+      expect(summary.occupied).toBe(total);
+      expect(items.length).toBeLessThanOrEqual(20);
+      for(const item of items) {
+        expect(item.label.startsWith(name==="bina-a" ? "A /" : "B /")).toBeTruthy();
+        expect(Object.keys(item).sort()).toEqual(["label","name","number"]);
+      }
+    }
+    if (own.ok()) expect((await own.json()).summary.number).toBe("1042");
     for(const path of ["data","dashboard","beds","students/1","report","options/assignments"]) {
       const r = await request.get("/api/"+path);
       expect(r.status(), path).toBe(name==="admin" ? 200 : 403);

@@ -81,6 +81,7 @@ var api=app.MapGroup("/api").RequireAuthorization();
 api.MapGet("/session",(ClaimsPrincipal u)=>Profile(u));
 api.MapPost("/logout",async (HttpContext ctx)=>{await ctx.SignOutAsync();return Results.NoContent();});
 var administration = api.MapGroup("").RequireAuthorization(p=>p.RequireRole("Yönetici"));
+api.MapPortals();
 administration.MapReads();
 administration.MapWrites();
 app.MapFallback("/api/{**path}",()=>Results.Problem(statusCode:404,title:"Adres bulunamadı.")).ExcludeFromDescription();

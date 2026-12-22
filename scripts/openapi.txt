@@ -13,10 +13,12 @@ GET /api/report
 GET /api/reports/{id}
 GET /api/rooms/{id}
 GET /api/session
+GET /api/student/home
 GET /api/students/{id}
 POST /api/assignments
 POST /api/beds
 POST /api/blocks
+POST /api/building/residents
 POST /api/charges
 POST /api/check-in
 POST /api/check-out
