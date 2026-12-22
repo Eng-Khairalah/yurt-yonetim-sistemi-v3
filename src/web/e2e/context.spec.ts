@@ -206,8 +206,8 @@ test("H01 • İzin gerekçesi ve tarihleri yalnız seçilen öğrenciye aittir"
   page,
 }) => {
   const form = await open(page, "İzin talebi oluştur");
-  const start = form.getByLabel("Başlangıç");
-  const end = form.getByLabel("Bitiş");
+  const start = form.getByLabel("Başlangıç",{exact:true});
+  const end = form.getByLabel("Bitiş",{exact:true});
   const reason = form.getByLabel("İzin gerekçesi");
   const day = new Intl.DateTimeFormat("sv-SE", {
     timeZone: "Europe/Istanbul",
@@ -246,7 +246,7 @@ test("H01 • Ücret türü, dönem, son ödeme tarihi ve tutar yeniden seçilir
   const form = await open(page, "Ücret ekle");
   const fee = form.getByLabel("Ücret türü");
   const period = form.getByLabel("Dönem", { exact: true });
-  const due = form.getByLabel("Son ödeme tarihi");
+  const due = form.getByLabel("Son ödeme tarihi",{exact:true});
   const amount = form.getByLabel("Tutar (₺)");
   const pair = await switchStudents(
     page,
@@ -254,7 +254,7 @@ test("H01 • Ücret türü, dönem, son ödeme tarihi ve tutar yeniden seçilir
     "2006",
     async ({ asOf }) => {
       await expect(fee.locator("option:checked")).toHaveText("Depozito");
-      await expect(period).toHaveValue(asOf.slice(0, 7));
+      await expect(period).toHaveValue(asOf.slice(5,7)+"."+asOf.slice(0,4));
       await expect(due).toHaveValue("");
       await expect(amount).toHaveValue("");
     },

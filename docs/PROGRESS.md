@@ -301,3 +301,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - Takvim — Yerel gün ve saat dizgileri korunuyor, zaman dilimli anlar İstanbul'a çevriliyor. Hafta başlangıcı, artık yıl ve üç rakam kümesi doğrulandı. 28 hedefli sınama geçti. Sırada etkileşimli seçici var.
 
 - 0070 — H04 sırasında tr_MoveNotice için RESOURCE_SEMAPHORE gözlendi. Boş kümede çıkış ve doğrudan oda bağlantısı eklendi. İki yalıtılmış veritabanında katalog eşleşti. Zaman aşımı değiştirilmeden çevrimdışı taslak ve taşıma kararı geçti.
+
+- Türkçe tarih alanları — Rapor, izin, ücret, vardiya ve program seçimleri ortak takvime geçti. Mobil ar-SA, Los Angeles, dokunma, iç pencere, odak dönüşü ve klavye geçti. H01 izin ve ücret, H04 çevrimdışı, M06 gece yarısı, personel, program ve öğrenci izni geçti.

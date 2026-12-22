@@ -137,8 +137,8 @@ test("UI01, LV01 ve OUT01 • İki sekme, geçici çıkış, izin, kesin ayrıl�
     const profileUrl = page.url();
     for (const remove of [true, false]) {
       await button(page, "İzin talebi oluştur").click();
-      await form.getByLabel("Başlangıç").fill(future(3) + "T09:00");
-      await form.getByLabel("Bitiş").fill(future(4) + "T18:00");
+      await form.getByLabel("Başlangıç",{exact:true}).fill(future(3) + "T09:00");
+      await form.getByLabel("Bitiş",{exact:true}).fill(future(4) + "T18:00");
       await form.getByLabel("İzin gerekçesi").fill(reason);
       await submit(page, "leaves", "Taslağı kaydet");
       await expect(history(page, "İzinler")).toContainText("Taslak");
@@ -173,7 +173,7 @@ test("UI01, LV01 ve OUT01 • İki sekme, geçici çıkış, izin, kesin ayrıl�
   await test.step("OUT01 • Borç onayı, izin iptali ve yeni konaklama", async () => {
     await button(page, "Ücret ekle").click();
     const month = await form.locator("input[name=period]").inputValue();
-    await form.getByLabel("Son ödeme tarihi").fill(month + "-28");
+    await form.getByLabel("Son ödeme tarihi",{exact:true}).fill(month + "-28");
     await form.getByLabel("Tutar (₺)").fill("٢٥٫٥٠");
     await expect(form.getByLabel("Tutar (₺)")).toHaveValue("25,50");
     await submit(page, "charges", "Ücret oluştur");
@@ -242,12 +242,12 @@ test("HR01 • Görevsiz personel, çakışan ve bitişik vardiyalar", async ({
   await form
     .getByLabel("Görev", { exact: true })
     .selectOption({ label: "Kat denetimi" });
-  await form.getByLabel("Başlangıç").fill("2026-10-14T11:59");
-  await form.getByLabel("Bitiş").fill("2026-10-14T14:00");
+  await form.getByLabel("Başlangıç",{exact:true}).fill("2026-10-14T11:59");
+  await form.getByLabel("Bitiş",{exact:true}).fill("2026-10-14T14:00");
   const conflict = await submit(page, "assignments", "Görev ata", "click", 409);
   expect(conflict.code).toBe("overlap");
-  await expect(form.getByLabel("Bitiş")).toHaveValue("2026-10-14T14:00");
-  await form.getByLabel("Başlangıç").fill("2026-10-14T12:00");
+  await expect(form.getByLabel("Bitiş",{exact:true})).toHaveValue("14.10.2026 14:00");
+  await form.getByLabel("Başlangıç",{exact:true}).fill("2026-10-14T12:00");
   await submit(page, "assignments", "Görev ata");
   await expect(staff.getByRole("cell").nth(2)).toHaveText("2");
   await page.getByRole("tab",{name:"Görev çizelgesi"}).click();

@@ -31,12 +31,12 @@ test("Binadan temizlik vardiyası açılır, düzeltilir ve geçmişte kalır",a
  const option=dialog.locator("select[name=staffId] option").filter({hasText:name});
  await dialog.getByLabel("Personel",{exact:true}).selectOption({value:await option.getAttribute("value") as string});
  await dialog.getByLabel("Görev",{exact:true}).selectOption({label:duty});
- await dialog.getByLabel("Başlangıç").fill("2097-05-01T08:00");
- await dialog.getByLabel("Bitiş").fill("2097-05-01T11:00");
+ await dialog.getByLabel("Başlangıç",{exact:true}).fill("2097-05-01T08:00");
+ await dialog.getByLabel("Bitiş",{exact:true}).fill("2097-05-01T11:00");
  await save("Görev ata");
  const rows=page.getByRole("row").filter({hasText:name});
  await rows.getByText("Düzenle").click();
- await dialog.getByLabel("Bitiş").fill("2097-05-01T12:00");
+ await dialog.getByLabel("Bitiş",{exact:true}).fill("2097-05-01T12:00");
  await dialog.getByLabel("Değişiklik gerekçesi").fill("Ek saat");
  await save("Değişiklikleri kaydet");
  await expect(rows).toHaveCount(2);

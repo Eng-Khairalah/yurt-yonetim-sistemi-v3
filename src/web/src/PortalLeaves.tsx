@@ -1,3 +1,4 @@
+import { CalendarField } from "./CalendarField";
 import { useEffect, useState, type FormEvent } from "react";
 import { api, date, Modal, Status, Failure, Loading } from "./shared";
 type Request = {
@@ -197,14 +198,8 @@ export function PortalLeaves({
         >
           <form className="account-editor" onSubmit={submit}>
             <p>Türkiye saatiyle tarih ve saat seçin.</p>
-            <label className="field">
-              Başlangıç
-              <input name="startAt" type="datetime-local" required />
-            </label>
-            <label className="field">
-              Bitiş
-              <input name="endAt" type="datetime-local" required />
-            </label>
+            <CalendarField name="startAt" kind="time" label="Başlangıç" />
+            <CalendarField name="endAt" kind="time" label="Bitiş" />
             <label className="field">
               Gerekçe
               <textarea name="reason" required maxLength={240} />

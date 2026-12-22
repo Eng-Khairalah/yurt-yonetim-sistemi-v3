@@ -236,8 +236,8 @@ test("H04 • Çevrimdışı taslak korunur ve dönüşte aynı öğrenci için 
   const day = new Intl.DateTimeFormat("sv-SE", {
     timeZone: "Europe/Istanbul",
   }).format(Date.now() + 7 * 86400000);
-  const start = dialog.getByLabel("Başlangıç");
-  const end = dialog.getByLabel("Bitiş");
+  const start = dialog.getByLabel("Başlangıç",{exact:true});
+  const end = dialog.getByLabel("Bitiş",{exact:true});
   const reason = dialog.getByLabel("İzin gerekçesi");
   const submit = dialog.locator("button[type=submit]");
   await start.fill(day + "T09:00");
@@ -272,8 +272,9 @@ test("H04 • Çevrimdışı taslak korunur ve dönüşte aynı öğrenci için 
   await returnToTab(page);
   await expect(dialog.locator(".wf-person")).toContainText(target.label);
   await expect(dialog.locator(".wf-person")).toContainText("2190");
-  await expect(start).toHaveValue(day + "T09:00");
-  await expect(end).toHaveValue(day + "T17:30");
+  const local=day.split("-").reverse().join(".");
+  await expect(start).toHaveValue(local + " 09:00");
+  await expect(end).toHaveValue(local + " 17:30");
   await expect(reason).toHaveValue("Kütüphane çalışması");
   await expect(submit).toBeEnabled();
   await expect(page.locator("body")).not.toContainText(

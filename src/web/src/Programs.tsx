@@ -1,3 +1,4 @@
+import { CalendarField } from "./CalendarField";
 import { useEffect, useState } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import {
@@ -611,15 +612,13 @@ function Editor({
               ["startsAt", "Etkinlik zamanı"],
             ] as const
           ).map(([key, label]) => (
-            <label key={key} className="field">
-              {label}
-              <input
-                type="datetime-local"
-                required
-                name={key}
-                defaultValue={item?.[key].slice(0, 16)}
-              />
-            </label>
+            <CalendarField
+              key={key}
+              label={label}
+              name={key}
+              kind="time"
+              initial={item?.[key].slice(0, 16)}
+            />
           ))}
           <fieldset className="span">
             <legend>Hedef kitle · Seçim yoksa tüm yurt</legend>

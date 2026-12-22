@@ -1,3 +1,4 @@
+import { CalendarField } from "./CalendarField";
 import { useEffect, useState, useId, type ReactNode } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import {
@@ -1111,18 +1112,14 @@ export function Reports() {
             </label>
           )}
           {!report && (
-            <label className="field">
-              Gün
-              <input
-                type="date"
-                value={validDate ? asOf : ""}
-                required
-                max={today}
-                aria-invalid={!!dateError}
-                aria-describedby={dateError ? "report-day-error" : undefined}
-                onChange={(e) => changeFilter("asOf", e.target.value)}
-              />
-            </label>
+            <CalendarField
+              kind="day"
+              label="Gün"
+              max={today}
+              value={validDate ? asOf : ""}
+              error={dateError}
+              onChange={(v) => changeFilter("asOf", v)}
+            />
           )}
         </div>
         <p className="muted">{reports[report][1]}</p>

@@ -9,7 +9,7 @@ test("Program taslağı, yayın, mobil başvuru, karar ve bildirim bağlantısı
  const title="Yurt etkinliği "+Date.now();
  const date=(n:number)=>new Date(Date.now()+86400000*n).toISOString().slice(0,10)+"T11:00";
  for(const [key,value] of Object.entries({name:title,organizer:"Kültür kulübü",description:"Gönüllü etkinlik",location:"Salon",capacity:"12",opensAt:date(-2),closesAt:date(3),startsAt:date(5)}))
-  await d.locator("[name="+key+"]").fill(value);
+  await (key.endsWith("At")?d.locator(".calendar-field").filter({has:d.page().locator("[name="+key+"]")}).getByRole("textbox"):d.locator("[name="+key+"]")).fill(value);
  await expect(d).toContainText("Önizleme · "+title);
  await d.getByRole("button",{name:"Kaydet"}).click();
  const card=page.locator("article").filter({hasText:title});

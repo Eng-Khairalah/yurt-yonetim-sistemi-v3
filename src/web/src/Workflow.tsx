@@ -1,3 +1,4 @@
+import { CalendarField } from "./CalendarField";
 import {
   useCallback,
   useId,
@@ -1058,8 +1059,22 @@ export function Workflow({ kind, row, close }: Props) {
   );
   const timeFields = (
     <>
-      {input("startAt", "Başlangıç", 20, "datetime-local")}
-      {input("endAt", "Bitiş", 20, "datetime-local")}
+      <CalendarField
+        key={"start" + studentId}
+        name="startAt"
+        label="Başlangıç"
+        kind="time"
+        value={fields.startAt ?? ""}
+        onChange={(v) => change("startAt", v)}
+      />
+      <CalendarField
+        key={"end" + studentId}
+        name="endAt"
+        label="Bitiş"
+        kind="time"
+        value={fields.endAt ?? ""}
+        onChange={(v) => change("endAt", v)}
+      />
       <small className="muted span">
         Tarihler İstanbul saatine göre kaydedilir.
       </small>
@@ -1295,28 +1310,24 @@ export function Workflow({ kind, row, close }: Props) {
         return (
           <div className="form-grid">
             {dropdown("feeTypeId", "Ücret türü", data.feeTypes)}
-            <label className="field">
-              Dönem
-              <input
-                type="month"
-                name="period"
-                required
-                max={today.slice(0, 7)}
-                value={fields.period}
-                onChange={(e) => change("period", e.target.value)}
-              />
-            </label>
-            <label className="field span">
-              Son ödeme tarihi
-              <input
-                type="date"
-                name="dueDate"
-                required
-                min={fields.period + "-01"}
-                value={fields.dueDate ?? ""}
-                onChange={(e) => change("dueDate", e.target.value)}
-              />
-            </label>
+            <CalendarField
+              key={"period" + studentId}
+              name="period"
+              label="Dönem"
+              kind="month"
+              value={fields.period}
+              max={today.slice(0, 7)}
+              onChange={(v) => change("period", v)}
+            />
+            <CalendarField
+              key={"due" + studentId}
+              name="dueDate"
+              label="Son ödeme tarihi"
+              kind="day"
+              value={fields.dueDate ?? ""}
+              min={fields.period ? fields.period + "-01" : undefined}
+              onChange={(v) => change("dueDate", v)}
+            />
             {amountField}
             {fields.dueDate && fields.dueDate < fields.period + "-01" && (
               <p role="alert" className="error">

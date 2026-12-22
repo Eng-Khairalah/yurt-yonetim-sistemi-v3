@@ -12,8 +12,8 @@ test("İzin taslağı, gönderim, geri çekme ve geçmiş", async ({ page }) => 
   const dialog = page.getByRole("dialog");
   const day = new Date(Date.now() + 36 * 86400000).toISOString().slice(0, 10);
   const reason = "Gezi " + Date.now();
-  await dialog.getByLabel("Başlangıç").fill(day + "T08:00");
-  await dialog.getByLabel("Bitiş").fill(day + "T17:00");
+  await dialog.getByLabel("Başlangıç",{exact:true}).fill(day + "T08:00");
+  await dialog.getByLabel("Bitiş",{exact:true}).fill(day + "T17:00");
   await dialog.getByLabel("Gerekçe").fill(reason);
   await dialog.getByRole("button", { name: "Taslak kaydet" }).click();
   const item = page.locator("article").filter({ hasText: reason });
