@@ -233,3 +233,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - Bildirimler — Üç rol için sayfalı gelen kutusu istek üzerine yükleniyor. Chrome 8/8, ESLint ve derleme geçti. Sonraki adım yerel Release ve menü doğrulaması.
 
 - L01 — Yönetim yan menüsü, grup ve sayfa açıklamaları, dar görünüm ve harita eklendi. ESLint, üretim derlemesi ve Chrome 8/8 geçti. Bina ve öğrenci menüleri ile bağlamsal eylemler ayrıca geliştirilecek.
+
+- L03 — Altı genişlikte DOM alanı ve kesişim kontrolü, üretim derlemesi ve ESLint geçti. Sonraki adım alan karşıtlığı.

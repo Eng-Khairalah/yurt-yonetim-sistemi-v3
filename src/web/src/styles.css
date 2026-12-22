@@ -246,6 +246,11 @@ a.person:hover {
   height: 72px;
   gap: clamp(16px, 2.4vw, 44px);
 }
+.overview a.person,
+.overview a.link {
+  min-width: 44px;
+  min-height: 44px;
+}
 .brand {
   gap: 9px;
   font-size: 1.34rem;
