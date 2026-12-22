@@ -6,6 +6,7 @@ import { Navigation, destinations } from "./Navigation";
 import { PortalLeaves } from "./PortalLeaves";
 import { Notifications } from "./Notifications";
 import { Admissions } from "./Admissions";
+import { Moves } from "./Moves";
 import { useWorkspaceRefresh } from "./freshness";
 import "./portal.css";
 import { BuildingRooms } from "./BuildingRooms";
@@ -55,7 +56,11 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
     error?: string;
   }>();
   const local = user.home === "/bina";
-  const pages = destinations(user.role, user.canDecideLeave);
+  const pages = destinations(
+    user.role,
+    user.canDecideLeave,
+    user.canDecideMove,
+  );
   const route = pages.find((p) => p.to === pathname);
   const home = pathname === user.home;
   const [menu, show] = useState(false);
@@ -111,6 +116,7 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
         <Navigation
           role={user.role}
           leave={user.canDecideLeave}
+          move={user.canDecideMove}
           compact={compact}
           resize={() => {
             localStorage.setItem("yys.compact", compact ? "0" : "1");
@@ -122,7 +128,11 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
       {menu && (
         <Modal title="Menü" close={() => show(false)}>
           <div className="drawer">
-            <Navigation role={user.role} leave={user.canDecideLeave} />
+            <Navigation
+              role={user.role}
+              leave={user.canDecideLeave}
+              move={user.canDecideMove}
+            />
           </div>
         </Modal>
       )}
@@ -297,6 +307,9 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
           )}
         {pathname === "/ogrenci/ucretler" && online && (
           <StudentLedger revision={revision} refresh={refresh} />
+        )}
+        {pathname === user.home + "/tasima" && online && (
+          <Moves student={!local} refresh={refresh} revision={revision} />
         )}
         {pathname === "/bina/kabul" && online && (
           <Admissions revision={revision} refresh={refresh} />

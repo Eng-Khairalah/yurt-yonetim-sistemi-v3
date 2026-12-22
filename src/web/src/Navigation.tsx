@@ -29,6 +29,7 @@ type Destination = {
   help: string;
   actions?: Quick[];
   needsLeave?: boolean;
+  needsMove?: boolean;
 };
 type Section = {
   label: string;
@@ -67,6 +68,13 @@ export const sections: Section[] = [
         help: "Binanızdaki bekleyen izin taleplerini değerlendirin.",
         needsLeave: true,
       },
+      {
+        to: "/bina/tasima",
+        label: "Taşıma kararları",
+        icon: ArrowLeftRight,
+        help: "Yalnız binanızdaki yatak değişikliklerini değerlendirin.",
+        needsMove: true,
+      },
     ],
   },
   {
@@ -91,6 +99,12 @@ export const sections: Section[] = [
         label: "İzinlerim",
         icon: CalendarPlus,
         help: "İzin talebi oluşturun ve sonucunu buradan takip edin.",
+      },
+      {
+        to: "/ogrenci/tasima",
+        label: "Oda / Yatak Değişikliği",
+        icon: ArrowLeftRight,
+        help: "Boş yataklardan birini seçin ve talebinizin sonucunu izleyin.",
       },
       {
         to: "/ogrenci/ucretler",
@@ -149,6 +163,12 @@ export const sections: Section[] = [
         actions: [["payments", "Ödeme al", Wallet]],
       },
       {
+        to: "/tasima",
+        label: "Taşıma talepleri",
+        icon: ArrowLeftRight,
+        help: "Yerel ve binalar arası talepleri inceleyin.",
+      },
+      {
         to: "/izinler",
         label: "İzinler",
         icon: CalendarPlus,
@@ -189,11 +209,11 @@ export const sections: Section[] = [
     ],
   },
 ];
-export const destinations = (role: string, leave = false) =>
+export const destinations = (role: string, leave = false, move = false) =>
   sections
     .filter((s) => s.role === role)
     .flatMap((s) => s.children)
-    .filter((p) => !p.needsLeave || leave);
+    .filter((p) => (!p.needsLeave || leave) && (!p.needsMove || move));
 export function currentPage(path: string) {
   const root = "/" + path.split("/")[1];
   return destinations("Yönetici").find((p) => p.to === root);
@@ -243,12 +263,14 @@ function Item({ item, compact }: { item: Destination; compact: boolean }) {
 export function Navigation({
   role,
   leave = false,
+  move = false,
   compact = false,
   resize,
   map,
 }: {
   role: string;
   leave?: boolean;
+  move?: boolean;
   compact?: boolean;
   resize?: () => void;
   map?: () => void;
@@ -258,7 +280,7 @@ export function Navigation({
   const active =
     role === "Yönetici"
       ? currentPage(pathname)
-      : destinations(role, leave).find((p) => p.to === pathname);
+      : destinations(role, leave, move).find((p) => p.to === pathname);
   useEffect(() => {
     toggle((h) =>
       h.filter(
@@ -309,7 +331,11 @@ export function Navigation({
                   <>
                     {!compact && <small>{group.help}</small>}
                     {group.children
-                      .filter((item) => !item.needsLeave || leave)
+                      .filter(
+                        (item) =>
+                          (!item.needsLeave || leave) &&
+                          (!item.needsMove || move),
+                      )
                       .map((item) => (
                         <Item item={item} key={item.to} compact={compact} />
                       ))}

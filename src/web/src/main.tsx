@@ -55,6 +55,7 @@ import {
 import { useWorkspaceRefresh } from "./freshness";
 import { Portal } from "./Portal";
 import { Accounts } from "./Accounts";
+import { MoveDesk } from "./Moves";
 import { Dashboard } from "./Dashboard";
 import { Workflow } from "./Workflow";
 import { Students, Rooms, Profile, RoomDetail } from "./Directory";
@@ -681,6 +682,7 @@ const router = createBrowserRouter([
       { path: "personel", element: <Staff /> },
       { path: "raporlar", element: <Reports /> },
       { path: "kullanicilar", element: <Accounts /> },
+      { path: "tasima", element: <MoveDesk /> },
       { path: "*", element: <Navigate to="/" replace /> },
     ],
   },
