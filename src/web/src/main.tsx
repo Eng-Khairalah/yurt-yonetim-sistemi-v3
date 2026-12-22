@@ -1,3 +1,4 @@
+import { PaymentRecovery } from "./PaymentRecovery";
 import {
   useState,
   useEffect,
@@ -572,6 +573,9 @@ function Workspace({ user, logout }: { user: User; logout: () => void }) {
             error={"Veriler güncel olmayabilir. " + issue}
             retry={refresh}
           />
+        )}
+        {allowed(user.role, "payments") && task?.kind !== "payments" && (
+          <PaymentRecovery key={user.id} />
         )}
         <Outlet />
       </main>

@@ -40,7 +40,10 @@ function Invoke-YysSuite([string]$Target,[string]$Kind) {
         }
         if ($LASTEXITCODE) { throw "$Kind başarısız" }
     } finally { Stop-YysSite $site }
-    if ($Kind -eq 'browser') { Invoke-YysScenario $Target '10-tests/browser' }
+    if ($Kind -eq 'browser') {
+        Invoke-YysScenario $Target '10-tests/browser'
+        Invoke-YysScenario $Target '10-tests/payment-browser'
+    }
 }
 Push-Location $Root
 try {

@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -30,6 +31,7 @@ import {
   type Row,
 } from "./shared";
 import { DepartureReview, type Departure } from "./DepartureReview";
+import { collect, PaymentRecovery } from "./PaymentRecovery";
 import "./workflow.css";
 
 type Props = { kind: Action; row?: Row; close: () => void };
@@ -536,7 +538,7 @@ function RoomSearch({
 }
 
 export function Workflow({ kind, row, close }: Props) {
-  const { user, can, data, beds, toast, refresh } = useApp();
+  const { can, data, beds, toast, refresh } = useApp();
   const [title, submitLabel, success] = labels[kind];
   const editable = !!edits[kind] && !!row?.id;
   const housing = kind === "check-in" || kind === "transfer";
@@ -575,9 +577,9 @@ export function Workflow({ kind, row, close }: Props) {
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [uncertain, setUncertain] = useState(false);
+  const [uncertain, setUncertain] = useState(kind === "payments");
+  const noPayment = useCallback(() => setUncertain(false), []);
   const submitting = useRef(false);
-  const retryKey = useRef<{ key: string; payment: string } | null>(null);
   const feedback = useRef<HTMLDivElement>(null);
   const profile = useLookup<Row>(studentId ? "/students/" + studentId : "");
   const student = profile.data?.student as Row | undefined;
@@ -689,7 +691,6 @@ export function Workflow({ kind, row, close }: Props) {
     // Aynı kişiye dönüşte dahi bir önceki konaklamanın yanıtını kullanma.
     profile.retry();
     departure.retry();
-    retryKey.current = null;
     setStudentId(s?.id);
     setChargeId(undefined);
     if (!s) setBedId(undefined);
@@ -783,14 +784,10 @@ export function Workflow({ kind, row, close }: Props) {
           };
         if (!charge || +amount > charge.balance)
           throw Error("Tutar kalan borcu aşamaz.");
-        const payment =
-          user.id + "/" + charge.chargeId + "/" + Number(amount).toFixed(2);
-        if (!retryKey.current || retryKey.current.payment !== payment)
-          retryKey.current = { key: crypto.randomUUID(), payment };
         return {
           chargeId: charge.chargeId,
           amount,
-          requestKey: retryKey.current.key,
+          requestKey: crypto.randomUUID(),
         };
       }
       case "reverse":
@@ -810,9 +807,17 @@ export function Workflow({ kind, row, close }: Props) {
     setError("");
     try {
       const body = payload();
-      await api("/" + kind, body);
+      const receipt =
+        kind === "payments"
+          ? await collect({
+              requestKey: body.requestKey,
+              chargeId: body.chargeId,
+              amount: body.amount,
+            })
+          : undefined;
+      if (kind !== "payments") await api("/" + kind, body);
       refresh();
-      toast(success);
+      toast(receipt ? success + " Makbuz #" + receipt : success);
       close();
     } catch (err) {
       const code = (err as Row).code;
@@ -834,11 +839,9 @@ export function Workflow({ kind, row, close }: Props) {
         } catch {
           problem("Bu yatak az önce doldu. Yatak listesi yenilenemedi.");
         }
-      } else if (code === "network" && kind === "payments") {
+      } else if (kind === "payments") {
         setUncertain(true);
-        problem(
-          "Ödeme yanıtı alınamadı. Aynı istekle tekrar deneyin. Ödeme kaydedildiyse ikinci kez alınmaz.",
-        );
+        problem(failure(err));
       } else {
         problem(failure(err));
       }
@@ -937,7 +940,6 @@ export function Workflow({ kind, row, close }: Props) {
         placeholder="0,00"
         maxLength={13}
         autoComplete="off"
-        readOnly={uncertain}
         value={fields.amount}
         onChange={(e) => change("amount", digits(e.target.value))}
       />
@@ -1128,7 +1130,6 @@ export function Workflow({ kind, row, close }: Props) {
                 aria-label="Tahakkuk"
                 required
                 value={charge?.chargeId ?? ""}
-                disabled={uncertain}
                 onChange={(e) => {
                   setChargeId(+e.target.value);
                   change("amount", "");
@@ -1159,7 +1160,6 @@ export function Workflow({ kind, row, close }: Props) {
                   <button
                     type="button"
                     className="btn"
-                    disabled={uncertain}
                     onClick={() =>
                       change(
                         "amount",
@@ -1253,6 +1253,17 @@ export function Workflow({ kind, row, close }: Props) {
     }
   }
 
+  if (uncertain)
+    return (
+      <Modal title={title} close={close}>
+        <PaymentRecovery mandatory onDone={noPayment} onClose={close} />
+        <div className="modal-foot">
+          <button type="button" className="btn" onClick={close}>
+            Vazgeç
+          </button>
+        </div>
+      </Modal>
+    );
   const danger =
     ["delete-draft", "reverse", "check-out"].includes(kind) ||
     ["İptal", "Reddedildi"].includes(row?.next);
@@ -1292,7 +1303,6 @@ export function Workflow({ kind, row, close }: Props) {
                     <button
                       type="button"
                       className="link wf-end"
-                      disabled={uncertain}
                       onClick={() => pick()}
                     >
                       Değiştir
@@ -1342,11 +1352,9 @@ export function Workflow({ kind, row, close }: Props) {
             {!busy && <CircleCheck size={17} aria-hidden />}
             {busy
               ? "Kaydediliyor…"
-              : uncertain
-                ? "Aynı ödemeyi tekrar dene"
-                : editable
-                  ? "Değişiklikleri kaydet"
-                  : submitLabel}
+              : editable
+                ? "Değişiklikleri kaydet"
+                : submitLabel}
           </button>
         </div>
       </form>

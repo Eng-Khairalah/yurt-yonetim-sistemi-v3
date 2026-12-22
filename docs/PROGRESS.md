@@ -131,3 +131,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - H03.b — 0029-payment-recovery hesabın tek açık isteğini korur, sonucu anahtarla döndürür. catalog.sql, H03.sql ve procedures.sql geçti. Son işlem durumunu veri okumasından önce ölçerek yanlış pozitif düzeltildi. 17 FK, 44 dizin ve 24 yordam doğrulandı. Sırada HTTP sözleşmesi ve kayıp yanıt var.
 
 - H03.c — PaymentIntents, Writes ve ApiError ile hazırlama, okuma, iptal ve makbuz onayı eklendi. PaymentIntentTests ve CheckOutTests dahil 17/17 geçti. İki oturumun aynı anahtarla eşzamanlı tahsilatı tek makbuz verdi. Sırada Chrome yanıt kaybı var.
+
+- H03 — PaymentRecovery oturum sahibinin açık isteğini bulur. Chrome yanıt kaybı ve tekrar sınamaları, SM01 ve bağımsız payment-browser.sql geçti. 1044 için tek 12,75 TL makbuz ve 387,25 TL bakiye, 2221 için iki 250 TL makbuz ve sıfır bakiye. Sırada H04 var.
