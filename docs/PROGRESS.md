@@ -283,3 +283,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 0067 — Program yayınlama, hedef kitle, PNG, başvuru ve karar uçları eklendi. EVT1 eşzamanlı karar, izin dışı afiş, mükerrer başvuru, süre, geri çekme ve iptal senaryoları geçti. Sırada yönetim ve öğrenci ekranları var.
 
 - Programlar — Afişli taslak önizleme, hedef kitle, etkinlik araması, kişisel başvurular ve yönetim kararları eklendi. Mobil → yönetim → bildirim bağlantısı Chrome sınaması geçti. Sırada örnek program verisi var.
+
+- Program örnekleri — Testte iki uygulama sonunda dört kayıt kaldı. Lint ve derleme geçti. 5273 numaralı bağlantı noktasında ayrı gösterim kurulumu 0067 sürümüne yükseltildi. Chrome üç rolü, dört durumu ve Türkçe aramayı doğruladı. Sırada bina yönetimi var.

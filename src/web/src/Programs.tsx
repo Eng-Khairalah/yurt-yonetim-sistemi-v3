@@ -12,6 +12,7 @@ import {
   useApp,
 } from "./shared";
 import "./programs.css";
+import { Camera, BookOpen, Leaf, Crown, CalendarDays } from "lucide-react";
 
 type Activity = {
   id: number;
@@ -60,10 +61,20 @@ export function ProgramDesk() {
 }
 function Poster({ src, alt }: { src?: string; alt: string }) {
   const [failed, set] = useState("");
+  const Icon = /fotoğraf/i.test(alt)
+    ? Camera
+    : /mutfak/i.test(alt)
+      ? Leaf
+      : /öykü/i.test(alt)
+        ? BookOpen
+        : /satranç/i.test(alt)
+          ? Crown
+          : CalendarDays;
   return src && src !== failed ? (
     <img className="event-image" src={src} alt={alt} onError={() => set(src)} />
   ) : (
     <div className="event-art" role="img" aria-label={alt}>
+      <Icon aria-hidden size={52} strokeWidth={1.6} />
       YYS · Etkinlik
     </div>
   );

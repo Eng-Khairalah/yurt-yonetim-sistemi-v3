@@ -21,6 +21,8 @@
 }
 .event-art {
   display: grid;
+  justify-items: center;
+  gap: 8px;
   place-content: center;
   color: white;
   font-size: 1.25rem;
@@ -29,4 +31,13 @@
     radial-gradient(circle at 92% 105%, #edb755 0 19%, transparent 19.5%),
     radial-gradient(circle at 18% -25%, #26958b 0 27%, transparent 27.5%),
     linear-gradient(130deg, #125d59, #16355c);
+}
+.event-grid article:nth-child(4n + 2) .event-art {
+  background: linear-gradient(125deg, #6e422d, #a45736);
+}
+.event-grid article:nth-child(4n + 3) .event-art {
+  background: linear-gradient(125deg, #334877, #532c63);
+}
+.event-grid article:nth-child(4n + 4) .event-art {
+  background: linear-gradient(125deg, #286346, #164033);
 }

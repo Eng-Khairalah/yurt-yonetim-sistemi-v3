@@ -3,7 +3,8 @@
 param(
     [ValidatePattern('^YYS_V3_(Demo|(?:Demo|Test)_[A-Za-z0-9_]{1,50})$')]
     [string]$Database='YYS_V3_Demo',
-    [switch]$UseInstalledWeb
+    [switch]$UseInstalledWeb,
+    [switch]$SamplePrograms
 )
 $ErrorActionPreference='Stop'
 $PSNativeCommandUseErrorActionPreference=$true
@@ -23,6 +24,9 @@ try {
         npm run build
     } finally { Pop-Location }
     Initialize-YysData $Database -Configuration Release
+    if ($SamplePrograms) {
+        Invoke-YysSql $Database (Get-Content "$Root/database/08-seed/03-programs.sql" -Raw)
+    }
     Invoke-YysSql $Database (Get-Content "$Root/database/10-tests/catalog.sql" -Raw)
     Invoke-YysSql $Database 'SELECT COUNT(*) AS Ogrenci FROM yys.Student;'
     $kind=Invoke-YysSql -DatabaseName $Database -Raw -Sql @'
