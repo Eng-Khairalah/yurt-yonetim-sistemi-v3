@@ -1,3 +1,5 @@
+import type { BedChoice, Student } from "./records";
+import type { TaskContext, FormOption } from "./workflowTypes";
 import {
   createContext,
   useContext,
@@ -49,7 +51,7 @@ export type VersionedName = {
 export type Common = {
   asOf: string;
   blocks: DashboardSummary["blocks"];
-  feeTypes: Row[];
+  feeTypes: FormOption[];
   staff: (VersionedName & { code: string })[];
   duties: VersionedName[];
   payments: { id: number; reversalId: number | null }[];
@@ -89,17 +91,17 @@ export type DashboardSummary = {
 };
 export type Context = {
   user: User;
-  open: (kind: Action, row?: Row) => void;
+  open: (kind: Action, row?: TaskContext) => void;
   can: (kind: Action) => boolean;
   refresh: () => void;
   revision: number;
   sync: { read: Reader; busy: boolean; stale: string };
   data: Common;
-  beds: Row[];
+  beds: BedChoice[];
   summary: DashboardSummary;
   toast: (text: string) => void;
-  student?: Row;
-  setStudent: (row?: Row) => void;
+  student?: Student;
+  setStudent: (row?: Student) => void;
 };
 export const AppContext = createContext<Context | null>(null);
 export function useApp() {

@@ -1,3 +1,5 @@
+import type { BedChoice, Student } from "./records";
+import type { TaskContext } from "./workflowTypes";
 import { PaymentRecovery } from "./PaymentRecovery";
 import { Notifications } from "./Notifications";
 import {
@@ -503,12 +505,12 @@ function Workspace({ user, logout }: { user: User; logout: () => void }) {
   const [model, update] = useState<{
       summary: DashboardSummary;
       options: string;
-      beds: Row[];
+      beds: BedChoice[];
       data: Common;
     }>(),
     [issue, fail] = useState(""),
-    [student, setStudent] = useState<Row>(),
-    [task, form] = useState<{ kind: Action; row?: Row }>(),
+    [student, setStudent] = useState<Student>(),
+    [task, form] = useState<{ kind: Action; row?: TaskContext }>(),
     [message, toast] = useState(""),
     [busy, setBusy] = useState(true);
   const stale = !online
@@ -534,7 +536,7 @@ function Workspace({ user, logout }: { user: User; logout: () => void }) {
     Promise.all([
       read<DashboardSummary>("/dashboard", c.signal),
       options
-        ? read<Partial<Common> & { beds?: Row[] }>(options, c.signal)
+        ? read<Partial<Common> & { beds?: BedChoice[] }>(options, c.signal)
         : undefined,
     ])
       .then(([summary, values]) => {

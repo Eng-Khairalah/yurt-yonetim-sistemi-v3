@@ -9,16 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { useBlocker } from "react-router-dom";
-import {
-  ArrowRight,
-  BedSingle,
-  Check,
-  CircleCheck,
-  CircleUserRound,
-  Info,
-  Search,
-  Wrench,
-} from "lucide-react";
+import { ArrowRight, CircleCheck, Info, Search } from "lucide-react";
 import {
   api,
   Avatar,
@@ -30,15 +21,25 @@ import {
   money,
   useApp,
   type Action,
-  type Row,
+  ApiFailure,
 } from "./shared";
 import { DepartureReview, type Departure } from "./DepartureReview";
 import { EditConflict } from "./EditConflict";
 import { collect, PaymentRecovery } from "./PaymentRecovery";
-import { locationSearch, roomLabel } from "./location";
+import { BedChooser } from "./BedChooser";
+import type { Student, Room, SearchPage, StudentDetail } from "./records";
+import type {
+  TaskContext,
+  TextKey,
+  ChoiceKey,
+  BirthKey,
+  Draft,
+  FormOption,
+} from "./workflowTypes";
+import { roomLabel } from "./location";
 import "./workflow.css";
 
-type Props = { kind: Action; row?: Row; close: () => void };
+type Props = { kind: Action; row?: TaskContext; close: () => void };
 const labels: Record<Action, [string, string, string]> = {
   students: ["Yeni öğrenci", "Öğrenciyi kaydet", "Öğrenci kaydedildi."],
   blocks: ["Yeni bina", "Binayı kaydet", "Bina kaydedildi."],
@@ -161,7 +162,7 @@ function StudentSearch({
   choose,
 }: {
   kind: Action;
-  choose: (student: Row) => void;
+  choose: (student: Student) => void;
 }) {
   const [q, setQ] = useState("");
   const [page, setPage] = useState(1);
@@ -173,7 +174,7 @@ function StudentSearch({
       : filter === "debt"
         ? "Borcu olanlar"
         : "Yurtta kalanlar";
-  const { data, error, retry } = useLookup<{ items: Row[]; total: number }>(
+  const { data, error, retry } = useLookup<SearchPage<Student>>(
     "/students/search",
     JSON.stringify({ q: digits(q.trim()), filter, page, pageSize: 6 }),
   );
@@ -334,164 +335,17 @@ function StudentSearch({
   );
 }
 
-function BedChooser({
-  beds,
-  current,
-  chosen,
-  select,
-}: {
-  beds: Row[];
-  current?: string;
-  chosen?: Row;
-  select: (bed: Row) => void;
-}) {
-  const [block, setBlock] = useState<number>(chosen?.blockId ?? 0);
-  const [room, setRoom] = useState<number>(chosen?.roomId ?? 0);
-  const [q, setQ] = useState("");
-  const blocks = [
-    ...new Map(beds.map((b) => [b.blockId, b.blockCode])).entries(),
-  ];
-  const building = beds.filter((b) => !block || b.blockId === block);
-  const rooms = [
-    ...new Map(
-      building.map((b) => [b.roomId, roomLabel(b.blockCode, b.roomNumber)]),
-    ).entries(),
-  ];
-  const search = locationSearch(q);
-  const visible = building.filter(
-    (b) =>
-      (!room || b.roomId === room) &&
-      search.matches(b.blockCode, b.roomNumber, b.bedCode),
-  );
-  const groups = new Map<number, Row[]>();
-  for (const bed of visible) {
-    if (!groups.has(bed.roomId)) groups.set(bed.roomId, []);
-    groups.get(bed.roomId)!.push(bed);
-  }
-  return (
-    <div className="wf-bed-picker">
-      <div className="wf-comparison">
-        <div>
-          Mevcut yatak<strong>{current || "Atanmamış"}</strong>
-        </div>
-        <ArrowRight size={20} aria-hidden />
-        <div>
-          Yeni yatak<strong>{chosen?.label || "Seçin"}</strong>
-        </div>
-      </div>
-      <div className="wf-bed-filters">
-        <label className="field">
-          Bina
-          <select
-            value={block}
-            onChange={(e) => {
-              setBlock(+e.target.value);
-              setRoom(0);
-            }}
-          >
-            <option value={0}>Tüm binalar</option>
-            {blocks.map(([id, code]) => (
-              <option key={id} value={id}>
-                {code} Blok
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="field">
-          Oda
-          <select value={room} onChange={(e) => setRoom(+e.target.value)}>
-            <option value={0}>Tüm odalar</option>
-            {rooms.map(([id, name]) => (
-              <option key={id} value={id}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="field">
-          Yatak ara
-          <input
-            type="search"
-            value={q}
-            placeholder="Oda veya yatak kodu"
-            aria-describedby="bed-address-hint"
-            onChange={(e) => setQ(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") e.preventDefault();
-            }}
-          />
-        </label>
-      </div>
-      <small id="bed-address-hint" className="muted">
-        Bina / Oda / Yatak biçimiyle tam adres arayın. Kısa kodlar birden fazla
-        sonuç verebilir.
-      </small>
-      {!visible.length ? (
-        <Hint>Yatak bulunamadı. Bina, oda veya arama ölçütünü değiştirin.</Hint>
-      ) : (
-        <div
-          className="wf-beds"
-          role="region"
-          aria-label="Odalar ve yataklar"
-          tabIndex={0}
-        >
-          {[...groups].map(([id, group]) => (
-            <section key={id}>
-              <h3>
-                {roomLabel(group[0].blockCode, group[0].roomNumber)}
-                <small>
-                  {group.filter((b) => b.state === "Boş").length} boş
-                </small>
-              </h3>
-              <div>
-                {group.map((b) => {
-                  const free = b.state === "Boş";
-                  const active = b.bedId === chosen?.bedId;
-                  const Icon = active
-                    ? Check
-                    : free
-                      ? BedSingle
-                      : b.state === "Dolu"
-                        ? CircleUserRound
-                        : Wrench;
-                  return (
-                    <button
-                      type="button"
-                      key={b.bedId}
-                      aria-pressed={active}
-                      aria-label={`${b.label} · ${b.state}`}
-                      disabled={!free}
-                      data-state={b.state}
-                      onClick={() => select(b)}
-                    >
-                      <Icon size={20} aria-hidden />
-                      <span>
-                        <strong>{b.label}</strong>
-                        {b.state}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
 function BirthFields({
   value,
   change,
   today,
 }: {
-  value: Row;
-  change: (field: string, next: string) => void;
+  value: Draft;
+  change: (field: BirthKey, next: string) => void;
   today: string;
 }) {
   const year = Number(today.slice(0, 4));
-  const options = [
+  const options: { field: BirthKey; text: string; entries: string[][] }[] = [
     {
       field: "day",
       text: "Doğum günü",
@@ -544,7 +398,7 @@ function RoomSearch({
   change: (roomId: number) => void;
 }) {
   const [q, setQ] = useState("");
-  const { data, error, retry } = useLookup<Row>(
+  const { data, error, retry } = useLookup<SearchPage<Room>>(
     "/rooms/search",
     JSON.stringify({ page: 1, pageSize: 100, q: digits(q), sort: "label" }),
   );
@@ -580,7 +434,7 @@ function RoomSearch({
             onChange={(e) => change(+e.target.value)}
           >
             <option value="">Oda seçin</option>
-            {data.items.map((r: Row) => (
+            {data.items.map((r) => (
               <option key={r.id} value={r.id}>
                 {r.label}
               </option>
@@ -611,13 +465,15 @@ export function Workflow({ kind, row, close }: Props) {
       confirmDebt: false,
     };
   }
-  const [fields, setFields] = useState<Row>(() => {
+  const [fields, setFields] = useState<Draft>(() => {
     if (needs) return newStudentFields();
     const [year, month, day] = String(row?.birthDate ?? "")
       .slice(0, 10)
       .split("-");
     return {
       ...row,
+      amount: "",
+      roomId: row?.roomId ?? undefined,
       year,
       month,
       day,
@@ -658,16 +514,14 @@ export function Workflow({ kind, row, close }: Props) {
   const feedback = useRef<HTMLDivElement>(null);
   // H02. Ayrılış önizlemesi arka planda yenilenip eski onayı devralamaz.
   // Kilit altındaki yordam değişikliği 409 ile bildirir, ardından iki okuma da yenilenir.
-  const profile = useLookup<Row>(
+  const profile = useLookup<StudentDetail>(
     studentId ? "/students/" + studentId : "",
     undefined,
     kind === "check-out",
   );
-  const student = profile.data?.student as Row | undefined;
+  const student = profile.data?.student;
   const stay = student?.stayId;
-  const charges: Row[] = (profile.data?.charges ?? []).filter(
-    (c: Row) => c.balance > 0,
-  );
+  const charges = (profile.data?.charges ?? []).filter((c) => c.balance > 0);
   const charge = chargeId
     ? charges.find((c) => c.chargeId === chargeId)
     : charges.length === 1
@@ -682,7 +536,7 @@ export function Workflow({ kind, row, close }: Props) {
     departure.data?.studentId === studentId && departure.data?.stayId === stay
       ? departure.data
       : undefined;
-  const last = (profile.data?.gates ?? []).find((g: Row) => g.stayId === stay);
+  const last = (profile.data?.gates ?? []).find((g) => g.stayId === stay);
   const direction = last?.direction === "Çıkış" ? "Giriş" : "Çıkış";
   // Yatak değişimi iznin konaklamasını değiştirmez. Devir, kapı hareketi
   // ve tahsilat ise daha dar bir işlem bağlamına bağlıdır.
@@ -732,7 +586,7 @@ export function Workflow({ kind, row, close }: Props) {
                 ? "Önce bir bina oluşturun."
                 : "";
   const amount =
-    typeof fields.amount === "string" ? amountText(fields.amount) : "";
+    typeof fields.amount === "string" ? amountText(fields.amount ?? "") : "";
   const validMoney = /^\d{1,10}([.]\d{1,2})?$/.test(amount) && +amount > 0;
   const cannotSubmit =
     conflict ||
@@ -800,12 +654,12 @@ export function Workflow({ kind, row, close }: Props) {
     )
       close();
   }
-  function change(key: string, value: unknown) {
+  function change<K extends keyof Draft>(key: K, value: Draft[K]) {
     if (kind === "payments" && key === "amount") {
       if (value && charge) setChargeId(charge.chargeId);
       setFields((prev) => ({
         ...prev,
-        amount: value,
+        amount: typeof value === "string" ? value : "",
         reviewedBalance: value
           ? (prev.reviewedBalance ?? charge?.balance)
           : undefined,
@@ -814,7 +668,7 @@ export function Workflow({ kind, row, close }: Props) {
     setDirty(true);
     if (!uncertain) setError("");
   }
-  function pick(s?: Row) {
+  function pick(s?: Student) {
     if (submitting.current || uncertain) return;
     if (
       studentId &&
@@ -837,7 +691,7 @@ export function Workflow({ kind, row, close }: Props) {
     setError(text);
     window.requestAnimationFrame(() => feedback.current?.focus());
   }
-  function payload(): Row {
+  function payload() {
     const f = fields;
     // Arka plan yenilemesi, kullanıcının düzenlemeye başladığı sürümü değiştiremez.
     const original = editable ? { id: row!.id, version: f.version } : {};
@@ -882,7 +736,7 @@ export function Workflow({ kind, row, close }: Props) {
       case "assignments":
       case "leaves": {
         if (cancelling) return { ...original, cancel: true, reason: f.reason };
-        if (f.endAt <= f.startAt)
+        if (!f.startAt || !f.endAt || f.endAt <= f.startAt)
           throw Error("Bitiş başlangıçtan sonra olmalıdır.");
         const period = { startAt: f.startAt, endAt: f.endAt };
         return kind === "leaves"
@@ -910,7 +764,7 @@ export function Workflow({ kind, row, close }: Props) {
         return { stayId: stay, direction };
       case "charges":
       case "payments": {
-        const amount = amountText(f.amount);
+        const amount = amountText(f.amount ?? "");
         if (!/^\d{1,10}([.]\d{1,2})?$/.test(amount) || +amount <= 0)
           throw Error(
             "Pozitif bir tutar girin. En fazla iki ondalık basamak kullanın.",
@@ -949,7 +803,7 @@ export function Workflow({ kind, row, close }: Props) {
     try {
       const body = payload();
       const receipt =
-        kind === "payments"
+        "requestKey" in body && body.requestKey
           ? await collect({
               requestKey: body.requestKey,
               chargeId: body.chargeId,
@@ -969,7 +823,7 @@ export function Workflow({ kind, row, close }: Props) {
       );
       close();
     } catch (err) {
-      const code = (err as Row).code;
+      const code = err instanceof ApiFailure ? err.code : undefined;
       if (kind === "check-out" && (code === "stale" || code === "debt")) {
         setFields(newStudentFields());
         setDirty(false);
@@ -991,7 +845,7 @@ export function Workflow({ kind, row, close }: Props) {
         setUncertain(true);
         problem(failure(err));
       } else {
-        if ((err as Row).status === 409) refresh();
+        if (err instanceof ApiFailure && err.status === 409) refresh();
         problem(failure(err));
       }
       submitting.current = false;
@@ -1000,7 +854,7 @@ export function Workflow({ kind, row, close }: Props) {
   }
 
   function input(
-    key: string,
+    key: TextKey,
     label: string,
     maxLength: number,
     type = "text",
@@ -1022,7 +876,7 @@ export function Workflow({ kind, row, close }: Props) {
       </label>
     );
   }
-  function dropdown(key: string, label: string, items: Row[]) {
+  function dropdown(key: ChoiceKey, label: string, items: FormOption[]) {
     return (
       <label className="field">
         {label}
@@ -1174,7 +1028,7 @@ export function Workflow({ kind, row, close }: Props) {
                   readOnly
                   value={
                     row.roomLabel ||
-                    (row.id
+                    (row.id && row.blockCode && row.roomNumber
                       ? roomLabel(row.blockCode, row.roomNumber)
                       : row.label) ||
                     row.roomId
@@ -1183,7 +1037,7 @@ export function Workflow({ kind, row, close }: Props) {
               </label>
             ) : (
               <RoomSearch
-                value={fields.roomId}
+                value={fields.roomId ?? 0}
                 change={(id) => change("roomId", id)}
               />
             )}
@@ -1260,7 +1114,7 @@ export function Workflow({ kind, row, close }: Props) {
         return (
           <DepartureReview
             review={reviewed}
-            confirmed={fields.confirmDebt}
+            confirmed={fields.confirmDebt === true}
             confirm={(value) => change("confirmDebt", value)}
           />
         );
@@ -1387,16 +1241,20 @@ export function Workflow({ kind, row, close }: Props) {
                     Tümünü al
                   </button>
                 </div>
-                {/^\d{1,10}([.]\d{1,2})?$/.test(amountText(fields.amount)) &&
-                  +amountText(fields.amount) > 0 && (
+                {/^\d{1,10}([.]\d{1,2})?$/.test(
+                  amountText(fields.amount ?? ""),
+                ) &&
+                  +amountText(fields.amount ?? "") > 0 && (
                     <div className="wf-balance">
-                      {+amountText(fields.amount) > charge.balance ? (
+                      {+amountText(fields.amount ?? "") > charge.balance ? (
                         "Tutar kalan borcu aşıyor."
                       ) : (
                         <>
                           Ödeme sonrası kalan{" "}
                           <strong>
-                            {money(charge.balance - +amountText(fields.amount))}
+                            {money(
+                              charge.balance - +amountText(fields.amount ?? ""),
+                            )}
                           </strong>
                         </>
                       )}
@@ -1422,7 +1280,7 @@ export function Workflow({ kind, row, close }: Props) {
               </div>
               <div>
                 <dt>İptal tutarı</dt>
-                <dd>{money(row?.amount)}</dd>
+                <dd>{money(row?.amount ?? 0)}</dd>
               </div>
             </dl>
             {reasonBox("İptal gerekçesi")}
@@ -1484,7 +1342,7 @@ export function Workflow({ kind, row, close }: Props) {
   const danger =
     cancelling ||
     ["delete-draft", "reverse", "check-out"].includes(kind) ||
-    ["İptal", "Reddedildi"].includes(row?.next);
+    ["İptal", "Reddedildi"].includes(row?.next ?? "");
   return (
     <Modal
       title={cancelling ? "Görevi iptal et" : editable ? edits[kind]! : title}
