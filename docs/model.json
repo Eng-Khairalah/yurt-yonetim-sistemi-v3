@@ -1546,5 +1546,41 @@
         "ref": "Block"
       }
     ]
+  },
+  {
+    "name": "ProgramPoster",
+    "tr": "Programa ait doğrulanmış PNG görseli ve alternatif metin",
+    "index": 31,
+    "keys": [
+      [
+        "ProgramId"
+      ]
+    ],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "ProgramId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Program"
+      },
+      {
+        "n": "AltText",
+        "type": "nvarchar(160)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Png",
+        "type": "varbinary(max)",
+        "nullable": false,
+        "ref": null
+      }
+    ]
   }
 ]

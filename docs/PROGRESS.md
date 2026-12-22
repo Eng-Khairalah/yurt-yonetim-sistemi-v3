@@ -275,3 +275,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 0063 — Program tablosu ile 29 tablo, 51 ilişki ve 718 katalog girdisi doğrulandı. Sırada program hedef kitlesi var.
 
 - 0064 — ProgramAudience ile 30 tablo, 53 ilişki ve 727 katalog girdisi doğrulandı. 0063 Release üç rol ve mobil hizmet sayfalarında açıldı. Sırada görsel tablosu var.
+
+- 0065 — ProgramPoster ve 512 KiB sınırı eklendi. Verify ilk çalışmada varbinary uzunluğunu atladı. Denetleyici düzeltilince 31 tablo ve 54 ilişki doğrulandı. Sırada katılım kayıtları var.
