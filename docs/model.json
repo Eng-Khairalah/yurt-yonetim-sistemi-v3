@@ -1582,5 +1582,78 @@
         "ref": null
       }
     ]
+  },
+  {
+    "name": "ProgramApplication",
+    "tr": "Program için öğrenci başvurusu ve güncel karar",
+    "index": 32,
+    "keys": [
+      [
+        "ProgramId",
+        "StudentId"
+      ]
+    ],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "ProgramId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Program"
+      },
+      {
+        "n": "StudentId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Student"
+      },
+      {
+        "n": "AccountId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Account"
+      },
+      {
+        "n": "AppliedAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Status",
+        "type": "nvarchar(20)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "ChangedBy",
+        "type": "int",
+        "nullable": true,
+        "ref": "Account"
+      },
+      {
+        "n": "ChangedAt",
+        "type": "datetime2(3)",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "n": "Reason",
+        "type": "nvarchar(400)",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "n": "Version",
+        "type": "rowversion",
+        "nullable": false,
+        "ref": null
+      }
+    ]
   }
 ]
