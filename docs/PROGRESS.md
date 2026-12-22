@@ -179,3 +179,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - AUTH — 0038 AccountAssignmentHistory ayrı oluşturuldu. Hesap sürümü binary(8) olarak saklanır. YysApp doğrudan okuyamaz. Dolu sınama hedefi ve temiz referans doğrulandı.
 
 - AUTH — 0039 yalnız sınama hedeflerinde doğrulandı. Son müdür, tek öğrenci bağı, çift kimlik reddi ve geçmiş doğrulandı. Yeni kurulum için eski rol üretimi değiştirilecek.
+
+- AUTH — 0040 etkin kimlik, oturum, yazma yetkisi ve hesap yönetimi yordamları. Yeniden oluşturma ve dolu hedef doğrulandı. İstemci ve API bağlantısı sırada.
