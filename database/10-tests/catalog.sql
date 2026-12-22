@@ -1,3 +1,14 @@
+-- M08. Tekil kayıt kuralı ve varsayılan zaman korunmalıdır.
+IF OBJECT_ID(N'dbo.SeedVersion',N'U') IS NULL
+   OR (SELECT COUNT(*) FROM sys.columns WHERE object_id=OBJECT_ID(N'dbo.SeedVersion'))<>5
+   OR NOT EXISTS(SELECT 1 FROM sys.key_constraints WHERE parent_object_id=OBJECT_ID(N'dbo.SeedVersion')
+                 AND name=N'PK_SeedVersion' AND [type]='PK')
+   OR NOT EXISTS(SELECT 1 FROM sys.check_constraints WHERE parent_object_id=OBJECT_ID(N'dbo.SeedVersion')
+                 AND name=N'CK_SeedVersion_Target' AND is_disabled=0 AND is_not_trusted=0)
+   OR NOT EXISTS(SELECT 1 FROM sys.default_constraints WHERE parent_object_id=OBJECT_ID(N'dbo.SeedVersion')
+                 AND name=N'DF_SeedVersion_RecordedAt')
+    THROW 51900,N'Örnek veri sürüm tablosu eksik veya geçersiz.',3;
+
 -- M02. Satır sürümü sistemce üretilmeli ve yordam aynı uzunluğu kabul etmelidir.
 IF EXISTS (
     SELECT 1 FROM (VALUES(N'Block'),(N'Staff'),(N'Duty')) AS wanted(tbl)
