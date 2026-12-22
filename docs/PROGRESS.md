@@ -165,3 +165,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - L07 — R1 — Test.ps1, Contracts, CheckContracts, Collection ve openapi.txt ile yöntem ve grup denetimi eklendi. Canlı sözleşme geçti. reports 1, browser 19, regression 21 test toplandı. Toplama tam koşum değildir. Sırada M15 belgeleri var.
 
 - M15 — R1 — M15 hata kaynakları rapor ve savunmada düzeltildi. PDF 3 ve 5 görsel kontrolü geçti. R10 tüm rapor güncellemesi açık. Sırada gösterim ön denetimi ve M10 ölçümü var.
+
+- M10 — Özet ekranında /data ve /beds isteği sıfır. Liste ve işlem kapsamları ile sunucu sayfalaması açık.

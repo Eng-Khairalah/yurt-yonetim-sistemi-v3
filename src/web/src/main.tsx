@@ -54,6 +54,7 @@ import {
   type Row,
   type User,
   type Common,
+  type DashboardSummary,
   type Action,
 } from "./shared";
 import { useWorkspaceRefresh } from "./freshness";
@@ -506,7 +507,8 @@ function Header({ logout }: { logout: () => void }) {
 function Workspace({ user, logout }: { user: User; logout: () => void }) {
   const { revision, refresh, online, read } = useWorkspaceRefresh(user);
   const [model, update] = useState<{
-      summary: Row;
+      summary: DashboardSummary;
+      full: boolean;
       beds: Row[];
       data: Common;
     }>(),
@@ -519,17 +521,37 @@ function Workspace({ user, logout }: { user: User; logout: () => void }) {
     ? "Çevrimdışısınız. Bilgiler güncel olmayabilir."
     : issue;
   const closeTask = useCallback(() => form(undefined), []);
+  const full = useLocation().pathname !== "/" || !!task;
   useEffect(() => {
     const c = new AbortController();
     setBusy(true);
     fail("");
     Promise.all([
-      read<Row>("/dashboard", c.signal),
-      read<Row[]>("/beds", c.signal),
-      read<Common>("/data", c.signal),
+      read<DashboardSummary>("/dashboard", c.signal),
+      full ? read<Row[]>("/beds", c.signal) : [],
+      full ? read<Common>("/data", c.signal) : undefined,
     ])
       .then(([summary, beds, data]) => {
-        if (!c.signal.aborted) update({ summary, beds, data });
+        if (!c.signal.aborted)
+          update({
+            summary,
+            beds,
+            full,
+            data: data ?? {
+              asOf: summary.asOf,
+              blocks: [],
+              feeTypes: [],
+              staff: [],
+              duties: [],
+              assignments: [],
+              residents: [],
+              placements: [],
+              charges: [],
+              payments: [],
+              leaves: [],
+              gates: [],
+            },
+          });
       })
       .catch((e) => {
         if (!c.signal.aborted) fail(e.message);
@@ -538,7 +560,7 @@ function Workspace({ user, logout }: { user: User; logout: () => void }) {
         if (!c.signal.aborted) setBusy(false);
       });
     return () => c.abort();
-  }, [read]);
+  }, [read, full]);
   useEffect(() => {
     if (message) {
       const id = setTimeout(() => toast(""), 4000);
@@ -581,9 +603,9 @@ function Workspace({ user, logout }: { user: User; logout: () => void }) {
         {allowed(user.role, "payments") && task?.kind !== "payments" && (
           <PaymentRecovery key={user.id} />
         )}
-        <Outlet />
+        {!full || model.full ? <Outlet /> : !issue && <Loading />}
       </main>
-      {task && (
+      {task && model.full && (
         <Workflow
           key={[
             user.id,

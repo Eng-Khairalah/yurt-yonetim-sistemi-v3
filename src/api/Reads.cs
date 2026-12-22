@@ -187,9 +187,30 @@ public static class ReadRoutes
                  WHERE {ActiveLeave}) AS ActiveLeaves,
                 (SELECT COUNT(*) FROM yys.Student) AS Students
             FROM yys.vBeds b;
+
+            SELECT a.Id, a.Code, a.[Name], COUNT(v.BedId) AS Physical,
+                   COUNT(CASE WHEN v.Enabled = 1 THEN 1 END) AS Capacity,
+                   COUNT(CASE WHEN v.Enabled = 1 AND v.[State] = N'Dolu' THEN 1 END) AS Occupied
+            FROM yys.[Block] a LEFT JOIN yys.vBeds v ON v.BlockId = a.Id
+            GROUP BY a.Id, a.Code, a.[Name] ORDER BY a.Code, a.Id;
+
+            SELECT TOP (4) l.Id, s.Id AS StudentId, CONCAT(s.FirstName, N' ', s.LastName) AS StudentName,
+                   l.StartAt, l.EndAt, l.[Status]
+            FROM yys.LeaveRequest l JOIN yys.Stay t ON t.Id = l.StayId JOIN yys.Student s ON s.Id = t.StudentId
+            WHERE l.[Status] = N'Bekliyor' ORDER BY l.StartAt DESC, l.Id DESC;
+
+            SELECT TOP (8) g.Id, s.Id AS StudentId, s.[Number] AS StudentNumber,
+                   CONCAT(s.FirstName, N' ', s.LastName) AS StudentName, g.Direction, g.EventAt
+            FROM yys.GateEvent g JOIN yys.Stay t ON t.Id = g.StayId JOIN yys.Student s ON s.Id = t.StudentId
+            ORDER BY g.EventAt DESC, g.Id DESC;
             """;
         await using var cn = await db.OpenAsync(ct);
-        return Results.Ok(await cn.QuerySingleAsync<object>(new CommandDefinition(sql, cancellationToken: ct)));
+        using var rows = await cn.QueryMultipleAsync(new CommandDefinition(sql, cancellationToken: ct));
+        IDictionary<string, object> summary = await rows.ReadSingleAsync();
+        summary["blocks"] = await rows.ReadAsync();
+        summary["leaves"] = await rows.ReadAsync();
+        summary["gates"] = await rows.ReadAsync();
+        return Results.Ok(summary);
     }
 
     private static async Task<IResult> BedsAsync(int? blockId, int? roomId, Db db, CancellationToken ct)

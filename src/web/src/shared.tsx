@@ -48,6 +48,36 @@ export type Common = {
   leaves: Row[];
   gates: Row[];
 };
+type PreviewStudent = { id: number; studentId: number; studentName: string };
+export type DashboardSummary = {
+  asOf: string;
+  capacity: number;
+  occupied: number;
+  available: number;
+  overdue: number;
+  overdueCount: number;
+  pendingLeaves: number;
+  activeLeaves: number;
+  students: number;
+  blocks: {
+    id: number;
+    code: string;
+    name: string;
+    physical: number;
+    capacity: number;
+    occupied: number;
+  }[];
+  leaves: (PreviewStudent & {
+    status: string;
+    startAt: string;
+    endAt: string;
+  })[];
+  gates: (PreviewStudent & {
+    studentNumber: string;
+    direction: string;
+    eventAt: string;
+  })[];
+};
 export type Context = {
   user: User;
   open: (kind: Action, row?: Row) => void;
@@ -57,7 +87,7 @@ export type Context = {
   sync: { read: Reader; busy: boolean; stale: string };
   data: Common;
   beds: Row[];
-  summary: Row;
+  summary: DashboardSummary;
   toast: (text: string) => void;
   student?: Row;
   setStudent: (row?: Row) => void;
