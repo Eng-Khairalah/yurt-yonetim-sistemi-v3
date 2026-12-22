@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { MemoryRouter } from "react-router-dom";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import {
   allowed, Avatar, date, digits, Empty, Failure, initials, Loading, money,
@@ -42,9 +43,11 @@ describe("UI01 ve UI05 · Ortak bileşenler", () => {
   it("başlığı, açıklamayı ve tek tıklamayla çalışan işlemi sunar", () => {
     const open = vi.fn();
     render(
+      <MemoryRouter initialEntries={["/ogrenciler"]}>
       <Title title="Öğrenciler" subtitle="İ ı Ş ş Ğ ğ Ç ç Ö ö Ü ü ₺">
         <button onClick={open}>Yeni öğrenci</button>
-      </Title>,
+      </Title>
+      </MemoryRouter>,
     );
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Öğrenciler");
     expect(screen.getByText("İ ı Ş ş Ğ ğ Ç ç Ö ö Ü ü ₺")).toBeTruthy();
@@ -75,16 +78,14 @@ describe("UI01 ve UI05 · Ortak bileşenler", () => {
 });
 
 describe("UI04 · İşlemlerde rol sınırları", () => {
-  const roles: Record<Action, string> = {
-    students: "Operasyon", blocks: "Operasyon", rooms: "Operasyon", beds: "Operasyon",
-    "check-in": "Operasyon", transfer: "Operasyon", "check-out": "Operasyon",
-    leaves: "Operasyon", decide: "Operasyon", "delete-draft": "Operasyon", gate: "Operasyon",
-    charges: "Muhasebe", payments: "Muhasebe", reverse: "Muhasebe",
-    staff: "Yönetici", duties: "Yönetici", assignments: "Yönetici",
-  };
-  it.each(Object.keys(roles) as Action[])("%s işlemini yalnızca yetkili rollere açar", action => {
-    for (const role of ["Yönetici", "Operasyon", "Muhasebe", "Tanımsız"]) {
-      expect(allowed(role, action)).toBe(role === "Yönetici" || role === roles[action]);
+  const actions = [
+    "students","blocks","rooms","beds","check-in","transfer","check-out",
+    "leaves","decide","delete-draft","gate","charges","payments","reverse",
+    "staff","duties","assignments"
+  ] satisfies Action[];
+  it.each(actions)("%s genel yönetim işlemini yalnızca yurt müdürüne açar", action => {
+    for (const role of ["Yönetici","Öğrenci","Bina Müdürü","Operasyon","Muhasebe","Tanımsız"]) {
+      expect(allowed(role, action)).toBe(role === "Yönetici");
     }
   });
 });

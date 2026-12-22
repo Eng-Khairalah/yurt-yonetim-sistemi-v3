@@ -295,3 +295,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - Vardiya API — Bina ve iptal filtreleri eklendi. Türkçe SQL parametre adı düzeltildi. Derleme, işlem listesi ve eşzamanlı güncelleme ile iptal testi geçti. Sırada bina üzerinden atama ekranı var.
 
 - Bina görevleri — Yalıtılmış Chrome sınamasında hesapsız personel, Temizlik Görevlisi, düzenleme, iptal ve iki gerekçe doğrulandı. 5273 üzerinde 0069 Release kuruldu. Binalar, çizelge ve üç portal açıldı. Sırada Türkçe takvim ve saat alanları var.
+
+- UI04 — Eski rol beklentileri ve başlık sınamasının yönlendirme bağlamı güncellendi. Ortak bileşenlerin 24 testi geçti.
