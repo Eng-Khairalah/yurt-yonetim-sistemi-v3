@@ -253,3 +253,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 0054–56 — Taşıma talebi, yetki süzgeci, tek işlemde karar ve yerleştirme, bildirim ve iki ayrılış önizlemesi. Boş JSON sonucu ilk sınamada yanlış bekleyen talep gösterdi. 0056 ileri geçişi ile düzeltildi. moves ve local-departure 2/2. Sırada ekranlar ve hata enjeksiyonu var.
 
 - Taşıma ekranları — Öğrenci için isimsiz boş yatak arama, kendi geçmişi ve geri çekme. Yönetim ve yetkili bina kararları ayrı menülerde. Chrome 390 pikselde öğrenci → yönetim → öğrenci senaryosunu geçti. Sırada TX1 geri alma testi var.
+
+- TX1 — Kontrollü hata sonrası yerleşim, talep sürümü, işlem izi ve bildirim sayısı değişmedi. Yeni yalıtılmış örnekte üç SQL testi geçti. Test.ps1 kapsamına eklendi. Tam koşum henüz yapılmadı. Sırada özel başvurular var.

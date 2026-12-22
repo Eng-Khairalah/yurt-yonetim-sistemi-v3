@@ -18,6 +18,10 @@ function Invoke-YysScenario([string]$Target,[string]$File) {
 function Invoke-YysSuite([string]$Target,[string]$Kind) {
     if (!$Target.StartsWith($prefix)) { throw 'Yalıtım hatası' }
     Initialize-YysData $Target -Small:($Kind -eq 'reports')
+    if ($Kind -eq 'regression') {
+        Invoke-YysScenario $Target '10-tests/account-bindings'
+        Invoke-YysScenario $Target '10-tests/session-authority'
+    }
     if ($Kind -eq 'reports') { & "$Root/scripts/Queries.ps1" $Target }
     if ($Kind -eq 'browser') { & "$Root/scripts/Measure.ps1" -Database $Target }
     $site = Start-YysSite $Target 5380
@@ -38,6 +42,7 @@ function Invoke-YysSuite([string]$Target,[string]$Kind) {
         }
         if ($LASTEXITCODE) { throw "$Kind başarısız" }
     } finally { Stop-YysSite $site }
+    if ($Kind -eq 'regression') { Invoke-YysScenario $Target '10-tests/move-rollback' }
     if ($Kind -eq 'browser') {
         Invoke-YysScenario $Target '10-tests/browser'
         Invoke-YysScenario $Target '10-tests/payment-browser'

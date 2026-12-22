@@ -28,7 +28,7 @@ IF HAS_PERMS_BY_NAME(N'yys.vActiveIdentity',N'OBJECT',N'SELECT')=1
     THROW 51971,N'İç nesneye doğrudan erişilebildi.',8;
 DECLARE @session TABLE(Id int,Username nvarchar(50),[Role] nvarchar(16),RoleLabel nvarchar(32),
     [Name] nvarchar(256),StaffId int,StudentId int,BlockId int,BlockName nvarchar(256),
-    CanDecideLeave bit,CanDecideMove bit,[Version] binary(8));
+    CanDecideLeave bit,CanDecideMove bit,[Version] binary(8),Unread int NULL);
 INSERT @session EXEC yys.usp_Session;
 REVERT;
 IF NOT EXISTS(SELECT 1 FROM @session WHERE Id=@id) THROW 51971,N'Uygulama oturumu doğrulanamadı.',9;
