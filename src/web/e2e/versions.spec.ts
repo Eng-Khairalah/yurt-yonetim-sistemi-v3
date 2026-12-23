@@ -75,6 +75,8 @@ for (const item of editors) {
         const other = await context.newPage();
         await Promise.all([login(page), login(other)]);
         await page.goto(route(item));
+        if (item.path === "blocks")
+          await page.getByRole("button", { name: "Ekle", exact: true }).click();
         await page
           .getByRole("button", { name: item.title, exact: true })
           .click();

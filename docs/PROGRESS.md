@@ -347,3 +347,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 0073 sonrası yeniden etkinleştirme eski oturumu ve yeni oturumdan sunulan eski önizlemeyi sırasıyla 51015 ve 51003 ile reddetti. Katalog, geçmiş sorguları ve yordam sınaması geçti.
 
 - M11 araması 10,50 TL ek ödeme bulunan 080c46e37f43 hedefinde sınandı. Kuruş toplamı, filtre öncesi ve sonrası satır, iptal ve öğrenci kapsamı 2/2 geçti.
+
+- 080c46e37f43 ilk regresyon koşumu 59/66. Dört oturum sınaması, iki arama ve bina sürüm çakışması ayrı doğrulamalarda geçti. TX1 geri alma geçti. Birleşik son kabul bekliyor.
