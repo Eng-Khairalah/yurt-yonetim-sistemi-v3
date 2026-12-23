@@ -67,7 +67,7 @@ Okuma yordamları veri yazmaz. Bina filtresi atlanırsa bütün binalar kapsanı
 
 |Yordam|Parametreler|Tablo ve dönen kimlik|Başarılı örnek ve ret ölçütü|
 |---|---|---|---|
-|usp_Charge|@StayId, @FeeTypeId, @Period, @DueDate, @Amount|Charge|Ayın ilk günüyle 1.000 TL borç oluşturulur. Aynı konaklama, tür ve ay için tekrar 51002, dönem dışında 51004 döner.|
+|usp_Charge|@StayId, @FeeTypeId, @Period, @DueDate, @Amount|Charge|Dönem ayın ilk günüdür. Açık konaklamada ileri ay seçilebilir. Vade dönemden önce olamaz. Aynı konaklama, tür ve ay için tekrar 51002, dönem dışında 51004 döner.|
 |usp_Payment|@ChargeId, @Amount, @RequestKey uniqueidentifier|Payment|300 TL'lik aynı istek aynı makbuzu döndürür. Anahtar farklı tutarda 51012, bakiye aşımı veya pozitif olmayan tutar 51008, eksik bilgi 51004, bulunamayan tahakkuk 51001 verir.|
 |usp_Reverse|@PaymentId, @Reason(240)|PaymentReversal|200 TL makbuz iptal edilince borç 500 TL'den 700 TL'ye çıkar. İkinci iptal 51002, olmayan makbuz 51001 verir.|
 

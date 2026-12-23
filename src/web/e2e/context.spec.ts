@@ -240,6 +240,38 @@ test("H01 • İzin gerekçesi ve tarihleri yalnız seçilen öğrenciye aittir"
   );
 });
 
+test("BUG-19 • İleri ay tahakkuku ve yinelenen kayıt koruması", async ({ page }) => {
+  const form = await open(page, "Ücret ekle");
+  const profile = await choose(page, "2011");
+  const month = String(Number(profile.asOf.slice(0, 4)) + 1) + "-06";
+  await form.getByLabel("Dönem", { exact: true }).fill(month);
+  const due = form.getByLabel("Son ödeme tarihi", { exact: true });
+  await due.fill(month.slice(0, 4) + "-05-31");
+  await form.getByLabel("Tutar (₺)").fill("456,75");
+  await expect(submit(form)).toBeDisabled();
+  await due.fill(month + "-15");
+  const response = page.waitForResponse(/\/api\/charges$/);
+  await submit(form).click();
+  const saved = await response;
+  expect(saved.status()).toBe(200);
+  const { id } = await saved.json();
+  const data = saved.request().postDataJSON();
+  expect(data.period).toBe(month + "-01");
+  const csrf = (await (await page.request.get("/api/csrf")).json()).token;
+  const duplicate = await page.request.post("/api/charges", {
+    data, headers: { "X-CSRF-TOKEN": csrf },
+  });
+  expect(duplicate.status()).toBe(409);
+  await page.reload();
+  const refreshed = await page.request.get("/api/students/" + profile.student.id);
+  const charges = (await refreshed.json()).charges;
+  const matches = charges.filter((c: { period: string }) => c.period.slice(0, 10) === data.period);
+  expect(matches).toHaveLength(1);
+  expect(matches[0]).toMatchObject({
+    chargeId: id, balance: 456.75, overdue: false,
+  });
+});
+
 test("H01 • Ücret türü, dönem, son ödeme tarihi ve tutar yeniden seçilir", async ({
   page,
 }) => {

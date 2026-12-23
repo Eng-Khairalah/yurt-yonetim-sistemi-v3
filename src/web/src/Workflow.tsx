@@ -615,7 +615,6 @@ export function Workflow({ kind, row, close }: Props) {
     (kind === "charges" &&
       (!fields.feeTypeId ||
         !fields.period ||
-        fields.period > today.slice(0, 7) ||
         !fields.dueDate ||
         fields.dueDate < fields.period + "-01" ||
         !validMoney)) ||
@@ -1205,7 +1204,6 @@ export function Workflow({ kind, row, close }: Props) {
               label="Dönem"
               kind="month"
               value={fields.period}
-              max={today.slice(0, 7)}
               onChange={(v) => change("period", v)}
             />
             <CalendarField

@@ -330,6 +330,8 @@ PRINT N'LV01 • Onay korundu, çakışan başvuru bekliyor, taslak silindi, iki
 
 -- OUT01 • İptal edilen izinler, borçlu çıkış ve yeni konaklama.
 -- H02 • Hesabı ve izin sürümünü yalnız bu sınamanın ürettiği satırlarda değiştir.
+DECLARE @advance date=DATEADD(month,2,@period);
+EXEC yys.usp_Charge @stay,@fee,@advance,@advance,456.75;
 DECLARE @stamp binary(32),@beforeExit int=(SELECT COUNT(*) FROM yys.AuditEvent);
 EXEC sys.sp_set_session_context @key=N'AccountId',@value=@actor;
 EXEC yys.usp_CheckOutPreview @stay,@stamp OUTPUT;
@@ -398,6 +400,9 @@ IF NOT EXISTS (SELECT 1 FROM yys.vBeds WHERE StayId=@stay AND BedId=@b AND [Stat
     THROW 51940,N'Reddedilen ayrılma veriyi değiştirdi.',14;
 WAITFOR DELAY '00:00:00.025';
 EXEC yys.usp_CheckOut @stay,1,@stamp;
+IF NOT EXISTS (SELECT 1 FROM yys.vBalances WHERE StayId=@stay AND [Period]=@advance AND Balance=456.75)
+    THROW 51940,N'Erken ayrılış ileri ay borcunu değiştirdi.',24;
+PRINT N'BUG-19 ileri ay borcu onaylı ayrılıştan sonra korundu.';
 IF NOT EXISTS (SELECT 1 FROM yys.AuditEvent WHERE Entity=N'Stay' AND RecordId=@stay AND [Action]=N'UPDATE' AND AccountId=@actor)
     THROW 51940,N'Ayrılış izi hesapla eşleşmiyor.',22;
 EXEC sys.sp_set_session_context @key=N'AccountId',@value=NULL;

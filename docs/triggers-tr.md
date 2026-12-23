@@ -26,12 +26,12 @@ TX1 sınamasında başarısız taşıma sonrasında yerleşim, açık istek, iş
 |---|---|---|
 |tr_Room|Boş odayı bakıma almak bütün yataklarını uygunluk görünümünden çıkarır.|Dolu odayı devre dışı bırakmak veya geçmişi olan odayı başka binaya taşımak 51002 verir.|
 |tr_Bed|Boş yatak kapatılırsa kullanılabilir kapasite azalır.|Atanmış yatağı kapatmak veya geçmişi bulunan yatağı başka odaya taşımak 51002 verir.|
-|tr_Stay|Öğrenci yeniden giriş yapabilir. Çıkışta yerleştirme önce kapanır. Konaklamanın kapanması taslak, bekleyen ve henüz bitmemiş onaylı izinleri otomatik iptal eder.|Geçmişle çakışma 51007, açık atama 51002, çıkış anında veya sonrasında kapı hareketi 51013, çıkış ayından sonra ücret 51004 verir.|
+|tr_Stay|Öğrenci yeniden giriş yapabilir. Çıkışta yerleştirme önce kapanır. Konaklamanın kapanması taslak, bekleyen ve henüz bitmemiş onaylı izinleri otomatik iptal eder.|Geçmişle çakışma 51007, açık atama 51002, çıkış anında veya sonrasında kapı hareketi 51013, son tahakkukun düzenlenmesinden önce çıkış 51004 verir.|
 |tr_Placement|Bir atamanın bittiği anda diğeri başlayabilir. Kapalı dönemin içinde kalan geçmiş bir atama kaydedilebilir.|Yatak veya konaklama aralığı çakışırsa 51007, konaklama dışına çıkılırsa 51004, kapalı yatağa açık atama yapılırsa 51005 döner.|
 |tr_LeaveRequest|İzin taslak olarak açılır ve beklemeye gönderilir. Bekleyen izin onaylanır veya reddedilir. Taslak, bekleyen veya onaylı izin iptal edilebilir. Yalnız taslak silinir.|Başka onaylı izinle çakışma 51007, doğrudan onaylı kayıt ekleme, geçersiz geçiş veya taslak dışı silme 51009 verir.|
 |tr_GateEvent|Konaklamada ilk fiziksel hareket çıkıştır. Ardından giriş ve çıkışlar birbirini izler. Bir toplu eklemede olay saatleri belirleyicidir. Yatak korunur.|Önceki bir hareketin arasına kayıt ekleme, art arda aynı yön, gelecek zaman veya konaklama dışındaki hareket 51013 verir.|
 |tr_StaffDuty|Aynı kişi için bitişik iki vardiya eklenebilir.|Başka görev adıyla bile kısmen çakışan nöbet 51007 verir.|
-|tr_Charge|Tahakkuk giriş ayından itibaren, en geç içinde bulunulan ay ve ayrılış ayı sınırında oluşturulur.|Gelecek ay veya konaklama aylarının dışında dönem 51004 verir.|
+|tr_Charge|Açık konaklamada ileri dönem seçilebilir. Erken ayrılışta önceden düzenlenen borç ve makbuz geçmişi korunur.|Giriş ayından önce veya kapanmış konaklamada ayrılış ayından sonra yeni tahakkuk 51004 verir.|
 |tr_Payment|Aynı tahakkuka ait iptal edilmemiş ödemeler toplu ekleme sonrasındaki tutarlarıyla birlikte değerlendirilir.|1.000 TL borca aynı komutla 600 ve 500 TL girilirse 51008 ile ikisi de reddedilir.|
 |tr_PaymentReversal|Tüm ödeme tek seferde iptal edilir. Makbuz korunur ve hesaplanan bakiye artar.|Ödeme öncesi veya gelecek tarihli iptal 51004, ikinci iptal tekillik ihlali verir.|
 
