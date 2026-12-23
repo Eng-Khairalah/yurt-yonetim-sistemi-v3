@@ -349,3 +349,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - M11 araması 10,50 TL ek ödeme bulunan 080c46e37f43 hedefinde sınandı. Kuruş toplamı, filtre öncesi ve sonrası satır, iptal ve öğrenci kapsamı 2/2 geçti.
 
 - 080c46e37f43 ilk regresyon koşumu 59/66. Dört oturum sınaması, iki arama ve bina sürüm çakışması ayrı doğrulamalarda geçti. TX1 geri alma geçti. Birleşik son kabul bekliyor.
+
+- UI2 üç oturumda menü bağlantıları, sayfa genişliği, etkin hedef, mobil klavye odağı ve konsol denetimi 3/3 geçti. 5273 Release 0073 üzerinde üç portal Chrome ile açıldı. Sekiz eski yordamı yalnız yönetime sınırlayan öneri otomatik denetimde reddedildi, uygulanmadı. Yerel görev ve öğrenci yolları ayrıca doğrulanıyor.
