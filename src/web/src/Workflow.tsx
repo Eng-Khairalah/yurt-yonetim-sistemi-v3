@@ -794,9 +794,15 @@ export function Workflow({ kind, row, close }: Props) {
     }
   }
 
+  const repeatable = !editable && (kind === "rooms" || kind === "beds");
   async function send(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (submitting.current || cannotSubmit) return;
+    const form = e.currentTarget;
+    const repeat =
+      repeatable &&
+      (e.nativeEvent as SubmitEvent).submitter?.getAttribute("value") ===
+        "repeat";
     submitting.current = true;
     setBusy(true);
     setError("");
@@ -821,7 +827,16 @@ export function Workflow({ kind, row, close }: Props) {
               ? success + " Makbuz #" + receipt
               : success,
       );
-      close();
+      if (repeat) {
+        const key = kind === "rooms" ? "number" : "code";
+        setFields((previous) => ({ ...previous, [key]: "", enabled: true }));
+        setDirty(false);
+        submitting.current = false;
+        setBusy(false);
+        requestAnimationFrame(() =>
+          form.querySelector<HTMLInputElement>(`input[name="${key}"]`)?.focus(),
+        );
+      } else close();
     } catch (err) {
       const code = err instanceof ApiFailure ? err.code : undefined;
       if (kind === "check-out" && (code === "stale" || code === "debt")) {
@@ -1460,6 +1475,16 @@ export function Workflow({ kind, row, close }: Props) {
                   ? "Değişiklikleri kaydet"
                   : submitLabel}
           </button>
+          {repeatable && (
+            <button
+              type="submit"
+              value="repeat"
+              className="btn"
+              disabled={cannotSubmit}
+            >
+              Kaydet ve yeni ekle
+            </button>
+          )}
         </div>
       </form>
     </Modal>

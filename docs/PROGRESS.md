@@ -331,3 +331,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - Test.ps1 -Stage historical, sql, reports, api, browser veya regression önceden derlenmiş çıktıları yeni sınama hedeflerinde kullanır. Varsayılan all tüm derlemeleri ve kontrolleri korur. M05 ve REP01 geçti.
 
 - SQL a213887f2b97 geçti. Yalıtılmış hedefte son müdür korundu. M15 vardiya testi 51015 yerine beklenen 51007 çakışmasına ulaştı. API 13797c1470d3 koşumunda 18/18 geçti.
+
+- Kaydet ve yeni ekle, aynı oda numarası reddi, alanların korunması, odak ve kayıt kalıcılığı Chrome buildings.spec.ts ile doğrulandı. Lint ve üretim derlemesi geçti.
