@@ -795,6 +795,13 @@ export function Workflow({ kind, row, close }: Props) {
   }
 
   const repeatable = !editable && (kind === "rooms" || kind === "beds");
+  const nextInput = useRef<HTMLInputElement | null>(null);
+  useEffect(() => {
+    if (!busy && nextInput.current) {
+      nextInput.current.focus();
+      nextInput.current = null;
+    }
+  }, [busy, fields]);
   async function send(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (submitting.current || cannotSubmit) return;
@@ -833,8 +840,8 @@ export function Workflow({ kind, row, close }: Props) {
         setDirty(false);
         submitting.current = false;
         setBusy(false);
-        requestAnimationFrame(() =>
-          form.querySelector<HTMLInputElement>(`input[name="${key}"]`)?.focus(),
+        nextInput.current = form.querySelector<HTMLInputElement>(
+          `input[name="${key}"]`,
         );
       } else close();
     } catch (err) {

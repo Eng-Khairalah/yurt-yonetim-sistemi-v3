@@ -1,3 +1,4 @@
+import { AddMenu } from "./AddMenu";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
@@ -6,12 +7,10 @@ import {
   ArrowLeft,
   ArrowUpAZ,
   BedDouble,
-  Building2,
   ChevronLeft,
   ChevronRight,
   DoorOpen,
   Pencil,
-  Plus,
   Search,
   UserPlus,
 } from "lucide-react";
@@ -238,23 +237,7 @@ function Directory({ rooms }: { rooms: boolean }) {
           title="Odalar ve Yataklar"
           subtitle="Binalar, oda kapasitesi ve güncel yatak durumu"
         >
-          {can("blocks") && (
-            <button className="btn" onClick={() => open("blocks")}>
-              <Building2 size={18} />
-              Yeni bina
-            </button>
-          )}
-          {can("rooms") && data.blocks.length > 0 && (
-            <button
-              className="btn primary"
-              onClick={() =>
-                open("rooms", { blockId: query.blockId ?? undefined })
-              }
-            >
-              <Plus size={18} />
-              Yeni oda
-            </button>
-          )}
+          <AddMenu blockId={query.blockId ?? undefined} />
         </Title>
       ) : (
         <Title

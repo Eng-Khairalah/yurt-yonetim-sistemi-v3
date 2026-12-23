@@ -1,10 +1,10 @@
+import { AddMenu } from "./AddMenu";
 import { Link } from "react-router-dom";
 import {
   CircleCheck,
   CircleUserRound,
   Wrench,
   Pencil,
-  Plus,
 } from "lucide-react";
 import { Avatar, Title, Empty, Status, useApp } from "./shared";
 import type { RoomDetailRecord } from "./records";
@@ -29,15 +29,7 @@ export function RoomInfo({ room }: { room: RoomDetailRecord }) {
             Odayı düzenle
           </button>
         )}
-        {can("beds") && (
-          <button
-            className="btn primary"
-            onClick={() => open("beds", { roomId: room.id, label: room.label })}
-          >
-            <Plus size={18} />
-            Yatak ekle
-          </button>
-        )}
+        <AddMenu room={room} />
       </Title>
       <section className="panel">
         <div className="panel-head">
