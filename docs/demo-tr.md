@@ -1,5 +1,18 @@
 # Beş dakikalık sınıf gösterimi
 
+## Portal incelemesi
+
+Ayrı bir örnek veritabanı için `./scripts/Setup.ps1 -Database YYS_V3_Demo_Review -SamplePrograms` ve ardından `./scripts/Start.ps1 -Database YYS_V3_Demo_Review` çalıştırın. Başlatıcının bildirdiği adresi kullanın. Yerel hesaplar `.local/YYS_V3_Demo_Review.json` içindedir. Parolaları yansıtmayın. Ayrı tarayıcı profilleri açın. Yeni hesapların parolası oluşturma anında bir kez gösterilir.
+
+1. **Yurt müdürü** olarak admin hesabıyla Binalar sayfasında yeni bina ve oda oluşturun. Personel ve vardiyalardan iki müdür ve bir temizlik görevlisi ekleyin. Görevi ve vardiyayı tanımlayın. Bina müdürleri sayfasında iki personeli ayrı hesaplara bağlayın. İzin ve bina içi taşıma yetkisini ihtiyaca göre verin. Personel kaydı tek başına giriş hakkı sağlamaz.
+2. **Kabul** için Yeni öğrenci ile kimliği kaydedip kabul binasını seçin. Kullanıcılar sayfasında öğrenci hesabını aynı kişiye bağlayın. Yeni bina müdürüyle Odalar ve Yataklar üzerinden iki yatak ekleyin. Kayıt ekle ile birini öğrenciye atayın. Binam özetini ve diğer müdürün kapsamını karşılaştırın.
+3. **Ödeme** için yönetimden ilgili konaklamaya 1.000 TL tahakkuk oluşturun. Öğrenci Ücretlerim ekranında 300 TL deneme ödemesi yapsın. Yenileme sonrasında yönetici ve öğrenci aynı makbuzu ve 700 TL bakiyeyi görmelidir.
+4. **Öğrenci** olarak İzinlerim, Oda / Yatak Değişikliği, İnternet ve Şikâyet ve Önerilerim üzerinden ayrı istekler oluşturun. Programlar sayfasında kayıt süresi açık, hedef kitlesi uygun programı seçin. Süresi geçen örnekler için yönetimden yeni bir program yayınlayın.
+5. **Kararlar** için yönetimden ilgili sayfaları açın. Özel öneriyi yanıtlayın, deneme internetini etkinleştirin, izin, taşıma ve program başvurusunu karara bağlayın. Öğrenci bildirimlerini ve Başvurularım sayfasını yenileyin.
+6. **Ayrılış** için borçlu kaydı bina müdüründen yönetime iletin. Yönetimden güncel önizlemeyi inceleyin. Başka bir öğrenciyle bakiyesi sıfır olan konaklamayı yerel olarak sonlandırın. Eski yatak artık boştur. Konaklama ve makbuz geçmişi saklanır.
+
+Hızlı gezinme için hazır hesaplar bina-a, bina-b, ogrenci ve ogrenci2 kullanılabilir. Kurgu verisi üzerindeki değişiklikler kalıcıdır. Aşağıdaki sınıf deneyi için ayrı hedefler kullanın.
+
 ## Dersten önce
 
 Proje kökünde PowerShell 7.4 veya üstünü açın. Aşağıdaki komutlar web, SQL ve geri alma gösterimleri için üç ayrı test kopyası hazırlar. Adları bilgisayarınıza kaydedin. Aynı klasörde çalışan bir gösterim varsa önce ./scripts/Start.ps1 -Stop ile durdurun. Önceki veriler korunur. Kurulumun varsayılan hedefi `YYS_V3_Demo` olduğundan her komutta hedefi açıkça belirtin.
