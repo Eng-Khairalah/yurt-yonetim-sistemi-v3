@@ -21,6 +21,7 @@ GET /api/programs/{id}/poster
 GET /api/ready
 GET /api/report
 GET /api/reports/{id}
+GET /api/review-queue
 GET /api/rooms/{id}
 GET /api/session
 GET /api/student/home

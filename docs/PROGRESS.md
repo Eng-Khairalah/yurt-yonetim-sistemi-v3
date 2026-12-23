@@ -371,3 +371,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 06117c80d5c8 regresyon 70/70 ve SQL TX1 geçti. Ayrı AUTH3 testinde iki müdürün yetki öncesi oturumu reddedildi. Aynı sürüme iki karar 200 ve 409 üretti. SQL tek nihai durum, öğrenci tek karar bildirimi gösterdi.
 
 - 0074 salt okunur inceleme yordamı eklendi. SQL kataloğu 788 satır ve 55 yordam. YysApp altında öğrenci reddedildi, 22 bekleyen izin kaynakla eşleşti ve geçmiş sayfası 12 kayıt döndürdü.
+
+- GET /api/review-queue yalnız yönetim grubunda. Kimliksiz 401, öğrenci ve bina müdürü 403, yönetim toplamı ve geçmişi, hatalı filtre 400 doğrulandı. Derleme uyarısız, sözleşme 76 işlem.

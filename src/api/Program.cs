@@ -92,6 +92,7 @@ api.MapInternet();
 api.MapPrograms();
 api.MapDepartures();
 administration.MapAccounts();
+administration.MapGet("/review-queue", ReviewQueue.Read);
 administration.MapReads();
 administration.MapWrites();
 app.MapFallback("/api/{**path}",()=>Results.Problem(statusCode:404,title:"Adres bulunamadı.")).ExcludeFromDescription();
