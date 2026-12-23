@@ -26,6 +26,7 @@ function Invoke-YysSuite([string]$Target,[string]$Kind) {
         Invoke-YysScenario $Target '10-tests/account-bindings'
         Invoke-YysScenario $Target '10-tests/session-authority'
         Invoke-YysScenario $Target '10-tests/staff-schedule'
+        Invoke-YysScenario $Target '10-tests/review-queue'
     }
     if ($Kind -eq 'reports') { & "$Root/scripts/Queries.ps1" $Target }
     if ($Kind -eq 'browser') { & "$Root/scripts/Measure.ps1" -Database $Target }
