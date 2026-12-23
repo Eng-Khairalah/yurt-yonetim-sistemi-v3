@@ -927,6 +927,7 @@ function StudentInfo({ detail }: { detail: StudentDetail }) {
             <td>{l.reason}</td>
             <td>
               <Status value={l.status} />
+              {l.expired && <span className="badge red">Süresi doldu</span>}
             </td>
           </>
         )}

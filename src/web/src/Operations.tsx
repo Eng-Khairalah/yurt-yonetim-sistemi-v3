@@ -668,7 +668,10 @@ export function Leaves() {
     when("endAt", "Bitiş"),
     ["reason", "Gerekçe", (r) => <span className="op-note">{r.reason}
       {r.rejectionReason && <small>Ret gerekçesi · {r.rejectionReason}</small>}</span>],
-    ["status", "Durum", (r) => <Status value={r.status} />],
+    ["status", "Durum", (r) => <>
+      <Status value={r.status} />
+      {r.expired && <span className="badge red">Süresi doldu</span>}
+    </>],
   ];
   if (can("decide"))
     columns.push(

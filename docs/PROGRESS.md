@@ -401,3 +401,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - BUG-22 — Chrome 1/1, TypeScript ve ESLint geçti. Vazgeçme sonrası bekleyen kayıt, onay sonrası iptal, üç adım ve bildirim doğrulandı.
 
 - BUG-06 — 0080, 229 alan ve 817 katalog kaydı doğrulandı. .NET, TypeScript, ESLint, karar ve odak sınamaları, iki müdür yarışı ve öğrenci ekranı geçti. Önceki retler için yapay açıklama eklenmedi.
+
+- 0081 ile BUG-07. Chrome mobil inceleme, izin listesi, geçmiş ve sayfa dönüşü 1/1 geçti. 817 katalog kaydı, .NET, TypeScript ve ESLint doğrulandı. Sırada BUG-20 bina kapsamı var.

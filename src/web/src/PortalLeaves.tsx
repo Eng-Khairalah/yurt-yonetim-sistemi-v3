@@ -10,6 +10,7 @@ type Request = {
   endAt: string;
   reason: string;
   rejectionReason: string | null;
+  expired: boolean;
   status: string;
   total: number;
   ownDraft: boolean;
@@ -145,6 +146,7 @@ export function PortalLeaves({
                   {local ? row.studentName + " · " : ""}#{row.id}
                 </strong>
                 <Status value={row.status} />
+                {row.expired && <span className="badge red">Süresi doldu</span>}
               </div>
               <span>
                 {date(row.startAt, true)} – {date(row.endAt, true)}

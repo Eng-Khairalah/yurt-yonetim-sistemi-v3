@@ -76,6 +76,7 @@ export type StudentDetail = {
   }[];
   gates: { id: number; stayId: number; eventAt: string; direction: string }[];
   leaves: {
+    expired: boolean;
     rejectionReason: string | null;
     id: number;
     stayId: number;

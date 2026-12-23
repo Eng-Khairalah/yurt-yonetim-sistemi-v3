@@ -284,6 +284,7 @@ public static partial class ReadRoutes
         SELECT l.Id, l.StayId, s.Id AS StudentId, s.[Number] AS StudentNumber,
                CONCAT(s.FirstName, N' ', s.LastName) AS StudentName, l.StartAt, l.EndAt,
                l.Reason, l.RejectionReason, l.[Status], l.[Version],
+               CONVERT(bit,CASE WHEN l.EndAt<=@now AND l.Status IN(N'Taslak',N'Bekliyor') THEN 1 ELSE 0 END) AS Expired,
                CONVERT(bit, CASE WHEN {ActiveLeave} THEN 1 ELSE 0 END) AS Active
         FROM yys.LeaveRequest l JOIN yys.Stay t ON t.Id = l.StayId JOIN yys.Student s ON s.Id = t.StudentId
         """;
