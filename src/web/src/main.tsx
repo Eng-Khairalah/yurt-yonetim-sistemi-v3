@@ -1,4 +1,4 @@
-import type { BedChoice, Student } from "./records";
+import type { BedChoice, Student, Room, SearchPage } from "./records";
 import type { TaskContext } from "./workflowTypes";
 import { PaymentRecovery } from "./PaymentRecovery";
 import { Notifications } from "./Notifications";
@@ -48,7 +48,6 @@ import {
   Loading,
   Failure,
   useApp,
-  type Row,
   type User,
   type Common,
   type DashboardSummary,
@@ -188,6 +187,9 @@ function LoginPage({ done }: { done: (user: User) => void }) {
     </main>
   );
 }
+type PaletteItem = { label: string; group: string } & (
+  { kind: Action; to?: never } | { to: string; kind?: never }
+);
 function Palette({
   close,
   pick,
@@ -198,7 +200,7 @@ function Palette({
   const { can, revision } = useApp(),
     navigate = useNavigate();
   const [term, query] = useState(""),
-    [remote, results] = useState<Row[]>([]),
+    [remote, results] = useState<PaletteItem[]>([]),
     [busy, waiting] = useState(false),
     [error, fail] = useState(""),
     [attempt, retry] = useState(0),
@@ -209,19 +211,19 @@ function Palette({
     const c = new AbortController();
     const id = setTimeout(async () => {
       try {
-        const [people, rooms] = await Promise.all(
-          ["students", "rooms"].map((p) =>
-            api("/" + p + "/search", { q: text, pageSize: 6 }, c.signal),
-          ),
-        );
+        const filter = { q: text, pageSize: 6 };
+        const [people, rooms] = await Promise.all([
+          api<SearchPage<Student>>("/students/search", filter, c.signal),
+          api<SearchPage<Room>>("/rooms/search", filter, c.signal),
+        ]);
         if (!c.signal.aborted)
           results([
-            ...people.items.map((s: Row) => ({
+            ...people.items.map((s) => ({
               label: s.name + " · " + s.number,
               to: "/ogrenciler/" + s.id,
               group: "Öğrenci",
             })),
-            ...rooms.items.map((r: Row) => ({
+            ...rooms.items.map((r) => ({
               label: r.label,
               to: "/odalar/" + r.id,
               group: "Oda",
@@ -238,7 +240,7 @@ function Palette({
       c.abort();
     };
   }, [text, attempt, revision]);
-  const choices: Row[] = [
+  const choices: PaletteItem[] = [
     ...remote,
     ...[
       ...pages.map(({ to, label }) => ({ label, to, group: "Sayfa" })),
@@ -247,7 +249,7 @@ function Palette({
         .map(([kind, label]) => ({ label, kind, group: "İşlem" })),
     ].filter((item) => item.label.toLocaleLowerCase("tr-TR").includes(text)),
   ];
-  const run = (item: Row) => {
+  const run = (item: PaletteItem) => {
     close();
     if (item.kind) pick(item.kind);
     else navigate(item.to);

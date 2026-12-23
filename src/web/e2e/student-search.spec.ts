@@ -92,7 +92,7 @@ test("M11 • Makbuz, izin ve geçiş listelerinde açıklama sütunları arama 
 
   await page.goto("/izinler");
   await search(page).fill("1043");
-  await expect(rows(page).filter({ hasText: "Gezi" })).toHaveCount(1);
+  await expect(rows(page).getByRole("cell",{name:"Gezi",exact:true})).toHaveCount(1);
   await noMatch(page, "Gezi");
   await page.goto("/giris-cikis");
   await search(page).fill("İPEK ŞAHİN");

@@ -315,3 +315,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - M13 — Directory içinde genel Row kaldırıldı. Oda ayrıntısı ve öğrenci geçmişi türlendirildi. İlk test ortamında oda yükleme zaman aşımı görüldü. İkinci yalıtılmış ortamda aynı derlemeyle iki senaryo geçti. Sırada form bağlamı ve yatak seçimi var.
 
 - M13 — Workflow, yatak seçenekleri ve öğrenci bağlamı açık türlere geçti. BedChooser ayrıldı. Üç Chrome akışı, katı derleme ve lint geçti. Sırada işlem listeleri ve genel arama var.
+
+- M13 — İşlem türleri ayrı modüle taşındı. M11 örnek açıklaması tam metinle seçildi, UI04 bina kısayolunu kapsıyor. Yedi hedefli Chrome sınaması geçti. Sırada profil kısayolu ve kişisel hesap var.

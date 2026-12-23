@@ -12,7 +12,6 @@ import type { Reader } from "./freshness";
 import { useLocation } from "react-router-dom";
 import { currentPage } from "./Navigation";
 
-export type Row = Record<string, any>;
 export type Action =
   | "students"
   | "blocks"
@@ -125,7 +124,7 @@ export function endSession() {
   token = undefined;
   window.dispatchEvent(new Event("sessionend"));
 }
-export async function api<T = Row>(
+export async function api<T = unknown>(
   path: string,
   body?: unknown,
   signal?: AbortSignal,

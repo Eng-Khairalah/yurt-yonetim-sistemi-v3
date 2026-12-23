@@ -252,7 +252,7 @@ test.describe("Yurt yönetimi",()=>{
     await expect(profile(page)).toBeVisible();
     await quick(page).click();
     const options = top(page).locator(".quick button");
-    const allowed=["Yeni öğrenci","Yatak ata","Oda değiştir","Ödeme al","İzin talebi oluştur"];
+    const allowed=["Yeni öğrenci","Yeni bina","Yatak ata","Oda değiştir","Ödeme al","İzin talebi oluştur"];
     await expect(options).toHaveText(allowed);
     await top(page)
       .getByRole("button", {

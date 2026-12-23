@@ -1,3 +1,10 @@
+import {
+  cell,
+  type Lists,
+  type Person,
+  type Address,
+  type ReportRecord,
+} from "./operationTypes";
 import { CalendarField } from "./CalendarField";
 import { useEffect, useState, useId, type ReactNode } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
@@ -22,7 +29,6 @@ import {
   useApp,
   type Action,
   type User,
-  type Row,
 } from "./shared";
 import { locationSearch } from "./location";
 import "./operations.css";
@@ -54,35 +60,32 @@ function useListState<T>(name: string, initial: T): [T, (value: T) => void] {
   ];
 }
 
-type Column = [string, string, ((row: Row) => ReactNode)?, boolean?];
-type OperationList =
-  | "charges"
-  | "payments"
-  | "placements"
-  | "leaves"
-  | "gates"
-  | "staff"
-  | "duties"
-  | "assignments";
-type OperationResult = {
-  items: Row[];
+type Column<T extends object> = [
+  string,
+  string,
+  ((row: T) => ReactNode)?,
+  boolean?,
+];
+type OperationList = keyof Lists;
+type OperationResult<T> = {
+  items: T[];
   page: number;
   total: number;
   amount: number;
 };
-function useOperationList(source: OperationList | undefined, query: string) {
+function useOperationList<T>(source: OperationList | undefined, query: string) {
   const { revision, refresh } = useApp();
   const key = JSON.stringify([source, revision, query]);
   const [result, set] = useState<{
     key: string;
-    value?: OperationResult;
+    value?: OperationResult<T>;
     error?: string;
   }>();
   useEffect(() => {
     if (!source) return;
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
-      api<OperationResult>(
+      api<OperationResult<T>>(
         "/operations/" + source + "/search",
         JSON.parse(query),
         controller.signal,
@@ -107,7 +110,7 @@ function useOperationList(source: OperationList | undefined, query: string) {
 }
 type Filters = Record<string, string>;
 const perPage = 20;
-const student: Column = [
+const student: Column<Person> = [
   "studentName",
   "Öğrenci",
   (row) => (
@@ -117,7 +120,7 @@ const student: Column = [
     </Link>
   ),
 ];
-const bed: Column = [
+const bed: Column<Address> = [
   "label",
   "Yatak",
   (row) => (
@@ -126,18 +129,18 @@ const bed: Column = [
     </Link>
   ),
 ];
-const amount = (key: string, label: string): Column => [
+const amount = (key: string, label: string): Column<object> => [
   key,
   label,
-  (row) => money(row[key]),
+  (row) => money(Number(cell(row, key))),
   true,
 ];
-const when = (key: string, label: string, time = true): Column => [
+const when = (key: string, label: string, time = true): Column<object> => [
   key,
   label,
-  (row) => date(row[key], time),
+  (row) => date(String(cell(row, key) ?? ""), time),
 ];
-const action = (render: (row: Row) => ReactNode): Column => [
+const action = <T extends object>(render: (row: T) => ReactNode): Column<T> => [
   "",
   "İşlemler",
   render,
@@ -228,7 +231,10 @@ function Tabs({
   );
 }
 
-function Grid({
+function Grid<
+  K extends OperationList | "report",
+  T extends object = K extends OperationList ? Lists[K] : ReportRecord,
+>({
   name,
   rows = [],
   source,
@@ -239,12 +245,12 @@ function Grid({
   hint = "Listede ara",
 }: {
   name: string;
-  rows?: Row[];
-  source?: OperationList;
-  columns: Column[];
+  rows?: T[];
+  source?: K & OperationList;
+  columns: Column<T>[];
   filters?: Filters;
   blockId?: number;
-  total?: (rows: Row[]) => ReactNode;
+  total?: (rows: T[]) => ReactNode;
   hint?: string;
 }) {
   const requested =
@@ -258,7 +264,7 @@ function Grid({
     setState({ ...state, page: 1, ...patch });
   const search = locationSearch(state.q);
   const { term } = search;
-  const remote = useOperationList(
+  const remote = useOperationList<T>(
     source,
     JSON.stringify({ ...state, blockId, pageSize: perPage }),
   );
@@ -270,22 +276,26 @@ function Grid({
     remote.page?.items ??
     rows.filter((row) => {
       if (!term) return true;
-      const block = row.blockCode ?? row.bina;
-      const room = row.roomNumber ?? row.oda;
+      const block = String(cell(row, "blockCode") ?? cell(row, "bina") ?? "");
+      const room = String(cell(row, "roomNumber") ?? cell(row, "oda") ?? "");
       if (block && room) {
-        const found = search.matches(block, room, row.bedCode ?? row.yatak);
+        const found = search.matches(
+          block,
+          room,
+          String(cell(row, "bedCode") ?? cell(row, "yatak") ?? ""),
+        );
         if (found || search.exact) return found;
       }
       return fields.some((key) =>
-        String(row[key] ?? "")
+        String(cell(row, key) ?? "")
           .toLocaleLowerCase("tr-TR")
           .includes(term),
       );
     });
   if (!source && state.sort)
     list.sort((a, b) => {
-      const x = a[state.sort],
-        y = b[state.sort];
+      const x = cell(a, state.sort),
+        y = cell(b, state.sort);
       const delta =
         typeof x === "number" && typeof y === "number"
           ? x - y
@@ -413,13 +423,13 @@ function Grid({
             <tbody>
               {(source ? list : list.slice(start, start + perPage)).map(
                 (row, i) => (
-                  <tr key={row.id ?? start + i}>
+                  <tr key={String(cell(row, "id") ?? start + i)}>
                     {columns.map(([key, label, render, numeric]) => (
                       <td
                         key={label}
                         className={numeric ? "amount" : undefined}
                       >
-                        {render ? render(row) : (row[key] ?? "—")}
+                        {render ? render(row) : (cell(row, key) ?? "—")}
                       </td>
                     ))}
                   </tr>
@@ -465,7 +475,7 @@ import { months, validDay } from "./calendar";
 export function Payments() {
   const { can, open, data } = useApp();
   const [tab, setTab] = useListState("mali", 0);
-  const charges: Column[] = [
+  const charges: Column<Lists["charges"]>[] = [
     student,
     ["feeTypeName", "Ücret"],
     [
@@ -513,7 +523,7 @@ export function Payments() {
         ),
       ),
     );
-  const payments: Column[] = [
+  const payments: Column<Lists["payments"]>[] = [
     student,
     [
       "id",
@@ -597,7 +607,7 @@ export function Payments() {
 
 export function Placements() {
   const { can, open } = useApp();
-  const columns: Column[] = [
+  const columns: Column<Lists["placements"]>[] = [
     student,
     bed,
     when("startAt", "Başlangıç"),
@@ -608,7 +618,7 @@ export function Placements() {
     columns.push(
       action((r) => {
         const resident = r.active
-          ? { ...r, id: r.studentId, placementId: r.id }
+          ? { studentId: r.studentId, stayId: r.stayId, placementId: r.id }
           : undefined;
         return resident ? (
           <div className="op-actions">
@@ -652,7 +662,7 @@ export function Placements() {
 
 export function Leaves() {
   const { can, open } = useApp();
-  const columns: Column[] = [
+  const columns: Column<Lists["leaves"]>[] = [
     student,
     when("startAt", "Başlangıç"),
     when("endAt", "Bitiş"),
@@ -731,7 +741,7 @@ export function Gate() {
           Geçiş kaydet
         </Start>
       </Title>
-      <Grid
+      <Grid<"gates">
         name="Kapı hareketleri"
         source="gates"
         hint={peopleHint}
@@ -754,12 +764,12 @@ export function Staff() {
     "ekip",
     block || params.get("cizelge") === "1" ? 1 : 0,
   );
-  const staff: Column[] = [
+  const staff: Column<Lists["staff"]>[] = [
     ["code", "Sicil no"],
     ["name", "Ad soyad"],
     ["assignmentCount", "Görev sayısı"],
   ];
-  const duties: Column[] = [["name", "Görev adı"]];
+  const duties: Column<Lists["duties"]>[] = [["name", "Görev adı"]];
   if (can("staff")) {
     staff.push(
       action((r) => (
@@ -835,7 +845,7 @@ export function Staff() {
                 </Link>
               </div>
             )}
-            <Grid
+            <Grid<"assignments">
               name="Görev çizelgesi"
               source="assignments"
               blockId={block?.id}
@@ -945,7 +955,7 @@ const captions: Record<string, string> = {
   gorevSayisi: "Görev sayısı",
   ayrilmaAni: "Ayrılış zamanı",
 };
-function reportColumn(key: string): Column {
+function reportColumn(key: string): Column<ReportRecord> {
   const title =
     captions[key] ?? key[0].toLocaleUpperCase("tr-TR") + key.slice(1);
   if (
@@ -962,7 +972,7 @@ function reportColumn(key: string): Column {
     return [
       key,
       title,
-      (row) => (row[key] == null ? "—" : money(row[key])),
+      (row) => (row[key] == null ? "—" : money(Number(cell(row, key)))),
       true,
     ];
   if (
@@ -981,12 +991,12 @@ function reportColumn(key: string): Column {
 }
 
 function Result({ path, report }: { path: string; report: number }) {
-  const [rows, setRows] = useState<Row[]>();
+  const [rows, setRows] = useState<ReportRecord[]>();
   const [error, setError] = useState("");
   const [load, reload] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
-    api<Row[]>(path, undefined, controller.signal)
+    api<ReportRecord[]>(path, undefined, controller.signal)
       .then((list) => {
         if (!controller.signal.aborted) setRows(list);
       })
@@ -1006,23 +1016,32 @@ function Result({ path, report }: { path: string; report: number }) {
       />
     );
   if (!rows) return <Loading />;
-  const columns: Column[] =
+  const columns: Column<ReportRecord>[] =
     report === 1
       ? [
           ["blockCode", "Bina"],
           ["roomNumber", "Oda"],
           ["bedCode", "Yatak no"],
-          bed,
-          ["state", "Durum", (r) => <Status value={r.state} />],
+          [
+            "label",
+            "Yatak",
+            (r) => (
+              <Link className="link" to={"/odalar/" + r.roomId}>
+                {r.label}
+              </Link>
+            ),
+          ],
+          ["state", "Durum", (r) => <Status value={String(r.state)} />],
         ]
       : Object.keys(rows[0] ?? {}).map(reportColumn);
   return (
-    <Grid
+    <Grid<"report">
       name={reports[report][0]}
       rows={rows}
       columns={columns}
       total={(list) => {
-        const sum = (key: string) => list.reduce((n, row) => n + row[key], 0);
+        const sum = (key: string) =>
+          list.reduce((n, row) => n + Number(row[key]), 0);
         if (report === 0) return <strong>{sum("kalanOgrenci")} öğrenci</strong>;
         if (report === 7) return <strong>Bakiye {money(sum("bakiye"))}</strong>;
         if (report === 8 || report === 13)
