@@ -345,3 +345,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 0072 geçişi altı ana kayıt yordamını güncel yönetici oturumuna bağladı. Eski oturum etkinleştirmeden sonra da 51015 aldı. Katalog 786 satır, M02, M04 ve procedures geçti.
 
 - 0073 sonrası yeniden etkinleştirme eski oturumu ve yeni oturumdan sunulan eski önizlemeyi sırasıyla 51015 ve 51003 ile reddetti. Katalog, geçmiş sorguları ve yordam sınaması geçti.
+
+- M11 araması 10,50 TL ek ödeme bulunan 080c46e37f43 hedefinde sınandı. Kuruş toplamı, filtre öncesi ve sonrası satır, iptal ve öğrenci kapsamı 2/2 geçti.

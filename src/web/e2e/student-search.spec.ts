@@ -26,6 +26,15 @@ test("M11 • Tahakkukta kategori elenir, ad ve numara filtreyle birlikte çalı
   await expect(rows(page)).toHaveCount(1);
   await expect(rows(page)).toContainText("1043");
   await expect(rows(page)).toContainText("Yurt");
+  const initial = await rows(page).innerText();
+  const amounts = [...initial.matchAll(/₺\s*([\d.]+),(\d{2})/g)]
+    .map(([, lira, kurus]) => Number(lira.replaceAll(".", "")) * 100 + Number(kurus));
+  expect(amounts).toHaveLength(3);
+  const [total, paid, balance] = amounts;
+  expect(total).toBe(100000);
+  expect(paid).toBeGreaterThan(0);
+  expect(balance).toBeGreaterThan(0);
+  expect(paid + balance).toBe(total);
   await noMatch(page, "Yurt");
   await noMatch(page, "2026-09-01");
 
@@ -34,7 +43,7 @@ test("M11 • Tahakkukta kategori elenir, ad ve numara filtreyle birlikte çalı
   await expect(rows(page)).toContainText("Çağrı Öztürk");
   await filter(page).selectOption({ label: "Kısmi ödenenler" });
   await expect(rows(page)).toHaveCount(1);
-  await expect(rows(page)).toContainText("700,00");
+  await expect(rows(page)).toHaveText(initial, {useInnerText:true});
   await filter(page).selectOption({ label: "Ödenenler" });
   await expect(page.getByText("Filtrelerle eşleşen kayıt yok.")).toBeVisible();
   await expect(rows(page)).toHaveCount(0);
@@ -81,7 +90,10 @@ test("M11 • Makbuz, izin ve geçiş listelerinde açıklama sütunları arama 
   await page.goto("/odemeler");
   await page.locator("main").getByText("Ödemeler", { exact: true }).click();
   await search(page).fill("1043");
-  await expect(rows(page)).toHaveCount(2);
+  // Öğrenci ödeme senaryosu ek makbuz oluşturabilir.
+  await expect(rows(page).nth(1)).toContainText("1043");
+  for (const row of await rows(page).all()) await expect(row).toContainText("1043");
+  await expect(rows(page).filter({hasText:"Mükerrer makbuz"})).toHaveCount(1);
   await filter(page).selectOption({ label: "İptal edilenler" });
   await expect(rows(page)).toHaveCount(1);
   await expect(rows(page)).toContainText("Mükerrer makbuz");
