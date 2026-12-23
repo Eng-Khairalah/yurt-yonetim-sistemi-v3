@@ -139,6 +139,11 @@ for (const width of [360, 1366]) {
       await inspectBar(page);
       const table = page.locator(".table-wrap").first();
       await expect(table.locator("tbody tr").first()).toBeVisible();
+      await expect(page.locator("main")).toHaveAttribute("aria-busy","false");
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      });
       await table.evaluate((el) => {
         el.scrollLeft = el.scrollWidth;
         el.scrollTop = el.scrollHeight;

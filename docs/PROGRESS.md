@@ -357,3 +357,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - Model, sözlük, Mermaid ve etkileşimli SVG 32 tablo, 223 alan ve 61 FK içeriyor. SQL Verify -Relations geçti. Chrome 61 hedefi ve metin sınırlarını doğruladı.
 
 - README ve iş kuralları güncel beş örnek hesabı, 73 geçişi, yetki sınırlarını ve normalleştirme kararlarını açıklıyor. 74 belge bağlantısı doğrulandı.
+
+- d9aca9e5066a tarayıcı aşaması 19/21. Dönüş ana içerikte seçildi, ölçüm öncesi yükleme ve yazı tipleri beklendi. UI03 iki tekrarda 6/6 geçti. Aynı hedefte browser ve payment-browser SQL kontrolleri geçti.

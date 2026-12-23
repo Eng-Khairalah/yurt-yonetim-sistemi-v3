@@ -165,7 +165,7 @@ test("UI03 • Odadan öğrenciye geçiş ve oda listesine geri dönüş", async
   await page.getByRole("button", { name: roomLabel }).click();
   await expect(title).toBeVisible();
   await expect(student.locator("small")).toHaveText(number);
-  await page.getByRole("button", { name: "Odalar ve Yataklar" }).click();
+  await page.getByRole("main").getByRole("button", { name: "Odalar ve Yataklar" }).click();
   await expect(filter).toHaveValue("occupied");
   await expect(sort).toHaveValue("occupied");
   await expect(size).toHaveValue("10");
