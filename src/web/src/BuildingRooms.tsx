@@ -1,5 +1,5 @@
-import { useEffect, useState, type FormEvent } from "react";
-import { api, Failure, Loading, Modal, Status } from "./shared";
+import { useEffect, useState } from "react";
+import { api, Failure, Loading, Status } from "./shared";
 
 type Room = { id: number; number: string; enabled: boolean; total: number };
 type Bed = {
@@ -24,10 +24,6 @@ export function BuildingRooms({
     data?: Result;
     error?: string;
   }>();
-  const [target, open] = useState<{ room: Room; bed?: Bed }>();
-  const [busy, wait] = useState(false);
-  const [issue, fail] = useState("");
-  const [notice, tell] = useState("");
   const key = page + "/" + revision;
   useEffect(() => {
     const c = new AbortController();
@@ -40,42 +36,12 @@ export function BuildingRooms({
       });
     return () => c.abort();
   }, [key, page]);
-  async function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (!target || busy) return;
-    const value = String(new FormData(e.currentTarget).get("value")).trim();
-    if (!value) {
-      fail("Alan boş bırakılamaz.");
-      return;
-    }
-    wait(true);
-    fail("");
-    try {
-      await api("/building/beds", {
-        roomId: target.room.id,
-        ...(target.bed
-          ? {
-              bedId: target.bed.bedId,
-              version: target.bed.version,
-              reason: value,
-            }
-          : { code: value }),
-      });
-      tell(target.bed ? "Yatak kapasiteden kaldırıldı." : "Yatak eklendi.");
-      open(undefined);
-      refresh();
-    } catch (e) {
-      fail((e as Error).message);
-    } finally {
-      wait(false);
-    }
-  }
   const current = result?.key === key ? result : undefined;
   const rooms = current?.data?.rooms;
   return (
     <section className="panel stack">
       <h2>Odalar ve yataklar</h2>
-      {notice && <p role="status">{notice}</p>}
+      <p>Oda ve yatak tanımlarını yalnız Yurt Müdürü değiştirebilir.</p>
       {current?.error ? (
         <Failure error={current.error} retry={refresh} />
       ) : !rooms ? (
@@ -87,19 +53,7 @@ export function BuildingRooms({
           <article key={room.id}>
             <div className="portal-line">
               <h3>Oda {room.number}</h3>
-              {room.enabled ? (
-                <button
-                  className="btn"
-                  onClick={() => {
-                    fail("");
-                    open({ room });
-                  }}
-                >
-                  Yatak ekle
-                </button>
-              ) : (
-                <span>Oda kapalı</span>
-              )}
+              {!room.enabled && <span>Oda kapalı</span>}
             </div>
             {current.data?.beds
               .filter((b) => b.roomId === room.id)
@@ -107,17 +61,6 @@ export function BuildingRooms({
                 <div className="portal-line" key={b.bedId}>
                   <strong>{b.label}</strong>
                   <Status value={b.state} />
-                  {b.state === "Boş" && (
-                    <button
-                      className="btn"
-                      onClick={() => {
-                        fail("");
-                        open({ room, bed: b });
-                      }}
-                    >
-                      Yatağı kaldır
-                    </button>
-                  )}
                 </div>
               ))}
           </article>
@@ -142,42 +85,6 @@ export function BuildingRooms({
           </button>
         </nav>
       ) : null}
-      {target && (
-        <Modal
-          title={target.bed ? "Yatağı kaldır" : "Yatak ekle"}
-          close={() => {
-            if (!busy) open(undefined);
-          }}
-        >
-          <form className="account-editor" onSubmit={submit}>
-            <strong>{target.bed?.label ?? "Oda " + target.room.number}</strong>
-            {target.bed && (
-              <p>
-                Bu yatak kalıcı olarak kapasiteden kaldırılır. Geçmiş kayıtlar
-                korunur.
-              </p>
-            )}
-            <label className="field">
-              {target.bed ? "Kaldırma gerekçesi" : "Yatak kodu"}
-              <input name="value" required maxLength={target.bed ? 240 : 12} />
-            </label>
-            {issue && <p role="alert">{issue}</p>}
-            <div className="toolbar">
-              <button
-                type="button"
-                className="btn"
-                disabled={busy}
-                onClick={() => open(undefined)}
-              >
-                Vazgeç
-              </button>
-              <button className="btn primary" disabled={busy}>
-                {target.bed ? "Kaldırmayı onayla" : "Kaydet"}
-              </button>
-            </div>
-          </form>
-        </Modal>
-      )}
     </section>
   );
 }

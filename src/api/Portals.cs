@@ -6,7 +6,7 @@ public static class Portals
     {
         var local=api.MapGroup("/building").RequireAuthorization(p=>p.RequireRole("Bina Müdürü"));
         local.MapGet("/rooms",Rooms);
-        local.MapPost("/beds",ChangeBed);
+        api.MapPost("/building/beds",ChangeBed).RequireAuthorization(p=>p.RequireRole("Yönetici"));
         var personal=api.MapGroup("/student").RequireAuthorization(p=>p.RequireRole("Öğrenci"));
         personal.MapPaymentIntents("Öğrenci");
         personal.MapPost("/payments", (PaymentInput input,Db db,CancellationToken ct)=>new WriteService(db,ct).Payment(input));

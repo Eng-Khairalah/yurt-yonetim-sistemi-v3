@@ -35,8 +35,8 @@ test("Yeni öğrenci, bina değişikliği ve yerel kabul", async ({ page, browse
     await local.getByRole("button",{name:"Giriş yap"}).click();
     await expect(local.locator("main dl")).toBeVisible();
     const room=(await (await local.request.get("/api/building/rooms?page=1")).json()).rooms.find((r:{enabled:boolean})=>r.enabled);
-    const token=(await (await local.request.get("/api/csrf")).json()).token;
-    const bed=await local.request.post("/api/building/beds",{headers:{"X-CSRF-TOKEN":token},data:{roomId:room.id,code:number.slice(-10)}});
+    const token=(await (await page.request.get("/api/csrf")).json()).token;
+    const bed=await page.request.post("/api/beds",{headers:{"X-CSRF-TOKEN":token},data:{roomId:room.id,code:number.slice(-10)}});
     expect(bed.status()).toBe(200);
     const bedId=(await bed.json()).id;
     await local.locator("main").getByRole("link",{name:"Kayıt ekle"}).click();

@@ -66,7 +66,10 @@ test("ADM1 · İki müdür, görevli ve bina kaydı",async({page,playwright,base
    const rooms=await (await session.get("/api/building/rooms?page=1")).json();
    expect(rooms.rooms.map((room:{number:string})=>room.number)).toEqual(["108"]);
    const headers={"X-CSRF-TOKEN":(await (await session.get("/api/csrf")).json()).token};
-   const bed=await session.post("/api/building/beds",{headers,data:{roomId:rooms.rooms[0].id,code:"0"+(i+1)}});
+   const data={roomId:rooms.rooms[0].id,code:"0"+(i+1)};
+   expect((await session.post("/api/building/beds",{headers,data})).status()).toBe(403);
+   const adminToken=(await (await page.request.get("/api/csrf")).json()).token;
+   const bed=await page.request.post("/api/beds",{headers:{"X-CSRF-TOKEN":adminToken},data});
    expect(bed.status()).toBe(200);
    expect((await session.get("/api/beds")).status()).toBe(403);
    expect((await session.post("/api/charges",{headers,data:{}})).status()).toBe(403);

@@ -33,3 +33,22 @@ INSERT @session EXEC yys.usp_Session;
 REVERT;
 IF NOT EXISTS(SELECT 1 FROM @session WHERE Id=@id) THROW 51971,N'Uygulama oturumu doğrulanamadı.',9;
 SELECT N'Oturum sürümü ve yazma kilidi doğrulandı.' AS Sonuc;
+
+-- BUG-20. Kendi binasındaki boş oda bile müdüre yatak tanımlama yetkisi vermez.
+DECLARE @room int;
+SELECT TOP(1) @id=a.Id,@v=a.[Version],@room=r.Id
+FROM yys.Account a JOIN yys.Room r ON r.BlockId=a.BlockId
+WHERE a.Enabled=1 AND a.[Role]=N'Bina Müdürü' AND r.Enabled=1 ORDER BY a.Id,r.Id;
+IF @room IS NULL THROW 51971,N'Bina müdürü ve oda gerekli.',10;
+EXEC sys.sp_set_session_context @key=N'AccountId',@value=@id;
+EXEC sys.sp_set_session_context @key=N'AccountVersion',@value=@v;
+EXECUTE AS USER=N'YysApp';
+BEGIN TRY
+    EXEC yys.usp_LocalBed @RoomId=@room,@Code=N'QA-ROLE';
+    THROW 51971,N'Bina müdürü yatak ekledi.',11;
+END TRY
+BEGIN CATCH
+    IF ERROR_NUMBER()<>51015 OR @@TRANCOUNT<>0 THROW;
+END CATCH;
+REVERT;
+PRINT N'BUG-20 bina müdürü kendi odasına yatak ekleyemedi.';

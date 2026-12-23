@@ -48,7 +48,7 @@ test("Taşıma yetkisi, bina sınırı, eski ayrılış ve eşzamanlı karar",as
   expect((await decide(other,foreign,candidate,"Geri çekildi")).status()).toBe(403);
   expect((await decide(student,self,candidate,"Geri çekildi")).status()).toBe(200);
   const rooms=(await (await local.get("/api/building/rooms?page=1")).json()).rooms;
-  const resp=await local.post("/api/building/beds",{headers:manager,data:{roomId:rooms[0].id,code:String(Date.now()).slice(-10)}});
+  const resp=await request.post("/api/beds",{headers,data:{roomId:rooms[0].id,code:String(Date.now()).slice(-10)}});
   expect(resp.status()).toBe(200);
   const id=(await resp.json()).id;
   expect((await send(id)).status()).toBe(200);

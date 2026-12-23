@@ -69,7 +69,7 @@ export const sections: Section[] = [
         to: "/bina/odalar",
         label: "Odalar ve Yataklar",
         icon: BedDouble,
-        help: "Oda ve yatak durumlarını inceleyin, boş yatakları yönetin.",
+        help: "Binanızdaki oda ve yatak durumlarını inceleyin.",
       },
       {
         to: "/bina/izinler",
