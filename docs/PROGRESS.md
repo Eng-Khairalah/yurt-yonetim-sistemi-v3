@@ -391,3 +391,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - BUG-19 — 0075. SQL 99ff71de2a15 ve Chrome context BUG-19 1/1, TypeScript geçti. İlk denemelerde saat bileşeni ve yenileme öncesi yanıt okuma düzeltildi. İleri ay, vade sınırı, mükerrer istek 409, tek borç ve erken ayrılış doğrulandı. Sırada BUG-17 ve BUG-18 ayarları var.
 
 - 0076 ResidencePolicy. Katalog 803, 33 tablo, 228 alan, 61 FK. Sıfır ücret ve sıfır gün reddedildi. Uygulama doğrudan okuyamaz veya yazamaz. Yalıtılmış tekrar BUG-17 sıfır tahakkuk, BUG-02 ve BUG-18 aynı 90 günlük aralıkta iki taslak. Sırada işlem içi tahakkuk var.
+
+- 0077 — BUG-17 için eaa915297ab6 SQL ve yarış sınamaları geçti. Tahakkuk reddinde açık işlem kontrolü veri sorgusundan ayrıldı. Kabul, yerleşim ve iz geri alındı, 806 katalog satırı eşleşti. admission.spec.ts 1/1 iki eşzamanlı müdür isteğinde tek kabul ve tek ücret doğruladı. Tarife düzenleme ekranı henüz açık.

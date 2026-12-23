@@ -100,6 +100,7 @@ try {
             Write-Output $file
             Invoke-YysScenario $database $file
         }
+        Invoke-YysScenario $database '10-tests/admission-rollback'
         & "$Root/scripts/Races.ps1" -Database $database
         & "$Root/scripts/Offline.ps1"
         if ($Stage -eq 'sql') { return }

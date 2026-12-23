@@ -29,7 +29,7 @@ test("Kabul yalnız atanmış bina, geçerli aday ve boş yatakla tamamlanır",a
  const outside=await list(b);
  expect(JSON.stringify(outside)).not.toContain(number);
  const rooms=(await (await a.get("/api/building/rooms?page=1")).json()).rooms;
- const bed=await a.post("/api/building/beds",{headers:ah,data:{roomId:rooms[0].id,code:number.slice(-10)}});
+ const bed=await request.post("/api/beds",{headers,data:{roomId:rooms[0].id,code:number.slice(-10)}});
  expect(bed.status()).toBe(200);
  const data={id:before.id,version:before.version,bedId:(await bed.json()).id};
  expect((await b.post(path,{headers:bh,data})).status()).toBe(409);
@@ -38,7 +38,9 @@ test("Kabul yalnız atanmış bina, geçerli aday ve boş yatakla tamamlanır",a
  const results=await Promise.all([a.post(path,{headers:ah,data}),parallel.post(path,{headers:ph,data})]);
  expect(results.map(r=>r.status()).sort()).toEqual([200,409]);
  expect(JSON.stringify(await list(a))).not.toContain(number);
- const profile=(await (await request.get("/api/students/"+student)).json()).student;
+ const {student:profile,charges}=await (await request.get("/api/students/"+student)).json();
+ expect(charges).toHaveLength(1);
+ expect(charges[0]).toMatchObject({stayId:profile.stayId,feeTypeName:"Yurt",balance:1000});
  expect(profile.stayId).toBeGreaterThan(0);
  expect((await request.post("/api/admissions",{headers,data:{id:student,version:profile.version,blockId:block.id}})).status()).toBe(409);
  }finally{await a.dispose();await b.dispose();await parallel.dispose()}

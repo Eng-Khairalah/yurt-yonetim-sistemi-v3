@@ -444,7 +444,12 @@ DECLARE @newStay int=(SELECT Id FROM yys.Stay WHERE StudentId=@student AND EndAt
 IF @newStay IS NULL OR @newStay=@stay OR (SELECT COUNT(*) FROM yys.Stay WHERE StudentId=@student)<>2
  OR NOT EXISTS (SELECT 1 FROM yys.vBeds WHERE StayId=@newStay AND BedId=@b)
  OR NOT EXISTS (SELECT 1 FROM yys.vBalances WHERE StayId=@stay AND Balance=700.00)
- OR EXISTS (SELECT 1 FROM yys.Charge WHERE StayId=@newStay)
+ OR (SELECT COUNT(*) FROM yys.Charge WHERE StayId=@newStay)<>1
+ OR NOT EXISTS (SELECT 1 FROM yys.Charge c JOIN yys.FeeType f ON f.Id=c.FeeTypeId
+     JOIN yys.Stay s ON s.Id=c.StayId CROSS JOIN yys.ResidencePolicy p
+     WHERE c.StayId=@newStay AND f.Name=N'Yurt' AND c.Amount=p.AdmissionFee
+     AND c.DueDate=DATEADD(day,p.DueDays,CONVERT(date,s.StartAt))
+     AND c.[Period]=DATEFROMPARTS(YEAR(s.StartAt),MONTH(s.StartAt),1))
     THROW 51940,N'Yeni konaklama ve geçmiş alacak ayrılmadı.',16;
 SELECT N'OUT01' AS Test,@stay AS EskiKonaklama,@newStay AS YeniKonaklama,Balance AS EskiBorc
 FROM yys.vBalances WHERE ChargeId=@charge;
