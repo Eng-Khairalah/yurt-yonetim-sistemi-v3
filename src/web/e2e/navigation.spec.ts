@@ -301,9 +301,10 @@ test("UI05 · %200 eşdeğer CSS görünümü, azaltılmış hareket ve klavye",
   await expect(drawer).toHaveCSS("animation-name", "none");
   await expect(page.locator("body")).toHaveCSS("overflow", "hidden");
   const link = drawer.getByRole("link", { name: "Personel ve Görevler" });
+  const steps = await drawer.locator("a:visible, button:visible, input:visible").count();
   for (
     let i = 0;
-    i < 26 && !(await link.evaluate((el) => el === document.activeElement));
+    i <= steps && !(await link.evaluate((el) => el === document.activeElement));
     i++
   ) {
     await page.keyboard.press("Tab");

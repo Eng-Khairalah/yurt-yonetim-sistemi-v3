@@ -333,3 +333,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - SQL a213887f2b97 geçti. Yalıtılmış hedefte son müdür korundu. M15 vardiya testi 51015 yerine beklenen 51007 çakışmasına ulaştı. API 13797c1470d3 koşumunda 18/18 geçti.
 
 - Kaydet ve yeni ekle, aynı oda numarası reddi, alanların korunması, odak ve kayıt kalıcılığı Chrome buildings.spec.ts ile doğrulandı. Lint ve üretim derlemesi geçti.
+
+- Tarayıcı 017deca46979 koşumunda 18/20 geçti. Sabit 26 adım ve kaydırma dışındaki alan ölçümü düzeltildi. UI05 ve hedef testi 2/2, aynı veritabanında browser ve payment-browser SQL doğrulamaları geçti.
