@@ -341,3 +341,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - Girişte boş, oturumda negatif olmayan tam sayı biçimindeki bildirim sayacı ve diğer tüm kimlik alanları doğrulandı. Yönetici, iki bina müdürü ve öğrenci sınırları authority.spec.ts 4/4 geçti.
 
 - Yönetim menüsü seçilen binanın odalarını sayfalar, seçili odanın yatak durumlarını yükler ve ayrıntıya bağlar. Chrome menü, yatak eşleşmesi, klavye ve hedefler 4/4 geçti.
+
+- 0072 geçişi altı ana kayıt yordamını güncel yönetici oturumuna bağladı. Eski oturum etkinleştirmeden sonra da 51015 aldı. Katalog 786 satır, M02, M04 ve procedures geçti.

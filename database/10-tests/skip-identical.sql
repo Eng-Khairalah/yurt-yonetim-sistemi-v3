@@ -80,6 +80,15 @@ END TRY BEGIN CATCH
 END CATCH;
 REVERT;
 UPDATE yys.Account SET Enabled=1 WHERE Id=@actor;
+-- Etkinleştirme eski oturumu yeniden yetkili kılmamalı.
+EXECUTE AS USER=N'YysApp';
+BEGIN TRY
+    EXEC yys.usp_Block @tag,@first,@block,@vb;
+    THROW 51967,N'Eski oturum özdeş düzenlemeye erişti.',25;
+END TRY BEGIN CATCH
+    IF ERROR_NUMBER()<>51015 OR XACT_STATE()<>0 OR @@TRANCOUNT<>0 THROW;
+END CATCH;
+REVERT;
 SET @loginVersion=(SELECT [Version] FROM yys.Account WHERE Id=@actor);
 EXEC sys.sp_set_session_context @key=N'AccountVersion',@value=@loginVersion;
 EXECUTE AS USER=N'YysApp';
