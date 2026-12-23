@@ -323,3 +323,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - Kısayol — Öğrenci profilindeki Yeni bina boş açılıyor. Oda değiştir seçili öğrenciyi koruyor. UI04, lint ve derleme geçti.
 
 - Hesabım — Üç rolün kişisel ayarları eklendi. 360 piksel öğrenci ekranında uyuşmazlık, parola değişimi, yeniden giriş ve boş parola alanları doğrulandı. Sırada bütünleşik sınama var.
+
+- M14 — İstek ve kalıcılık kanıtları docs/write-coverage-tr.md içinde. Süre aşımı eşdeğeri olarak çerez kaybı ve gerçek 401 sınandı. Bütünleşik kabul bekliyor.
