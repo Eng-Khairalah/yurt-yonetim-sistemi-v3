@@ -39,6 +39,12 @@ type Section = {
   role: "Yönetici" | "Bina Müdürü" | "Öğrenci";
   children: Destination[];
 };
+const personal = (home: string): Destination => ({
+  to: home + "/hesabim",
+  label: "Hesabım",
+  icon: ShieldCheck,
+  help: "Hesap bilgilerinizi inceleyin ve parolanızı değiştirin.",
+});
 export const sections: Section[] = [
   {
     label: "Binam",
@@ -77,6 +83,7 @@ export const sections: Section[] = [
         help: "Yalnız binanızdaki yatak değişikliklerini değerlendirin.",
         needsMove: true,
       },
+      personal("/bina"),
     ],
   },
   {
@@ -114,6 +121,7 @@ export const sections: Section[] = [
         icon: CalendarPlus,
         help: "Program başvurularınızın sonucunu takip edin.",
       },
+      personal("/ogrenci"),
       {
         to: "/ogrenci/internet",
         label: "İnternet",
@@ -257,6 +265,7 @@ export const sections: Section[] = [
         icon: ShieldCheck,
         help: "Hesapların erişimini, bina kapsamını ve karar yetkilerini yönetin.",
       },
+      personal(""),
     ],
   },
 ];

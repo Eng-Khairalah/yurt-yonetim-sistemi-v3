@@ -56,6 +56,7 @@ import {
 import { useWorkspaceRefresh } from "./freshness";
 import { Portal } from "./Portal";
 import { Accounts } from "./Accounts";
+import { AccountSettings } from "./OwnPassword";
 import { Buildings } from "./Buildings";
 import { MoveDesk } from "./Moves";
 import { TicketDesk } from "./Tickets";
@@ -475,6 +476,9 @@ function Header({ logout }: { logout: () => void }) {
               <div className="dropdown right">
                 <b>{user.name}</b>
                 <small>{user.roleLabel ?? user.role}</small>
+                <Link className="btn" to="/hesabim">
+                  Hesabım
+                </Link>
                 <button onClick={logout}>
                   <LogOut />
                   Çıkış yap
@@ -696,6 +700,7 @@ const router = createBrowserRouter([
       { path: "personel", element: <Staff /> },
       { path: "raporlar", element: <Reports /> },
       { path: "kullanicilar", element: <Accounts /> },
+      { path: "hesabim", element: <AccountSettings /> },
       { path: "tasima", element: <MoveDesk /> },
       { path: "basvuru", element: <TicketDesk /> },
       { path: "internet", element: <InternetDesk /> },

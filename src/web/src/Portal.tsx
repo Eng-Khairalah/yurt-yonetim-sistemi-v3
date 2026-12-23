@@ -10,6 +10,7 @@ import { Moves } from "./Moves";
 import { Tickets } from "./Tickets";
 import { Internet } from "./Internet";
 import { Programs } from "./Programs";
+import { OwnPassword } from "./OwnPassword";
 import { useWorkspaceRefresh } from "./freshness";
 import "./portal.css";
 import { BuildingRooms } from "./BuildingRooms";
@@ -309,6 +310,9 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
               refresh={refresh}
             />
           )}
+        {pathname === user.home + "/hesabim" && online && (
+          <OwnPassword user={user} />
+        )}
         {pathname === "/ogrenci/ucretler" && online && (
           <StudentLedger revision={revision} refresh={refresh} />
         )}

@@ -321,3 +321,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 0071 — Parola değişikliği oturum kimliğine bağlandı. İşlem kilidinde sürüm doğrulandı. Yeni test hesabında eşzamanlı iki istekten biri kaydedildi, iki oturum kapandı, yönetici oturumu korundu. Derleme hatasız. Sırada kişisel ayarlar ekranı var.
 
 - Kısayol — Öğrenci profilindeki Yeni bina boş açılıyor. Oda değiştir seçili öğrenciyi koruyor. UI04, lint ve derleme geçti.
+
+- Hesabım — Üç rolün kişisel ayarları eklendi. 360 piksel öğrenci ekranında uyuşmazlık, parola değişimi, yeniden giriş ve boş parola alanları doğrulandı. Sırada bütünleşik sınama var.
