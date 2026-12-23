@@ -1,5 +1,23 @@
 # Tetikleyicilerin kapsamı
 
+## Güncel katalog
+
+0073 sonunda yys şemasında 26 tetikleyici vardır. Temel on tetikleyici aşağıda anlatılır. İleri geçişler aynı nesnenin tanımını değiştirebilir. Güncel tanımları database/migrations.txt sırasıyla izleyin.
+
+| Ek tetikleyiciler | İşlev |
+|---|---|
+| tr_LeaveStatusHistory, tr_LeaveDraftDelete, tr_NotifyLeave | Karar geçmişini, taslak silme izini ve öğrenciye bildirimi işlemle birlikte yönetir. |
+| tr_AccountAssignment, tr_AdmissionPlacement | Hesap bağı geçmişini ve son müdür kuralını korur. Yerleşim gerçekleştiğinde kabul kaydını günceller. |
+| tr_NotifyCheckout, tr_NotifyDeparture, tr_DepartureStay, tr_DepartureMove | Ayrılış veya yatak değişiminde eski talebi kapatır ve ilgili kullanıcıları bilgilendirir. |
+| tr_MoveCheckout, tr_MoveNotice | Kapanan yerleşime ait talebi geçersiz kılar ve karar değişikliklerini bildirir. |
+| tr_RetiredBed, tr_ChargeIssuedAt | Kalıcı yatak kaldırma ile tahakkukun düzenlenme zamanını korur. |
+| tr_InternetEvent, tr_InternetEnd | İnternet geçmişini ve ayrılışta erişimin sonlanmasını yönetir. |
+| tr_ProgramApplication | Başvuru durumunu işlem izine yazar ve ilgili öğrenciye bildirim oluşturur. |
+
+TX1 sınamasında başarısız taşıma sonrasında yerleşim, açık istek, işlem izi ve bildirim sayıları birlikte karşılaştırılır. Bildirim de aynı işlemin parçasıdır.
+
+## Temel tanımlar
+
 `database/06-triggers/01-domain.sql` dosyasındaki on tetikleyici, `yys` şemasında kendi tablosunun INSERT, UPDATE ve DELETE olaylarından sonra çalışır. Anahtar, veri türü ve CHECK denetimleri daha önce çalışır. Örneğin açık yatağın ikinci kez atanması 2601, aynı başlangıca sahip iki tarihsel kayıt 2627 döndürebilir. Kısmi çakışmayı ise tarih aralığını karşılaştıran tetikleyici yakalar.
 
 ## Olaylar ve örnekler

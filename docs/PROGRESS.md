@@ -361,3 +361,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - d9aca9e5066a tarayıcı aşaması 19/21. Dönüş ana içerikte seçildi, ölçüm öncesi yükleme ve yazı tipleri beklendi. UI03 iki tekrarda 6/6 geçti. Aynı hedefte browser ve payment-browser SQL kontrolleri geçti.
 
 - Okuma ve yazma sözleşmeleri, rol eylemleri ve genişletme matrisi güncellendi. Yönetim grubu Program.cs ve 39 yazma yolu eşlemesiyle karşılaştırıldı. 77 yerel bağlantı geçti.
+
+- 0073 yys kataloğunda 54 yordam, 26 tetikleyici, 4 görünüm, 7 işlev ve 44 CHECK doğrulandı. Yordam ve tetikleyici notları genişletildi.
