@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import type { Action } from "./shared";
 import "./navigation.css";
+import { RoomTree } from "./RoomTree";
 
 type Quick = [Action, string, LucideIcon];
 type Destination = {
@@ -397,7 +398,10 @@ export function Navigation({
                           (!item.needsMove || move),
                       )
                       .map((item) => (
-                        <Item item={item} key={item.to} compact={compact} />
+                        <div key={item.to}>
+                          <Item item={item} compact={compact} />
+                          {!compact && item.to === "/odalar" && <RoomTree />}
+                        </div>
                       ))}
                   </>
                 )}

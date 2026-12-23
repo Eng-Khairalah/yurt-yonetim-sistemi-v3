@@ -339,3 +339,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - Bina ve oda seçimi, boş yatakla uygun öğrenci seçimi, bakımda atama yasağı ve tekrar ekleme sonrası odak Chrome'da art arda 2/2 geçti. Lint ve üretim derlemesi geçti.
 
 - Girişte boş, oturumda negatif olmayan tam sayı biçimindeki bildirim sayacı ve diğer tüm kimlik alanları doğrulandı. Yönetici, iki bina müdürü ve öğrenci sınırları authority.spec.ts 4/4 geçti.
+
+- Yönetim menüsü seçilen binanın odalarını sayfalar, seçili odanın yatak durumlarını yükler ve ayrıntıya bağlar. Chrome menü, yatak eşleşmesi, klavye ve hedefler 4/4 geçti.

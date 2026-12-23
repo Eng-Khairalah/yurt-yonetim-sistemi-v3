@@ -1,3 +1,30 @@
+.room-tree {
+  display: grid;
+  gap: 4px;
+  margin: 0 4px 4px 12px;
+  font-size: 0.83rem;
+}
+.room-tree :is(select, button, a) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px;
+  border-radius: 8px;
+  background: #e8f4f2;
+  color: #08504f;
+  overflow-wrap: anywhere;
+}
+.room-tree select {
+  width: 100%;
+  border: 1px solid #657b84;
+}
+.room-pages {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
 .top .home {
   min-width: 44px;
   min-height: 44px;

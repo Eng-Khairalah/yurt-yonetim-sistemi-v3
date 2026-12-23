@@ -1,6 +1,27 @@
 // YYS:browser
 import { test, expect } from "@playwright/test";
 import { login } from "./util";
+test("Menüde binadan odaya ve güncel yataklara geçiş", async ({ page }) => {
+  await login(page);
+  const tree = page.locator(".rail-shell .room-tree");
+  await tree.getByRole("button", { name: "Odalar ve Yataklar" }).click();
+  await tree.getByLabel("Bina seç").selectOption({ index: 1 });
+  const rooms = tree.getByLabel("Oda seç");
+  await rooms.selectOption({ index: 1 });
+  const id = await rooms.inputValue();
+  await expect(tree).toContainText(/· (Dolu|Boş|Bakımda)/);
+  const states = await tree.locator("small").allTextContents();
+  await tree.getByRole("link").click();
+  await expect(page).toHaveURL(new RegExp("/odalar/" + id + "$"));
+  const beds = page.locator(".directory-beds li");
+  await expect(beds).toHaveCount(states.length);
+  for (const [i, state] of states.entries()) {
+    for (const part of state.split(" · "))
+      await expect(beds.nth(i)).toContainText(part);
+  }
+  await tree.getByLabel("Bina seç").selectOption({ index: 2 });
+  await expect(tree.getByRole("link")).toHaveCount(0);
+});
 test("768 pikselde ödeme ve öğrenci ayrıntısı, harita ve dar menü", async ({
   page,
 }) => {
