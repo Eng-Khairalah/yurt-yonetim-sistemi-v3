@@ -351,3 +351,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 080c46e37f43 ilk regresyon koşumu 59/66. Dört oturum sınaması, iki arama ve bina sürüm çakışması ayrı doğrulamalarda geçti. TX1 geri alma geçti. Birleşik son kabul bekliyor.
 
 - UI2 üç oturumda menü bağlantıları, sayfa genişliği, etkin hedef, mobil klavye odağı ve konsol denetimi 3/3 geçti. 5273 Release 0073 üzerinde üç portal Chrome ile açıldı. Sekiz eski yordamı yalnız yönetime sınırlayan öneri otomatik denetimde reddedildi, uygulanmadı. Yerel görev ve öğrenci yolları ayrıca doğrulanıyor.
+
+- ADM1 Chrome ile bina, oda, üç personel, görev ve iki müdür oluşturuldu. İki ayrı müdür oturumu yatak ekledi ve finans erişimi reddedildi. SQL iki yönetici, iki boş yatak ve hesabı olmayan bir görevli doğruladı.
