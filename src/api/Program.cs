@@ -92,6 +92,7 @@ api.MapInternet();
 api.MapPrograms();
 api.MapDepartures();
 administration.MapAccounts();
+api.MapBlockRights(administration);
 administration.MapGet("/residence-policy", ResidencePolicy.Read);
 administration.MapPost("/residence-policy", ResidencePolicy.Save);
 administration.MapGet("/review-queue", ReviewQueue.Read);

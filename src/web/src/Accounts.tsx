@@ -329,9 +329,48 @@ function Editor({ edit, close }: { edit: Edit; close: () => void }) {
   );
 }
 
+type Right = { capability: string; granted: boolean };
+function BlockRights({ row, close }: { row: Account; close: () => void }) {
+  const { refresh, toast } = useApp();
+  const [rights, set] = useState<Right[]>();
+  const [error, fail] = useState("");
+  const [busy, wait] = useState(false);
+  useEffect(() => {
+    const c = new AbortController();
+    api<Right[]>("/accounts/" + row.id + "/rights", undefined, c.signal)
+      .then(data => { if (!c.signal.aborted) set(data); })
+      .catch(e => { if (!c.signal.aborted) fail(e.message); });
+    return () => c.abort();
+  }, [row.id]);
+  async function change(right: Right) {
+    if (busy) return;
+    wait(true);
+    try {
+      await api("/accounts/rights", { accountId: row.id, version: row.version,
+        capability: right.capability, granted: !right.granted });
+      toast("Bina erişimi güncellendi.");
+      refresh();
+      close();
+    } catch (e) { fail((e as Error).message); refresh(); }
+    finally { wait(false); }
+  }
+  return <Modal title="Bina erişimi" close={() => { if (!busy) close(); }}>
+    <p>{row.name} · {row.username}</p>
+    <p>Her değişiklik açık oturumları sonlandırır. Bina değiştiğinde izinler taşınmaz.</p>
+    {error ? <p role="alert">{error}</p> : !rights ? <Loading /> :
+      rights.map(r => <div className="account-row" key={r.capability}>
+        <span>{r.capability === "Mali" ? "Ücret ve ödeme görüntüleme" : r.capability}</span>
+        <button className="btn" disabled={busy} onClick={() => change(r)}>
+          {r.granted ? "Geri al" : "İzin ver"}
+        </button>
+      </div>)}
+  </Modal>;
+}
+
 export function Accounts() {
   const { user, data } = useApp();
   const [edit, open] = useState<Edit>();
+  const [rights, manageRights] = useState<Account>();
   const [params] = useSearchParams();
   const selected = data.blocks.find((b) => b.id === Number(params.get("bina")));
   return (
@@ -391,6 +430,8 @@ export function Accounts() {
                   <div className="toolbar">
                     {row.role !== "Öğrenci" && button("Atama")}
                     {row.role === "Bina Müdürü" && button("Yetki")}
+                    {row.role === "Bina Müdürü" && <button className="btn"
+                      onClick={() => manageRights(row)}>Bina erişimi</button>}
                     {!retired &&
                       button(row.enabled ? "Askıya al" : "Etkinleştir")}
                     {!retired && button("Parola", "Parolayı sıfırla")}
@@ -402,6 +443,7 @@ export function Accounts() {
         />
       </section>
       {edit && <Editor edit={edit} close={() => open(undefined)} />}
+      {rights && <BlockRights row={rights} close={() => manageRights(undefined)} />}
     </div>
   );
 }
