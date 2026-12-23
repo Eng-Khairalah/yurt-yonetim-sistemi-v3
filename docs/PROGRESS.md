@@ -359,3 +359,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - README ve iş kuralları güncel beş örnek hesabı, 73 geçişi, yetki sınırlarını ve normalleştirme kararlarını açıklıyor. 74 belge bağlantısı doğrulandı.
 
 - d9aca9e5066a tarayıcı aşaması 19/21. Dönüş ana içerikte seçildi, ölçüm öncesi yükleme ve yazı tipleri beklendi. UI03 iki tekrarda 6/6 geçti. Aynı hedefte browser ve payment-browser SQL kontrolleri geçti.
+
+- Okuma ve yazma sözleşmeleri, rol eylemleri ve genişletme matrisi güncellendi. Yönetim grubu Program.cs ve 39 yazma yolu eşlemesiyle karşılaştırıldı. 77 yerel bağlantı geçti.

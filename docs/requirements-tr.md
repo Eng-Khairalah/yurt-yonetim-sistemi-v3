@@ -29,3 +29,17 @@ Dersin alt sınırı 10 sorgudur. SQL Server ve Oracle seçeneklerinden SQL Serv
 UI01 tekrar, ağ ve gezinme. UI02 dört genişlik ve üç dil. UI03 sabit başlık ve geri dönüş. UI04 arama, kısayol ve yetki. UI05 klavye, yakınlaştırma ve hareket. UI06 gerçek ödeme, transfer ve özet uzlaşması. API01 oturum, rol, sürüm ve erişilemeyen SQL. TX02 son yatak ve tek öğrenci yarışları. Ölçümler yalnız çalıştırılan senaryolar için raporlanır.
 
 [Kabul sonuçları](tests-tr.md) dosyasında her kimliğin gözlemi ve kanıt yolu bulunur. Ekran adımları [işlem dizininde](ui-actions-tr.md), istekler [okuma](reads-tr.md) ve [yazma](writes-tr.md) sözleşmelerindedir.
+
+## Teslim kapsamına eklenen çalışmalar
+
+Ödevin on iki örnek sorgusu küçük veri kümesinde korunur. 0027–0073 geçişleri, rol portalları, kişisel bildirimler, deneme interneti, programlar ve ödeme kurtarma proje genişletmeleridir. Yönetim kararının kullanıcı kimliği, kapsamı ve kayıt sürümü denetlenir.
+
+| Kabul | Doğrulama |
+|---|---|
+| UI1, UI2 | calendar, navigation, zoom, rail ve portal-layout |
+| ADM1, AUTH1–AUTH3 | review-team, authority, account-management, reassignment ve portal-leaves |
+| REG1, REQ1, TX1 | admission, local-departure, local-beds, moves ve move-rollback.sql |
+| PAY1, SVC1, EVT1 | student-pay, student-payment-ui, tickets, internet, programs ve program-ui |
+| DB1 | CheckMigration, CheckSeed, CheckCatalog ve CheckHistoricalUpgrade |
+
+Bir senaryonun listelenmesi koşum sonucu değildir. Ayrıntılı kapsam [yazma kanıtlarında](write-coverage-tr.md) yer alır.
