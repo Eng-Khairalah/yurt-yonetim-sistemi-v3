@@ -710,6 +710,10 @@ const router = createBrowserRouter([
           Component: (await import("./Accounts")).Accounts,
         }),
       },
+      {
+        path: "ayarlar",
+        lazy: async () => ({ Component: (await import("./Policy")).PolicySettings }),
+      },
       { path: "hesabim", element: <AccountSettings /> },
       { path: "tasima", element: <MoveDesk /> },
       { path: "basvuru", element: <TicketDesk /> },

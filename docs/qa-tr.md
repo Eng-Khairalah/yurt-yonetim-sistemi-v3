@@ -20,7 +20,7 @@ Başlangıç 0accfdc. İkinci incelemenin düzeltmeleri esas alındı. İzin ça
 | BUG-14 | Düşük | Directory, RoomInfo | Doluluk sayı ve göstergesi | Açık |
 | BUG-15 | Düşük | Workflow, shared | Uzunluk sınırını görünür kılma | Açık |
 | BUG-16 | Düşük | Workflow, Programs, Accounts, Navigation | Geçiş metni, vazgeçme, kapalı program, arama ve sütun başlıkları | Açık |
-| BUG-17 | Yüksek | usp_CheckIn, Admissions | Ayarlanabilir tarife ve tek işlemde tek tahakkuk | Açık |
+| BUG-17 | Yüksek | usp_CheckIn, Admissions | Ayarlanabilir tarife ve tek işlemde tek tahakkuk | Doğrulandı. 0076–78, policy.spec.ts, admission.spec.ts, admission-rollback.sql ve iki TX02 yarışı. |
 | BUG-18 | Yüksek | usp_Leave, PortalLeaves | Ayarlanabilir izin üst sınırı | Açık |
 | BUG-19 | Orta | usp_Charge, tr_Charge, tr_Stay, Workflow | Açık konaklamada gelecek ay ve erken ayrılış | Doğrulandı. 0075, procedures.sql ve context.spec.ts. İleri ay, vade, 409, yeniden okuma ve borçlu ayrılış. |
 | BUG-20 | Orta | Portal, BuildingRooms, Admissions, Program | Bina yetki sınırları ve yazma yasakları | Açık |
@@ -41,3 +41,9 @@ Başlangıç 0accfdc. İkinci incelemenin düzeltmeleri esas alındı. İzin ça
 | Tarife ve izin sınırı | Ayarlar | Değiştiremez | Değiştiremez |
 
 Bu tablo kabul hedefidir. Mevcut yazılımın bütün satırları sağladığı anlamına gelmez.
+
+## Kabul tarifesi
+
+Yurt Müdürü, Yönetim menüsünde Yurt ayarları sayfasından ücreti ve vadeyi günceller. İlk değerler 1.000 TL ve 7 gündür. Vade, giriş gününe eklenir. Her iki kabul yordamı da aynı işlem içinde giriş ayına bir Yurt tahakkuku yazar. Aynı öğrenci tekrar kabul edildiğinde yeni konaklama ayrı ücret doğurur. Geçmiş tutarlar ve eski teslim verileri değişmez.
+
+GET ve POST /api/residence-policy yalnız Yurt Müdürü içindir. Aynı değerler sürümü değiştirmez. Eski sürümle kayıt 409 döndürür. İzin sınırı ilk kurulumda 15 gündür. Süre denetimi BUG-18 satırında ayrıca izlenir.

@@ -21,6 +21,7 @@ GET /api/programs/{id}/poster
 GET /api/ready
 GET /api/report
 GET /api/reports/{id}
+GET /api/residence-policy
 GET /api/review-queue
 GET /api/rooms/{id}
 GET /api/session
@@ -62,6 +63,7 @@ POST /api/payments
 POST /api/portal/leaves
 POST /api/programs
 POST /api/programs/apply
+POST /api/residence-policy
 POST /api/reverse
 POST /api/rooms
 POST /api/rooms/search

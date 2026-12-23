@@ -393,3 +393,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 0076 ResidencePolicy. Katalog 803, 33 tablo, 228 alan, 61 FK. Sıfır ücret ve sıfır gün reddedildi. Uygulama doğrudan okuyamaz veya yazamaz. Yalıtılmış tekrar BUG-17 sıfır tahakkuk, BUG-02 ve BUG-18 aynı 90 günlük aralıkta iki taslak. Sırada işlem içi tahakkuk var.
 
 - 0077 — BUG-17 için eaa915297ab6 SQL ve yarış sınamaları geçti. Tahakkuk reddinde açık işlem kontrolü veri sorgusundan ayrıldı. Kabul, yerleşim ve iz geri alındı, 806 katalog satırı eşleşti. admission.spec.ts 1/1 iki eşzamanlı müdür isteğinde tek kabul ve tek ücret doğruladı. Tarife düzenleme ekranı henüz açık.
+
+- BUG-17 — 0078 katalog 810. Chrome policy.spec.ts 1/1, 1.375,25 TL ve 11 gün, tekrar 409, salt müdür erişimi, yenileme, eski sürüm ve özdeş kayıt doğrulandı. .NET, OpenAPI 78, TypeScript ve ESLint geçti. Sırada izin kuralı var.
