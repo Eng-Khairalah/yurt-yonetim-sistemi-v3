@@ -353,3 +353,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - UI2 üç oturumda menü bağlantıları, sayfa genişliği, etkin hedef, mobil klavye odağı ve konsol denetimi 3/3 geçti. 5273 Release 0073 üzerinde üç portal Chrome ile açıldı. Sekiz eski yordamı yalnız yönetime sınırlayan öneri otomatik denetimde reddedildi, uygulanmadı. Yerel görev ve öğrenci yolları ayrıca doğrulanıyor.
 
 - ADM1 Chrome ile bina, oda, üç personel, görev ve iki müdür oluşturuldu. İki ayrı müdür oturumu yatak ekledi ve finans erişimi reddedildi. SQL iki yönetici, iki boş yatak ve hesabı olmayan bir görevli doğruladı.
+
+- Model, sözlük, Mermaid ve etkileşimli SVG 32 tablo, 223 alan ve 61 FK içeriyor. SQL Verify -Relations geçti. Chrome 61 hedefi ve metin sınırlarını doğruladı.
