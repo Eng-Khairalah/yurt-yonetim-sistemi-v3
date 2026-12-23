@@ -1236,3 +1236,9 @@ dialog input[role="combobox"] {
     scroll-behavior: auto !important;
   }
 }
+.review-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}

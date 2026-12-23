@@ -375,3 +375,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - GET /api/review-queue yalnız yönetim grubunda. Kimliksiz 401, öğrenci ve bina müdürü 403, yönetim toplamı ve geçmişi, hatalı filtre 400 doğrulandı. Derleme uyarısız, sözleşme 76 işlem.
 
 - 360 px ve Los Angeles saatinde ar-SA, ar-YE, tr-TR, en-US için geçersiz tarih, karma rakam, artık gün, ay değişimi, yeniden açma ve ters vardiya kontrolü geçti. Vardiya düzenleme ve iptal de geçti.
+
+- İnceleme sırası ve hesaplar ayrı yüklenir. Ana paket 494,43 kB. Mobil süzme, ikinci sayfa, profil, geri dönüş, geçmiş ve üç portal yerleşimi 4/4 geçti.

@@ -198,6 +198,12 @@ export const sections: Section[] = [
     help: "Ödemeler, izinler ve hareketler",
     children: [
       {
+        to: "/inceleme",
+        label: "İnceleme sırası",
+        icon: ShieldCheck,
+        help: "Bekleyen işleri türüne göre süzün ve sonuçlanan kararları inceleyin.",
+      },
+      {
         to: "/odemeler",
         label: "Ödemeler",
         icon: Wallet,

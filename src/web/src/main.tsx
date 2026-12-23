@@ -55,7 +55,6 @@ import {
 } from "./shared";
 import { useWorkspaceRefresh } from "./freshness";
 import { Portal } from "./Portal";
-import { Accounts } from "./Accounts";
 import { AccountSettings } from "./OwnPassword";
 import { Buildings } from "./Buildings";
 import { MoveDesk } from "./Moves";
@@ -688,6 +687,12 @@ const router = createBrowserRouter([
     ),
     children: [
       { index: true, element: <Dashboard /> },
+      {
+        path: "inceleme",
+        lazy: async () => ({
+          Component: (await import("./ReviewQueue")).ReviewQueue,
+        }),
+      },
       { path: "ogrenciler", element: <Students /> },
       { path: "ogrenciler/:id", element: <Profile /> },
       { path: "binalar", element: <Buildings /> },
@@ -699,7 +704,12 @@ const router = createBrowserRouter([
       { path: "giris-cikis", element: <Gate /> },
       { path: "personel", element: <Staff /> },
       { path: "raporlar", element: <Reports /> },
-      { path: "kullanicilar", element: <Accounts /> },
+      {
+        path: "kullanicilar",
+        lazy: async () => ({
+          Component: (await import("./Accounts")).Accounts,
+        }),
+      },
       { path: "hesabim", element: <AccountSettings /> },
       { path: "tasima", element: <MoveDesk /> },
       { path: "basvuru", element: <TicketDesk /> },

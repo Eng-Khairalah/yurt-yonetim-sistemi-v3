@@ -57,7 +57,9 @@ export function Dashboard() {
       <div className="title">
         <div>
           <h1>Genel Bakış</h1>
-          <p className="muted">Yurdun güncel durumu ve son işlemler</p>
+          <Link className="link review-link" to="/inceleme">
+            Bekleyen işleri incele <ArrowRight size={17} />
+          </Link>
         </div>
         <span className="today">
           <CalendarDays />
