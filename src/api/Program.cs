@@ -78,6 +78,7 @@ app.MapPost("/api/login",async (Login input,HttpContext ctx,Db db,CancellationTo
     return Profile(user);
 }).RequireRateLimiting("login");
 var api=app.MapGroup("/api").RequireAuthorization();
+api.MapPost("/account/password", OwnPassword.Change).RequireRateLimiting("login");
 api.MapGet("/session",(ClaimsPrincipal u)=>Profile(u));
 api.MapPost("/logout",async (HttpContext ctx)=>{await ctx.SignOutAsync();return Results.NoContent();});
 var administration = api.MapGroup("").RequireAuthorization(p=>p.RequireRole("Yönetici"));

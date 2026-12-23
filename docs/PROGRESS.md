@@ -317,3 +317,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - M13 — Workflow, yatak seçenekleri ve öğrenci bağlamı açık türlere geçti. BedChooser ayrıldı. Üç Chrome akışı, katı derleme ve lint geçti. Sırada işlem listeleri ve genel arama var.
 
 - M13 — İşlem türleri ayrı modüle taşındı. M11 örnek açıklaması tam metinle seçildi, UI04 bina kısayolunu kapsıyor. Yedi hedefli Chrome sınaması geçti. Sırada profil kısayolu ve kişisel hesap var.
+
+- 0071 — Parola değişikliği oturum kimliğine bağlandı. İşlem kilidinde sürüm doğrulandı. Yeni test hesabında eşzamanlı iki istekten biri kaydedildi, iki oturum kapandı, yönetici oturumu korundu. Derleme hatasız. Sırada kişisel ayarlar ekranı var.

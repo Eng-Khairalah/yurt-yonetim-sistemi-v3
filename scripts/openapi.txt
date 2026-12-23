@@ -29,6 +29,7 @@ GET /api/student/payment-intents/current
 GET /api/student/payment-intents/{key}
 GET /api/students/{id}
 GET /api/tickets
+POST /api/account/password
 POST /api/accounts/manage
 POST /api/accounts/search
 POST /api/admissions
