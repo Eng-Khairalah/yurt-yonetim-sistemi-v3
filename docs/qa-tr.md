@@ -1,0 +1,43 @@
+# Bağımsız kalite incelemesi
+
+Başlangıç 0accfdc. İkinci incelemenin düzeltmeleri esas alındı. İzin çakışması onayda engellenir. Ödeme geçmişi düz metin olarak vardır. Dış TestSprite senaryoları çalıştırılmadı. Yerel testler ayrıca kaydedilir. Eski 26 bulgu bu 22 kayıttan ayrıdır.
+
+| Kimlik | Önem | Bileşen | Sınama | Durum |
+|---|---|---|---|---|
+| BUG-01 | Yüksek | Workflow, Buildings | 409 sonrası üç kapatma yolu ve yeniden kayıt | Açık |
+| BUG-02 | Orta | PortalLeaves, usp_Leave | Taslak, gönderim ve onayda çakışma | Açık |
+| BUG-03 | Orta | StudentLedger, Operations | Öğrenci ve yönetim için makbuz açma ve yazdırma | Açık |
+| BUG-04 | Orta | main, shared | Tarayıcı dilinden bağımsız Türkçe doğrulama | Açık |
+| BUG-05 | Orta | Workflow, Writes, Student | Telefon biçimi ve isteğe bağlı boş değer | Açık |
+| BUG-06 | Orta | PortalLeaves, Workflow, usp_Decide | Ret gerekçesini saklama ve gösterme | Açık |
+| BUG-07 | Düşük | ReviewQueue, PortalLeaves | Süresi geçen bekleyen izinleri ayırma | Açık |
+| BUG-08 | Düşük | CalendarField, Workflow | Geçmiş gün ve ters tarih açıklaması | Açık |
+| BUG-09 | Düşük | Workflow, StudentLedger | Geçersiz tutar için açıklama | Açık |
+| BUG-10 | Düşük | Accounts | Hesaba uygun kişi bulunamadığında yönlendirme | Açık |
+| BUG-11 | Düşük | Operations | On iki raporu dışa aktarma | Açık |
+| BUG-12 | Düşük | Navigation, Directory | 390 ve 768 pikselde sütunlara ve hesaba erişim | Açık |
+| BUG-13 | Düşük | Navigation, shared | Fare ve klavye ipuçları | Açık |
+| BUG-14 | Düşük | Directory, RoomInfo | Doluluk sayı ve göstergesi | Açık |
+| BUG-15 | Düşük | Workflow, shared | Uzunluk sınırını görünür kılma | Açık |
+| BUG-16 | Düşük | Workflow, Programs, Accounts, Navigation | Geçiş metni, vazgeçme, kapalı program, arama ve sütun başlıkları | Açık |
+| BUG-17 | Yüksek | usp_CheckIn, Admissions | Ayarlanabilir tarife ve tek işlemde tek tahakkuk | Açık |
+| BUG-18 | Yüksek | usp_Leave, PortalLeaves | Ayarlanabilir izin üst sınırı | Açık |
+| BUG-19 | Orta | usp_Charge, tr_Charge, tr_Stay, Workflow | Açık konaklamada gelecek ay ve erken ayrılış | 74 geçişte SQL 51004 ile tekrarlandı |
+| BUG-20 | Orta | Portal, BuildingRooms, Admissions, Program | Bina yetki sınırları ve yazma yasakları | Açık |
+| BUG-21 | Düşük | StudentLedger | Ödeme zamanının doğru gösterimi | Açık |
+| BUG-22 | Düşük | PortalLeaves | Geri çekme onayı | Açık |
+
+## Hedef yetkiler
+
+| İşlem | Yurt Müdürü | Bina Müdürü | Öğrenci |
+|---|---|---|---|
+| Bina, oda, yatak tanımı ve kullanıcı yetkisi | Yönetir | Değiştiremez | Yok |
+| Kabul, ayrılış, giriş çıkış | Yönetir | Kendi binası | Kendi kaydını görür |
+| Taşıma | Binalar arası dahil | Yalnız bina içinde | Başvurur |
+| İzin, şikâyet, öneri ve internet | Yönetir | Kendi binasında yönetir | Kendi başvurusu |
+| Personel ve görev dağıtımı | Yönetir | Atanan personel | Yok |
+| Doluluk, öğrenci ve personel raporları | Tüm binalar | Kendi binası | Yok |
+| Tahakkuk ve ödeme | Yönetir | Kendi binasında salt okunur | Kendi bakiyesi ve deneme ödemesi |
+| Tarife ve izin sınırı | Ayarlar | Değiştiremez | Değiştiremez |
+
+Bu tablo kabul hedefidir. Mevcut yazılımın bütün satırları sağladığı anlamına gelmez.
