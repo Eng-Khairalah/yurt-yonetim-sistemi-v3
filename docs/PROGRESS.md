@@ -397,3 +397,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - BUG-17 — 0078 katalog 810. Chrome policy.spec.ts 1/1, 1.375,25 TL ve 11 gün, tekrar 409, salt müdür erişimi, yenileme, eski sürüm ve özdeş kayıt doğrulandı. .NET, OpenAPI 78, TypeScript ve ESLint geçti. Sırada izin kuralı var.
 
 - 0079. fb97d05c556e SQL, H01 ve leave-policy geçti. Önceki iki çakışan taslaktan birinin gönderimi 51028 verdi. Hatalı alandan takvime geçiş ve odak dönüşü düzeltildi. Son Chrome 5/5, TypeScript, ESLint, 79 HTTP işlemi ve 815 katalog kaydı doğrulandı. Sırada geri çekme onayı ve ret gerekçesi var.
+
+- BUG-22 — Chrome 1/1, TypeScript ve ESLint geçti. Vazgeçme sonrası bekleyen kayıt, onay sonrası iptal, üç adım ve bildirim doğrulandı.

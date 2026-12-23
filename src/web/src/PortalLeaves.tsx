@@ -32,6 +32,7 @@ export function PortalLeaves({
 }) {
   const [page, go] = useState(1);
   const [form, open] = useState(false);
+  const [withdraw, ask] = useState<Request>();
   const [start, from] = useState("");
   const [end, until] = useState("");
   const leave = useLeavePolicy(form, start, end);
@@ -74,6 +75,7 @@ export function PortalLeaves({
             : "İzin güncellendi.",
       );
       if (form) go(1);
+      ask(undefined);
       open(false);
       refresh();
     } catch (e) {
@@ -118,7 +120,7 @@ export function PortalLeaves({
         </button>
       )}
       {notice && <p role="status">{notice}</p>}
-      {!form && issue && <p role="alert">{issue}</p>}
+      {!form && !withdraw && issue && <p role="alert">{issue}</p>}
       {current?.error ? (
         <Failure error={current.error} retry={refresh} />
       ) : !current?.data ? (
@@ -167,7 +169,11 @@ export function PortalLeaves({
                         {action(row, "Sil")}
                       </>
                     )}
-                    {row.status === "Bekliyor" && action(row, "Geri çek")}
+                    {row.status === "Bekliyor" && (
+                      <button className="btn" disabled={busy} onClick={() => {
+                        fail(""); ask(row);
+                      }}>Geri çek</button>
+                    )}
                   </>
                 )}
               </div>
@@ -193,6 +199,17 @@ export function PortalLeaves({
             </nav>
           )}
         </>
+      )}
+      {withdraw && (
+        <Modal title="İzin talebini geri çek" close={() => { if (!busy) ask(undefined); }}>
+          <p>#{withdraw.id} numaralı izin talebini geri çekmek istediğinize emin misiniz?</p>
+          <p>{date(withdraw.startAt, true)} – {date(withdraw.endAt, true)}</p>
+          {issue && <p role="alert">{issue}</p>}
+          <div className="toolbar">
+            <button className="btn" data-autofocus disabled={busy} onClick={() => ask(undefined)}>Vazgeç</button>
+            {action(withdraw, "Talebi geri çek", "Geri çek")}
+          </div>
+        </Modal>
       )}
       {form && (
         <Modal

@@ -25,7 +25,7 @@ Başlangıç 0accfdc. İkinci incelemenin düzeltmeleri esas alındı. İzin ça
 | BUG-19 | Orta | usp_Charge, tr_Charge, tr_Stay, Workflow | Açık konaklamada gelecek ay ve erken ayrılış | Doğrulandı. 0075, procedures.sql ve context.spec.ts. İleri ay, vade, 409, yeniden okuma ve borçlu ayrılış. |
 | BUG-20 | Orta | Portal, BuildingRooms, Admissions, Program | Bina yetki sınırları ve yazma yasakları | Açık |
 | BUG-21 | Düşük | StudentLedger | Ödeme zamanının doğru gösterimi | Açık |
-| BUG-22 | Düşük | PortalLeaves | Geri çekme onayı | Açık |
+| BUG-22 | Düşük | PortalLeaves | Geri çekme onayı | Doğrulandı. portal-leave-ui.spec.ts ile vazgeçme ve onay sonrası yenileme, zaman çizelgesi ve bildirim. |
 
 ## Hedef yetkiler
 

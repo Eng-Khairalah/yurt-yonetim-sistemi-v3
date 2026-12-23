@@ -39,6 +39,12 @@ test("İzin taslağı, gönderim, geri çekme ve geçmiş", async ({ page }) => 
   await item.getByRole("button", { name: "Gönder" }).click();
   await expect(item).toContainText("Bekliyor");
   await item.getByRole("button", { name: "Geri çek" }).click();
+  await expect(dialog.getByText(/emin misiniz/)).toBeVisible();
+  await dialog.getByRole("button", { name: "Vazgeç" }).click();
+  await page.reload();
+  await expect(item).toContainText("Bekliyor");
+  await item.getByRole("button", { name: "Geri çek" }).click();
+  await dialog.getByRole("button", { name: "Talebi geri çek" }).click();
   await expect(item).toContainText("İptal");
   await page.reload();
   await expect(item.locator("li")).toHaveCount(3);
