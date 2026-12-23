@@ -355,3 +355,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - ADM1 Chrome ile bina, oda, üç personel, görev ve iki müdür oluşturuldu. İki ayrı müdür oturumu yatak ekledi ve finans erişimi reddedildi. SQL iki yönetici, iki boş yatak ve hesabı olmayan bir görevli doğruladı.
 
 - Model, sözlük, Mermaid ve etkileşimli SVG 32 tablo, 223 alan ve 61 FK içeriyor. SQL Verify -Relations geçti. Chrome 61 hedefi ve metin sınırlarını doğruladı.
+
+- README ve iş kuralları güncel beş örnek hesabı, 73 geçişi, yetki sınırlarını ve normalleştirme kararlarını açıklıyor. 74 belge bağlantısı doğrulandı.
