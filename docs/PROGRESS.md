@@ -319,3 +319,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - M13 — İşlem türleri ayrı modüle taşındı. M11 örnek açıklaması tam metinle seçildi, UI04 bina kısayolunu kapsıyor. Yedi hedefli Chrome sınaması geçti. Sırada profil kısayolu ve kişisel hesap var.
 
 - 0071 — Parola değişikliği oturum kimliğine bağlandı. İşlem kilidinde sürüm doğrulandı. Yeni test hesabında eşzamanlı iki istekten biri kaydedildi, iki oturum kapandı, yönetici oturumu korundu. Derleme hatasız. Sırada kişisel ayarlar ekranı var.
+
+- Kısayol — Öğrenci profilindeki Yeni bina boş açılıyor. Oda değiştir seçili öğrenciyi koruyor. UI04, lint ve derleme geçti.

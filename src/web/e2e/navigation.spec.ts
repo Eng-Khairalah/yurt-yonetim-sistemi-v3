@@ -254,6 +254,12 @@ test.describe("Yurt yönetimi",()=>{
     const options = top(page).locator(".quick button");
     const allowed=["Yeni öğrenci","Yeni bina","Yatak ata","Oda değiştir","Ödeme al","İzin talebi oluştur"];
     await expect(options).toHaveText(allowed);
+    await options.filter({hasText:"Yeni bina"}).click();
+    const building=page.getByRole("dialog",{name:"Yeni bina",exact:true});
+    await expect(building.getByLabel("Bina adı")).toHaveValue("");
+    await expect(building.getByLabel("Bina kodu")).toHaveValue("");
+    await building.getByText("Vazgeç",{exact:true}).click();
+    await quick(page).click();
     await top(page)
       .getByRole("button", {
         name: "Oda değiştir",

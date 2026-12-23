@@ -346,7 +346,12 @@ function Header({ logout }: { logout: () => void }) {
   const pick = (kind: Action) => {
     if (menu === "quick") trigger.current?.focus({ preventScroll: true });
     set("");
-    open(kind, kind === "students" ? undefined : student);
+    open(
+      kind,
+      ["check-in", "transfer", "payments", "leaves"].includes(kind)
+        ? student
+        : undefined,
+    );
   };
   useEffect(() => set(""), [location.key]);
   useEffect(() => {
