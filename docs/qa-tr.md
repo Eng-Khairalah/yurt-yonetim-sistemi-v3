@@ -9,7 +9,7 @@ Başlangıç 0accfdc. İkinci incelemenin düzeltmeleri esas alındı. İzin ça
 | BUG-03 | Orta | StudentLedger, Operations | Öğrenci ve yönetim için makbuz açma ve yazdırma | Açık |
 | BUG-04 | Orta | main, shared | Tarayıcı dilinden bağımsız Türkçe doğrulama | Açık |
 | BUG-05 | Orta | Workflow, Writes, Student | Telefon biçimi ve isteğe bağlı boş değer | Açık |
-| BUG-06 | Orta | PortalLeaves, Workflow, usp_Decide | Ret gerekçesini saklama ve gösterme | Açık |
+| BUG-06 | Orta | PortalLeaves, Workflow, usp_Decide | Ret gerekçesini saklama ve gösterme | Doğrulandı. 0080 ile eski kayıtlar korunur. Yeni retlerde boş açıklama reddedildi, öğrenci ekranında ve yönetim listesinde gerekçe görüldü. |
 | BUG-07 | Düşük | ReviewQueue, PortalLeaves | Süresi geçen bekleyen izinleri ayırma | Açık |
 | BUG-08 | Düşük | CalendarField, Workflow | Geçmiş gün ve ters tarih açıklaması | Doğrulandı. portal-leave-ui.spec.ts ile geri ok, yazılı geçmiş gün ve ters saat. |
 | BUG-09 | Düşük | Workflow, StudentLedger | Geçersiz tutar için açıklama | Açık |

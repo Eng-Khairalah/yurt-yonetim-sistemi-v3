@@ -6,7 +6,7 @@ async function auth(ctx:APIRequestContext,name:string){
  expect((await ctx.post("/api/login",{headers:await csrf(),data:testAccount(name)})).status()).toBe(200);
  return csrf();
 }
-test("Öğrenci izin akışı, başka öğrenci reddi ve ayrı bina izni",async({request,playwright,baseURL})=>{
+test("Öğrenci izin akışı, başka öğrenci reddi ve ayrı bina izni",async({request,playwright,baseURL,page})=>{
  const student=await playwright.request.newContext({baseURL});
  const other=await playwright.request.newContext({baseURL});
  const local=await playwright.request.newContext({baseURL});
@@ -41,10 +41,19 @@ test("Öğrenci izin akışı, başka öğrenci reddi ve ayrı bina izni",async(
    await grant(true);
    await local.clearCookies();
    const powers=await auth(local,"bina-a");
-   const decision={id:next.id,version:next.version,action:"Reddedildi"};
+   const decision={id:next.id,version:next.version,action:"Reddedildi",rejectionReason:"Belge eksik"};
+   expect((await local.post(path,{headers:powers,data:{...decision,rejectionReason:"  "}})).status()).toBe(400);
    expect((await student.post(path,{headers:self,data:decision})).status()).toBe(403);
    expect((await local.post(path,{headers:powers,data:decision})).status()).toBe(200);
    expect((await get()).status).toBe("Reddedildi");
+   expect((await get()).rejectionReason).toBe("Belge eksik");
+   const account=testAccount("ogrenci");
+   await page.goto("/");
+   await page.locator("[name=username]").fill(account.username);
+   await page.locator("[name=password]").fill(account.password);
+   await page.getByRole("button",{name:"Giriş yap"}).click();
+   await page.locator("main").getByRole("link",{name:"İzinlerim"}).click();
+   await expect(page.locator("article").filter({hasText:"#"+next.id})).toContainText("Ret gerekçesi · Belge eksik");
    const inbox=async(ctx:APIRequestContext)=>(await (await ctx.get("/api/notifications?page=1")).json()).items;
    const notice=(await inbox(student))[0];
    expect(notice.message).toBe("İzin talebi #"+next.id+" · Reddedildi");

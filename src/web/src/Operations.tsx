@@ -666,7 +666,8 @@ export function Leaves() {
     student,
     when("startAt", "Başlangıç"),
     when("endAt", "Bitiş"),
-    ["reason", "Gerekçe", (r) => <span className="op-note">{r.reason}</span>],
+    ["reason", "Gerekçe", (r) => <span className="op-note">{r.reason}
+      {r.rejectionReason && <small>Ret gerekçesi · {r.rejectionReason}</small>}</span>],
     ["status", "Durum", (r) => <Status value={r.status} />],
   ];
   if (can("decide"))

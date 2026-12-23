@@ -21,6 +21,7 @@ public sealed class ApiError(int status,string code,string message) : Exception(
         51014 or 1205 => new(409,"busy","Kayıt kullanımda. Tekrar deneyin."),
         51026 => ReportDay(),
         51027 => new(400,"leave_limit","İzin süresi yurdun belirlediği azami süreyi aşamaz."),
+        51029 => new(400,"rejection","Ret gerekçesi yazın."),
         51028 => new(409,"overlap","Seçtiğiniz tarihler başka bir izin talebiyle çakışıyor."),
         51004 or 515 or 547 or 8115 or 2628 or 241 => new(400,"invalid","Değerleri, tarih aralığını ve ilişkili kayıtları kontrol edin."),
         _ => new(503,"database","Veritabanına şu anda erişilemiyor.")

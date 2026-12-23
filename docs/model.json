@@ -548,6 +548,12 @@
         "type": "rowversion",
         "nullable": false,
         "ref": null
+      },
+      {
+        "n": "RejectionReason",
+        "type": "nvarchar(240)",
+        "nullable": true,
+        "ref": null
       }
     ]
   },

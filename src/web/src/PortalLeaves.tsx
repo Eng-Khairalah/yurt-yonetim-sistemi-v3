@@ -9,6 +9,7 @@ type Request = {
   startAt: string;
   endAt: string;
   reason: string;
+  rejectionReason: string | null;
   status: string;
   total: number;
   ownDraft: boolean;
@@ -33,6 +34,8 @@ export function PortalLeaves({
   const [page, go] = useState(1);
   const [form, open] = useState(false);
   const [withdraw, ask] = useState<Request>();
+  const [rejection, reject] = useState<Request>();
+  const [explanation, explain] = useState("");
   const [start, from] = useState("");
   const [end, until] = useState("");
   const leave = useLeavePolicy(form, start, end);
@@ -76,6 +79,7 @@ export function PortalLeaves({
       );
       if (form) go(1);
       ask(undefined);
+      reject(undefined);
       open(false);
       refresh();
     } catch (e) {
@@ -120,7 +124,7 @@ export function PortalLeaves({
         </button>
       )}
       {notice && <p role="status">{notice}</p>}
-      {!form && !withdraw && issue && <p role="alert">{issue}</p>}
+      {!form && !withdraw && !rejection && issue && <p role="alert">{issue}</p>}
       {current?.error ? (
         <Failure error={current.error} retry={refresh} />
       ) : !current?.data ? (
@@ -146,6 +150,7 @@ export function PortalLeaves({
                 {date(row.startAt, true)} – {date(row.endAt, true)}
               </span>
               <p>{row.reason}</p>
+              {row.rejectionReason && <p>Ret gerekçesi · {row.rejectionReason}</p>}
               <ol>
                 {current.data?.timeline
                   .filter((t) => t.leaveRequestId === row.id)
@@ -159,7 +164,9 @@ export function PortalLeaves({
                 {local ? (
                   <>
                     {action(row, "Onayla", "Onaylandı")}
-                    {action(row, "Reddet", "Reddedildi")}
+                    <button className="btn" disabled={busy} onClick={() => {
+                      fail(""); explain(""); reject(row);
+                    }}>Reddet</button>
                   </>
                 ) : (
                   <>
@@ -199,6 +206,21 @@ export function PortalLeaves({
             </nav>
           )}
         </>
+      )}
+      {rejection && (
+        <Modal title="İzin talebini reddet" close={() => { if (!busy) reject(undefined); }}>
+          <p>#{rejection.id} · {rejection.studentName}</p>
+          <label className="field">Ret gerekçesi
+            <textarea required maxLength={240} value={explanation} onChange={e => explain(e.target.value)} />
+          </label>
+          {issue && <p role="alert">{issue}</p>}
+          <div className="toolbar">
+            <button className="btn" disabled={busy} onClick={() => reject(undefined)}>Vazgeç</button>
+            <button className="btn primary" disabled={busy || !explanation.trim()} onClick={() =>
+              save("Reddedildi",{id:rejection.id,version:rejection.version,rejectionReason:explanation.trim()})
+            }>Kararı kaydet</button>
+          </div>
+        </Modal>
       )}
       {withdraw && (
         <Modal title="İzin talebini geri çek" close={() => { if (!busy) ask(undefined); }}>

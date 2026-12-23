@@ -107,10 +107,15 @@ test("M14 • Bekleyen izin reddi ve onaylanmış izin iptali kalıcıdır", asy
       )
         .getByRole("button", { name: action, exact: true })
         .click();
+      if (action === "Reddet") {
+        await expect(page.getByRole("button",{name:"Kararı kaydet"})).toBeDisabled();
+        await page.getByLabel("Ret gerekçesi").fill("Belge eksik");
+      }
       await submit("decide", "Kararı kaydet");
     }
     const status = cancel ? "İptal" : "Reddedildi";
     await expect(await find()).toContainText(status);
+    if (!cancel) await expect(await find()).toContainText("Belge eksik");
     expect(
       (await read()).leaves.find((r: { id: number }) => r.id === id).status,
     ).toBe(status);

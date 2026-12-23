@@ -197,6 +197,7 @@ test("H04 • Bekleyen izin kararı odak dönüşünde yenilenir ve arama korunu
     await expect(session.locator("tbody tr")).toContainText("Bekliyor");
   }
   await writer.getByRole("button", { name: "Reddet", exact: true }).click();
+  await writer.getByLabel("Ret gerekçesi").fill("Tarih uygun değil");
   await send(writer, "decide");
   await expect(writer.locator("tbody tr")).toContainText("Reddedildi");
   await returnToTab(page);

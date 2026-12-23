@@ -65,7 +65,7 @@ public sealed record PaymentInput(int ChargeId,
     [property: JsonConverter(typeof(LiraConverter))] decimal Amount, Guid RequestKey);
 public sealed record ReverseInput(int PaymentId, string Reason);
 public sealed record LeaveInput(int StayId, DateTime StartAt, DateTime EndAt, string Reason);
-public sealed record DecisionInput(int Id, string Status, string Version);
+public sealed record DecisionInput(int Id, string Status, string Version, string? RejectionReason = null);
 public sealed record DraftInput(int Id);
 public sealed record GateInput(int StayId, string Direction);
 
@@ -267,7 +267,8 @@ internal sealed class WriteService(Db db, CancellationToken ct)
     {
         if (r.Status is not ("Bekliyor" or "Onaylandı" or "Reddedildi" or "İptal"))
             throw Invalid("Geçerli bir izin durumu seçin.");
-        return Execute("yys.usp_Decide", new { Id = Key(r.Id), r.Status, Version = Version(r.Id, r.Version) });
+        return Execute("yys.usp_Decide", new { Id = Key(r.Id), r.Status, Version = Version(r.Id, r.Version),
+            RejectionReason = PortalLeaves.Rejection(r.Status, r.RejectionReason) });
     }
 
     public Task<WriteResult> DeleteDraft(DraftInput r) => Execute("yys.usp_DeleteLeaveDraft", new { Id = Key(r.Id) });

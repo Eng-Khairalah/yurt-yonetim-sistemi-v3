@@ -473,6 +473,7 @@ export function Workflow({ kind, row, close }: Props) {
       .split("-");
     return {
       ...row,
+      ...(kind === "decide" ? {reason:""} : {}),
       amount: "",
       roomId: row?.roomId ?? undefined,
       year,
@@ -602,6 +603,7 @@ export function Workflow({ kind, row, close }: Props) {
     changedRecord ||
     (needs && !basis) ||
     !can(kind) ||
+    (kind === "decide" && fields.next === "Reddedildi" && !fields.reason?.trim()) ||
     !!reason ||
     (needs && (!student || student.id !== studentId)) ||
     (kind === "assignments" &&
@@ -794,7 +796,8 @@ export function Workflow({ kind, row, close }: Props) {
       case "reverse":
         return { paymentId: f.id, reason: f.reason };
       case "decide":
-        return { id: f.id, version: f.version, status: f.next };
+        return { id: f.id, version: f.version, status: f.next,
+          rejectionReason: f.next === "Reddedildi" ? f.reason?.trim() : undefined };
       case "delete-draft":
         return { id: f.id };
     }
@@ -1351,6 +1354,7 @@ export function Workflow({ kind, row, close }: Props) {
                 </dd>
               </div>
             </dl>
+            {kind === "decide" && row?.next === "Reddedildi" && reasonBox("Ret gerekçesi")}
             {kind === "delete-draft" && (
               <Hint>Bu taslak kalıcı olarak silinecek.</Hint>
             )}

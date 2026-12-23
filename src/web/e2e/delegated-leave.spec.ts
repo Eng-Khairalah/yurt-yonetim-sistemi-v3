@@ -49,7 +49,7 @@ test("AUTH3 · Aynı binada iki yetkili müdürün eşzamanlı izin kararı", as
     const pending=await current();
     expect(pending.status).toBe("Bekliyor");
     const actions=["Onaylandı","Reddedildi"];
-    const results=await Promise.all(managers.map((m,i)=>m.post(path,{id,version:pending.version,action:actions[i]})));
+    const results=await Promise.all(managers.map((m,i)=>m.post(path,{id,version:pending.version,action:actions[i],rejectionReason:i?"Belge eksik":undefined})));
     const status=results.map(r=>r.status());
     expect([...status].sort()).toEqual([200,409]);
     const winner=actions[status.indexOf(200)];

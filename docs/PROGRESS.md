@@ -399,3 +399,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 0079. fb97d05c556e SQL, H01 ve leave-policy geçti. Önceki iki çakışan taslaktan birinin gönderimi 51028 verdi. Hatalı alandan takvime geçiş ve odak dönüşü düzeltildi. Son Chrome 5/5, TypeScript, ESLint, 79 HTTP işlemi ve 815 katalog kaydı doğrulandı. Sırada geri çekme onayı ve ret gerekçesi var.
 
 - BUG-22 — Chrome 1/1, TypeScript ve ESLint geçti. Vazgeçme sonrası bekleyen kayıt, onay sonrası iptal, üç adım ve bildirim doğrulandı.
+
+- BUG-06 — 0080, 229 alan ve 817 katalog kaydı doğrulandı. .NET, TypeScript, ESLint, karar ve odak sınamaları, iki müdür yarışı ve öğrenci ekranı geçti. Önceki retler için yapay açıklama eklenmedi.

@@ -5,7 +5,14 @@ using System.Text.Json.Serialization;
 public static class PortalLeaves
 {
     [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
-    public sealed record Command(string Action,int? Id,string? Version,DateTime? StartAt,DateTime? EndAt,string? Reason);
+    public sealed record Command(string Action,int? Id,string? Version,DateTime? StartAt,DateTime? EndAt,string? Reason,string? RejectionReason);
+
+    public static string? Rejection(string action, string? reason)
+    {
+        if (action == "Reddedildi" ? string.IsNullOrWhiteSpace(reason) || reason.Length > 240 : reason != null)
+            throw new ApiError(400, "rejection", "Yalnız ret kararında 1–240 karakterlik gerekçe yazın.");
+        return reason?.Trim();
+    }
 
     public static void MapPortalLeaves(this RouteGroupBuilder api)
     {
@@ -40,7 +47,8 @@ public static class PortalLeaves
             throw new ApiError(400,"invalid","Talep bilgilerini kontrol edin.");
         await using var cn=await db.OpenAsync(ct);
         return Results.Ok(await cn.QuerySingleAsync(new CommandDefinition("yys.usp_PortalLeave",
-            new {input.Action,input.Id,version,input.StartAt,input.EndAt,Reason=input.Reason?.Trim()},
+            new {input.Action,input.Id,version,input.StartAt,input.EndAt,Reason=input.Reason?.Trim(),
+                RejectionReason=Rejection(input.Action,input.RejectionReason)},
             commandType:CommandType.StoredProcedure,cancellationToken:ct)));
     }
 }
