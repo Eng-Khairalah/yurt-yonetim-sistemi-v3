@@ -1686,5 +1686,43 @@
         "ref": null
       }
     ]
+  },
+  {
+    "name": "ResidencePolicy",
+    "tr": "Yurt kabul ücreti, vade ve izin süresi ayarları",
+    "index": 33,
+    "keys": [],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "AdmissionFee",
+        "type": "decimal(12,2)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "DueDays",
+        "type": "smallint",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "MaxLeaveDays",
+        "type": "smallint",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Version",
+        "type": "rowversion",
+        "nullable": false,
+        "ref": null
+      }
+    ]
   }
 ]

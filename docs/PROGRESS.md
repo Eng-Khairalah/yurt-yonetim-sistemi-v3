@@ -389,3 +389,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - Bağımsız QA başlangıcı 0accfdc. docs/qa-tr.md 22 tekil kimlik içeriyor. Yalıtılmış QA hedefinde BUG-19 için usp_Charge 51004 verdi. Geçiş öncesi COPY_ONLY ve RESTORE VERIFYONLY geçti. Dış senaryolar çalıştırılmadı.
 
 - BUG-19 — 0075. SQL 99ff71de2a15 ve Chrome context BUG-19 1/1, TypeScript geçti. İlk denemelerde saat bileşeni ve yenileme öncesi yanıt okuma düzeltildi. İleri ay, vade sınırı, mükerrer istek 409, tek borç ve erken ayrılış doğrulandı. Sırada BUG-17 ve BUG-18 ayarları var.
+
+- 0076 ResidencePolicy. Katalog 803, 33 tablo, 228 alan, 61 FK. Sıfır ücret ve sıfır gün reddedildi. Uygulama doğrudan okuyamaz veya yazamaz. Yalıtılmış tekrar BUG-17 sıfır tahakkuk, BUG-02 ve BUG-18 aynı 90 günlük aralıkta iki taslak. Sırada işlem içi tahakkuk var.
