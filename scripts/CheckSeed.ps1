@@ -67,7 +67,10 @@ IF EXISTS(SELECT 1 FROM dbo.SeedVersion) OR EXISTS(SELECT 1 FROM yys.Student)
     Invoke-YysSql $demo @'
 IF NOT EXISTS(SELECT 1 FROM dbo.SeedVersion WHERE [Profile]=N'Demo' AND [Version]=1 AND ProvisionedAt IS NOT NULL)
    OR (SELECT COUNT(*) FROM yys.Student)<>304 OR (SELECT COUNT(*) FROM yys.Block)<>6
-   OR (SELECT COUNT(*) FROM yys.Account)<>3
+   OR (SELECT COUNT(*) FROM yys.Account)<>5
+   OR (SELECT COUNT(*) FROM yys.Account WHERE Enabled=1 AND [Role]=N'Yönetici')<>1
+   OR (SELECT COUNT(*) FROM yys.Account WHERE Enabled=1 AND [Role]=N'Bina Müdürü')<>2
+   OR (SELECT COUNT(*) FROM yys.Account WHERE Enabled=1 AND [Role]=N'Öğrenci')<>2
     THROW 51934,N'Geniş küme eksik.',1;
 UPDATE yys.Student SET [Number]=N'881042' WHERE [Number]=N'1042';
 IF @@ROWCOUNT<>1 THROW 51934,N'Küçük küme öğrencisi bulunamadı.',1;
@@ -104,7 +107,10 @@ IF @@ROWCOUNT<>1 THROW 51934,N'Bina bulunamadı.',1;
     Invoke-YysSql $small @'
 IF NOT EXISTS(SELECT 1 FROM dbo.SeedVersion WHERE [Profile]=N'Small' AND [Version]=1 AND ProvisionedAt IS NOT NULL)
    OR (SELECT COUNT(*) FROM yys.Student)<>4 OR (SELECT COUNT(*) FROM yys.Block)<>2
-   OR (SELECT COUNT(*) FROM yys.Account)<>3
+   OR (SELECT COUNT(*) FROM yys.Account)<>5
+   OR (SELECT COUNT(*) FROM yys.Account WHERE Enabled=1 AND [Role]=N'Yönetici')<>1
+   OR (SELECT COUNT(*) FROM yys.Account WHERE Enabled=1 AND [Role]=N'Bina Müdürü')<>2
+   OR (SELECT COUNT(*) FROM yys.Account WHERE Enabled=1 AND [Role]=N'Öğrenci')<>2
     THROW 51934,N'Küçük küme tek bir defa kurulmadı.',1;
 '@
     if(!(Test-Path -LiteralPath "$Root/.local/$small.json")){throw 'Küçük kümenin erişim dosyası yok.'}

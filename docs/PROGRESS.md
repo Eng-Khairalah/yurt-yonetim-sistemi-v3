@@ -325,3 +325,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - Hesabım — Üç rolün kişisel ayarları eklendi. 360 piksel öğrenci ekranında uyuşmazlık, parola değişimi, yeniden giriş ve boş parola alanları doğrulandı. Sırada bütünleşik sınama var.
 
 - M14 — İstek ve kalıcılık kanıtları docs/write-coverage-tr.md içinde. Süre aşımı eşdeğeri olarak çerez kaybı ve gerçek 401 sınandı. Bütünleşik kabul bekliyor.
+
+- Bütünleşik 50b4e16bf28e koşumunda eski üç hesap beklentisi saptandı. Her iki profilde bir yönetici, iki müdür ve iki öğrenci doğrulandı. CheckSeed -OnlyData geçti.
