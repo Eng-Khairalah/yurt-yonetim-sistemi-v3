@@ -343,3 +343,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - Yönetim menüsü seçilen binanın odalarını sayfalar, seçili odanın yatak durumlarını yükler ve ayrıntıya bağlar. Chrome menü, yatak eşleşmesi, klavye ve hedefler 4/4 geçti.
 
 - 0072 geçişi altı ana kayıt yordamını güncel yönetici oturumuna bağladı. Eski oturum etkinleştirmeden sonra da 51015 aldı. Katalog 786 satır, M02, M04 ve procedures geçti.
+
+- 0073 sonrası yeniden etkinleştirme eski oturumu ve yeni oturumdan sunulan eski önizlemeyi sırasıyla 51015 ve 51003 ile reddetti. Katalog, geçmiş sorguları ve yordam sınaması geçti.

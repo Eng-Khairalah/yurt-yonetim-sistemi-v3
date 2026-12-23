@@ -352,6 +352,23 @@ BEGIN CATCH
     PRINT N'H02 • Onay anında askıdaki hesap 51015 ile reddedildi.';
 END CATCH;
 UPDATE yys.Account SET Enabled=1 WHERE Id=@actor;
+BEGIN TRY
+    EXEC yys.usp_CheckOut @stay,1,@stamp;
+    THROW 51940,N'Etkinleştirme öncesi oturum ayrılışı tamamladı.',22;
+END TRY
+BEGIN CATCH
+    IF ERROR_NUMBER()<>51015 OR XACT_STATE()<>0 OR @@TRANCOUNT<>0 THROW;
+END CATCH;
+SET @loginVersion=(SELECT [Version] FROM yys.Account WHERE Id=@actor);
+EXEC sys.sp_set_session_context @key=N'AccountVersion',@value=@loginVersion;
+BEGIN TRY
+    EXEC yys.usp_CheckOut @stay,1,@stamp;
+    THROW 51940,N'Yeni oturum eski hesap önizlemesini kullandı.',23;
+END TRY
+BEGIN CATCH
+    IF ERROR_NUMBER()<>51003 OR XACT_STATE()<>0 OR @@TRANCOUNT<>0 THROW;
+    PRINT N'H02 • Önceki hesap sürümünün oturumu ve önizlemesi reddedildi.';
+END CATCH;
 EXEC yys.usp_CheckOutPreview @stay,@stamp OUTPUT;
 -- Yalnız rowversion değişir. İzin kimliği, durum ve tarih aralığı korunur.
 UPDATE yys.LeaveRequest SET [Status]=[Status] WHERE Id=@pending;
