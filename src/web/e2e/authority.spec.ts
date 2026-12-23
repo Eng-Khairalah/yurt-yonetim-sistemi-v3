@@ -20,7 +20,14 @@ for (const [name, label, home] of [
     expect(user.home).toBe(home);
     expect(user).not.toHaveProperty("passwordHash");
     expect(user).not.toHaveProperty("version");
-    expect(await (await request.get("/api/session")).json()).toEqual(user);
+    // Girişte sayaç yüklenmez. Oturum sorgusu güncel okunmamış sayısını getirir.
+    expect(user.unread).toBeNull();
+    const session = await request.get("/api/session");
+    expect(session.status()).toBe(200);
+    const profile = await session.json();
+    expect(profile).toEqual({...user, unread:expect.any(Number)});
+    expect(Number.isSafeInteger(profile.unread)).toBe(true);
+    expect(profile.unread).toBeGreaterThanOrEqual(0);
     const headers = await csrf();
     const local = await request.post("/api/building/residents", {
       headers, data: {q:"",blockId:99999}

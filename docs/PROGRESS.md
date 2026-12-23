@@ -337,3 +337,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - Tarayıcı 017deca46979 koşumunda 18/20 geçti. Sabit 26 adım ve kaydırma dışındaki alan ölçümü düzeltildi. UI05 ve hedef testi 2/2, aynı veritabanında browser ve payment-browser SQL doğrulamaları geçti.
 
 - Bina ve oda seçimi, boş yatakla uygun öğrenci seçimi, bakımda atama yasağı ve tekrar ekleme sonrası odak Chrome'da art arda 2/2 geçti. Lint ve üretim derlemesi geçti.
+
+- Girişte boş, oturumda negatif olmayan tam sayı biçimindeki bildirim sayacı ve diğer tüm kimlik alanları doğrulandı. Yönetici, iki bina müdürü ve öğrenci sınırları authority.spec.ts 4/4 geçti.
