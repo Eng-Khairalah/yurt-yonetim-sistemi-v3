@@ -373,3 +373,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 0074 salt okunur inceleme yordamı eklendi. SQL kataloğu 788 satır ve 55 yordam. YysApp altında öğrenci reddedildi, 22 bekleyen izin kaynakla eşleşti ve geçmiş sayfası 12 kayıt döndürdü.
 
 - GET /api/review-queue yalnız yönetim grubunda. Kimliksiz 401, öğrenci ve bina müdürü 403, yönetim toplamı ve geçmişi, hatalı filtre 400 doğrulandı. Derleme uyarısız, sözleşme 76 işlem.
+
+- 360 px ve Los Angeles saatinde ar-SA, ar-YE, tr-TR, en-US için geçersiz tarih, karma rakam, artık gün, ay değişimi, yeniden açma ve ters vardiya kontrolü geçti. Vardiya düzenleme ve iptal de geçti.

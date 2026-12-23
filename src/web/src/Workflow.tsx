@@ -602,6 +602,11 @@ export function Workflow({ kind, row, close }: Props) {
     !can(kind) ||
     !!reason ||
     (needs && (!student || student.id !== studentId)) ||
+    (kind === "assignments" &&
+      !cancelling &&
+      !!fields.startAt &&
+      !!fields.endAt &&
+      fields.startAt >= fields.endAt) ||
     (kind === "leaves" &&
       (!fields.startAt ||
         !fields.endAt ||
@@ -1101,6 +1106,13 @@ export function Workflow({ kind, row, close }: Props) {
               </select>
             </label>
             {timeFields}
+            {fields.startAt &&
+              fields.endAt &&
+              fields.startAt >= fields.endAt && (
+                <p className="error span" role="alert">
+                  Bitiş başlangıçtan sonra olmalıdır.
+                </p>
+              )}
             {editable && reasonBox("Değişiklik gerekçesi")}
           </div>
         );
