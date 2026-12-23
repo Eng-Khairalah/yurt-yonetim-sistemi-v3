@@ -1730,5 +1730,49 @@
         "ref": null
       }
     ]
+  },
+  {
+    "name": "BlockDelegation",
+    "tr": "Bina atamasına bağlı yetki verme ve geri alma geçmişi",
+    "index": 34,
+    "keys": [],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "AssignmentId",
+        "type": "int",
+        "nullable": false,
+        "ref": "AccountAssignmentHistory"
+      },
+      {
+        "n": "Capability",
+        "type": "nvarchar(20)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Granted",
+        "type": "bit",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "ActorAccountId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Account"
+      },
+      {
+        "n": "ChangedAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      }
+    ]
   }
 ]

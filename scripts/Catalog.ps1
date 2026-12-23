@@ -171,7 +171,7 @@ IF EXISTS(SELECT 1 FROM sys.foreign_keys WHERE is_disabled=1 OR is_not_trusted=1
 DECLARE @objects TABLE(item nvarchar(520),sensitive bit);
 INSERT @objects
 SELECT QUOTENAME(SCHEMA_NAME(schema_id))+N'.'+QUOTENAME(name),
-       IIF(name IN(N'Account',N'DepartureRequest',N'vActiveIdentity',N'AccountAssignmentHistory',N'PaymentIntent',N'SchemaMigration',N'SeedVersion',N'LeaveStatusHistory'),1,0)
+       IIF(name IN(N'Account',N'BlockDelegation',N'DepartureRequest',N'vActiveIdentity',N'AccountAssignmentHistory',N'PaymentIntent',N'SchemaMigration',N'SeedVersion',N'LeaveStatusHistory'),1,0)
 FROM sys.objects WHERE [type] IN('U','V') AND is_ms_shipped=0;
 DECLARE @columns TABLE(item nvarchar(520),col sysname,sensitive bit);
 INSERT @columns

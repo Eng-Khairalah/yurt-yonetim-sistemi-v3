@@ -405,3 +405,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 0081 ile BUG-07. Chrome mobil inceleme, izin listesi, geçmiş ve sayfa dönüşü 1/1 geçti. 817 katalog kaydı, .NET, TypeScript ve ESLint doğrulandı. Sırada BUG-20 bina kapsamı var.
 
 - BUG-20 kısmi — 0082 müdürün kendi binasında yatak yazması SQL 51015 ve HTTP 403 ile reddedildi. .NET, TypeScript, ESLint, 817 katalog satırı ve Chrome/API 5/5 geçti. Kabul ve taşıma ayrı yetkilerdir. Sırada doğrudan rol ile karar yetkileri var.
+
+- BUG-20 düzeltme noktası. a1a5de3 ve 82 geçiş eşleşti, önceki taslak uygulanmamıştı. İzin ve taşıma için mevcut verme ve geri alma modeli korunur. 0083 BlockDelegation yeni hakları varsayılan olarak vermez. COPY_ONLY, VERIFYONLY, temiz kurulum ve yükseltme ile 34 tablo, 235 alan, 63 FK, 834 katalog kaydı ve doğrudan erişim yasağı doğrulandı.
