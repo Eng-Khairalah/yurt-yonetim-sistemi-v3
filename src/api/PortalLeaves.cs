@@ -9,6 +9,12 @@ public static class PortalLeaves
 
     public static void MapPortalLeaves(this RouteGroupBuilder api)
     {
+        api.MapGet("/leave-policy", async (Db db, CancellationToken ct) =>
+        {
+            await using var cn = await db.OpenAsync(ct);
+            return Results.Ok(await cn.QuerySingleAsync(new CommandDefinition("yys.usp_LeavePolicy",
+                commandType: CommandType.StoredProcedure, cancellationToken: ct)));
+        });
         var routes=api.MapGroup("/portal/leaves").RequireAuthorization(p=>p.RequireRole("Öğrenci","Bina Müdürü"));
         routes.MapGet("",List);
         routes.MapPost("",Save);

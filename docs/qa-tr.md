@@ -5,13 +5,13 @@ Başlangıç 0accfdc. İkinci incelemenin düzeltmeleri esas alındı. İzin ça
 | Kimlik | Önem | Bileşen | Sınama | Durum |
 |---|---|---|---|---|
 | BUG-01 | Yüksek | Workflow, Buildings | 409 sonrası üç kapatma yolu ve yeniden kayıt | Açık |
-| BUG-02 | Orta | PortalLeaves, usp_Leave | Taslak, gönderim ve onayda çakışma | Açık |
+| BUG-02 | Orta | PortalLeaves, tr_LeavePolicy | Taslak, gönderim ve onayda çakışma | Doğrulandı. 0079, procedures.sql ve leave-policy.spec.ts. Çakışma 409, bitişik süre kabul edilir. |
 | BUG-03 | Orta | StudentLedger, Operations | Öğrenci ve yönetim için makbuz açma ve yazdırma | Açık |
 | BUG-04 | Orta | main, shared | Tarayıcı dilinden bağımsız Türkçe doğrulama | Açık |
 | BUG-05 | Orta | Workflow, Writes, Student | Telefon biçimi ve isteğe bağlı boş değer | Açık |
 | BUG-06 | Orta | PortalLeaves, Workflow, usp_Decide | Ret gerekçesini saklama ve gösterme | Açık |
 | BUG-07 | Düşük | ReviewQueue, PortalLeaves | Süresi geçen bekleyen izinleri ayırma | Açık |
-| BUG-08 | Düşük | CalendarField, Workflow | Geçmiş gün ve ters tarih açıklaması | Açık |
+| BUG-08 | Düşük | CalendarField, Workflow | Geçmiş gün ve ters tarih açıklaması | Doğrulandı. portal-leave-ui.spec.ts ile geri ok, yazılı geçmiş gün ve ters saat. |
 | BUG-09 | Düşük | Workflow, StudentLedger | Geçersiz tutar için açıklama | Açık |
 | BUG-10 | Düşük | Accounts | Hesaba uygun kişi bulunamadığında yönlendirme | Açık |
 | BUG-11 | Düşük | Operations | On iki raporu dışa aktarma | Açık |
@@ -21,7 +21,7 @@ Başlangıç 0accfdc. İkinci incelemenin düzeltmeleri esas alındı. İzin ça
 | BUG-15 | Düşük | Workflow, shared | Uzunluk sınırını görünür kılma | Açık |
 | BUG-16 | Düşük | Workflow, Programs, Accounts, Navigation | Geçiş metni, vazgeçme, kapalı program, arama ve sütun başlıkları | Açık |
 | BUG-17 | Yüksek | usp_CheckIn, Admissions | Ayarlanabilir tarife ve tek işlemde tek tahakkuk | Doğrulandı. 0076–78, policy.spec.ts, admission.spec.ts, admission-rollback.sql ve iki TX02 yarışı. |
-| BUG-18 | Yüksek | usp_Leave, PortalLeaves | Ayarlanabilir izin üst sınırı | Açık |
+| BUG-18 | Yüksek | tr_LeavePolicy, PortalLeaves | Ayarlanabilir izin üst sınırı | Doğrulandı. leave-policy.spec.ts iki ve üç günlük sınırları taslak, gönderim ve onayda değiştirdi. |
 | BUG-19 | Orta | usp_Charge, tr_Charge, tr_Stay, Workflow | Açık konaklamada gelecek ay ve erken ayrılış | Doğrulandı. 0075, procedures.sql ve context.spec.ts. İleri ay, vade, 409, yeniden okuma ve borçlu ayrılış. |
 | BUG-20 | Orta | Portal, BuildingRooms, Admissions, Program | Bina yetki sınırları ve yazma yasakları | Açık |
 | BUG-21 | Düşük | StudentLedger | Ödeme zamanının doğru gösterimi | Açık |
@@ -47,3 +47,5 @@ Bu tablo kabul hedefidir. Mevcut yazılımın bütün satırları sağladığı 
 Yurt Müdürü, Yönetim menüsünde Yurt ayarları sayfasından ücreti ve vadeyi günceller. İlk değerler 1.000 TL ve 7 gündür. Vade, giriş gününe eklenir. Her iki kabul yordamı da aynı işlem içinde giriş ayına bir Yurt tahakkuku yazar. Aynı öğrenci tekrar kabul edildiğinde yeni konaklama ayrı ücret doğurur. Geçmiş tutarlar ve eski teslim verileri değişmez.
 
 GET ve POST /api/residence-policy yalnız Yurt Müdürü içindir. Aynı değerler sürümü değiştirmez. Eski sürümle kayıt 409 döndürür. İzin sınırı ilk kurulumda 15 gündür. Süre denetimi BUG-18 satırında ayrıca izlenir.
+
+GET /api/leave-policy oturum açan kişiye yalnız gün sınırını ve İstanbul tarihini döndürür. Bir gün 24 saattir. Sınıra tam eşit süre geçerlidir. Yeni taslaklar, gönderimler ve onaylar diğer taslak, bekleyen ve onaylı kayıtlarla karşılaştırılır. Önceki kayıtlar değiştirilmez. Çakışan eski talepler geri çekilebilir veya reddedilebilir.

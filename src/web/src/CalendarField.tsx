@@ -119,7 +119,14 @@ export function CalendarField({
           className="btn"
           aria-label={"Takvimi aç · " + label.toLocaleLowerCase("tr-TR")}
           aria-haspopup="dialog"
-          onClick={() => show(true)}
+          // Hata metni düğmeyi tıklama tamamlanmadan kaydırmasın.
+          onMouseDown={(event) => {
+            if (problem && document.activeElement === input.current) event.preventDefault();
+          }}
+          onClick={(event) => {
+            event.currentTarget.focus();
+            show(true);
+          }}
         >
           <CalendarDays size={18} />
         </button>

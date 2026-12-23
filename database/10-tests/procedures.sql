@@ -289,20 +289,35 @@ BEGIN CATCH
     IF ERROR_NUMBER() NOT IN (51009) OR XACT_STATE()<>0 OR @@TRANCOUNT<>0 THROW;
     PRINT CONCAT(N'Onaylı izin silme reddedildi. Hata ', ERROR_NUMBER());
 END CATCH;
-EXEC yys.usp_Leave @stay,@partial,@until,N'Etkinlik';
+BEGIN TRY
+    EXEC yys.usp_Leave @stay,@partial,@until,N'Çakışma';
+    THROW 51940,N'Çakışan taslak kabul edildi.',1;
+END TRY
+BEGIN CATCH
+    IF ERROR_NUMBER()<>51028 OR XACT_STATE()<>0 OR @@TRANCOUNT<>0 THROW;
+END CATCH;
+DECLARE @later datetime2(3)=DATEADD(day,1,@until),@far datetime2(3)=DATEADD(day,16,@until);
+BEGIN TRY
+    EXEC yys.usp_Leave @stay,@until,@far,N'Uzun izin';
+    THROW 51940,N'Azami süre aşıldı.',1;
+END TRY
+BEGIN CATCH
+    IF ERROR_NUMBER()<>51027 OR XACT_STATE()<>0 OR @@TRANCOUNT<>0 THROW;
+END CATCH;
+EXEC yys.usp_Leave @stay,@until,@later,N'Etkinlik';
 DECLARE @pending int=(SELECT Id FROM yys.LeaveRequest WHERE StayId=@stay AND Reason=N'Etkinlik');
 SELECT @version=[Version] FROM yys.LeaveRequest WHERE Id=@pending;
 EXEC yys.usp_Decide @pending,N'Bekliyor',@version;
 SELECT @version=[Version] FROM yys.LeaveRequest WHERE Id=@pending;
 BEGIN TRY
-    EXEC yys.usp_Decide @pending,N'Onaylandı',@version;
-    THROW 51940, N'Çakışan izin onayı kabul edildi.', 1;
+    EXEC yys.usp_Leave @stay,@until,@later,N'Bekleyen ile çakışma';
+    THROW 51940, N'Bekleyen izinle çakışan taslak kabul edildi.', 1;
 END TRY
 BEGIN CATCH
-    IF ERROR_NUMBER() NOT IN (51007) OR XACT_STATE()<>0 OR @@TRANCOUNT<>0 THROW;
-    PRINT CONCAT(N'Çakışan izin onayı reddedildi. Hata ', ERROR_NUMBER());
+    IF ERROR_NUMBER()<>51028 OR XACT_STATE()<>0 OR @@TRANCOUNT<>0 THROW;
+    PRINT CONCAT(N'Çakışan izin taslağı reddedildi. Hata ', ERROR_NUMBER());
 END CATCH;
-EXEC yys.usp_Leave @stay,@from,@until,N'Vazgeçilen başvuru';
+EXEC yys.usp_Leave @stay,@later,@far,N'Vazgeçilen başvuru';
 DECLARE @draft int=(SELECT Id FROM yys.LeaveRequest WHERE StayId=@stay AND Reason=N'Vazgeçilen başvuru');
 EXEC yys.usp_DeleteLeaveDraft @draft;
 IF EXISTS (SELECT 1 FROM yys.LeaveRequest WHERE Id=@draft)
@@ -310,7 +325,7 @@ IF EXISTS (SELECT 1 FROM yys.LeaveRequest WHERE Id=@draft)
  OR NOT EXISTS (SELECT 1 FROM yys.LeaveRequest WHERE Id=@approved AND [Status]=N'Onaylandı')
  OR NOT EXISTS (SELECT 1 FROM yys.LeaveRequest WHERE Id=@pending AND [Status]=N'Bekliyor')
     THROW 51940,N'İzin geçmişi tutarsız.',11;
-EXEC yys.usp_Leave @stay,@from,@until,N'Açık taslak';
+EXEC yys.usp_Leave @stay,@later,@far,N'Açık taslak';
 EXEC yys.usp_Gate @stay,N'Çıkış';
 IF NOT EXISTS (SELECT 1 FROM yys.vBeds WHERE StayId=@stay AND BedId=@b AND [State]=N'Dolu')
     THROW 51940,N'Geçici çıkışta yatak boşaldı.',12;
@@ -326,7 +341,7 @@ WAITFOR DELAY '00:00:00.025';
 EXEC yys.usp_Gate @stay,N'Giriş';
 IF (SELECT COUNT(*) FROM yys.GateEvent WHERE StayId=@stay)<>2
     THROW 51940,N'Geçiş sayısı hatalı.',13;
-PRINT N'LV01 • Onay korundu, çakışan başvuru bekliyor, taslak silindi, iki kapı hareketinde yatak korundu.';
+PRINT N'LV01 • Onay korundu, bitişik başvuru bekliyor, taslak silindi, iki kapı hareketinde yatak korundu.';
 
 -- OUT01 • İptal edilen izinler, borçlu çıkış ve yeni konaklama.
 -- H02 • Hesabı ve izin sürümünü yalnız bu sınamanın ürettiği satırlarda değiştir.

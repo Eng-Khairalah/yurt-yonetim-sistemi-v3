@@ -1,4 +1,5 @@
 import { CalendarField } from "./CalendarField";
+import { useLeavePolicy } from "./useLeavePolicy";
 import {
   useCallback,
   useId,
@@ -494,6 +495,7 @@ export function Workflow({ kind, row, close }: Props) {
     gate?: number;
   }>();
   const [chargeId, setChargeId] = useState<number | undefined>(row?.chargeId);
+  const leave = useLeavePolicy(kind === "leaves", fields.startAt, fields.endAt);
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -608,7 +610,7 @@ export function Workflow({ kind, row, close }: Props) {
       !!fields.endAt &&
       fields.startAt >= fields.endAt) ||
     (kind === "leaves" &&
-      (!fields.startAt ||
+      (!!leave.issue || !fields.startAt ||
         !fields.endAt ||
         fields.startAt >= fields.endAt ||
         !fields.reason?.trim())) ||
@@ -943,6 +945,7 @@ export function Workflow({ kind, row, close }: Props) {
       <CalendarField
         key={"start" + studentId}
         name="startAt"
+        min={kind === "leaves" ? leave.min : undefined}
         label="Başlangıç"
         kind="time"
         value={fields.startAt ?? ""}
@@ -951,6 +954,7 @@ export function Workflow({ kind, row, close }: Props) {
       <CalendarField
         key={"end" + studentId}
         name="endAt"
+        min={kind === "leaves" ? leave.min : undefined}
         label="Bitiş"
         kind="time"
         value={fields.endAt ?? ""}
@@ -958,7 +962,9 @@ export function Workflow({ kind, row, close }: Props) {
       />
       <small className="muted span">
         Tarihler İstanbul saatine göre kaydedilir.
+        {kind === "leaves" && " " + leave.hint}
       </small>
+      {leave.issue && <p className="error span" role="alert">{leave.issue}</p>}
     </>
   );
   const enabledField = (
@@ -1158,13 +1164,6 @@ export function Workflow({ kind, row, close }: Props) {
               {timeFields}
               {reasonBox("İzin gerekçesi")}
             </div>
-            {fields.startAt &&
-              fields.endAt &&
-              fields.endAt <= fields.startAt && (
-                <p role="alert" className="error">
-                  Bitiş başlangıçtan sonra olmalıdır.
-                </p>
-              )}
             <Hint>
               Talep taslak olarak açılır. İzinler sayfasından onaya
               gönderebilirsiniz.

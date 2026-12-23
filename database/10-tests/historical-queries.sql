@@ -70,7 +70,7 @@ IF EXISTS(SELECT 1 FROM yys.LeaveRequest WHERE Id=@draft)
     THROW 51968,N'Taslak silinmedi veya denetim izi kayboldu.',6;
 
 INSERT yys.LeaveRequest(StayId,StartAt,EndAt,Reason)
-VALUES(@stay,@day,@end,N'Elle iptal'),(@stay,@day,@end,N'Ayrılışta iptal');
+VALUES(@stay,@day,@end,N'Elle iptal'),(@stay,@end,DATEADD(day,1,@end),N'Ayrılışta iptal');
 DECLARE @first int=(SELECT Id FROM yys.LeaveRequest WHERE StayId=@stay AND Reason=N'Elle iptal');
 DECLARE @second int=(SELECT Id FROM yys.LeaveRequest WHERE StayId=@stay AND Reason=N'Ayrılışta iptal');
 UPDATE yys.LeaveRequest SET [Status]=N'Bekliyor' WHERE StayId=@stay;

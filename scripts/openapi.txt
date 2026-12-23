@@ -16,6 +16,7 @@ GET /api/options/{kind}
 GET /api/payment-intents/current
 GET /api/payment-intents/{key}
 GET /api/portal/leaves
+GET /api/leave-policy
 GET /api/programs
 GET /api/programs/{id}/poster
 GET /api/ready

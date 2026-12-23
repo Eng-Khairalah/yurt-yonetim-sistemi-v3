@@ -1,4 +1,5 @@
 import { CalendarField } from "./CalendarField";
+import { useLeavePolicy } from "./useLeavePolicy";
 import { useEffect, useState, type FormEvent } from "react";
 import { api, date, Modal, Status, Failure, Loading } from "./shared";
 type Request = {
@@ -31,6 +32,9 @@ export function PortalLeaves({
 }) {
   const [page, go] = useState(1);
   const [form, open] = useState(false);
+  const [start, from] = useState("");
+  const [end, until] = useState("");
+  const leave = useLeavePolicy(form, start, end);
   const [busy, wait] = useState(false);
   const [issue, fail] = useState("");
   const [notice, tell] = useState("");
@@ -80,6 +84,7 @@ export function PortalLeaves({
   }
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (leave.issue) return;
     const submitter = (e.nativeEvent as SubmitEvent)
       .submitter as HTMLButtonElement | null;
     void save(
@@ -106,7 +111,7 @@ export function PortalLeaves({
           className="btn primary"
           onClick={() => {
             fail("");
-            open(true);
+            from(""); until(""); open(true);
           }}
         >
           Yeni izin talebi
@@ -197,15 +202,17 @@ export function PortalLeaves({
           }}
         >
           <form className="account-editor" onSubmit={submit}>
-            <p>Türkiye saatiyle tarih ve saat seçin.</p>
-            <CalendarField name="startAt" kind="time" label="Başlangıç" />
-            <CalendarField name="endAt" kind="time" label="Bitiş" />
+            <p>Türkiye saatiyle tarih ve saat seçin. {leave.hint}</p>
+            <CalendarField name="startAt" kind="time" label="Başlangıç" min={leave.min} onChange={from} />
+            <CalendarField name="endAt" kind="time" label="Bitiş" min={leave.min} onChange={until} />
+            {leave.issue && <p role="alert" className="error">{leave.issue}</p>}
             <label className="field">
               Gerekçe
               <textarea name="reason" required maxLength={240} />
             </label>
             {issue && <p role="alert">{issue}</p>}
             <div className="toolbar">
+              <button type="button" className="btn" disabled={busy} onClick={() => open(false)}>Vazgeç</button>
               <button className="btn" value="Taslak" disabled={busy || !active}>
                 Taslak kaydet
               </button>
