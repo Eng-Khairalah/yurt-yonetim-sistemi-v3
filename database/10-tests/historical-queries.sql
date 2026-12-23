@@ -18,6 +18,8 @@ INSERT yys.Account(StaffId,Username,PasswordHash,[Role])
 VALUES(@staff,@tag,CONVERT(nvarchar(36),NEWID()),N'Yönetici');
 DECLARE @actor int=SCOPE_IDENTITY();
 EXEC sys.sp_set_session_context @key=N'AccountId',@value=@actor;
+DECLARE @loginVersion binary(8)=(SELECT [Version] FROM yys.Account WHERE Id=@actor);
+EXEC sys.sp_set_session_context @key=N'AccountVersion',@value=@loginVersion;
 INSERT yys.[Block](Code,[Name]) VALUES(@tag,N'Tarih Denemesi');
 DECLARE @block int=SCOPE_IDENTITY();
 INSERT yys.Room(BlockId,[Number]) VALUES(@block,N'101');

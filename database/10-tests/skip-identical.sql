@@ -17,6 +17,8 @@ INSERT yys.Account(StaffId,Username,PasswordHash,[Role])
 VALUES(@loginStaff,@tag,CONVERT(nvarchar(36),NEWID()),N'Yönetici');
 SET @actor=SCOPE_IDENTITY();
 EXEC sys.sp_set_session_context @key=N'AccountId',@value=@actor;
+DECLARE @loginVersion binary(8)=(SELECT [Version] FROM yys.Account WHERE Id=@actor);
+EXEC sys.sp_set_session_context @key=N'AccountVersion',@value=@loginVersion;
 EXECUTE AS USER=N'YysApp';
 
 EXEC yys.usp_Student @tag,N'Çağrı',N'Örnek','20040229',NULL;
@@ -78,6 +80,8 @@ END TRY BEGIN CATCH
 END CATCH;
 REVERT;
 UPDATE yys.Account SET Enabled=1 WHERE Id=@actor;
+SET @loginVersion=(SELECT [Version] FROM yys.Account WHERE Id=@actor);
+EXEC sys.sp_set_session_context @key=N'AccountVersion',@value=@loginVersion;
 EXECUTE AS USER=N'YysApp';
 BEGIN TRY
     EXEC yys.usp_Duty @first,@missing,@vg;

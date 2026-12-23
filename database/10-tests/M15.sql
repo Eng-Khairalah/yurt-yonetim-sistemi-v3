@@ -9,6 +9,14 @@ IF @@TRANCOUNT<>0 OR (@@OPTIONS & 2)<>0
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 
+-- Vardiya çakışmasına güncel yetkili oturumla ulaş.
+DECLARE @actor int, @loginVersion binary(8);
+SELECT TOP(1) @actor=Id,@loginVersion=[Version] FROM yys.vActiveIdentity
+WHERE [Role]=N'Yönetici' ORDER BY Id;
+IF @actor IS NULL THROW 51965,N'Etkin yönetici gerekli.',14;
+EXEC sys.sp_set_session_context N'AccountId',@actor;
+EXEC sys.sp_set_session_context N'AccountVersion',@loginVersion;
+
 DECLARE @at datetime2(3)=yys.LocalNow(), @student int, @stay int, @full int, @empty int,
         @other int, @otherPlacement int, @staff int, @duty int, @start datetime2(3), @finish datetime2(3);
 -- Başlangıçları farklı tutarak UQ_Stay_1 ve UQ_Placement_1/2 ihlallerini dışla.
@@ -26,7 +34,7 @@ WHERE v.[State]=N'Boş' AND NOT EXISTS (
 ) ORDER BY v.BedId;
 -- Yeni başlangıç, özgün vardiyanın içinde ve UQ_StaffDuty_1 anahtarından farklıdır.
 SELECT TOP (1) @staff=StaffId,@duty=DutyId,@start=DATEADD(millisecond,1,StartAt),@finish=EndAt
-FROM yys.StaffDuty WHERE DATEDIFF_BIG(millisecond,StartAt,EndAt)>1 ORDER BY Id;
+FROM yys.StaffDuty WHERE CancelledAt IS NULL AND DATEDIFF_BIG(millisecond,StartAt,EndAt)>1 ORDER BY Id;
 IF @stay IS NULL OR @other IS NULL OR @empty IS NULL OR @staff IS NULL
     THROW 51965,N'İki açık yerleştirme, bir boş yatak ve bir vardiya gerekli.',3;
 

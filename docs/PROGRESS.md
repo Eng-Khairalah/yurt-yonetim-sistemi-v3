@@ -329,3 +329,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - Bütünleşik 50b4e16bf28e koşumunda eski üç hesap beklentisi saptandı. Her iki profilde bir yönetici, iki müdür ve iki öğrenci doğrulandı. CheckSeed -OnlyData geçti.
 
 - Test.ps1 -Stage historical, sql, reports, api, browser veya regression önceden derlenmiş çıktıları yeni sınama hedeflerinde kullanır. Varsayılan all tüm derlemeleri ve kontrolleri korur. M05 ve REP01 geçti.
+
+- SQL a213887f2b97 geçti. Yalıtılmış hedefte son müdür korundu. M15 vardiya testi 51015 yerine beklenen 51007 çakışmasına ulaştı. API 13797c1470d3 koşumunda 18/18 geçti.

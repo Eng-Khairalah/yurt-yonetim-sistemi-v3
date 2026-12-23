@@ -17,7 +17,16 @@ DECLARE @loginStaff int=SCOPE_IDENTITY();
 INSERT yys.Account(StaffId,Username,PasswordHash,[Role])
 VALUES(@loginStaff,@code,CONVERT(nvarchar(36),NEWID()),N'Yönetici');
 DECLARE @actor int=SCOPE_IDENTITY();
+-- Son müdürün korunması bağımsız sınamada da geçerli.
+IF NOT EXISTS(SELECT 1 FROM yys.Account WHERE Id<>@actor AND [Role]=N'Yönetici' AND Enabled=1)
+BEGIN
+ INSERT yys.Staff(Code,[Name]) VALUES(@code+N'Y',N'İkinci yönetici');
+ INSERT yys.Account(StaffId,Username,PasswordHash,[Role])
+ VALUES(SCOPE_IDENTITY(),@code+N'Y',CONVERT(nvarchar(36),NEWID()),N'Yönetici');
+END;
 EXEC sys.sp_set_session_context @key=N'AccountId',@value=@actor;
+DECLARE @loginVersion binary(8)=(SELECT [Version] FROM yys.Account WHERE Id=@actor);
+EXEC sys.sp_set_session_context @key=N'AccountVersion',@value=@loginVersion;
 EXEC yys.usp_Block @code,@first;
 SELECT @id=Id, @version=[Version] FROM yys.[Block] WHERE [Name]=@first;
 EXEC yys.usp_Block @code,@saved,@id,@version;
