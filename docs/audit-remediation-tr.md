@@ -33,7 +33,7 @@ try {
 
 - Yeni .NET ve TypeScript derlemesi geçti. Chrome ile dört senaryo doğrulandı. SM01 ilk denemede bina adı bekledi. Sorgu bina kodu döndürdüğünden seçicide adı, sonuçta kodu sınayarak tekrar çalıştırıldı ve geçti. Hazırlık, giriş, özet, bina filtresi, uygun yataklar, çıkış ve ardından 401 görüldü.
 - UI04 arama, öğrenci ayrıntısı, kısayol ve gezinme geçti. UI01 ve UI06 gerçek yatak devrini ve 300 TL ödemeyi kaydetti. Yenileme ve bağımsız SQL okuması 1042 için B204-01, bir makbuz ve 700 TL bakiye gösterdi. LV01 ve OUT01 yeni kayıt, kapı, izin, tahakkuk, ayrılış ve tekrar girişten sonra geçmişi korudu.
-- Ayrı gözlemde 1042 → 1043 değişiminde onay sorulmadan gerekçe ve başlangıç saati taşındı (H01). Geri ile onaylanan silmede adres ana sayfaya döndü, pencere açık kaldı (M01). İş verisi yazılmadı. H02 incelemesinde yordam yalnız konaklama ve borç onayı alıyor. H03 anahtarı bileşen belleğinde. H04 ortak okumalar yerel yenileme sayacına bağlı. Bu üç riskin davranış deneyleri ayrıca yapılacak.
+- Ayrı gözlemde 1042 → 1043 değişiminde onay sorulmadan gerekçe ve başlangıç saati taşındı (H01). Geri ile onaylanan silmede adres ana sayfaya döndü, pencere açık kaldı (M01). İş verisi yazılmadı. H02 incelemesinde yordam yalnız konaklama ve borç onayı alıyor. H03 anahtarı bileşen belleğinde. H04 ortak okumalar yerel yenileme sayacına bağlı. Bu başlangıç gözlemlerinin sonraki deneyleri H02–H04 satırlarında yer alır.
 
 ## Uygulama sırası ve kanıt
 
@@ -53,7 +53,7 @@ try {
 | M06 | Orta | Doluluk raporunda gün sınırı | İstanbul saatine göre yarın arayüz, API ve SQL katmanlarında reddedilir | Doğrulandı | 0036, M06.sql, ReportDay06 ve report-day.spec.ts geçti. Dün, bugün, boş parametre ve gece yarısı doğrulandı. Gelecek gün SQL 51026 ve HTTP 400 ile reddedildi. |
 | M07 | Orta | Uygulanmış geçiş sırasının korunması | Eski kurulumdan yükseltme, temiz kurulum, tekrar ve bozuk sıra | Doğrulandı | CheckMigration.ps1 temiz, tekrar ve dolu yükseltme geçti. Değişmiş iki dosya, SQL günlüğüyle uyuşmayan plan, plan dışı dosya ve sıra boşluğu reddedildi. |
 | M08 | Orta | Örnek verinin sürümle izlenmesi | Öğrenci numarası ve bina kodu değiştikten sonra kayıpsız kurulum tekrarı | Doğrulandı | CheckSeed.ps1 iki kurulumda değişen 1042, 2001 ve C kodlarını, hesap ve erişim dosyasını korudu. Geri alma, iki eşzamanlı kurulum, profil uyuşmazlığı ve Legacy sınamaları geçti. |
-| M09 | Orta | Gerçek SQL nesnelerinin doğrulanması | Yalıtılmış kopyada kapalı tetikleyici ve değiştirilmiş tanım saptanır | Doğrulandı | CheckCatalog.ps1 ile 385 satır eşleşti. Tetikleyici, yordam, yetki, kısıt ve dizin sapmaları yakalandı. Geri alma sonrasında katalog tekrar eşleşti. |
+| M09 | Orta | Gerçek SQL nesnelerinin doğrulanması | Yalıtılmış kopyada kapalı tetikleyici ve değiştirilmiş tanım saptanır | Doğrulandı | İlk CheckCatalog.ps1 ile 385 satır eşleşti. Tetikleyici, yordam, yetki, kısıt ve dizin sapmaları yakalandı. Geri alma sonrasında katalog tekrar eşleşti. |
 | M10 | Orta | İhtiyaca ve yetkiye göre veri yükleme | Eşdeğer veride istek sayısı, boyut, süre ve sunucuda sayfalama | Sayfa yüklemesi doğrulandı | Sekiz işlem listesi sunucuda sayfalanıyor. Chrome başlangıç, kapsam, liste karşılaştırması, gezinme ve H04 testleri 18/18 geçti. Ölçümler docs/startup-tr.md içinde. |
 | M11 | Orta | Ödeme aramasında alan sınırı | Sadece ücret türündeki Yurt ifadesi öğrenci eşleşmesi üretmez | Doğrulandı | Üç Chrome arama sınaması ve sekiz liste karşılaştırması geçti. Türkçe ad, Arapça rakam, 24 kayıt, filtreler ve Yurt olumsuz örneği doğrulandı. |
 | M12 | Orta | Ödeme ve personel sekmeleri | Etkin durum, odak, klavye ve dar ekran görüntüsü | Doğrulandı | 360 ve 1366 pikselde odak, seçim, yön tuşları, Home, End, taşma ve etkin panel denetlendi. Arama ile birlikte 5/5 geçti. |
@@ -65,35 +65,28 @@ try {
 | L03 | Düşük | Tıklama alanlarının boyutu | Ana sayfa ve öğrenci bağlantıları dahil 44 × 44 CSS piksel hedefi | Ölçülen bağlantılar doğrulandı | Chrome targets 1/1. 320, 360, 768, 1024, 1366 ve 1920 pikselde marka, gösterge ve yan menü bağlantıları en az 44 × 44, çakışma yok. |
 | L04 | Düşük | Alan ipuçları ve sınırlarının karşıtlığı | İpucu metni en az 4,5 kat, anlamlı alan sınırı en az 3 kat | Doğrulandı | Chrome contrast ve targets 2/2. #70838a sınır beyazda 3,96 ve #f5f8f9 üzerinde 3,71. #526872 ipucu beyazda 5,86. |
 | L05 | Düşük | Öğrenci seçiminde etkin seçeneğin duyurulması | Klavye ile seçim, etkin seçenek kimliği ve boş sonuç | Doğrulandı | Chrome workflow-combo ve menu-focus 2/2. Oklar, Enter, boş sonuç, seçim ve iki aşamalı Escape doğrulandı. |
-| L06 | Düşük | Teslim dizini bağlantıları | Depo, Uygulama ve teslim dizininde tüm bağlantılar ve ZIP denetimi | Doğrulandı | Depoda 74, çıkarılan pakette 112, Uygulama içinde 74 bağlantı geçti. ZIP içindeki 562 dosyanın özeti eşleşti. Önceki teslim korundu. |
-| L07 | Düşük | OpenAPI ve test keşfi | Yol ve HTTP yöntemi eşleşmesi, eksik veya yinelenen test grubu denetimi | Doğrulandı | Canlı OpenAPI 38 yolda 39 işlemle eşleşti. Beş olumsuz denetim ve otomatik ekleme geçti. Playwright 16 dosyada 41 testi tekil topladı. |
+| L06 | Düşük | Teslim dizini bağlantıları | Depo, Uygulama ve teslim dizininde tüm bağlantılar ve ZIP denetimi | Doğrulandı | Ara pakette depoda 74, çıkarılan pakette 112, Uygulama içinde 74 bağlantı geçti. ZIP içindeki 562 dosyanın özeti eşleşti. Önceki teslim korundu. |
+| L07 | Düşük | OpenAPI ve test keşfi | Yol ve HTTP yöntemi eşleşmesi, eksik veya yinelenen test grubu denetimi | Doğrulandı | İlk sürümde canlı OpenAPI 38 yolda 39 işlemle eşleşti. Beş olumsuz denetim ve otomatik ekleme geçti. Playwright 16 dosyada 41 testi tekil topladı. |
 
 ## Gösterim ve teslim
 
-- [ ] Başlangıç verileri ile güncel işletim verilerinin farkı açıklandı.
-- [ ] Aktarım hedefi ve borç önceden kontrol edildi. Eski gösterim verileri korundu.
-- [ ] Yalıtılmış senaryoda 1.000 TL tahakkuk, 300 TL ödeme, tek makbuz ve 700 TL bakiye doğrulandı.
-- [ ] Üç rolün yetkileri, bina sınırları ve öğrencinin yalnızca kendi verilerine erişimi kontrol edildi.
-- [ ] Son SQL, API ve tarayıcı sonuçları önceki çalışmalardan ayrıldı.
-- [ ] Yeni teslim paketinin temiz kurulumu, bağlantıları ve dokuz bölümü doğrulandı.
+Başlangıçtaki 305 öğrenci ile yeni örnekteki 304 öğrenci farklı veri durumlarıdır. Eski teslim ve gösterim hedefleri korunur. [Gösterim adımları](demo-tr.md) yeni bir örnek üzerinde uygulanır. Yatak devrinden önce boş hedefi, ayrılıştan önce güncel borcu kontrol edin. UI06 deneyinde 1.000 TL tahakkuk, 300 TL ödeme, tek makbuz ve 700 TL bakiye SQL ile karşılaştırıldı. Ödeme ve internet etkinleştirmesi sınıf içi benzetimdir.
 
 ## Devam aşamaları ve kabul kanıtları
 
-Başlangıç noktası cf0d31a. Üstteki 26 satır bulgu düzeyini gösterir. Bir aşama ancak tüm bağımlı sınamaları geçtiğinde kapanır.
+Tablodaki bulgu sonuçları ilgili değişikliğin sınandığı zamana aittir. Güncel koşum sayıları [doğrulama defterinde](tests-tr.md) tutulur. R0 değerleri ilk karşılaştırma için saklandı.
 
-| Aşama | Uygulama alanı | Kabul kanıtı ve kalan iş |
+| Aşama | Alan | Kanıt |
 |---|---|---|
-| R0 | Git, SchemaMigration, Verify | Uzak dal eşleşti. İnceleme hedefinde 37 geçiş, 19 iş tablosu, 19 FK, 385 katalog satırı, 38 HTTP yolu doğrulandı. |
-| R1 | Test.ps1, SQL ve rapor | L07 yöntem ve yol sözleşmesi ile grup keşfi ilk iş. M15.sql geçti, HTML, PDF ve savunma düzeltmeleri açık. |
-| R2 | Account, yetki geçmişi, Db ve oturum | AUTH1–3 ve DB1 ile eski hesap, sürüm iptali, bina ve öğrenci kapsamı sınanacak. |
-| R3 | main, Workflow, Operations | UI1 dört dil ve farklı saat dilimi, UI2 dört genişlik ve klavye. L01–05 ile M12 açık. |
-| R4 | Yönetim, personel ve mali işlemler | ADM1 ve M14 ile gerçek kayıt, düzenleme, iptal ve yeniden açma gerekli. |
-| R5 | Bina yönetimi ve yerleştirme | REG1, TX1, AUTH1 ve AUTH3. Borçlu ayrılışta H02, yeniden atamada H04 açık. |
-| R6 | Öğrenci ana sayfası ve kişisel kayıtlar | AUTH2 ve PAY1. Başkasının kaydına erişim reddi ve H03 tekrarı gerekli. |
-| R7 | İzin, taşıma, ödeme, şikâyet, internet, program ve bildirim | REQ1, PAY1, SVC1, EVT1. İki taraflı durum, SQL ve M04 bildirim kontrolü açık. |
-| R8 | Sayfalı sorgular ve tür denetimi | M10–13. Aynı örnekte yük, süre, arama ve klavye ölçümü gerekli. |
-| R9 | Test.ps1 -Screenshots | Üç rol, bağımsız oturumlar, yarış ve geri alma dahil tam koşum bekliyor. |
-| R10 | Sözlük, ER, rapor ve savunma | On iki sorgu, dokuz teslim bölümü, PDF ve kaynak eşliği bekliyor. |
-| R11 | Package, Setup ve Start | L06 bağlantılar, yeni ZIP üzerinden temiz kurulum ve üç oturum bekliyor. |
-
-Release kontrolünde context, departure, freshness ve retry dosyalarındaki 15 Chrome deneyi geçti. payment-browser.sql tek makbuz ve iki eşit taksit durumlarını doğruladı. Bunlar mevcut rollerle sınırlıdır.
+| R0 | Git ve SchemaMigration | cf0d31a aşamasında 37 geçiş, 19 iş tablosu, 19 FK, 385 katalog satırı ve 38 HTTP yolu. |
+| R1 | Sözleşme ve hata kaynağı | L07 yöntem ve yol eşliği, grup keşfi, M15 altı ayrı ret, rapor ve savunma. |
+| R2 | Yetki geçmişi ve oturum | AUTH1–3, account-bindings ve session-authority. Görev devri, eski sürümün reddi, bina ve öğrenci sınırları. |
+| R3 | Gezinme ve tarih | Dört tarayıcı dili, farklı saat dilimleri, dokunma ve klavye. L01–05 ve M12 odak, karşıtlık ve seçim. |
+| R4 | Yönetim | ADM1 ile bina, oda, iki müdür ve görevli. M14 yazma yolları, değişiklik sonrası yeniden okuma ve oturum kurtarma. |
+| R5 | Bina | REG1 kabul, TX1 geri alma, H02 borçlu ayrılış, H04 görev devri. |
+| R6 | Öğrenci | AUTH2 kişisel kayıt sınırı. PAY1 ve H03 kaybolan yanıttan sonra tek makbuz. |
+| R7 | İstek ve karar | İzin, taşıma, ödeme, özel ileti, internet, program ve bildirimler. review-queue ile süzme, geçmiş ve sayfalama. |
+| R8 | Veri yükü | M10–13 sayfalama, arama alanı, sekme tuşları ve katı tür denetimi. [Ölçüm sonuçları](startup-tr.md). |
+| R9 | Bütünleşik koşum | Test.ps1 -Screenshots ile beş ayrı ana hedef. Sonuçların kaynağı doğrulama defteridir. |
+| R10 | Akademik içerik | 74 geçiş, 55 yordam, 12 açıklamalı sorgu, ER çizimi ve 10 sayfalık rapor. |
+| R11 | Dağıtım | Package.ps1 dokuz konu ve Uygulama dizinini ayrı doğrular. Çıkarılan sürümün temiz kurulum sonucu ve ZIP özeti paket oluşturulduktan sonra depodaki docs/PROGRESS.md dosyasına kaydedilir. |

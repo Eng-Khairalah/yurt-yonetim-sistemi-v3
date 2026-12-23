@@ -379,3 +379,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - İnceleme sırası ve hesaplar ayrı yüklenir. Ana paket 494,43 kB. Mobil süzme, ikinci sayfa, profil, geri dönüş, geçmiş ve üç portal yerleşimi 4/4 geçti.
 
 - 0074 rapora işlendi. 55 yordam, 74 geçiş, 10 sayfa ve 82 yerel bağlantı kontrol edildi. Değişen PDF sayfalarında taşma yok.
+
+- R1–R11 kanıt dizini yenilendi. 85 yerel bağlantı, git diff --check ve gösterim veritabanındaki 74 geçiş özeti doğrulandı. 38552 süreciyle Release üzerinde üç rol, inceleme sırası, personel, takvim ve programlar Chrome ile açıldı.
