@@ -53,7 +53,7 @@ Her hedefin erişim dosyası `.local/<veritabanı>.json` adını taşır. `YYS_V
 ## SQL çalışma sırası
 
 1. `scripts/Migrate.ps1` sunucu adını ve hedefi denetler. `database/00-bootstrap/000-init.sql` veritabanını oluşturur, sahiplik işaretini, yys şemasını ve dbo.SchemaMigration günlüğünü hazırlar. Kurulum SQLCMD değişkenlerini kendisi doldurur.
-2. Sıra `01-tables → 02-relations → 03-constraints → 04-views → 05-procedures → 06-triggers → 11-upgrades` biçimindedir. 73 geçişin her biri işlemle kaydedilir. Değişen bir dosya özeti yüklemeyi durdurur. Uygulanmış SQL dosyalarını düzenlemeyin.
+2. Sıra `01-tables → 02-relations → 03-constraints → 04-views → 05-procedures → 06-triggers → 11-upgrades` biçimindedir. 74 geçişin her biri işlemle kaydedilir. Değişen bir dosya özeti yüklemeyi durdurur. Uygulanmış SQL dosyalarını düzenlemeyin.
 3. `Verify.ps1` tablo ve ilişki modelini denetler. `08-seed/01-small.sql` ve ardından `02-demo.sql` kurgusal veriyi yükler. Yordamlar ve tetikleyiciler bu aşamada hazırdır. Hesaplar yerel olarak üretilir. Tekrar kurulum kaydedilmiş işlemleri geri almaz.
 4. `09-queries` raporları hazır veride çalışır. `07-transactions` gösterim, `10-tests` doğrulama içindir. Bu iki klasörü sürüm geçişi olarak çalıştırmayın. [SSMS adımları](docs/demo-tr.md) doğru hedefi seçmeyi ve işlem geri almayı gösterir.
 

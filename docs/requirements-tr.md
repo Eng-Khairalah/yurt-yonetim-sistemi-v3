@@ -32,12 +32,12 @@ UI01 tekrar, ağ ve gezinme. UI02 dört genişlik ve üç dil. UI03 sabit başl�
 
 ## Teslim kapsamına eklenen çalışmalar
 
-Ödevin on iki örnek sorgusu küçük veri kümesinde korunur. 0027–0073 geçişleri, rol portalları, kişisel bildirimler, deneme interneti, programlar ve ödeme kurtarma proje genişletmeleridir. Yönetim kararının kullanıcı kimliği, kapsamı ve kayıt sürümü denetlenir.
+Ödevin on iki örnek sorgusu küçük veri kümesinde korunur. 0027–0074 geçişleri, rol portalları, kişisel bildirimler, deneme interneti, programlar ve ödeme kurtarma proje genişletmeleridir. Yönetim kararının kullanıcı kimliği, kapsamı ve kayıt sürümü denetlenir.
 
 | Kabul | Doğrulama |
 |---|---|
 | UI1, UI2 | calendar, navigation, zoom, rail ve portal-layout |
-| ADM1, AUTH1–AUTH3 | review-team, authority, account-management, reassignment ve portal-leaves |
+| ADM1, AUTH1–AUTH3 | review-team, delegated-leave, authority, account-management, reassignment ve portal-leaves |
 | REG1, REQ1, TX1 | admission, local-departure, local-beds, moves ve move-rollback.sql |
 | PAY1, SVC1, EVT1 | student-pay, student-payment-ui, tickets, internet, programs ve program-ui |
 | DB1 | CheckMigration, CheckSeed, CheckCatalog ve CheckHistoricalUpgrade |

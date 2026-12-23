@@ -2,10 +2,11 @@
 
 ## Güncel şema
 
-0073 sonunda SQL Server kataloğunda yys şeması 54 saklı yordam içerir. İlk tanımdan sonra aynı adla gelen CREATE OR ALTER yeni sözleşmeyi belirler. Uygulama sırasını database/migrations.txt gösterir. [Yazma dizini](write-coverage-tr.md) HTTP yolunu yordama ve sınamaya bağlar.
+0074 sonunda SQL Server kataloğunda yys şeması 55 saklı yordam içerir. İlk tanımdan sonra aynı adla gelen CREATE OR ALTER yeni sözleşmeyi belirler. Uygulama sırasını database/migrations.txt gösterir. [Yazma dizini](write-coverage-tr.md) HTTP yolunu yordama ve sınamaya bağlar.
 
 | Karar | Denetimin yeri | Sonuç |
 |---|---|---|
+| İnceleme sırası | usp_ReviewQueue | İzin, taşıma, ayrılış, özel başvuru, internet ve program kayıtlarını yöneticiye 12 satırlık sayfalarda gösterir. |
 | Ana kaydın düzenlenmesi | usp_EditActor → usp_RequireWrite | Yurt müdürü ve hesap sürümü işlem kilidi altında yeniden doğrulanır. |
 | Kesin ayrılış | usp_CheckOutPreview → usp_CheckOutFacts → usp_CheckOut | Önizleme hesap sürümü, yerleştirme, izinler, bakiye ve açık hizmetleri bağlar. Değişiklik 51003 ile yeniden inceleme gerektirir. |
 | Yerel işlem | usp_LocalBed, usp_Admit, usp_LocalDeparture | Kapsam oturumdan alınır. Dolu yatak kaldırılamaz. Borçlu ayrılış yönetime gider. |

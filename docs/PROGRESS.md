@@ -377,3 +377,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 360 px ve Los Angeles saatinde ar-SA, ar-YE, tr-TR, en-US için geçersiz tarih, karma rakam, artık gün, ay değişimi, yeniden açma ve ters vardiya kontrolü geçti. Vardiya düzenleme ve iptal de geçti.
 
 - İnceleme sırası ve hesaplar ayrı yüklenir. Ana paket 494,43 kB. Mobil süzme, ikinci sayfa, profil, geri dönüş, geçmiş ve üç portal yerleşimi 4/4 geçti.
+
+- 0074 rapora işlendi. 55 yordam, 74 geçiş, 10 sayfa ve 82 yerel bağlantı kontrol edildi. Değişen PDF sayfalarında taşma yok.
