@@ -367,3 +367,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - Report.cjs ile 10 sayfa, 7 görsel ve sıfır taşma doğrulandı. PDF sayfaları Poppler ile incelendi. Yeni ekran kanıtları ayrı dosyalarda tutuldu.
 
 - Türkçe gösterim ve savunma ile Arapça çalışma notları hesap, konaklama, görev ve ödeme adımlarına göre güncellendi. 82 yerel bağlantı doğrulandı.
+
+- 06117c80d5c8 regresyon 70/70 ve SQL TX1 geçti. Ayrı AUTH3 testinde iki müdürün yetki öncesi oturumu reddedildi. Aynı sürüme iki karar 200 ve 409 üretti. SQL tek nihai durum, öğrenci tek karar bildirimi gösterdi.
