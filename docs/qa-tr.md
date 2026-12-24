@@ -1,10 +1,12 @@
 # Bağımsız kalite incelemesi
 
+[Sonuçlar ve yeniden sınamalar](qa-results-tr.md) · [Şema eki](qa-schema-tr.md) · [Yerel ve dış senaryolar](qa-verification-tr.md)
+
 Başlangıç 0accfdc. İkinci incelemenin düzeltmeleri esas alındı. İzin çakışması onayda engellenir. Ödeme geçmişi düz metin olarak vardır. Dış TestSprite senaryoları çalıştırılmadı. Yerel testler ayrıca kaydedilir. Eski 26 bulgu bu 22 kayıttan ayrıdır.
 
 | Kimlik | Önem | Bileşen | Sınama | Durum |
 |---|---|---|---|---|
-| BUG-01 | Yüksek | Workflow, Buildings | 409 sonrası üç kapatma yolu ve yeniden kayıt | Doğrulandı. duplicate-close.spec.ts Chrome 1/1 geçti. Oda ve yatak için 409 sonrasında Vazgeç, Kapat ve Escape ile çıkıldı. Yeni kayıtlar yenileme sonrası okundu. TypeScript ve ESLint geçti. 12 açık. |
+| BUG-01 | Yüksek | Workflow, Buildings | 409 sonrası üç kapatma yolu ve yeniden kayıt | Doğrulandı. duplicate-close.spec.ts Chrome 1/1 geçti. Oda ve yatak için 409 sonrasında Vazgeç, Kapat ve Escape ile çıkıldı. Yeni kayıtlar yenileme sonrası okundu. TypeScript ve ESLint geçti. |
 | BUG-02 | Orta | PortalLeaves, tr_LeavePolicy | Taslak, gönderim ve onayda çakışma | Doğrulandı. 0079, procedures.sql ve leave-policy.spec.ts. Çakışma 409, bitişik süre kabul edilir. |
 | BUG-03 | Orta | StudentLedger, Operations | Öğrenci ve yönetim için makbuz açma ve yazdırma | Doğrulandı. BUG-03 ve BUG-21 için receipts.spec.ts 3/3 geçti. Öğrenci ve yönetici makbuzları, yalnız makbuzu içeren baskı görünümü, Chrome PDF üretimi ve İstanbul zamanı doğrulandı. TypeScript ve ESLint geçti. |
 | BUG-04 | Orta | main, shared | Tarayıcı dilinden bağımsız Türkçe doğrulama | Doğrulandı. validation-tr.spec.ts Chrome 3/3 geçti. en-US, ar-SA ve tr-TR oturum açma alanlarında ilk hataya odak, erişilebilir Türkçe açıklama ve düzeltme sonrası uyarının kalkması sınandı. Ortak doğrulama tüm formlarda kullanılır. |
@@ -19,7 +21,7 @@ Başlangıç 0accfdc. İkinci incelemenin düzeltmeleri esas alındı. İzin ça
 | BUG-13 | Düşük | Navigation, shared | Fare ve klavye ipuçları | Doğrulandı. tooltips.spec.ts Chrome 1/1 geçti. Bilgi simgesinde fare, tıklama, hesap odağı, Escape ve dar menüde ekran sınırları doğrulandı. |
 | BUG-14 | Düşük | Directory, RoomInfo | Doluluk sayı ve göstergesi | Doğrulandı. room-fill.spec.ts Chrome 1/1 geçti. Odaların kapasitesi, dolu yatak sayısı, görünür yüzde ve çubuk değerleri karşılaştırıldı. TypeScript ve ESLint geçti. |
 | BUG-15 | Düşük | Workflow, shared | Uzunluk sınırını görünür kılma | Doğrulandı. length-hint.spec.ts Chrome 2/2 geçti. 12 ve 240 karaktere ulaşma uyarısı ve kısaltma sonrası güncel sayaç doğrulandı. Boş değer tipi düzeltildikten sonra TypeScript ve ESLint geçti. |
-| BUG-16 | Düşük | Workflow, Programs, Accounts, Navigation | Geçiş metni, vazgeçme, kapalı program, arama ve sütun başlıkları | Doğrulandı. consistency.spec.ts Chrome 1/1 geçti. Geçiş eylemi, hesap başlıkları ve izin iptali gerçek sayfalarda, kapanmış kayıt ve çakışan arama kontrollü yanıtlarla doğrulandı. Takvim odağı kaybolunca kayan Vazgeç düğmesi düzeltildi. 22 bulgunun hedefli kontrolleri bitti. Tam koşum ve teslim raporu bekleniyor. |
+| BUG-16 | Düşük | Workflow, Programs, Accounts, Navigation | Geçiş metni, vazgeçme, kapalı program, arama ve sütun başlıkları | Doğrulandı. consistency.spec.ts Chrome 1/1 geçti. Geçiş eylemi, hesap başlıkları ve izin iptali gerçek sayfalarda, kapanmış kayıt ve çakışan arama kontrollü yanıtlarla doğrulandı. Takvim odağı kaybolunca kayan Vazgeç düğmesi düzeltildi. 22 bulgunun hedefli kontrolleri bitti. |
 | BUG-17 | Yüksek | usp_CheckIn, Admissions | Ayarlanabilir tarife ve tek işlemde tek tahakkuk | Doğrulandı. 0076–78, policy.spec.ts, admission.spec.ts, admission-rollback.sql ve iki TX02 yarışı. |
 | BUG-18 | Yüksek | tr_LeavePolicy, PortalLeaves | Ayarlanabilir izin üst sınırı | Doğrulandı. leave-policy.spec.ts iki ve üç günlük sınırları taslak, gönderim ve onayda değiştirdi. |
 | BUG-19 | Orta | usp_Charge, tr_Charge, tr_Stay, Workflow | Açık konaklamada gelecek ay ve erken ayrılış | Doğrulandı. 0075, procedures.sql ve context.spec.ts. İleri ay, vade, 409, yeniden okuma ve borçlu ayrılış. |
@@ -27,7 +29,7 @@ Başlangıç 0accfdc. İkinci incelemenin düzeltmeleri esas alındı. İzin ça
 | BUG-21 | Düşük | StudentLedger | Ödeme zamanının doğru gösterimi | Doğrulandı. receipts.spec.ts ile tarih, gece yarısı ve saat dilimli İstanbul zamanı doğrulandı. |
 | BUG-22 | Düşük | PortalLeaves | Geri çekme onayı | Doğrulandı. portal-leave-ui.spec.ts ile vazgeçme ve onay sonrası yenileme, zaman çizelgesi ve bildirim. |
 
-## Hedef yetkiler
+## Rol ve yetki matrisi
 
 | İşlem | Yurt Müdürü | Bina Müdürü | Öğrenci |
 |---|---|---|---|
@@ -40,7 +42,7 @@ Başlangıç 0accfdc. İkinci incelemenin düzeltmeleri esas alındı. İzin ça
 | Tahakkuk ve ödeme | Yönetir | Kendi binasında salt okunur | Kendi bakiyesi ve deneme ödemesi |
 | Tarife ve izin sınırı | Ayarlar | Değiştiremez | Değiştiremez |
 
-Bu tablo kabul hedefidir. Mevcut yazılımın bütün satırları sağladığı anlamına gelmez.
+Bina müdürünün kapsamı etkin atamasına ve aşağıda açıklanan devredilmiş haklara bağlıdır. Yetki verme veya geri alma yalnız yurt müdüründedir.
 
 ## Kabul tarifesi
 

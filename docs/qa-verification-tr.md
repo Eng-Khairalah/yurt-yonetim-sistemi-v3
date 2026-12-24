@@ -1,6 +1,6 @@
 # Kalite güvencesi · Yerel senaryolar ve dil denetimi
 
-[Bulgu ve yetki matrisi](qa-tr.md) · [Akademik veritabanı eki](qa-schema-tr.md)
+[Koşum sonuçları](qa-results-tr.md) · [Bulgu ve yetki matrisi](qa-tr.md) · [Akademik veritabanı eki](qa-schema-tr.md)
 
 ## Dış senaryoların yerel karşılıkları
 

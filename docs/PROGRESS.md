@@ -457,3 +457,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - cc57f88776c4 M14 iptal sınaması eski düz metin seçicisinde durdu. Yeni makbuz düğmesiyle iptal, makbuzda iptal durumu, bakiye ve tek ters kayıt bağımsız QA hedefinde 1/1 geçti. Regresyonun kalan sınamaları sürüyor.
 
 - cc57f88776c4 ilk koşum 107/109. Yasak yatak ekleme eyleminin yokluğu, yetkili ayrılış formunun kapanması, eski oturum 401 ve yeni bina kapsamı ayrı hedefte 1/1 geçti. Aynı regresyon veritabanında M14 ve H04 yeniden 2/2 geçti. TX1 geri alma, işlem izi ve bildirim sayısı doğrulandı. Sonuç raporu bekleniyor.
+
+- BUG-01–22 yerelde doğrulandı. 30 birim, 18 API, 131 Chrome sınaması aşamalı geçti. İlk başarısızlıklar ve aynı hedeflerde yeniden sınanan UI06, M14 ve H04 sonuçları docs/qa-results-tr.md içinde ayrıldı. 22 satır, belge bağlantıları ve 14 yerel ekran görüntüsü kontrol edildi. localhost:5273 Release, 91 geçiş, 92 HTTP işlemi ve dist eşleşmesi doğrulandı. Vite boyut uyarısı var. Dış TestSprite çalıştırılmadı. Ana dala birleştirilmedi.
