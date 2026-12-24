@@ -16,6 +16,27 @@ function message(control:Control){
 }
 
 export function installValidation(){
+  function localizeField(event: Event) {
+    const field = event.target;
+
+    if (
+      !(field instanceof HTMLInputElement ||
+        field instanceof HTMLTextAreaElement ||
+        field instanceof HTMLSelectElement)
+    ) return;
+
+    field.setCustomValidity("");
+
+    if (!field.validity.valid) {
+      field.setCustomValidity(message(field));
+    }
+  }
+
+  document.addEventListener("mouseover", localizeField, true);
+  document.addEventListener("focusin", localizeField, true);
+  document.addEventListener("input", localizeField, true);
+  document.addEventListener("change", localizeField, true);
+
   const cleanup=new WeakMap<Element,()=>void>();
   let handling=false;
   document.addEventListener("invalid",event=>{
