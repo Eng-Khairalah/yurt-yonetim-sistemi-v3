@@ -876,7 +876,11 @@ export function Workflow({ kind, row, close }: Props) {
         setUncertain(true);
         problem(failure(err));
       } else {
-        if (err instanceof ApiFailure && err.status === 409) refresh();
+        if (err instanceof ApiFailure && err.status === 409) {
+          // Yinelenen oda/yatak değerini düzeltmek mümkün. İlk yeni değişiklik korumayı geri açar.
+          if (repeatable) setDirty(false);
+          refresh();
+        }
         problem(failure(err));
       }
       submitting.current = false;
