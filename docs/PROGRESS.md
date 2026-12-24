@@ -447,3 +447,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - BUG-16 · consistency.spec.ts Chrome 1/1 geçti. Geçiş eylemi, hesap başlıkları ve izin iptali gerçek sayfalarda, kapanmış kayıt ve çakışan arama kontrollü yanıtlarla doğrulandı. Takvim odağı kaybolunca kayan Vazgeç düğmesi düzeltildi. 22 bulgunun hedefli kontrolleri bitti. Tam koşum ve teslim raporu bekleniyor.
 
 - BUG-05, BUG-17 ve BUG-20 şema eki. scripts/Diagram.py çıktısı 34 tablo, 236 alan, 64 FK. Verify -Relations ile 34 PK ve 876 katalog girdisi doğrulandı. İlk teslimin rapor ve paketleri korundu. Tam koşum 6f2cfc05e327 sürüyor.
+
+- 6f2cfc05e327 derleme, lint, 30/30 birim testi, göç ve tarihsel yükseltme geçti. Eski 000 başarı örneği 0091 tarafından reddedildi. Geçerli telefonla sürüm sınaması ve 000 için 51004 ile işlem kapanışı eklendi. 617e21cd35c6 SQL aşaması, TX02 yarışları, FIN01 ve çevrim dışı API geçti. Rapor, API, tarayıcı ve regresyon aşamaları sürüyor.

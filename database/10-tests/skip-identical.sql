@@ -105,8 +105,16 @@ END TRY BEGIN CATCH
     IF ERROR_NUMBER()<>51003 OR XACT_STATE()<>0 OR @@TRANCOUNT<>0 THROW;
 END CATCH;
 
+-- BUG-05. Reddedilen telefon işlemi açık bırakmamalı veya sürümü değiştirmemeli.
+BEGIN TRY
+    EXEC yys.usp_Student @tag,N'Çağrı',N'Örnek','20040229',N'000',@student,@vs;
+    THROW 51967,N'Geçersiz telefon kabul edildi.',26;
+END TRY BEGIN CATCH
+    IF ERROR_NUMBER()<>51004 OR XACT_STATE()<>0 OR @@TRANCOUNT<>0 THROW;
+END CATCH;
+
 -- Gerçek değişiklikler. NULL → değer, harf boyutu ve etkinlik değişimleri.
-EXEC yys.usp_Student @tag,N'Çağrı',N'Örnek','20040229',N'000',@student,@vs;
+EXEC yys.usp_Student @tag,N'Çağrı',N'Örnek','20040229',N'05550000000',@student,@vs;
 EXEC yys.usp_Block @tag,@next,@block,@vb;
 EXEC yys.usp_Room @block,N'k1',1,@room,@vr;
 EXEC yys.usp_Bed @room,N'B1',0,@bed,@vy;
@@ -115,7 +123,7 @@ EXEC yys.usp_Duty @next,@duty,@vg;
 REVERT;
 DECLARE @updated TABLE(Entity sysname PRIMARY KEY,RecordId int NOT NULL,NewVersion binary(8) NOT NULL);
 INSERT @updated
-SELECT N'Student',Id,[Version] FROM yys.Student WHERE Id=@student AND Phone=N'000'
+SELECT N'Student',Id,[Version] FROM yys.Student WHERE Id=@student AND Phone=N'05550000000'
 UNION ALL SELECT N'Block',Id,[Version] FROM yys.[Block] WHERE Id=@block AND [Name] COLLATE Latin1_General_100_BIN2=@next
 UNION ALL SELECT N'Room',Id,[Version] FROM yys.Room WHERE Id=@room AND [Number] COLLATE Latin1_General_100_BIN2=N'k1'
 UNION ALL SELECT N'Bed',Id,[Version] FROM yys.Bed WHERE Id=@bed AND Enabled=0
@@ -131,7 +139,7 @@ IF (SELECT COUNT(*) FROM @updated)<>6 OR EXISTS(
 -- Şimdiki değerle aynı olan istekler bile eski sürümle reddedilir.
 EXECUTE AS USER=N'YysApp';
 BEGIN TRY
-    EXEC yys.usp_Student @tag,N'Çağrı',N'Örnek','20040229',N'000',@student,@vs;
+    EXEC yys.usp_Student @tag,N'Çağrı',N'Örnek','20040229',N'05550000000',@student,@vs;
     THROW 51967,N'Eski Student sürümü kabul edildi.',9;
 END TRY BEGIN CATCH
     IF ERROR_NUMBER()<>51003 OR XACT_STATE()<>0 OR @@TRANCOUNT<>0 THROW;
