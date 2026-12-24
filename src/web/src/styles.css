@@ -1059,7 +1059,6 @@ dialog input[role="combobox"] {
 }
 @media (max-width: 760px) {
   .bar nav,
-  .account,
   .welcome {
     display: none;
   }
@@ -1241,4 +1240,15 @@ dialog input[role="combobox"] {
   align-items: center;
   gap: 8px;
   min-height: 44px;
+}
+@media (max-width:760px) {
+  .bar .account-btn { min-width:44px; height:44px; justify-content:center; padding:0; }
+  .bar .account-btn > svg {display:none;}
+  .bar .tools {gap:3px;}
+  .bar .dropdown.right.quick {right:-47px;}
+}
+@media (max-width:420px) {
+  .bar .brand {font-size:0;}
+  .top .bar .brand > span {display:flex;}
+  .bar .home {width:44px;}
 }

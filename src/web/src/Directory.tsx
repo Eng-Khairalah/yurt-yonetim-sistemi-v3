@@ -442,7 +442,7 @@ function StudentRows({ items }: { items: Student[] }) {
           const action = s.stayId ? "transfer" : "check-in";
           return (
             <tr key={s.id}>
-              <td>
+              <td data-label="Öğrenci">
                 <Link
                   to={`/ogrenciler/${s.id}`}
                   className="person directory-name"
@@ -452,11 +452,11 @@ function StudentRows({ items }: { items: Student[] }) {
                   <span>{s.name}</span>
                 </Link>
               </td>
-              <td>{s.number}</td>
-              <td>
+              <td data-label="Öğrenci no">{s.number}</td>
+              <td data-label="Konaklama">
                 <Status value={s.stayId ? "Konaklıyor" : "Konaklamıyor"} />
               </td>
-              <td>
+              <td data-label="Yatak">
                 {s.label ? (
                   <Link
                     className="link"
@@ -469,8 +469,8 @@ function StudentRows({ items }: { items: Student[] }) {
                   "—"
                 )}
               </td>
-              <td className="amount">{money(s.balance)}</td>
-              <td>
+              <td data-label="Bakiye" className="amount">{money(s.balance)}</td>
+              <td data-label="İşlemler">
                 {can(action) ? (
                   <button className="link" onClick={() => open(action, s)}>
                     {s.stayId ? "Oda değiştir" : "Yatak ata"}
@@ -511,7 +511,7 @@ function RoomRows({ items }: { items: Room[] }) {
       <tbody>
         {items.map((r) => (
           <tr key={r.id}>
-            <td>
+            <td data-label="Oda">
               <Link
                 className="link directory-name"
                 to={`/odalar/${r.id}`}
@@ -520,7 +520,7 @@ function RoomRows({ items }: { items: Room[] }) {
                 {r.label}
               </Link>
             </td>
-            <td>
+            <td data-label="Durum">
               <Status
                 value={
                   !r.enabled
@@ -533,10 +533,10 @@ function RoomRows({ items }: { items: Room[] }) {
                 }
               />
             </td>
-            <td>{r.capacity}</td>
-            <td>{r.occupied}</td>
-            <td>{r.available}</td>
-            <td>
+            <td data-label="Kapasite">{r.capacity}</td>
+            <td data-label="Dolu">{r.occupied}</td>
+            <td data-label="Boş">{r.available}</td>
+            <td data-label="Doluluk">
               {r.capacity ? (
                 <span className="room-occupancy">
                   <progress
@@ -550,7 +550,7 @@ function RoomRows({ items }: { items: Room[] }) {
                 "Kapasite yok"
               )}
             </td>
-            <td>
+            <td data-label="İşlemler">
               <div className="directory-inline">
                 <Link
                   className="link"
