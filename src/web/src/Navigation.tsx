@@ -34,6 +34,7 @@ type Destination = {
   actions?: Quick[];
   needsLeave?: boolean;
   needsMove?: boolean;
+  capability?: string;
 };
 type Section = {
   label: string;
@@ -85,6 +86,12 @@ export const sections: Section[] = [
         help: "Yalnız binanızdaki yatak değişikliklerini değerlendirin.",
         needsMove: true,
       },
+      { to: "/bina/mali", label: "Ücret ve ödemeler", icon: Wallet, capability: "Mali",
+        help: "Binanızdaki öğrencilerin yerel tahakkuk ve ödemelerini görüntüleyin." },
+      { to: "/bina/gecis", label: "Giriş çıkış", icon: DoorOpen, capability: "Geçiş",
+        help: "Binanızdaki öğrencilerin geçişlerini kaydedin." },
+      { to: "/bina/rapor", label: "Bina raporları", icon: ChartColumn, capability: "Rapor",
+        help: "Doluluk, öğrenci ve personel durumunu inceleyin." },
       personal("/bina"),
     ],
   },
@@ -283,11 +290,12 @@ export const sections: Section[] = [
     ],
   },
 ];
-export const destinations = (role: string, leave = false, move = false) =>
+export const destinations = (role: string, leave = false, move = false, rights: string[] = []) =>
   sections
     .filter((s) => s.role === role)
     .flatMap((s) => s.children)
-    .filter((p) => (!p.needsLeave || leave) && (!p.needsMove || move));
+    .filter((p) => (!p.needsLeave || leave) && (!p.needsMove || move)
+      && (!p.capability || rights.includes(p.capability)));
 export function currentPage(path: string) {
   const root = "/" + path.split("/")[1];
   return destinations("Yönetici").find((p) => p.to === root);
@@ -338,6 +346,7 @@ export function Navigation({
   role,
   leave = false,
   move = false,
+  rights = [],
   compact = false,
   resize,
   map,
@@ -345,6 +354,7 @@ export function Navigation({
   role: string;
   leave?: boolean;
   move?: boolean;
+  rights?: string[];
   compact?: boolean;
   resize?: () => void;
   map?: () => void;
@@ -354,7 +364,7 @@ export function Navigation({
   const active =
     role === "Yönetici"
       ? currentPage(pathname)
-      : destinations(role, leave, move).find((p) => p.to === pathname);
+      : destinations(role, leave, move, rights).find((p) => p.to === pathname);
   useEffect(() => {
     toggle((h) =>
       h.filter(
@@ -408,7 +418,8 @@ export function Navigation({
                       .filter(
                         (item) =>
                           (!item.needsLeave || leave) &&
-                          (!item.needsMove || move),
+                          (!item.needsMove || move) &&
+                          (!item.capability || rights.includes(item.capability)),
                       )
                       .map((item) => (
                         <div key={item.to}>

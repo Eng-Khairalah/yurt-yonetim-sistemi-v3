@@ -1,14 +1,8 @@
 // YYS:regression
-import {test, expect, type APIRequestContext} from "@playwright/test";
-import {login, testAccount} from "./util";
+import {test, expect} from "@playwright/test";
+import {login} from "./util";
 
-export async function csrf(ctx: APIRequestContext) {
-  return {"X-CSRF-TOKEN": (await (await ctx.get("/api/csrf")).json()).token};
-}
-export async function connect(ctx: APIRequestContext, user: string) {
-  await ctx.clearCookies();
-  expect((await ctx.post("/api/login",{headers:await csrf(ctx),data:testAccount(user)})).status()).toBe(200);
-}
+import {connect,csrf} from "./block-util";
 test("BUG-20 · Bina erişimi, geri alma ve eski oturum",async({page,request})=>{
   await login(page);
   const api=page.request, headers=await csrf(api);

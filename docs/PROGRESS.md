@@ -409,3 +409,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - BUG-20 düzeltme noktası. a1a5de3 ve 82 geçiş eşleşti, önceki taslak uygulanmamıştı. İzin ve taşıma için mevcut verme ve geri alma modeli korunur. 0083 BlockDelegation yeni hakları varsayılan olarak vermez. COPY_ONLY, VERIFYONLY, temiz kurulum ve yükseltme ile 34 tablo, 235 alan, 63 FK, 834 katalog kaydı ve doğrudan erişim yasağı doğrulandı.
 
 - 0084. İzin ve taşıma kararları eski Yetki ekranında kaldı. Bina erişimi altı ek yetkiyi tek tek yönetir. Sürüm yenileme, 401, 403, 409, askıya alma, eski delegasyon ve atama sınamaları 3/3 geçti. 850 katalog satırı, 82 HTTP işlemi, .NET, TypeScript ve ESLint doğrulandı. Haklar işlevlere bağlandıkça ayrıca sınanacak.
+
+- 0085–86. Kendi binasında yetki öncesi ve geri alma sonrası 403, eski oturuma 401, yabancı geçiş 403. Mali işlemlerde yazma yasağı, önceki binaya ait borcun gizlenmesi, geçiş zamanı ve iki yön Chrome 1/1 geçti. 854 katalog satırı, 84 HTTP işlemi, .NET, TypeScript ve ESLint doğrulandı.

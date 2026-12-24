@@ -7,10 +7,36 @@ internal static class BlockRights
 
     public static void MapBlockRights(this RouteGroupBuilder api, RouteGroupBuilder administration)
     {
+        var building=api.MapGroup("/building").RequireAuthorization(p=>p.RequireRole("Bina Müdürü"));
+        building.MapGet("/operations", Operations);
+        building.MapPost("/gate", RecordGate);
         api.MapGet("/building/rights",(Db db,CancellationToken ct)=>Read(null,db,ct))
             .RequireAuthorization(p=>p.RequireRole("Bina Müdürü"));
         administration.MapGet("/accounts/{id}/rights",(int id,Db db,CancellationToken ct)=>Read(id,db,ct));
         administration.MapPost("/accounts/rights",Save);
+    }
+
+    public sealed record Gate(int PlacementId,string Direction);
+    static async Task<IResult> RecordGate(Gate input,Db db,CancellationToken ct)
+    {
+        if (input.PlacementId<=0 || input.Direction is not ("Giriş" or "Çıkış"))
+            throw new ApiError(400,"invalid","Geçiş bilgilerini kontrol edin.");
+        await using var cn=await db.OpenAsync(ct);
+        return Results.Ok(await cn.QuerySingleAsync(new CommandDefinition("yys.usp_BlockGate",
+            input,commandType:CommandType.StoredProcedure,cancellationToken:ct)));
+    }
+
+    static async Task<IResult> Operations(string capability,int page,Db db,CancellationToken ct)
+    {
+        if (capability is not ("Mali" or "Geçiş" or "Rapor") || page<1)
+            throw new ApiError(400,"invalid","İşlemi ve sayfayı kontrol edin.");
+        await using var cn=await db.OpenAsync(ct);
+        using var rows=await cn.QueryMultipleAsync(new CommandDefinition("yys.usp_BlockOperations",
+            new {capability,page},commandType:CommandType.StoredProcedure,cancellationToken:ct));
+        var summary=capability=="Rapor" ? await rows.ReadSingleAsync() : null;
+        var items=await rows.ReadAsync();
+        var details=capability=="Geçiş" ? null : await rows.ReadAsync();
+        return Results.Ok(new {summary,items,details});
     }
 
     static async Task<IResult> Read(int? accountId,Db db,CancellationToken ct)

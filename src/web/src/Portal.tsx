@@ -14,6 +14,7 @@ import { OwnPassword } from "./OwnPassword";
 import { useWorkspaceRefresh } from "./freshness";
 import "./portal.css";
 import { BuildingRooms } from "./BuildingRooms";
+import { BlockOperations } from "./BlockOperations";
 import { StudentLedger } from "./StudentLedger";
 import { LocalDeparture } from "./Departure";
 
@@ -60,10 +61,20 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
     error?: string;
   }>();
   const local = user.home === "/bina";
+  const [rights, setRights] = useState<string[]>();
+  useEffect(() => {
+    if (!local) return;
+    const c = new AbortController();
+    api<{capability:string;granted:boolean}[]>("/building/rights", undefined, c.signal)
+      .then(items => { if (!c.signal.aborted) setRights(items.filter(i => i.granted).map(i => i.capability)); })
+      .catch(() => { if (!c.signal.aborted) setRights([]); });
+    return () => c.abort();
+  }, [local, user.id, revision]);
   const pages = destinations(
     user.role,
     user.canDecideLeave,
     user.canDecideMove,
+    rights,
   );
   const route = pages.find((p) => p.to === pathname);
   const home = pathname === user.home;
@@ -111,6 +122,7 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
       c.abort();
     };
   }, [key, local, online, page, pathname, query, read, summary]);
+  if (!route && local && !rights) return <Loading />;
   if (!route) return <Navigate to={user.home} replace />;
   const current = result?.key === key ? result : undefined;
   const building = current?.local;
@@ -122,6 +134,7 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
           role={user.role}
           leave={user.canDecideLeave}
           move={user.canDecideMove}
+          rights={rights}
           compact={compact}
           resize={() => {
             localStorage.setItem("yys.compact", compact ? "0" : "1");
@@ -137,6 +150,7 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
               role={user.role}
               leave={user.canDecideLeave}
               move={user.canDecideMove}
+              rights={rights}
             />
           </div>
         </Modal>
@@ -190,6 +204,9 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
               </Link>
             ))}
           </div>
+        )}
+        {local && online && route.capability && (
+          <BlockOperations key={pathname} capability={route.capability} revision={revision} refresh={refresh} />
         )}
         {local && home && (
           <label className="field">
