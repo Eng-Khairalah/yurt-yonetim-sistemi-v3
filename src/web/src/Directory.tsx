@@ -538,13 +538,16 @@ function RoomRows({ items }: { items: Room[] }) {
             <td>{r.available}</td>
             <td>
               {r.capacity ? (
-                <progress
-                  value={r.occupied}
-                  max={r.capacity}
-                  aria-label={`${r.label} doluluk`}
-                />
+                <span className="room-occupancy">
+                  <progress
+                    value={r.occupied}
+                    max={r.capacity}
+                    aria-label={`${r.label} doluluk`}
+                  />
+                  %{Math.round(100*r.occupied/r.capacity)}
+                </span>
               ) : (
-                "—"
+                "Kapasite yok"
               )}
             </td>
             <td>

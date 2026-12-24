@@ -17,7 +17,7 @@ Başlangıç 0accfdc. İkinci incelemenin düzeltmeleri esas alındı. İzin ça
 | BUG-11 | Düşük | Operations | On iki raporu dışa aktarma | Doğrulandı. report-export.spec.ts 2/2 geçti. On iki sorguda satır sayısı, CSV başlıkları, Türkçe ondalık gösterimi, tırnak ve formül başlangıcı sınandı. TypeScript ve ESLint geçti. |
 | BUG-12 | Düşük | Navigation, Directory | 390 ve 768 pikselde sütunlara ve hesaba erişim | Açık |
 | BUG-13 | Düşük | Navigation, shared | Fare ve klavye ipuçları | Açık |
-| BUG-14 | Düşük | Directory, RoomInfo | Doluluk sayı ve göstergesi | Açık |
+| BUG-14 | Düşük | Directory, RoomInfo | Doluluk sayı ve göstergesi | Doğrulandı. room-fill.spec.ts Chrome 1/1 geçti. Odaların kapasitesi, dolu yatak sayısı, görünür yüzde ve çubuk değerleri karşılaştırıldı. TypeScript ve ESLint geçti. |
 | BUG-15 | Düşük | Workflow, shared | Uzunluk sınırını görünür kılma | Açık |
 | BUG-16 | Düşük | Workflow, Programs, Accounts, Navigation | Geçiş metni, vazgeçme, kapalı program, arama ve sütun başlıkları | Açık |
 | BUG-17 | Yüksek | usp_CheckIn, Admissions | Ayarlanabilir tarife ve tek işlemde tek tahakkuk | Doğrulandı. 0076–78, policy.spec.ts, admission.spec.ts, admission-rollback.sql ve iki TX02 yarışı. |
