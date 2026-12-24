@@ -316,7 +316,7 @@ function Item({ item, compact }: { item: Destination; compact: boolean }) {
         to={item.to}
         end={["/", "/ogrenci", "/bina"].includes(item.to)}
         aria-label={item.label}
-        title={item.label + " · " + item.help}
+        data-tip={item.label + " · " + item.help}
       >
         <Icon size={19} aria-hidden />
         {!compact && item.label}
@@ -327,7 +327,7 @@ function Item({ item, compact }: { item: Destination; compact: boolean }) {
             ref={trigger}
             className="icon-btn"
             aria-label={item.label + " hakkında"}
-            title={item.help}
+            data-tip={item.help}
             onClick={() => {
               const el = pop.current!,
                 rect = trigger.current!.getBoundingClientRect();

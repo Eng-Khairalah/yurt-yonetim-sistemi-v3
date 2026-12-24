@@ -437,3 +437,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - BUG-10 · person-empty.spec.ts Chrome 1/1 geçti. Boş personel yanıtı kontrollü örnekle, eşleşmeyen arama gerçek API ile sınandı. Onay için kişi seçme gereği düğmeye bağlandı.
 
 - BUG-12 · responsive-lists.spec.ts Chrome 2/2 geçti. 390×844 ve 768×1024 ekranlarda Oda ve Öğrenci kartları, alan başlıkları, taşma, işlemler ve hesap menüsü doğrulandı.
+
+- BUG-13 · tooltips.spec.ts Chrome 1/1 geçti. Bilgi simgesinde fare, tıklama, hesap odağı, Escape ve dar menüde ekran sınırları doğrulandı.

@@ -1,3 +1,4 @@
+import {installTooltips} from "./tooltips";
 import {installValidation} from "./formValidation";
 import type { BedChoice, Student, Room, SearchPage } from "./records";
 import type { TaskContext } from "./workflowTypes";
@@ -39,6 +40,7 @@ import "@fontsource-variable/inter";
 
 import "./styles.css";
 installValidation();
+installTooltips();
 import {
   api,
   digits,
