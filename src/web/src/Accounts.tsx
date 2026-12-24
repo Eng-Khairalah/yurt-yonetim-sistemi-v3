@@ -87,8 +87,13 @@ function Directory<T extends Person | Account>({
               kind==="personel" ? "Hesabı olmayan personel yok. Önce Personel ve Görevler sayfasından personel ekleyin." :
               "Hesabı olmayan öğrenci yok. Önce Öğrenciler sayfasından öğrenci ekleyin."}
           </p>}
+          {kind==="hesap" && !!current.items?.length && <div className="account-head">
+            <strong>Ad soyad · Kullanıcı adı</strong>
+            <strong>Rol · Bina · Durum</strong>
+            <strong>İşlemler</strong>
+          </div>}
           {current.items?.map((item) => (
-            <div className="account-row" key={item.id}>
+            <div className={kind==="hesap"?"account-row account-listing":"account-row"} key={item.id}>
               {render(item)}
             </div>
           ))}
@@ -426,10 +431,10 @@ export function Accounts() {
                   <strong>
                     {row.name} · {row.username}
                   </strong>
-                  <div>
+                </div>
+                <div>
                     {roleLabel(row.role)} {block?.name} ·{" "}
                     {row.enabled ? "Etkin" : "Askıda"}
-                  </div>
                 </div>
                 {row.id === user.id ? (
                   <span>Hesabınız</span>

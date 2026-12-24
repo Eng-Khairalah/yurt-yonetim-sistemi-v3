@@ -42,3 +42,17 @@
   height: 1.2rem;
   vertical-align: middle;
 }
+.account-head, .account-listing {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.6fr);
+  gap:.75rem;
+}
+.account-head {color:#48626b;font-size:.875rem;}
+@media (max-width:850px) {
+  .account-head {display:none;}
+  .account-listing {grid-template-columns:1fr;}
+  .account-listing > div:nth-child(1)::before {content:"Ad soyad · Kullanıcı adı";}
+  .account-listing > div:nth-child(2)::before {content:"Rol · Bina · Durum";}
+  .account-listing > .toolbar::before {content:"İşlemler";width:100%;}
+  .account-listing > div::before {display:block;color:#48626b;font-size:.82rem;}
+}

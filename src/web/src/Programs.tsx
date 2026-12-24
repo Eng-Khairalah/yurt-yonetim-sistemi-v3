@@ -253,6 +253,8 @@ export function Programs({
               const entries = data.applications.filter(
                 (a) => a.programId === item.id,
               );
+              const closed=item.windowState==="Kapalı";
+              const started=Date.parse(item.startsAt+"+03:00")<=Date.now();
               const active = ["Dolu", "Açık"].includes(item.windowState);
               return (
                 <article className="panel stack ticket" key={item.id}>
@@ -275,7 +277,8 @@ export function Programs({
                     {date(item.closesAt, true)}
                   </p>
                   <strong>
-                    {item.available} / {item.capacity} yer kaldı
+                    {active ? item.available+" / "+item.capacity+" yer kaldı" :
+                      (closed?"Kayıt sona erdi · ":"")+"Kapasite "+item.capacity}
                   </strong>
                   {home ? (
                     <Link
@@ -288,7 +291,7 @@ export function Programs({
                     <>
                       {blocks ? (
                         <div className="toolbar">
-                          {["Taslak", "Yayında"].includes(item.status) && (
+                          {!closed && ["Taslak", "Yayında"].includes(item.status) && (
                             <button className="btn" onClick={() => open(item)}>
                               Düzenle
                             </button>
@@ -301,7 +304,7 @@ export function Programs({
                               Yayınla
                             </button>
                           )}
-                          {item.status === "Yayında" && (
+                          {!closed && item.status === "Yayında" && (
                             <button
                               className="btn"
                               onClick={() => begin(item, "İptal")}
@@ -309,7 +312,7 @@ export function Programs({
                               Programı iptal et
                             </button>
                           )}
-                          {item.status !== "Arşiv" && (
+                          {(item.status==="Taslak" || item.status==="İptal" || (item.status==="Yayında" && started)) && (
                             <button
                               className="btn"
                               onClick={() => begin(item, "Arşiv")}

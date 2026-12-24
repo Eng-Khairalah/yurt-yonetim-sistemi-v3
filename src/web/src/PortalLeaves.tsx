@@ -244,14 +244,16 @@ export function PortalLeaves({
           }}
         >
           <form className="account-editor" onSubmit={submit}>
-            <p>Türkiye saatiyle tarih ve saat seçin. {leave.hint}</p>
+            <p>Türkiye saatiyle tarih ve saat seçin.<br/>{leave.hint || "İzin sınırı yükleniyor…"}</p>
             <CalendarField name="startAt" kind="time" label="Başlangıç" min={leave.min} onChange={from} />
             <CalendarField name="endAt" kind="time" label="Bitiş" min={leave.min} onChange={until} />
             {leave.issue && <p role="alert" className="error">{leave.issue}</p>}
             <LeaveReason/>
             {issue && <p role="alert">{issue}</p>}
             <div className="toolbar">
-              <button type="button" className="btn" disabled={busy} onClick={() => open(false)}>Vazgeç</button>
+              <button type="button" className="btn" disabled={busy}
+                onMouseDown={e=>e.preventDefault()}
+                onClick={() => open(false)}>Vazgeç</button>
               <button className="btn" value="Taslak" disabled={busy || !active}>
                 Taslak kaydet
               </button>

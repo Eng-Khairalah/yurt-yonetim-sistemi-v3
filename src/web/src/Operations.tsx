@@ -756,7 +756,7 @@ export function Gate() {
         subtitle="Geçici çıkışta yatak korunur. Kesin ayrılış için öğrenci profilini açın."
       >
         <Start kind="gate" primary>
-          Geçiş kaydet
+          Geçişi kaydet
         </Start>
       </Title>
       <Grid<"gates">

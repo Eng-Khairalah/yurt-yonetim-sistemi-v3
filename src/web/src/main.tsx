@@ -221,18 +221,18 @@ function Palette({
           api<SearchPage<Room>>("/rooms/search", filter, c.signal),
         ]);
         if (!c.signal.aborted)
-          results([
-            ...people.items.map((s) => ({
-              label: s.name + " · " + s.number,
-              to: "/ogrenciler/" + s.id,
-              group: "Öğrenci",
-            })),
-            ...rooms.items.map((r) => ({
-              label: r.label,
-              to: "/odalar/" + r.id,
-              group: "Oda",
-            })),
-          ]);
+          {
+            const students=people.items.map(s=>({
+              label:s.name+" · "+s.number,to:"/ogrenciler/"+s.id,group:"Öğrenci"
+            }));
+            const locations=rooms.items.map(r=>({label:r.label,to:"/odalar/"+r.id,group:"Oda"}));
+            const exactRoom=rooms.items.findIndex(r=>[r.number,r.label].some(v=>v.toLocaleLowerCase("tr-TR")===text));
+            const exactStudent=people.items.some(s=>s.number.toLocaleLowerCase("tr-TR")===text);
+            if(exactRoom>=0 && !exactStudent){
+              const [first]=locations.splice(exactRoom,1);
+              results([first,...students,...locations]);
+            }else results([...students,...locations]);
+          }
       } catch (e) {
         if (!c.signal.aborted) fail((e as Error).message);
       } finally {
