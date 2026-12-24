@@ -15,6 +15,7 @@ import { useWorkspaceRefresh } from "./freshness";
 import "./portal.css";
 import { BuildingRooms } from "./BuildingRooms";
 import { BlockOperations } from "./BlockOperations";
+import { BlockShifts } from "./BlockShifts";
 import { StudentLedger } from "./StudentLedger";
 import { LocalDeparture } from "./Departure";
 
@@ -247,7 +248,8 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
             ))}
           </div>
         )}
-        {local && online && route.capability && (
+        {local && online && route.capability === "Personel" && <BlockShifts revision={revision} refresh={refresh} />}
+        {local && online && route.capability && route.capability !== "Personel" && (
           <BlockOperations key={pathname} capability={route.capability} revision={revision} refresh={refresh} />
         )}
         {local && home && (

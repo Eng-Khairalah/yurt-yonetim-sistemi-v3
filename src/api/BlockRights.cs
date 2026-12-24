@@ -8,6 +8,15 @@ internal static class BlockRights
     public static void MapBlockRights(this RouteGroupBuilder api, RouteGroupBuilder administration)
     {
         var building=api.MapGroup("/building").RequireAuthorization(p=>p.RequireRole("Bina Müdürü"));
+        building.MapGet("/shifts", async (Db db,CancellationToken ct) =>
+        {
+            await using var cn=await db.OpenAsync(ct);
+            using var rows=await cn.QueryMultipleAsync(new CommandDefinition("yys.usp_BlockShifts",
+                commandType:CommandType.StoredProcedure,cancellationToken:ct));
+            return Results.Ok(new {items=await rows.ReadAsync(),duties=await rows.ReadAsync()});
+        });
+        building.MapPost("/shifts", (AssignmentInput input,Db db,CancellationToken ct) =>
+            new WriteService(db,ct).ScheduleLocal(input));
         building.MapGet("/operations", Operations);
         building.MapPost("/gate", RecordGate);
         var moves=building.MapGroup("/transfer").RequireAuthorization(p=>p.RequireClaim("move","1"));

@@ -90,6 +90,8 @@ export const sections: Section[] = [
         help: "Binanızdaki öğrencilerin yerel tahakkuk ve ödemelerini görüntüleyin." },
       { to: "/bina/gecis", label: "Giriş çıkış", icon: DoorOpen, capability: "Geçiş",
         help: "Binanızdaki öğrencilerin geçişlerini kaydedin." },
+      { to: "/bina/vardiya", label: "Bina vardiyaları", icon: Briefcase, capability: "Personel",
+        help: "Binanıza atanan personelin vardiyalarını yönetin." },
       { to: "/bina/rapor", label: "Bina raporları", icon: ChartColumn, capability: "Rapor",
         help: "Doluluk, öğrenci ve personel durumunu inceleyin." },
       personal("/bina"),

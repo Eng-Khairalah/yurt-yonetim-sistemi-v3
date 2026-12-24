@@ -6,6 +6,7 @@ GET /api/building/departure/{id}
 GET /api/building/operations
 GET /api/building/rights
 GET /api/building/rooms
+GET /api/building/shifts
 GET /api/building/transfer/{placementId}
 GET /api/check-out/{stayId}/preview
 GET /api/csrf
@@ -49,6 +50,7 @@ POST /api/building/beds
 POST /api/building/departure
 POST /api/building/gate
 POST /api/building/residents
+POST /api/building/shifts
 POST /api/building/transfer
 POST /api/charges
 POST /api/check-in

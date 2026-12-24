@@ -206,19 +206,25 @@ internal sealed class WriteService(Db db, CancellationToken ct)
         Id = Existing(r.Id), Version = Version(r.Id, r.Version)
     });
 
-    public Task<WriteResult> Assign(AssignmentInput r)
+    public Task<WriteResult> Assign(AssignmentInput r) => Schedule(r, false);
+    public Task<WriteResult> ScheduleLocal(AssignmentInput r) => Schedule(r, true);
+
+    private Task<WriteResult> Schedule(AssignmentInput r, bool local)
     {
+        if (local && r.BlockId != null) throw Invalid("Bina oturumdan belirlenir.");
+        var proc = local ? "yys.usp_BlockShift" : "yys.usp_Assign";
         var id = Existing(r.Id);
         var version = Version(id, r.Version);
         if (id is null && (r.Cancel || r.Reason != null))
             throw Invalid("Değiştirilecek görevi seçin.");
         var reason = id.HasValue ? Text(r.Reason, 240, "Gerekçe") : null;
         if (r.Cancel)
-            return Execute("yys.usp_Assign", new { Id=id, Version=version, Reason=reason, r.Cancel });
-        return Execute("yys.usp_Assign", Interval(r.StartAt, r.EndAt, new {
-            StaffId = Key(r.StaffId), DutyId = Key(r.DutyId), BlockId = Existing(r.BlockId),
-            Id=id, Version=version, Reason=reason
-        }));
+            return Execute(proc, new { Id=id, Version=version, Reason=reason, r.Cancel });
+        var args = Interval(r.StartAt, r.EndAt, new {
+            StaffId = Key(r.StaffId), DutyId = Key(r.DutyId), Id=id, Version=version, Reason=reason
+        });
+        if (!local) args.Add("BlockId", Existing(r.BlockId), DbType.Int32);
+        return Execute(proc, args);
     }
 
     public Task<WriteResult> CheckIn(CheckInInput r) => Execute("yys.usp_CheckIn",

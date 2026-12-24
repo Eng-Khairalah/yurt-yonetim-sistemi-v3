@@ -413,3 +413,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 0085–86. Kendi binasında yetki öncesi ve geri alma sonrası 403, eski oturuma 401, yabancı geçiş 403. Mali işlemlerde yazma yasağı, önceki binaya ait borcun gizlenmesi, geçiş zamanı ve iki yön Chrome 1/1 geçti. 854 katalog satırı, 84 HTTP işlemi, .NET, TypeScript ve ESLint doğrulandı.
 
 - BUG-20 · 0087. Mevcut taşıma yetkisi ile bina içi yatak değişimi ve yeniden yükleme, farklı bina kaynak/hedef reddi, yetki öncesi/sonrası 403, eski oturum 401 Chrome 1/1 geçti. 858 katalog satırı ve 86 HTTP işlemi doğrulandı. Personel, internet ve başvuru sürüyor.
+
+- BUG-20 · 0088. Personel yetkisinin verilmesi ve kaldırılması, bina dışı personel ve iptal reddi, vardiya oluşturma/düzeltme/iptal ve çakışma, yönetici eşzamanlılık kontrolü Chrome 2/2 geçti. 862 katalog satırı, 88 HTTP işlemi, derleme ve arayüz kontrolleri geçti. Başvuru ve internet sürüyor.
