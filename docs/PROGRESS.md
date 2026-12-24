@@ -441,3 +441,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - BUG-13 · tooltips.spec.ts Chrome 1/1 geçti. Bilgi simgesinde fare, tıklama, hesap odağı, Escape ve dar menüde ekran sınırları doğrulandı.
 
 - BUG-15 · length-hint.spec.ts Chrome 2/2 geçti. 12 ve 240 karaktere ulaşma uyarısı ve kısaltma sonrası güncel sayaç doğrulandı. Boş değer tipi düzeltildikten sonra TypeScript ve ESLint geçti.
+
+- BUG-04 · session-history.spec.ts Chrome 4/4 geçti. SESSION-001 çıkıştan sonra geri tuşu ve API 401. LOCALIZATION-001 tr-TR, ar-SA ve en-US ile Odalar, Öğrenciler, Ödemeler, Raporlar. BUG-16 izin penceresinde odak kaybı izleniyor.
