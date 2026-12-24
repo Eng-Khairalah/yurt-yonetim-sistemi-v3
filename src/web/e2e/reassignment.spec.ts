@@ -28,13 +28,20 @@ test("H04 · bina devri sonrası odak dönüşü eski görünümü ve açık for
  try{
   await manager.goto("/");
   await enter();
-  await manager.getByRole("button",{name:"Yatak ekle"}).first().click();
-  await manager.getByLabel("Yatak kodu").fill("DEVIR");
+  await expect(manager.getByRole("button",{name:"Yatak ekle"})).toHaveCount(0);
+  await manager.goto("/bina");
+  await manager.getByRole("searchbox").fill("1042");
+  await manager.locator(".portal-line").filter({hasText:"1042"})
+    .getByRole("button",{name:"Kaydı sonlandır"}).click();
+  const reason=manager.getByLabel("Ayrılış gerekçesi");
+  await reason.fill("DEVIR");
+  await expect(reason).toHaveValue("DEVIR");
   await assign(target.id);
   await manager.bringToFront();
   await manager.evaluate(()=>window.dispatchEvent(new Event("focus")));
   await expect(manager.locator("[name=username]")).toBeVisible();
   await expect(manager.getByRole("dialog")).toHaveCount(0);
+  expect((await manager.request.get("/api/building/rooms?page=1")).status()).toBe(401);
   await enter();
   await expect(manager.locator("main")).toContainText(target.name);
   await expect(manager.getByRole("heading",{name:"Oda 101",exact:true})).toHaveCount(0);

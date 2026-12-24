@@ -455,3 +455,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - Raporlar 82515d82e6cc 1/1, API 8aa3690c1118 18/18. Tarayıcı 60507ec83367 önce 20/21, BUG-07 için bitiş ve sunucu zamanını karşılaştıran UI06 düzeltmesi aynı hedefte 1/1 geçti. browser.sql ile payment-browser.sql son koşulları doğrulandı. Dört portal görüntüsü ve on sınıf görüntüsü yalnız yerelde. 0091 Release ve 92 uç doğrulandı. Regresyon cc57f88776c4 sürüyor.
 
 - cc57f88776c4 M14 iptal sınaması eski düz metin seçicisinde durdu. Yeni makbuz düğmesiyle iptal, makbuzda iptal durumu, bakiye ve tek ters kayıt bağımsız QA hedefinde 1/1 geçti. Regresyonun kalan sınamaları sürüyor.
+
+- cc57f88776c4 ilk koşum 107/109. Yasak yatak ekleme eyleminin yokluğu, yetkili ayrılış formunun kapanması, eski oturum 401 ve yeni bina kapsamı ayrı hedefte 1/1 geçti. Aynı regresyon veritabanında M14 ve H04 yeniden 2/2 geçti. TX1 geri alma, işlem izi ve bildirim sayısı doğrulandı. Sonuç raporu bekleniyor.
