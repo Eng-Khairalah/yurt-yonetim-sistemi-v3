@@ -23,7 +23,7 @@ Başlangıç 0accfdc. İkinci incelemenin düzeltmeleri esas alındı. İzin ça
 | BUG-17 | Yüksek | usp_CheckIn, Admissions | Ayarlanabilir tarife ve tek işlemde tek tahakkuk | Doğrulandı. 0076–78, policy.spec.ts, admission.spec.ts, admission-rollback.sql ve iki TX02 yarışı. |
 | BUG-18 | Yüksek | tr_LeavePolicy, PortalLeaves | Ayarlanabilir izin üst sınırı | Doğrulandı. leave-policy.spec.ts iki ve üç günlük sınırları taslak, gönderim ve onayda değiştirdi. |
 | BUG-19 | Orta | usp_Charge, tr_Charge, tr_Stay, Workflow | Açık konaklamada gelecek ay ve erken ayrılış | Doğrulandı. 0075, procedures.sql ve context.spec.ts. İleri ay, vade, 409, yeniden okuma ve borçlu ayrılış. |
-| BUG-20 | Orta | Portal, BuildingRooms, Admissions, Program | Bina yetki sınırları ve yazma yasakları | Açık |
+| BUG-20 | Orta | Portal, BuildingRooms, Admissions, Program | Bina yetki sınırları ve yazma yasakları | Doğrulandı. 0082–0090, local-beds ve block-* testleri. Yetki verme, geri alma, eski oturum reddi ve bina sınırı yerel Chrome ve API ile sınandı. |
 | BUG-21 | Düşük | StudentLedger | Ödeme zamanının doğru gösterimi | Açık |
 | BUG-22 | Düşük | PortalLeaves | Geri çekme onayı | Doğrulandı. portal-leave-ui.spec.ts ile vazgeçme ve onay sonrası yenileme, zaman çizelgesi ve bildirim. |
 
@@ -49,3 +49,12 @@ Yurt Müdürü, Yönetim menüsünde Yurt ayarları sayfasından ücreti ve vade
 GET ve POST /api/residence-policy yalnız Yurt Müdürü içindir. Aynı değerler sürümü değiştirmez. Eski sürümle kayıt 409 döndürür. İzin sınırı ilk kurulumda 15 gündür. Süre denetimi BUG-18 satırında ayrıca izlenir.
 
 GET /api/leave-policy oturum açan kişiye yalnız gün sınırını ve İstanbul tarihini döndürür. Bir gün 24 saattir. Sınıra tam eşit süre geçerlidir. Yeni taslaklar, gönderimler ve onaylar diğer taslak, bekleyen ve onaylı kayıtlarla karşılaştırılır. Önceki kayıtlar değiştirilmez. Çakışan eski talepler geri çekilebilir veya reddedilebilir.
+
+## BUG-20 uygulama sınırları
+
+Yurt Müdürü hesap ekranında Yetki ile izin ve taşımayı, Bina erişimi ile altı ek hakkı ayrı ayrı açıp kapatır. Değişiklik oturumu geçersiz kılar. Yeni atama eski binadaki hakları devralmaz. Menü, rol denetimi ve SQL oturum kapsamı birlikte çalışır.
+
+- Mali yalnız yerel okuma sağlar. Geçiş ve Rapor ayrı yetkilerdir. Taşıma hem kaynak hem hedef için aynı binayı zorunlu tutar.
+- Personel, binada devam eden veya yaklaşan görevi olan personeli kapsar. İlk görevlendirme, hesaplar, oda ve yatak tanımları merkezde kalır.
+- Başvuru, yalnız öğrencinin oluştururken paylaştığı ve aynı binada kaldığı başvurulara yanıt verir. Geçmiş kayıtlar, paylaşılmayan başvurular ve bina müdürü hakkındaki şikâyetler özeldir.
+- İnternet yalnız binanın etkin konaklamalarındaki açık hizmetleri kapsar. Önceki yerleşime ait olay açıklamaları gösterilmez. Öğrenci onayı, durum geçişleri ve sürüm denetimi korunur.

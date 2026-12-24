@@ -3,6 +3,7 @@ GET /api/beds
 GET /api/accounts/{id}/rights
 GET /api/building/admissions
 GET /api/building/departure/{id}
+GET /api/building/internet
 GET /api/building/operations
 GET /api/building/rights
 GET /api/building/rooms
@@ -50,6 +51,7 @@ POST /api/building/admissions
 POST /api/building/beds
 POST /api/building/departure
 POST /api/building/gate
+POST /api/building/internet
 POST /api/building/residents
 POST /api/building/shifts
 POST /api/building/tickets

@@ -417,3 +417,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - BUG-20 · 0088. Personel yetkisinin verilmesi ve kaldırılması, bina dışı personel ve iptal reddi, vardiya oluşturma/düzeltme/iptal ve çakışma, yönetici eşzamanlılık kontrolü Chrome 2/2 geçti. 862 katalog satırı, 88 HTTP işlemi, derleme ve arayüz kontrolleri geçti. Başvuru ve internet sürüyor.
 
 - BUG-20 · 0089. Varsayılan ve geçmiş başvurular özel kalır. Öğrenci yalnız yeni başvurusunu paylaşabilir. Bina müdürü hakkındaki şikâyetin paylaşımı yasak. Atanan bina, yetki kaldırma, gizlilik, öğrenci ve müdür yanıtları Chrome 3/3 geçti. Katalog 869, FK 64, HTTP 90. İnternet sürüyor.
+
+- BUG-20 tamamlandı. 0090 ile yerel internet yetkisi, bina dışı ret, sürüm çakışması, askı ve iptal, öğrenci ve yönetim akışı Chrome 3/3 geçti. 873 katalog satırı ve 92 HTTP işlemi. 9 bulgu doğrulandı, 13 açık. Sıradaki BUG-01. Harici TestSprite çalıştırılmadı.

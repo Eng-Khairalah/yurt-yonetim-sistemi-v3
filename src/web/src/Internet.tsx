@@ -54,16 +54,19 @@ export function InternetDesk() {
 }
 
 export function Internet({
+  local = false,
   student = false,
   revision,
   refresh,
 }: {
+  local?: boolean;
   student?: boolean;
   revision: number;
   refresh: () => void;
 }) {
   const [page, go] = useState(1);
-  const key = page + "/" + revision;
+  const path = local ? "/building/internet" : "/internet";
+  const key = path + "/" + page + "/" + revision;
   const [result, set] = useState<{
     key: string;
     data?: Ledger;
@@ -76,7 +79,7 @@ export function Internet({
   const [dialog, open] = useState<{ item: Access; status: string }>();
   useEffect(() => {
     const c = new AbortController();
-    api<Ledger>("/internet?page=" + page, undefined, c.signal)
+    api<Ledger>(path + "?page=" + page, undefined, c.signal)
       .then((data) => {
         if (!c.signal.aborted) set({ key, data });
       })
@@ -84,7 +87,7 @@ export function Internet({
         if (!c.signal.aborted) set({ key, error: e.message });
       });
     return () => c.abort();
-  }, [page, key]);
+  }, [page, key, path]);
   const current = result?.key === key ? result : undefined;
   const data = current?.data;
   async function submit(reason?: string) {
@@ -94,7 +97,7 @@ export function Internet({
     tell("");
     try {
       await api(
-        "/internet",
+        path,
         dialog
           ? {
               id: dialog.item.id,

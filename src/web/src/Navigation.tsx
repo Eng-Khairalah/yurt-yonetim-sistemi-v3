@@ -90,6 +90,8 @@ export const sections: Section[] = [
         help: "Binanızdaki öğrencilerin yerel tahakkuk ve ödemelerini görüntüleyin." },
       { to: "/bina/gecis", label: "Giriş çıkış", icon: DoorOpen, capability: "Geçiş",
         help: "Binanızdaki öğrencilerin geçişlerini kaydedin." },
+      { to: "/bina/internet", label: "Bina interneti", icon: Wifi, capability: "İnternet",
+        help: "Binanızdaki internet başvurularını ve etkin erişimleri yönetin." },
       { to: "/bina/basvuru", label: "Paylaşılan başvurular", icon: ShieldCheck, capability: "Başvuru",
         help: "Öğrencilerin binanızla paylaştığı başvuruları yanıtlayın." },
       { to: "/bina/vardiya", label: "Bina vardiyaları", icon: Briefcase, capability: "Personel",
