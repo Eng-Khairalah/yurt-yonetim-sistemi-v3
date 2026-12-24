@@ -11,7 +11,7 @@ type Bed = {
 type Data = {
   asOf: string;
   charges: { dueDate: string; balance: number; studentNumber: string }[];
-  leaves: { status: string; studentNumber: string }[];
+  leaves: { status: string; studentNumber: string; endAt: string; expired: boolean }[];
 };
 
 const money = new Intl.NumberFormat("tr-TR", {
@@ -118,7 +118,11 @@ test("UI06 • Dört göstergeyi süzülmüş listelerin tüm sayfalarıyla kar�
   );
   const leaves = await readRows(page, pending.length);
   expect(leaves.map((r) => [r[0], r[4]]).sort()).toEqual(
-    pending.map((r) => [r.studentNumber, "Bekliyor"]).sort(),
+    pending.map((r) => {
+      const expired = Date.parse(r.endAt) <= Date.parse(data.asOf);
+      expect(r.expired).toBe(expired);
+      return [r.studentNumber, expired ? "BekliyorSüresi doldu" : "Bekliyor"];
+    }).sort(),
   );
   console.log("UI06", {
     kalan: resident.length,
