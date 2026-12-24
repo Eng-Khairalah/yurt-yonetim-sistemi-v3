@@ -47,12 +47,51 @@ type PersonalData = {
   leaves: { startAt: string; endAt: string; status: string }[];
 };
 
+function TransferDialog({resident,close,done}:{
+  resident:LocalData["items"][number]; close:()=>void; done:()=>void;
+}) {
+  const [targets,set]=useState<{bedId:number;label:string}[]>();
+  const [error,fail]=useState("");
+  const [busy,wait]=useState(false);
+  const [bedId,choose]=useState(0);
+  const {placementId}=resident;
+  useEffect(()=>{
+    const c=new AbortController();
+    api<{bedId:number;label:string}[]>("/building/transfer/"+placementId,undefined,c.signal)
+      .then(rows=>{if(!c.signal.aborted)set(rows);})
+      .catch(e=>{if(!c.signal.aborted)fail(e.message);});
+    return ()=>c.abort();
+  },[placementId]);
+  async function save(){
+    if(busy || !bedId) return;
+    wait(true);
+    try { await api("/building/transfer",{placementId,bedId}); done(); }
+    catch(e){ fail((e as Error).message); wait(false); }
+  }
+  return <Modal title="Bina içinde yatak değiştir" close={()=>{if(!busy) close();}}>
+    <p>{resident.name} · {resident.number} · {resident.label}</p>
+    {error && <p role="alert">{error}</p>}
+    {!targets ? !error && <Loading/> : !targets.length ? <p>Binada boş yatak yok.</p> :
+      <label className="field">Yeni yatak
+        <select value={bedId} onChange={e=>choose(Number(e.target.value))} disabled={busy}>
+          <option value={0}>Boş yatak seçin</option>
+          {targets.map(t=><option key={t.bedId} value={t.bedId}>{t.label}</option>)}
+        </select>
+      </label>}
+    <div className="toolbar">
+      <button className="btn" disabled={busy} onClick={close}>Vazgeç</button>
+      <button className="btn primary" disabled={busy || !bedId} onClick={save}>Taşımayı onayla</button>
+    </div>
+  </Modal>;
+}
+
 export function Portal({ user, logout }: { user: User; logout: () => void }) {
   const { pathname } = useLocation();
   const { refresh, online, read, revision } = useWorkspaceRefresh(user);
   const [query, search] = useState("");
   const [page, go] = useState(1);
   const [departure, start] = useState<number>();
+  const [transfer, move] = useState<LocalData["items"][number]>();
   const [notice, tell] = useState("");
   const [result, set] = useState<{
     key: string;
@@ -86,6 +125,7 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
     show(false);
     tell("");
     start(undefined);
+    move(undefined);
   }, [pathname]);
   const summary =
     home ||
@@ -188,6 +228,8 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
           }}
         />
       )}
+      {transfer && user.canDecideMove && <TransferDialog resident={transfer}
+        close={()=>move(undefined)} done={()=>{move(undefined);tell("Yatak değiştirildi.");refresh();}} />}
       <main className="stack">
         {notice && <p role="status">{notice}</p>}
         <div>
@@ -248,6 +290,7 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
                   <strong>{r.name}</strong>
                   <span>{r.number}</span>
                   <span>{r.label}</span>
+                  {user.canDecideMove && !r.pendingDeparture && <button className="btn" onClick={()=>move(r)}>Yatak değiştir</button>}
                   {r.pendingDeparture ? (
                     <span>İncelemede</span>
                   ) : (

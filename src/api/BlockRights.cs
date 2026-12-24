@@ -10,6 +10,19 @@ internal static class BlockRights
         var building=api.MapGroup("/building").RequireAuthorization(p=>p.RequireRole("Bina Müdürü"));
         building.MapGet("/operations", Operations);
         building.MapPost("/gate", RecordGate);
+        var moves=building.MapGroup("/transfer").RequireAuthorization(p=>p.RequireClaim("move","1"));
+        moves.MapGet("/{placementId}", async (int placementId, Db db, CancellationToken ct) =>
+        {
+            await using var cn=await db.OpenAsync(ct);
+            return Results.Ok(await cn.QueryAsync(new CommandDefinition("yys.usp_BlockTargets",
+                new {placementId},commandType:CommandType.StoredProcedure,cancellationToken:ct)));
+        });
+        moves.MapPost("", async (Transfer input, Db db, CancellationToken ct) =>
+        {
+            await using var cn=await db.OpenAsync(ct);
+            return Results.Ok(await cn.QuerySingleAsync(new CommandDefinition("yys.usp_BlockTransfer",
+                input,commandType:CommandType.StoredProcedure,cancellationToken:ct)));
+        });
         api.MapGet("/building/rights",(Db db,CancellationToken ct)=>Read(null,db,ct))
             .RequireAuthorization(p=>p.RequireRole("Bina Müdürü"));
         administration.MapGet("/accounts/{id}/rights",(int id,Db db,CancellationToken ct)=>Read(id,db,ct));
@@ -17,6 +30,7 @@ internal static class BlockRights
     }
 
     public sealed record Gate(int PlacementId,string Direction);
+    public sealed record Transfer(int PlacementId,int BedId);
     static async Task<IResult> RecordGate(Gate input,Db db,CancellationToken ct)
     {
         if (input.PlacementId<=0 || input.Direction is not ("Giriş" or "Çıkış"))

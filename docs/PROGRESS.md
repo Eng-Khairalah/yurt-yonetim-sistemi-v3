@@ -411,3 +411,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - 0084. İzin ve taşıma kararları eski Yetki ekranında kaldı. Bina erişimi altı ek yetkiyi tek tek yönetir. Sürüm yenileme, 401, 403, 409, askıya alma, eski delegasyon ve atama sınamaları 3/3 geçti. 850 katalog satırı, 82 HTTP işlemi, .NET, TypeScript ve ESLint doğrulandı. Haklar işlevlere bağlandıkça ayrıca sınanacak.
 
 - 0085–86. Kendi binasında yetki öncesi ve geri alma sonrası 403, eski oturuma 401, yabancı geçiş 403. Mali işlemlerde yazma yasağı, önceki binaya ait borcun gizlenmesi, geçiş zamanı ve iki yön Chrome 1/1 geçti. 854 katalog satırı, 84 HTTP işlemi, .NET, TypeScript ve ESLint doğrulandı.
+
+- BUG-20 · 0087. Mevcut taşıma yetkisi ile bina içi yatak değişimi ve yeniden yükleme, farklı bina kaynak/hedef reddi, yetki öncesi/sonrası 403, eski oturum 401 Chrome 1/1 geçti. 858 katalog satırı ve 86 HTTP işlemi doğrulandı. Personel, internet ve başvuru sürüyor.
