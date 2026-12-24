@@ -33,8 +33,9 @@ public static class WriteEndpoints
         Map<AssignmentInput>("/assignments", admin, (s, r) => s.Assign(r));
         Map<CheckInInput>("/check-in", operations, (s, r) => s.CheckIn(r));
         Map<TransferInput>("/transfer", operations, (s, r) => s.Transfer(r));
-        Map<CheckOutInput>("/check-out", operations, (s, r) => s.CheckOut(r));
+        api.MapCheckOut(admin, operations);
         Map<ChargeInput>("/charges", finance, (s, r) => s.Charge(r));
+        api.MapPaymentIntents(admin, finance);
         Map<PaymentInput>("/payments", finance, (s, r) => s.Payment(r));
         Map<ReverseInput>("/reverse", finance, (s, r) => s.Reverse(r));
         Map<LeaveInput>("/leaves", operations, (s, r) => s.Leave(r));
@@ -46,23 +47,25 @@ public static class WriteEndpoints
 
 public sealed record WriteResult(int Id);
 public sealed record StudentInput(string Number, string FirstName, string LastName, DateOnly BirthDate,
-    string? Phone = null, int? Id = null, string? Version = null);
-public sealed record BlockInput(string Code, string Name, int? Id = null);
+    string? Phone = null, int? Id = null, string? Version = null, int? AdmissionBlockId = null);
+public sealed record BlockInput(string Code, string Name, int? Id = null, string? Version = null);
 public sealed record RoomInput(int BlockId, string Number, bool Enabled = true, int? Id = null, string? Version = null);
 public sealed record BedInput(int RoomId, string Code, bool Enabled = true, int? Id = null, string? Version = null);
-public sealed record StaffInput(string Code, string Name, int? Id = null);
-public sealed record DutyInput(string Name, int? Id = null);
-public sealed record AssignmentInput(int StaffId, int DutyId, DateTime StartAt, DateTime EndAt);
+public sealed record StaffInput(string Code, string Name, int? Id = null, string? Version = null);
+public sealed record DutyInput(string Name, int? Id = null, string? Version = null);
+public sealed record AssignmentInput(int StaffId, int DutyId, DateTime StartAt, DateTime EndAt,
+    int? BlockId = null, int? Id = null, string? Version = null, string? Reason = null, bool Cancel = false);
 public sealed record CheckInInput(int StudentId, int BedId);
 public sealed record TransferInput(int PlacementId, int BedId);
-public sealed record CheckOutInput(int StayId, bool ConfirmDebt = false);
+public sealed record CheckOutInput(int StayId, bool ConfirmDebt = false, string? Preview = null);
 public sealed record ChargeInput(int StayId, int FeeTypeId, DateOnly Period, DateOnly DueDate,
     [property: JsonConverter(typeof(LiraConverter))] decimal Amount);
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record PaymentInput(int ChargeId,
     [property: JsonConverter(typeof(LiraConverter))] decimal Amount, Guid RequestKey);
 public sealed record ReverseInput(int PaymentId, string Reason);
 public sealed record LeaveInput(int StayId, DateTime StartAt, DateTime EndAt, string Reason);
-public sealed record DecisionInput(int Id, string Status, string Version);
+public sealed record DecisionInput(int Id, string Status, string Version, string? RejectionReason = null);
 public sealed record DraftInput(int Id);
 public sealed record GateInput(int StayId, string Direction);
 
@@ -114,6 +117,15 @@ internal sealed class WriteService(Db db, CancellationToken ct)
         return value.Trim();
     }
 
+    private static string? Phone(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return null;
+        var phone = Digits(Text(value, 24, "Telefon"));
+        if (!System.Text.RegularExpressions.Regex.IsMatch(phone, @"\A(?:0?[2-5][0-9]{9}|\+[1-9][0-9]{7,14})\z"))
+            throw Invalid("Telefon numarasını 05XXXXXXXXX veya uluslararası +ülke kodu biçiminde girin.");
+        return phone;
+    }
+
     private static int Key(int id) => id > 0 ? id : throw Invalid("Geçerli bir kayıt seçin.");
     private static int? Existing(int? id) => id is null ? null : Key(id.Value);
 
@@ -160,16 +172,23 @@ internal sealed class WriteService(Db db, CancellationToken ct)
             Number = Digits(Text(r.Number, 20, "Öğrenci numarası")),
             FirstName = Text(r.FirstName, 60, "Ad"),
             LastName = Text(r.LastName, 60, "Soyad"),
-            Phone = string.IsNullOrWhiteSpace(r.Phone) ? null : Digits(Text(r.Phone, 24, "Telefon")),
+            Phone = Phone(r.Phone),
             Id = Existing(r.Id), Version = Version(r.Id, r.Version)
         });
         args.Add("BirthDate", r.BirthDate.ToDateTime(TimeOnly.MinValue), DbType.Date);
+        if (r.AdmissionBlockId is int block)
+        {
+            if (r.Id != null) throw Invalid("Mevcut öğrenci için kabul atamasını kullanın.");
+            args.Add("BlockId", Key(block));
+            return Execute("yys.usp_AssignAdmission", args);
+        }
         return Execute("yys.usp_Student", args);
     }
 
     public Task<WriteResult> Block(BlockInput r) => Execute("yys.usp_Block", new
     {
-        Code = Digits(Text(r.Code, 12, "Bina kodu")), Name = Text(r.Name, 80, "Bina adı"), Id = Existing(r.Id)
+        Code = Digits(Text(r.Code, 12, "Bina kodu")), Name = Text(r.Name, 80, "Bina adı"),
+        Id = Existing(r.Id), Version = Version(r.Id, r.Version)
     });
 
     public Task<WriteResult> Room(RoomInput r) => Execute("yys.usp_Room", new
@@ -186,16 +205,36 @@ internal sealed class WriteService(Db db, CancellationToken ct)
 
     public Task<WriteResult> Staff(StaffInput r) => Execute("yys.usp_Staff", new
     {
-        Code = Digits(Text(r.Code, 20, "Personel kodu")), Name = Text(r.Name, 100, "Ad soyad"), Id = Existing(r.Id)
+        Code = Digits(Text(r.Code, 20, "Personel kodu")), Name = Text(r.Name, 100, "Ad soyad"),
+        Id = Existing(r.Id), Version = Version(r.Id, r.Version)
     });
 
     public Task<WriteResult> Duty(DutyInput r) => Execute("yys.usp_Duty", new
     {
-        Name = Text(r.Name, 80, "Görev adı"), Id = Existing(r.Id)
+        Name = Text(r.Name, 80, "Görev adı"),
+        Id = Existing(r.Id), Version = Version(r.Id, r.Version)
     });
 
-    public Task<WriteResult> Assign(AssignmentInput r) => Execute("yys.usp_Assign",
-        Interval(r.StartAt, r.EndAt, new { StaffId = Key(r.StaffId), DutyId = Key(r.DutyId) }));
+    public Task<WriteResult> Assign(AssignmentInput r) => Schedule(r, false);
+    public Task<WriteResult> ScheduleLocal(AssignmentInput r) => Schedule(r, true);
+
+    private Task<WriteResult> Schedule(AssignmentInput r, bool local)
+    {
+        if (local && r.BlockId != null) throw Invalid("Bina oturumdan belirlenir.");
+        var proc = local ? "yys.usp_BlockShift" : "yys.usp_Assign";
+        var id = Existing(r.Id);
+        var version = Version(id, r.Version);
+        if (id is null && (r.Cancel || r.Reason != null))
+            throw Invalid("Değiştirilecek görevi seçin.");
+        var reason = id.HasValue ? Text(r.Reason, 240, "Gerekçe") : null;
+        if (r.Cancel)
+            return Execute(proc, new { Id=id, Version=version, Reason=reason, r.Cancel });
+        var args = Interval(r.StartAt, r.EndAt, new {
+            StaffId = Key(r.StaffId), DutyId = Key(r.DutyId), Id=id, Version=version, Reason=reason
+        });
+        if (!local) args.Add("BlockId", Existing(r.BlockId), DbType.Int32);
+        return Execute(proc, args);
+    }
 
     public Task<WriteResult> CheckIn(CheckInInput r) => Execute("yys.usp_CheckIn",
         new { StudentId = Key(r.StudentId), BedId = Key(r.BedId) });
@@ -203,8 +242,8 @@ internal sealed class WriteService(Db db, CancellationToken ct)
     public Task<WriteResult> Transfer(TransferInput r) => Execute("yys.usp_TransferBed",
         new { PlacementId = Key(r.PlacementId), BedId = Key(r.BedId) });
 
-    public Task<WriteResult> CheckOut(CheckOutInput r) => Execute("yys.usp_CheckOut",
-        new { StayId = Key(r.StayId), r.ConfirmDebt });
+    public Task<WriteResult> CheckOut(CheckOutInput r, byte[] stamp) => Execute("yys.usp_CheckOut",
+        new { StayId = Key(r.StayId), r.ConfirmDebt, Preview = stamp });
 
     public Task<WriteResult> Charge(ChargeInput r)
     {
@@ -217,12 +256,20 @@ internal sealed class WriteService(Db db, CancellationToken ct)
         return Execute("yys.usp_Charge", args);
     }
 
-    public Task<WriteResult> Payment(PaymentInput r)
+    // Hazırlık ve tahsilat aynı tutar, kayıt ve anahtar doğrulamasını kullanır.
+    internal static DynamicParameters PaymentParameters(PaymentInput r)
     {
         if (r.RequestKey == Guid.Empty) throw Invalid("Ödeme istek anahtarı gerekli.");
         var args = new DynamicParameters(new { ChargeId = Key(r.ChargeId), r.RequestKey });
         args.Add("Amount", Money(r.Amount), DbType.Decimal, precision: 12, scale: 2);
-        return Execute("yys.usp_Payment", args);
+        return args;
+    }
+
+    public Task<WriteResult> Payment(PaymentInput r)
+    {
+        var args=PaymentParameters(r);
+        args.Add("Mode",db.PaymentMode);
+        return Execute("yys.usp_Payment",args);
     }
 
     public Task<WriteResult> Reverse(ReverseInput r) => Execute("yys.usp_Reverse",
@@ -235,7 +282,8 @@ internal sealed class WriteService(Db db, CancellationToken ct)
     {
         if (r.Status is not ("Bekliyor" or "Onaylandı" or "Reddedildi" or "İptal"))
             throw Invalid("Geçerli bir izin durumu seçin.");
-        return Execute("yys.usp_Decide", new { Id = Key(r.Id), r.Status, Version = Version(r.Id, r.Version) });
+        return Execute("yys.usp_Decide", new { Id = Key(r.Id), r.Status, Version = Version(r.Id, r.Version),
+            RejectionReason = PortalLeaves.Rejection(r.Status, r.RejectionReason) });
     }
 
     public Task<WriteResult> DeleteDraft(DraftInput r) => Execute("yys.usp_DeleteLeaveDraft", new { Id = Key(r.Id) });

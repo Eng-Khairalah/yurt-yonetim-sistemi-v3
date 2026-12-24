@@ -1,4 +1,8 @@
+import { CalendarField } from "./CalendarField";
+import { useLeavePolicy } from "./useLeavePolicy";
 import {
+  useCallback,
+  useId,
   useEffect,
   useRef,
   useState,
@@ -6,16 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { useBlocker } from "react-router-dom";
-import {
-  ArrowRight,
-  BedSingle,
-  Check,
-  CircleCheck,
-  CircleUserRound,
-  Info,
-  Search,
-  Wrench,
-} from "lucide-react";
+import { ArrowRight, CircleCheck, Info, Search } from "lucide-react";
 import {
   api,
   Avatar,
@@ -27,11 +22,25 @@ import {
   money,
   useApp,
   type Action,
-  type Row,
+  ApiFailure,
 } from "./shared";
+import { DepartureReview, type Departure } from "./DepartureReview";
+import { EditConflict } from "./EditConflict";
+import { collect, PaymentRecovery } from "./PaymentRecovery";
+import { BedChooser } from "./BedChooser";
+import type { Student, Room, SearchPage, StudentDetail } from "./records";
+import type {
+  TaskContext,
+  TextKey,
+  ChoiceKey,
+  BirthKey,
+  Draft,
+  FormOption,
+} from "./workflowTypes";
+import { roomLabel } from "./location";
 import "./workflow.css";
 
-type Props = { kind: Action; row?: Row; close: () => void };
+type Props = { kind: Action; row?: TaskContext; close: () => void };
 const labels: Record<Action, [string, string, string]> = {
   students: ["Yeni öğrenci", "Öğrenciyi kaydet", "Öğrenci kaydedildi."],
   blocks: ["Yeni bina", "Binayı kaydet", "Bina kaydedildi."],
@@ -64,6 +73,7 @@ const edits: Partial<Record<Action, string>> = {
   rooms: "Odayı düzenle",
   beds: "Yatağı düzenle",
   blocks: "Binayı düzenle",
+  assignments: "Görevi düzenle",
   staff: "Personeli düzenle",
   duties: "Görevi düzenle",
 };
@@ -76,21 +86,8 @@ const needsStudent: Action[] = [
   "charges",
   "payments",
 ];
-const months = [
-  "Ocak",
-  "Şubat",
-  "Mart",
-  "Nisan",
-  "Mayıs",
-  "Haziran",
-  "Temmuz",
-  "Ağustos",
-  "Eylül",
-  "Ekim",
-  "Kasım",
-  "Aralık",
-];
-const pad = (n: number) => String(n).padStart(2, "0");
+import {LengthHint} from "./LengthHint";
+import { months, pad, validDay } from "./calendar";
 const amountText = (value: string) =>
   digits(value).trim().replace(/[٫,]/g, ".");
 const failure = (err: unknown) =>
@@ -108,11 +105,14 @@ function Hint({ children }: { children: ReactNode }) {
 }
 
 // Önceki sonucu bir sonraki aramanın yanıtı gibi göstermemek için her isteği girdisine bağla.
-function useLookup<T>(path: string, payload?: string) {
+function useLookup<T>(path: string, payload?: string, pinned = false) {
+  const { sync } = useApp();
+  const read = pinned ? undefined : sync.read;
   const [attempt, setAttempt] = useState(0);
   const key = JSON.stringify([path, payload, attempt]);
   const [result, setResult] = useState<{
     key: string;
+    owner: typeof read;
     data?: T;
     error?: string;
   }>();
@@ -121,13 +121,26 @@ function useLookup<T>(path: string, payload?: string) {
     const abort = new AbortController();
     const timer = window.setTimeout(
       () => {
-        api<T>(path, payload ? JSON.parse(payload) : undefined, abort.signal)
+        const request =
+          read && !payload
+            ? read<T>(path, abort.signal)
+            : api<T>(
+                path,
+                payload ? JSON.parse(payload) : undefined,
+                abort.signal,
+              );
+        request
           .then((data) => {
-            if (!abort.signal.aborted) setResult({ key, data });
+            if (!abort.signal.aborted) setResult({ key, owner: read, data });
           })
           .catch((error) => {
-            if (!abort.signal.aborted)
-              setResult({ key, error: failure(error) });
+            if (abort.signal.aborted) return;
+            setResult((old) => ({
+              key,
+              owner: read,
+              data: !payload && old?.key === key ? old.data : undefined,
+              error: failure(error),
+            }));
           });
       },
       payload ? 220 : 0,
@@ -136,9 +149,12 @@ function useLookup<T>(path: string, payload?: string) {
       window.clearTimeout(timer);
       abort.abort();
     };
-  }, [key, path, payload]);
+  }, [key, path, payload, read]);
+  const same = result?.key === key ? result : undefined;
+  const pending = !!path && (!same || same.owner !== read);
   return {
-    ...(result?.key === key ? result : {}),
+    ...(pending && payload ? {} : same),
+    pending,
     retry: () => setAttempt((n) => n + 1),
   };
 }
@@ -148,7 +164,7 @@ function StudentSearch({
   choose,
 }: {
   kind: Action;
-  choose: (student: Row) => void;
+  choose: (student: Student) => void;
 }) {
   const [q, setQ] = useState("");
   const [page, setPage] = useState(1);
@@ -160,11 +176,21 @@ function StudentSearch({
       : filter === "debt"
         ? "Borcu olanlar"
         : "Yurtta kalanlar";
-  const { data, error, retry } = useLookup<{ items: Row[]; total: number }>(
+  const { data, error, retry } = useLookup<SearchPage<Student>>(
     "/students/search",
     JSON.stringify({ q: digits(q.trim()), filter, page, pageSize: 6 }),
   );
   const [focus, setFocus] = useState(0);
+  const [expanded, expand] = useState(true);
+  const list = useId();
+  const input = useRef<HTMLInputElement>(null);
+  const current = expanded && data?.items[focus];
+  useEffect(() => {
+    if (current && document.activeElement === input.current)
+      document
+        .getElementById(list + "-" + current.id)
+        ?.scrollIntoView({ block: "nearest" });
+  }, [list, current]);
   return (
     <div className="wf-search">
       <label className="field">
@@ -172,18 +198,44 @@ function StudentSearch({
         <span className="wf-input">
           <Search size={18} aria-hidden />
           <input
-            type="search"
+            type="text"
+            ref={input}
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded={expanded && !!data?.items.length}
+            aria-controls={expanded && data?.items.length ? list : undefined}
+            aria-activedescendant={
+              current ? list + "-" + current.id : undefined
+            }
+            onClick={() => expand(true)}
             value={q}
             maxLength={150}
             placeholder="Ad, numara veya yatak"
             autoComplete="off"
             onChange={(e) => {
+              expand(true);
               setQ(e.target.value);
               setPage(1);
               setFocus(0);
             }}
             onKeyDown={(e) => {
               const items = data?.items ?? [];
+              if (e.key === "Escape" && expanded) {
+                e.preventDefault();
+                expand(false);
+                return;
+              }
+              if (
+                !expanded &&
+                ["ArrowDown", "ArrowUp", "Enter"].includes(e.key)
+              ) {
+                e.preventDefault();
+                expand(true);
+                setFocus(
+                  e.key === "ArrowUp" ? Math.max(0, items.length - 1) : 0,
+                );
+                return;
+              }
               if (e.key === "Enter") {
                 e.preventDefault();
                 if (items[focus]) choose(items[focus]);
@@ -206,7 +258,7 @@ function StudentSearch({
         {scope}
         {data && ` · ${data.total} öğrenci`}
       </span>
-      {error ? (
+      {!expanded ? null : error ? (
         <Failure error={error} retry={retry} />
       ) : !data ? (
         <Loading />
@@ -221,11 +273,20 @@ function StudentSearch({
                 : "Kayıt bulunamadı. Önce yatak atayın."}
         </Hint>
       ) : (
-        <div className="wf-results">
+        <div
+          className="wf-results"
+          role="listbox"
+          id={list}
+          aria-label="Öğrenciler"
+        >
           {data.items.map((s, index) => (
             <button
               key={s.id}
               type="button"
+              role="option"
+              id={list + "-" + s.id}
+              tabIndex={-1}
+              aria-selected={focus === index}
               className={focus === index ? "wf-highlight" : ""}
               onClick={() => choose(s)}
               onFocus={() => setFocus(index)}
@@ -243,7 +304,7 @@ function StudentSearch({
           ))}
         </div>
       )}
-      {data && data.total > 6 && (
+      {expanded && data && data.total > 6 && (
         <div className="wf-pages">
           <button
             type="button"
@@ -276,161 +337,17 @@ function StudentSearch({
   );
 }
 
-function BedChooser({
-  beds,
-  current,
-  chosen,
-  select,
-}: {
-  beds: Row[];
-  current?: string;
-  chosen?: Row;
-  select: (bed: Row) => void;
-}) {
-  const [block, setBlock] = useState<number>(chosen?.blockId ?? 0);
-  const [room, setRoom] = useState<number>(chosen?.roomId ?? 0);
-  const [q, setQ] = useState("");
-  const blocks = [
-    ...new Map(beds.map((b) => [b.blockId, b.blockCode])).entries(),
-  ];
-  const building = beds.filter((b) => !block || b.blockId === block);
-  const rooms = [
-    ...new Map(
-      building.map((b) => [b.roomId, b.blockCode + b.roomNumber]),
-    ).entries(),
-  ];
-  const visible = building.filter(
-    (b) =>
-      (!room || b.roomId === room) &&
-      b.label
-        .toLocaleLowerCase("tr-TR")
-        .includes(digits(q.trim()).toLocaleLowerCase("tr-TR")),
-  );
-  const groups = new Map<number, Row[]>();
-  for (const bed of visible) {
-    if (!groups.has(bed.roomId)) groups.set(bed.roomId, []);
-    groups.get(bed.roomId)!.push(bed);
-  }
-  return (
-    <div className="wf-bed-picker">
-      <div className="wf-comparison">
-        <div>
-          Mevcut yatak<strong>{current || "Atanmamış"}</strong>
-        </div>
-        <ArrowRight size={20} aria-hidden />
-        <div>
-          Yeni yatak<strong>{chosen?.label || "Seçin"}</strong>
-        </div>
-      </div>
-      <div className="wf-bed-filters">
-        <label className="field">
-          Bina
-          <select
-            value={block}
-            onChange={(e) => {
-              setBlock(+e.target.value);
-              setRoom(0);
-            }}
-          >
-            <option value={0}>Tüm binalar</option>
-            {blocks.map(([id, code]) => (
-              <option key={id} value={id}>
-                {code} Blok
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="field">
-          Oda
-          <select value={room} onChange={(e) => setRoom(+e.target.value)}>
-            <option value={0}>Tüm odalar</option>
-            {rooms.map(([id, name]) => (
-              <option key={id} value={id}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="field">
-          Yatak ara
-          <input
-            type="search"
-            value={q}
-            placeholder="Oda veya yatak kodu"
-            onChange={(e) => setQ(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") e.preventDefault();
-            }}
-          />
-        </label>
-      </div>
-      {!visible.length ? (
-        <Hint>Yatak bulunamadı. Bina, oda veya arama ölçütünü değiştirin.</Hint>
-      ) : (
-        <div
-          className="wf-beds"
-          role="region"
-          aria-label="Odalar ve yataklar"
-          tabIndex={0}
-        >
-          {[...groups].map(([id, group]) => (
-            <section key={id}>
-              <h3>
-                {group[0].blockCode}
-                {group[0].roomNumber}
-                <small>
-                  {group.filter((b) => b.state === "Boş").length} boş
-                </small>
-              </h3>
-              <div>
-                {group.map((b) => {
-                  const free = b.state === "Boş";
-                  const active = b.bedId === chosen?.bedId;
-                  const Icon = active
-                    ? Check
-                    : free
-                      ? BedSingle
-                      : b.state === "Dolu"
-                        ? CircleUserRound
-                        : Wrench;
-                  return (
-                    <button
-                      type="button"
-                      key={b.bedId}
-                      aria-pressed={active}
-                      aria-label={`${b.label} · ${b.state}`}
-                      disabled={!free}
-                      data-state={b.state}
-                      onClick={() => select(b)}
-                    >
-                      <Icon size={20} aria-hidden />
-                      <span>
-                        <strong>{b.label}</strong>
-                        {b.state}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
 function BirthFields({
   value,
   change,
   today,
 }: {
-  value: Row;
-  change: (field: string, next: string) => void;
+  value: Draft;
+  change: (field: BirthKey, next: string) => void;
   today: string;
 }) {
   const year = Number(today.slice(0, 4));
-  const options = [
+  const options: { field: BirthKey; text: string; entries: string[][] }[] = [
     {
       field: "day",
       text: "Doğum günü",
@@ -483,7 +400,7 @@ function RoomSearch({
   change: (roomId: number) => void;
 }) {
   const [q, setQ] = useState("");
-  const { data, error, retry } = useLookup<Row>(
+  const { data, error, retry } = useLookup<SearchPage<Room>>(
     "/rooms/search",
     JSON.stringify({ page: 1, pageSize: 100, q: digits(q), sort: "label" }),
   );
@@ -519,7 +436,7 @@ function RoomSearch({
             onChange={(e) => change(+e.target.value)}
           >
             <option value="">Oda seçin</option>
-            {data.items.map((r: Row) => (
+            {data.items.map((r) => (
               <option key={r.id} value={r.id}>
                 {r.label}
               </option>
@@ -534,27 +451,38 @@ function RoomSearch({
   );
 }
 
+const phonePattern = /^(?:0?[2-5][0-9]{9}|\+[1-9][0-9]{7,14})$/;
+
 export function Workflow({ kind, row, close }: Props) {
-  const { user, can, data, beds, toast, refresh } = useApp();
+  const { can, data, beds, toast, refresh, sync } = useApp();
   const [title, submitLabel, success] = labels[kind];
   const editable = !!edits[kind] && !!row?.id;
+  const cancelling = kind === "assignments" && editable && row?.cancel === true;
   const housing = kind === "check-in" || kind === "transfer";
   const needs = needsStudent.includes(kind);
   const today = data.asOf.slice(0, 10);
-  const [fields, setFields] = useState<Row>(() => {
+  function newStudentFields() {
+    return {
+      period: today.slice(0, 7),
+      feeTypeId: data.feeTypes[0]?.id,
+      amount: "",
+      confirmDebt: false,
+    };
+  }
+  const [fields, setFields] = useState<Draft>(() => {
+    if (needs) return newStudentFields();
     const [year, month, day] = String(row?.birthDate ?? "")
       .slice(0, 10)
       .split("-");
     return {
       ...row,
+      ...(kind === "decide" ? {reason:""} : {}),
+      amount: "",
+      roomId: row?.roomId ?? undefined,
       year,
       month,
       day,
       enabled: row?.bedEnabled ?? row?.enabled ?? true,
-      period: today.slice(0, 7),
-      feeTypeId: data.feeTypes[0]?.id,
-      amount: "",
-      confirmDebt: false,
     };
   });
   const [studentId, setStudentId] = useState<number | undefined>(() =>
@@ -564,38 +492,90 @@ export function Workflow({ kind, row, close }: Props) {
         (row?.preferredBedId || row?.chargeId ? undefined : row?.id)),
   );
   const [bedId, setBedId] = useState<number | undefined>(row?.preferredBedId);
-  const [freshBeds, setFreshBeds] = useState<Row[]>();
+  const [basis, setBasis] = useState<{
+    student: number;
+    stay: number | null;
+    placement: number | null;
+    gate?: number;
+  }>();
   const [chargeId, setChargeId] = useState<number | undefined>(row?.chargeId);
+  const leave = useLeavePolicy(kind === "leaves", fields.startAt, fields.endAt);
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [uncertain, setUncertain] = useState(false);
+  const [conflict, setConflict] = useState(false);
+  const master =
+    kind === "blocks" || kind === "staff" || kind === "duties"
+      ? kind
+      : undefined;
+  const latest =
+    conflict && master
+      ? data[master].find(
+          (r) => r.id === row?.id && r.version !== fields.version,
+        )
+      : undefined;
+  const [uncertain, setUncertain] = useState(kind === "payments");
+  const noPayment = useCallback(() => setUncertain(false), []);
   const submitting = useRef(false);
-  const retryKey = useRef<{ key: string; payment: string } | null>(null);
   const feedback = useRef<HTMLDivElement>(null);
-  const profile = useLookup<Row>(studentId ? "/students/" + studentId : "");
-  const student = profile.data?.student as Row | undefined;
-  const stay = student?.stayId;
-  const charges: Row[] = (profile.data?.charges ?? []).filter(
-    (c: Row) => c.balance > 0,
+  // H02. Ayrılış önizlemesi arka planda yenilenip eski onayı devralamaz.
+  // Kilit altındaki yordam değişikliği 409 ile bildirir, ardından iki okuma da yenilenir.
+  const profile = useLookup<StudentDetail>(
+    studentId ? "/students/" + studentId : "",
+    undefined,
+    kind === "check-out",
   );
+  const student = profile.data?.student;
+  const stay = student?.stayId;
+  const charges = (profile.data?.charges ?? []).filter((c) => c.balance > 0);
   const charge = chargeId
     ? charges.find((c) => c.chargeId === chargeId)
     : charges.length === 1
       ? charges[0]
       : undefined;
-  const impacted: Row[] = (profile.data?.leaves ?? []).filter(
-    (l: Row) =>
-      l.stayId === stay &&
-      (l.status === "Taslak" ||
-        l.status === "Bekliyor" ||
-        (l.status === "Onaylandı" && l.endAt > profile.data?.asOf)),
+  const departure = useLookup<Departure>(
+    kind === "check-out" && stay ? "/check-out/" + stay + "/preview" : "",
+    undefined,
+    true,
   );
-  const last = (profile.data?.gates ?? []).find((g: Row) => g.stayId === stay);
+  const reviewed =
+    departure.data?.studentId === studentId && departure.data?.stayId === stay
+      ? departure.data
+      : undefined;
+  const last = (profile.data?.gates ?? []).find((g) => g.stayId === stay);
   const direction = last?.direction === "Çıkış" ? "Giriş" : "Çıkış";
-  const available = freshBeds ?? beds;
+  // Yatak değişimi iznin konaklamasını değiştirmez. Devir, kapı hareketi
+  // ve tahsilat ise daha dar bir işlem bağlamına bağlıdır.
+  useEffect(() => {
+    if (!basis && student && student.id === studentId)
+      setBasis({
+        student: student.id,
+        stay: student.stayId,
+        placement: student.placementId,
+        gate: last?.id,
+      });
+  }, [basis, student, studentId, last?.id]);
+  const replaced =
+    needs &&
+    basis &&
+    student &&
+    (basis.student !== student.id ||
+      (kind !== "payments" && basis.stay !== stay) ||
+      (kind === "transfer" && basis.placement !== student.placementId) ||
+      (kind === "gate" && basis.gate !== last?.id));
+  const newBalance =
+    kind === "payments" &&
+    fields.reviewedBalance !== undefined &&
+    fields.reviewedBalance !== charge?.balance;
+  const changedRecord =
+    ((kind === "decide" || kind === "delete-draft") &&
+      !data.leaves.some(
+        (l) => l.id === row?.id && l.version === row?.version,
+      )) ||
+    (kind === "reverse" &&
+      !data.payments.some((p) => p.id === row?.id && !p.reversalId));
+  const available = beds;
   const bed = available.find((b) => b.bedId === bedId && b.state === "Boş");
-  const debt = Number(student?.stayBalance) > 0;
   const reason =
     student && kind === "check-in" && stay
       ? "Öğrencinin açık konaklaması var. Yatak değişikliği için Oda değiştir işlemini kullanın."
@@ -611,26 +591,67 @@ export function Workflow({ kind, row, close }: Props) {
               : kind === "rooms" && !data.blocks.length
                 ? "Önce bir bina oluşturun."
                 : "";
+  const amount =
+    typeof fields.amount === "string" ? amountText(fields.amount ?? "") : "";
+  const validMoney = /^\d{1,10}([.]\d{1,2})?$/.test(amount) && +amount > 0;
+  const amountIssue = !fields.amount ? "" : !validMoney
+    ? "Sıfırdan büyük, en fazla 10 tam ve 2 ondalık basamaklı bir tutar girin."
+    : kind==="payments" && charge && +amount>charge.balance ? "Tutar kalan borcu aşıyor." : "";
   const cannotSubmit =
+    conflict ||
     busy ||
+    sync.busy ||
+    !!sync.stale ||
+    profile.pending ||
+    !!profile.error ||
+    !!replaced ||
+    newBalance ||
+    changedRecord ||
+    (needs && !basis) ||
     !can(kind) ||
+    (kind === "decide" && fields.next === "Reddedildi" && !fields.reason?.trim()) ||
     !!reason ||
-    (needs && !student) ||
+    (needs && (!student || student.id !== studentId)) ||
+    (kind === "assignments" &&
+      !cancelling &&
+      !!fields.startAt &&
+      !!fields.endAt &&
+      fields.startAt >= fields.endAt) ||
+    (kind === "leaves" &&
+      (!!leave.issue || !fields.startAt ||
+        !fields.endAt ||
+        fields.startAt >= fields.endAt ||
+        !fields.reason?.trim())) ||
+    (kind === "charges" &&
+      (!fields.feeTypeId ||
+        !fields.period ||
+        !fields.dueDate ||
+        fields.dueDate < fields.period + "-01" ||
+        !validMoney)) ||
     (housing && !bed) ||
-    (kind === "payments" && !charge) ||
+    (kind === "payments" &&
+      (!charge || !validMoney || +amount > charge.balance)) ||
     (kind === "beds" && !fields.roomId) ||
-    (kind === "check-out" && debt && !fields.confirmDebt);
+    (kind === "check-out" &&
+      ((row?.departureRequest &&
+        (row.stayId !== stay || row.placementId !== student?.placementId)) ||
+        !reviewed?.preview ||
+        (reviewed.stayBalance > 0 && !fields.confirmDebt)));
 
-  const blocker = useBlocker(dirty || busy);
+  // Form, Outlet dışında yaşar. Temiz bir form da başka sayfaya taşınmamalı.
+  const blocker = useBlocker(true);
   useEffect(() => {
     if (blocker.state !== "blocked") return;
     if (
-      !submitting.current &&
-      window.confirm("Kaydedilmemiş değişiklikler silinsin mi?")
-    )
-      blocker.proceed();
-    else blocker.reset();
-  }, [blocker]);
+      submitting.current ||
+      (dirty && !window.confirm("Kaydedilmemiş değişiklikler silinsin mi?"))
+    ) {
+      blocker.reset();
+      return;
+    }
+    close();
+    blocker.proceed();
+  }, [blocker, close, dirty]);
   useEffect(() => {
     if (!dirty && !busy) return;
     function warn(e: BeforeUnloadEvent) {
@@ -647,35 +668,51 @@ export function Workflow({ kind, row, close }: Props) {
     )
       close();
   }
-  function change(key: string, value: unknown) {
-    setFields((prev) => ({ ...prev, [key]: value }));
+  function change<K extends keyof Draft>(key: K, value: Draft[K]) {
+    if (kind === "payments" && key === "amount") {
+      if (value && charge) setChargeId(charge.chargeId);
+      setFields((prev) => ({
+        ...prev,
+        amount: typeof value === "string" ? value : "",
+        reviewedBalance: value
+          ? (prev.reviewedBalance ?? charge?.balance)
+          : undefined,
+      }));
+    } else setFields((prev) => ({ ...prev, [key]: value }));
     setDirty(true);
     if (!uncertain) setError("");
   }
-  function pick(s?: Row) {
+  function pick(s?: Student) {
+    if (submitting.current || uncertain) return;
+    if (
+      studentId &&
+      dirty &&
+      !window.confirm("Bu öğrenci için girilen bilgiler silinsin mi?")
+    )
+      return;
+    // Aynı kişiye dönüşte dahi bir önceki konaklamanın yanıtını kullanma.
+    profile.retry();
+    departure.retry();
     setStudentId(s?.id);
     setChargeId(undefined);
-    setBedId(row?.preferredBedId);
-    setFields((prev) => ({ ...prev, amount: "", confirmDebt: false }));
+    if (!s) setBedId(undefined);
+    setBasis(undefined);
+    setFields(newStudentFields());
     setError("");
-    setDirty(true);
+    setDirty(false);
   }
   function problem(text: string) {
     setError(text);
     window.requestAnimationFrame(() => feedback.current?.focus());
   }
-  function payload(): Row {
+  function payload() {
     const f = fields;
-    const original = editable ? { id: row!.id, version: row!.version } : {};
+    // Arka plan yenilemesi, kullanıcının düzenlemeye başladığı sürümü değiştiremez.
+    const original = editable ? { id: row!.id, version: f.version } : {};
     switch (kind) {
       case "students": {
         const birthDate = [f.year, f.month, f.day].join("-");
-        const birthday = new Date(birthDate + "T00:00:00Z");
-        if (
-          Number.isNaN(+birthday) ||
-          birthday.toISOString().slice(0, 10) !== birthDate ||
-          birthDate >= today
-        )
+        if (!validDay(birthDate) || birthDate >= today)
           throw Error(
             "Geçmişte bir doğum tarihi seçin. Gün ve ayı kontrol edin.",
           );
@@ -686,13 +723,16 @@ export function Workflow({ kind, row, close }: Props) {
           lastName: f.lastName,
           birthDate,
           phone: f.phone || null,
+          ...(!editable && f.admissionBlockId
+            ? { admissionBlockId: Number(f.admissionBlockId) }
+            : {}),
         };
       }
       case "blocks":
       case "staff":
-        return { id: original.id, code: f.code, name: f.name };
+        return { ...original, code: f.code, name: f.name };
       case "duties":
-        return { id: original.id, name: f.name };
+        return { ...original, name: f.name };
       case "rooms":
         return {
           ...original,
@@ -709,24 +749,36 @@ export function Workflow({ kind, row, close }: Props) {
         };
       case "assignments":
       case "leaves": {
-        if (f.endAt <= f.startAt)
+        if (cancelling) return { ...original, cancel: true, reason: f.reason };
+        if (!f.startAt || !f.endAt || f.endAt <= f.startAt)
           throw Error("Bitiş başlangıçtan sonra olmalıdır.");
         const period = { startAt: f.startAt, endAt: f.endAt };
         return kind === "leaves"
           ? { ...period, stayId: stay, reason: f.reason }
-          : { ...period, dutyId: Number(f.dutyId), staffId: Number(f.staffId) };
+          : {
+              ...period,
+              ...original,
+              reason: editable ? f.reason : undefined,
+              blockId: f.blockId ? Number(f.blockId) : null,
+              dutyId: Number(f.dutyId),
+              staffId: Number(f.staffId),
+            };
       }
       case "check-in":
         return { studentId, bedId };
       case "transfer":
         return { placementId: student?.placementId, bedId };
       case "check-out":
-        return { stayId: stay, confirmDebt: f.confirmDebt };
+        return {
+          stayId: stay,
+          confirmDebt: f.confirmDebt,
+          preview: reviewed!.preview,
+        };
       case "gate":
         return { stayId: stay, direction };
       case "charges":
       case "payments": {
-        const amount = amountText(f.amount);
+        const amount = amountText(f.amount ?? "");
         if (!/^\d{1,10}([.]\d{1,2})?$/.test(amount) || +amount <= 0)
           throw Error(
             "Pozitif bir tutar girin. En fazla iki ondalık basamak kullanın.",
@@ -741,54 +793,100 @@ export function Workflow({ kind, row, close }: Props) {
           };
         if (!charge || +amount > charge.balance)
           throw Error("Tutar kalan borcu aşamaz.");
-        const payment =
-          user.id + "/" + charge.chargeId + "/" + Number(amount).toFixed(2);
-        if (!retryKey.current || retryKey.current.payment !== payment)
-          retryKey.current = { key: crypto.randomUUID(), payment };
         return {
           chargeId: charge.chargeId,
           amount,
-          requestKey: retryKey.current.key,
+          requestKey: crypto.randomUUID(),
         };
       }
       case "reverse":
         return { paymentId: f.id, reason: f.reason };
       case "decide":
-        return { id: f.id, version: f.version, status: f.next };
+        return { id: f.id, version: f.version, status: f.next,
+          rejectionReason: f.next === "Reddedildi" ? f.reason?.trim() : undefined };
       case "delete-draft":
         return { id: f.id };
     }
   }
 
+  const repeatable = !editable && (kind === "rooms" || kind === "beds");
+  const nextInput = useRef<HTMLInputElement | null>(null);
+  useEffect(() => {
+    if (!busy && nextInput.current) {
+      nextInput.current.focus();
+      nextInput.current = null;
+    }
+  }, [busy, fields]);
   async function send(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (submitting.current || cannotSubmit) return;
+    const form = e.currentTarget;
+    const repeat =
+      repeatable &&
+      (e.nativeEvent as SubmitEvent).submitter?.getAttribute("value") ===
+        "repeat";
     submitting.current = true;
     setBusy(true);
     setError("");
     try {
       const body = payload();
-      await api("/" + kind, body);
+      const receipt =
+        "requestKey" in body && body.requestKey
+          ? await collect({
+              requestKey: body.requestKey,
+              chargeId: body.chargeId,
+              amount: body.amount,
+            })
+          : undefined;
+      if (kind !== "payments") await api("/" + kind, body);
       refresh();
-      toast(success);
-      close();
-    } catch (err) {
-      const code = (err as Row).code;
-      if (housing && code === "bed_taken") {
-        setBedId(undefined);
-        setFreshBeds([]);
-        try {
-          setFreshBeds(await api<Row[]>("/beds"));
-          problem("Bu yatak az önce doldu. Lütfen başka bir yatak seçin.");
-        } catch {
-          problem("Bu yatak az önce doldu. Yatak listesi yenilenemedi.");
-        }
-      } else if (code === "network" && kind === "payments") {
-        setUncertain(true);
-        problem(
-          "Ödeme yanıtı alınamadı. Aynı istekle tekrar deneyin. Ödeme kaydedildiyse ikinci kez alınmaz.",
+      toast(
+        cancelling
+          ? "Görev iptal edildi."
+          : kind === "assignments" && editable
+            ? "Görev güncellendi."
+            : receipt
+              ? success + " Makbuz #" + receipt
+              : success,
+      );
+      if (repeat) {
+        const key = kind === "rooms" ? "number" : "code";
+        setFields((previous) => ({ ...previous, [key]: "", enabled: true }));
+        setDirty(false);
+        submitting.current = false;
+        setBusy(false);
+        nextInput.current = form.querySelector<HTMLInputElement>(
+          `input[name="${key}"]`,
         );
+      } else close();
+    } catch (err) {
+      const code = err instanceof ApiFailure ? err.code : undefined;
+      if (kind === "check-out" && (code === "stale" || code === "debt")) {
+        setFields(newStudentFields());
+        setDirty(false);
+        profile.retry();
+        departure.retry();
+        refresh();
+        problem(
+          "Ayrılış bilgileri değişti. Güncel bilgileri kontrol edip yeniden onaylayın.",
+        );
+      } else if (master && editable && code === "stale") {
+        setConflict(true);
+        problem(failure(err));
+        refresh();
+      } else if (housing && code === "bed_taken") {
+        setBedId(undefined);
+        problem("Bu yatak az önce doldu. Lütfen başka bir yatak seçin.");
+        refresh();
+      } else if (kind === "payments") {
+        setUncertain(true);
+        problem(failure(err));
       } else {
+        if (err instanceof ApiFailure && err.status === 409) {
+          // Yinelenen oda/yatak değerini düzeltmek mümkün. İlk yeni değişiklik korumayı geri açar.
+          if (repeatable) setDirty(false);
+          refresh();
+        }
         problem(failure(err));
       }
       submitting.current = false;
@@ -797,7 +895,7 @@ export function Workflow({ kind, row, close }: Props) {
   }
 
   function input(
-    key: string,
+    key: TextKey,
     label: string,
     maxLength: number,
     type = "text",
@@ -812,14 +910,18 @@ export function Workflow({ kind, row, close }: Props) {
           aria-label={label}
           maxLength={maxLength}
           required={key !== "phone"}
+          pattern={key==="phone"?phonePattern.source:undefined}
+          aria-invalid={key==="phone" && !!fields.phone && !phonePattern.test(fields.phone) || undefined}
+          aria-describedby={key==="phone"?"phone-help":undefined}
           autoComplete="off"
           value={fields[key] ?? ""}
           onChange={(e) => change(key, digits(e.target.value))}
         />
+        <LengthHint value={fields[key]} max={maxLength}/>
       </label>
     );
   }
-  function dropdown(key: string, label: string, items: Row[]) {
+  function dropdown(key: ChoiceKey, label: string, items: FormOption[]) {
     return (
       <label className="field">
         {label}
@@ -846,6 +948,7 @@ export function Workflow({ kind, row, close }: Props) {
       {label}
       <textarea
         name="reason"
+        aria-label={label}
         placeholder="Kısa bir açıklama yazın"
         maxLength={240}
         required
@@ -853,15 +956,34 @@ export function Workflow({ kind, row, close }: Props) {
         value={fields.reason ?? ""}
         onChange={(e) => change("reason", e.target.value)}
       />
+      <LengthHint value={fields.reason} max={240}/>
     </label>
   );
   const timeFields = (
     <>
-      {input("startAt", "Başlangıç", 20, "datetime-local")}
-      {input("endAt", "Bitiş", 20, "datetime-local")}
+      <CalendarField
+        key={"start" + studentId}
+        name="startAt"
+        min={kind === "leaves" ? leave.min : undefined}
+        label="Başlangıç"
+        kind="time"
+        value={fields.startAt ?? ""}
+        onChange={(v) => change("startAt", v)}
+      />
+      <CalendarField
+        key={"end" + studentId}
+        name="endAt"
+        min={kind === "leaves" ? leave.min : undefined}
+        label="Bitiş"
+        kind="time"
+        value={fields.endAt ?? ""}
+        onChange={(v) => change("endAt", v)}
+      />
       <small className="muted span">
         Tarihler İstanbul saatine göre kaydedilir.
+        {kind === "leaves" && " " + leave.hint}
       </small>
+      {leave.issue && <p className="error span" role="alert">{leave.issue}</p>}
     </>
   );
   const enabledField = (
@@ -880,16 +1002,18 @@ export function Workflow({ kind, row, close }: Props) {
       <input
         aria-label="Tutar (₺)"
         name="amount"
+        aria-invalid={!!amountIssue}
+        aria-describedby={amountIssue?"amount-error":undefined}
         type="text"
         inputMode="decimal"
         required
         placeholder="0,00"
         maxLength={13}
         autoComplete="off"
-        readOnly={uncertain}
         value={fields.amount}
         onChange={(e) => change("amount", digits(e.target.value))}
       />
+      {amountIssue && <span className="error" role="alert" id="amount-error">{amountIssue}</span>}
     </label>
   );
   function controls() {
@@ -902,8 +1026,27 @@ export function Workflow({ kind, row, close }: Props) {
             {input("lastName", "Soyad", 60)}
             <BirthFields value={fields} change={change} today={today} />
             {input("phone", "Telefon", 24, "tel", true)}
+            {!editable && (
+              <label className="field">
+                Kabul binası (isteğe bağlı)
+                <select
+                  name="admissionBlockId"
+                  value={fields.admissionBlockId ?? ""}
+                  onChange={(e) => change("admissionBlockId", e.target.value)}
+                >
+                  <option value="">Yalnız öğrenci kaydı</option>
+                  {data.blocks.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.code} · {b.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             <small className="muted span">
-              Telefon bilgisi isteğe bağlıdır.
+              <span id="phone-help">{fields.phone && !phonePattern.test(fields.phone)
+                ? "Geçersiz telefon numarası. 05XXXXXXXXX veya +905XXXXXXXXX biçiminde girin."
+                : "Telefon isteğe bağlıdır. Örnek 05XXXXXXXXX veya +905XXXXXXXXX."}</span>
             </small>
           </div>
         );
@@ -941,14 +1084,16 @@ export function Workflow({ kind, row, close }: Props) {
                   readOnly
                   value={
                     row.roomLabel ||
-                    (row.id ? row.blockCode + row.roomNumber : row.label) ||
+                    (row.id && row.blockCode && row.roomNumber
+                      ? roomLabel(row.blockCode, row.roomNumber)
+                      : row.label) ||
                     row.roomId
                   }
                 />
               </label>
             ) : (
               <RoomSearch
-                value={fields.roomId}
+                value={fields.roomId ?? 0}
                 change={(id) => change("roomId", id)}
               />
             )}
@@ -957,17 +1102,54 @@ export function Workflow({ kind, row, close }: Props) {
           </div>
         );
       case "assignments":
+        if (cancelling)
+          return (
+            <div className="stack">
+              <strong>
+                {row?.staffName} · {row?.dutyName} · {row?.blockName}
+              </strong>
+              <p>
+                {date(row?.startAt, true)} tarihli görev iptal edilecek. Kayıt
+                geçmişte korunacak.
+              </p>
+              {reasonBox("İptal gerekçesi")}
+            </div>
+          );
         return (
           <div className="form-grid">
             {dropdown("staffId", "Personel", data.staff)}
             {dropdown("dutyId", "Görev", data.duties)}
+            <label className="field span">
+              Bina
+              <select
+                name="blockId"
+                value={fields.blockId ?? ""}
+                onChange={(e) => change("blockId", e.target.value)}
+              >
+                <option value="">Genel</option>
+                {data.blocks.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.code} · {b.name}
+                  </option>
+                ))}
+              </select>
+            </label>
             {timeFields}
+            {fields.startAt &&
+              fields.endAt &&
+              fields.startAt >= fields.endAt && (
+                <p className="error span" role="alert">
+                  Bitiş başlangıçtan sonra olmalıdır.
+                </p>
+              )}
+            {editable && reasonBox("Değişiklik gerekçesi")}
           </div>
         );
       case "check-in":
       case "transfer":
         return (
           <BedChooser
+            key={studentId + "/" + stay + "/" + student?.placementId}
             beds={available}
             current={student?.label}
             chosen={bed}
@@ -979,52 +1161,25 @@ export function Workflow({ kind, row, close }: Props) {
           />
         );
       case "check-out":
+        if (departure.error)
+          return <Failure error={departure.error} retry={departure.retry} />;
+        if (
+          row?.departureRequest &&
+          student &&
+          (row.stayId !== stay || row.placementId !== student.placementId)
+        )
+          return (
+            <p role="alert">
+              Talebin yerleştirmesi değişti. Listeyi yenileyin.
+            </p>
+          );
+        if (!reviewed) return <Loading />;
         return (
-          <>
-            <Hint>
-              Bu işlem konaklamayı kalıcı olarak kapatır. Geçici çıkış için
-              Giriş Çıkış sayfasını kullanın.
-            </Hint>
-            <dl className="wf-review">
-              <div>
-                <dt>Boşalacak yatak</dt>
-                <dd>{student?.label}</dd>
-              </div>
-              <div>
-                <dt>İptal edilecek izin</dt>
-                <dd>{impacted.length}</dd>
-              </div>
-              <div>
-                <dt>Bu konaklamanın borcu</dt>
-                <dd>{money(student!.stayBalance)}</dd>
-              </div>
-              <div>
-                <dt>Ayrılış sonrası toplam borç</dt>
-                <dd>{money(student!.balance)}</dd>
-              </div>
-            </dl>
-            {!!impacted.length && (
-              <div className="wf-history">
-                {impacted.map((l) => (
-                  <span key={l.id}>
-                    {date(l.startAt, true)} – {date(l.endAt, true)} · {l.status}
-                  </span>
-                ))}
-              </div>
-            )}
-            {debt && (
-              <label className="wf-check">
-                <input
-                  type="checkbox"
-                  required
-                  checked={fields.confirmDebt}
-                  onChange={(e) => change("confirmDebt", e.target.checked)}
-                />
-                {money(student!.stayBalance)} borcun korunacağını ve ayrılışı
-                onaylıyorum.
-              </label>
-            )}
-          </>
+          <DepartureReview
+            review={reviewed}
+            confirmed={fields.confirmDebt === true}
+            confirm={(value) => change("confirmDebt", value)}
+          />
         );
       case "leaves":
         return (
@@ -1066,29 +1221,29 @@ export function Workflow({ kind, row, close }: Props) {
         return (
           <div className="form-grid">
             {dropdown("feeTypeId", "Ücret türü", data.feeTypes)}
-            <label className="field">
-              Dönem
-              <input
-                type="month"
-                name="period"
-                required
-                max={today.slice(0, 7)}
-                value={fields.period}
-                onChange={(e) => change("period", e.target.value)}
-              />
-            </label>
-            <label className="field span">
-              Son ödeme tarihi
-              <input
-                type="date"
-                name="dueDate"
-                required
-                min={fields.period + "-01"}
-                value={fields.dueDate ?? ""}
-                onChange={(e) => change("dueDate", e.target.value)}
-              />
-            </label>
+            <CalendarField
+              key={"period" + studentId}
+              name="period"
+              label="Dönem"
+              kind="month"
+              value={fields.period}
+              onChange={(v) => change("period", v)}
+            />
+            <CalendarField
+              key={"due" + studentId}
+              name="dueDate"
+              label="Son ödeme tarihi"
+              kind="day"
+              value={fields.dueDate ?? ""}
+              min={fields.period ? fields.period + "-01" : undefined}
+              onChange={(v) => change("dueDate", v)}
+            />
             {amountField}
+            {fields.dueDate && fields.dueDate < fields.period + "-01" && (
+              <p role="alert" className="error">
+                Vade dönemden önce olamaz.
+              </p>
+            )}
           </div>
         );
       case "payments":
@@ -1101,7 +1256,6 @@ export function Workflow({ kind, row, close }: Props) {
                 aria-label="Tahakkuk"
                 required
                 value={charge?.chargeId ?? ""}
-                disabled={uncertain}
                 onChange={(e) => {
                   setChargeId(+e.target.value);
                   change("amount", "");
@@ -1132,7 +1286,6 @@ export function Workflow({ kind, row, close }: Props) {
                   <button
                     type="button"
                     className="btn"
-                    disabled={uncertain}
                     onClick={() =>
                       change(
                         "amount",
@@ -1143,21 +1296,11 @@ export function Workflow({ kind, row, close }: Props) {
                     Tümünü al
                   </button>
                 </div>
-                {/^\d{1,10}([.]\d{1,2})?$/.test(amountText(fields.amount)) &&
-                  +amountText(fields.amount) > 0 && (
-                    <div className="wf-balance">
-                      {+amountText(fields.amount) > charge.balance ? (
-                        "Tutar kalan borcu aşıyor."
-                      ) : (
-                        <>
-                          Ödeme sonrası kalan{" "}
-                          <strong>
-                            {money(charge.balance - +amountText(fields.amount))}
-                          </strong>
-                        </>
-                      )}
-                    </div>
-                  )}
+                {validMoney && !amountIssue && (
+                  <div className="wf-balance">
+                    Ödeme sonrası kalan <strong>{money(charge.balance - +amount)}</strong>
+                  </div>
+                )}
               </>
             )}
           </>
@@ -1178,7 +1321,7 @@ export function Workflow({ kind, row, close }: Props) {
               </div>
               <div>
                 <dt>İptal tutarı</dt>
-                <dd>{money(row?.amount)}</dd>
+                <dd>{money(row?.amount ?? 0)}</dd>
               </div>
             </dl>
             {reasonBox("İptal gerekçesi")}
@@ -1218,6 +1361,7 @@ export function Workflow({ kind, row, close }: Props) {
                 </dd>
               </div>
             </dl>
+            {kind === "decide" && row?.next === "Reddedildi" && reasonBox("Ret gerekçesi")}
             {kind === "delete-draft" && (
               <Hint>Bu taslak kalıcı olarak silinecek.</Hint>
             )}
@@ -1226,12 +1370,24 @@ export function Workflow({ kind, row, close }: Props) {
     }
   }
 
+  if (uncertain)
+    return (
+      <Modal title={title} close={close}>
+        <PaymentRecovery mandatory onDone={noPayment} onClose={close} />
+        <div className="modal-foot">
+          <button type="button" className="btn" onClick={close}>
+            Vazgeç
+          </button>
+        </div>
+      </Modal>
+    );
   const danger =
+    cancelling ||
     ["delete-draft", "reverse", "check-out"].includes(kind) ||
-    ["İptal", "Reddedildi"].includes(row?.next);
+    ["İptal", "Reddedildi"].includes(row?.next ?? "");
   return (
     <Modal
-      title={editable ? edits[kind]! : title}
+      title={cancelling ? "Görevi iptal et" : editable ? edits[kind]! : title}
       close={dismiss}
       wide={housing}
     >
@@ -1246,24 +1402,25 @@ export function Workflow({ kind, row, close }: Props) {
               {needs &&
                 (!studentId ? (
                   <StudentSearch kind={kind} choose={pick} />
-                ) : profile.error ? (
+                ) : profile.error && !student ? (
                   <Failure error={profile.error} retry={profile.retry} />
                 ) : !student ? (
                   <Loading />
                 ) : (
-                  <div className="wf-person">
+                  <div className="wf-person" role="status">
                     <Avatar name={student.name} />
                     <span>
                       <strong>{student.name}</strong>
                       <small>
                         {student.number}
-                        {student.label && " · " + student.label}
+                        {kind === "check-out"
+                          ? reviewed && " · " + reviewed.label
+                          : student.label && " · " + student.label}
                       </small>
                     </span>
                     <button
                       type="button"
                       className="link wf-end"
-                      disabled={uncertain}
                       onClick={() => pick()}
                     >
                       Değiştir
@@ -1277,24 +1434,50 @@ export function Workflow({ kind, row, close }: Props) {
               )}
             </>
           )}
-          {freshBeds && !freshBeds.length && error && (
-            <button
-              className="btn"
-              type="button"
-              onClick={() =>
-                api<Row[]>("/beds")
-                  .then(setFreshBeds)
-                  .catch((e) => problem(failure(e)))
-              }
-            >
-              Yatakları yenile
-            </button>
+          {sync.stale && <Failure error={sync.stale} retry={refresh} />}
+          {profile.error && student && !sync.stale && (
+            <Failure error={profile.error} retry={refresh} />
+          )}
+          {(replaced || changedRecord) && (
+            <p role="alert" className="error">
+              Kayıt başka bir oturumda değişti. İşlemi kapatıp güncel kaydı
+              açın.
+            </p>
+          )}
+          {newBalance && (
+            <div className="error" role="alert">
+              Bakiye değişti. Güncel tahakkuku kontrol edin.
+              <button
+                type="button"
+                className="btn"
+                onClick={() => change("amount", "")}
+              >
+                Tutarı temizle
+              </button>
+            </div>
+          )}
+          {housing && bedId && !bed && (
+            <p role="alert" className="error">
+              Bu yatak az önce doldu. Lütfen başka bir yatak seçin.
+            </p>
           )}
         </fieldset>
         {error && (
           <div className="error" tabIndex={-1} role="alert" ref={feedback}>
             {error}
           </div>
+        )}
+        {conflict && (
+          <EditConflict
+            latest={latest}
+            retry={refresh}
+            load={(current) => {
+              setFields({ ...current });
+              setConflict(false);
+              setDirty(false);
+              setError("");
+            }}
+          />
         )}
         <div className="modal-foot">
           <button
@@ -1313,12 +1496,22 @@ export function Workflow({ kind, row, close }: Props) {
             {!busy && <CircleCheck size={17} aria-hidden />}
             {busy
               ? "Kaydediliyor…"
-              : uncertain
-                ? "Aynı ödemeyi tekrar dene"
+              : cancelling
+                ? "İptali onayla"
                 : editable
                   ? "Değişiklikleri kaydet"
                   : submitLabel}
           </button>
+          {repeatable && (
+            <button
+              type="submit"
+              value="repeat"
+              className="btn"
+              disabled={cannotSubmit}
+            >
+              Kaydet ve yeni ekle
+            </button>
+          )}
         </div>
       </form>
     </Modal>

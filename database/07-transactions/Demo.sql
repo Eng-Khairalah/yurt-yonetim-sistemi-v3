@@ -14,7 +14,9 @@ IF @student IS NULL THROW 51950, N'1042 numaralı örnek öğrenci bulunamadı.'
 -- Boş yatak da görünür. Devirde iki yatağın durumu yer değiştirir.
 SELECT v.[Label] AS [Yatak], v.[State] AS [Durum], s.[Number] AS [Öğrenci]
 FROM yys.vBeds v LEFT JOIN yys.Student s ON s.Id = v.StudentId
-WHERE v.[Label] IN (N'A101-02', N'B204-01') ORDER BY v.[Label];
+WHERE (v.BlockCode=N'A' AND v.RoomNumber=N'101' AND v.BedCode=N'02')
+   OR (v.BlockCode=N'B' AND v.RoomNumber=N'204' AND v.BedCode=N'01')
+ORDER BY v.BlockCode,v.RoomNumber,v.BedCode;
 
 -- Aynı konaklamanın ardışık yerleştirmeleri zaman sınırını paylaşır.
 SELECT p.StayId AS [Konaklama], p.Id AS [Yerleştirme], v.[Label] AS [Yatak],

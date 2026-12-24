@@ -1,0 +1,432 @@
+import { useEffect, useState } from "react";
+import { Link, Navigate, useLocation } from "react-router-dom";
+import { Building2, LogOut, RefreshCw, Menu } from "lucide-react";
+import { api, money, Loading, Failure, Modal, date, type User } from "./shared";
+import { Navigation, destinations } from "./Navigation";
+import { PortalLeaves } from "./PortalLeaves";
+import { Notifications } from "./Notifications";
+import { Admissions } from "./Admissions";
+import { Moves } from "./Moves";
+import { Tickets } from "./Tickets";
+import { Internet } from "./Internet";
+import { Programs } from "./Programs";
+import { OwnPassword } from "./OwnPassword";
+import { useWorkspaceRefresh } from "./freshness";
+import "./portal.css";
+import { BuildingRooms } from "./BuildingRooms";
+import { BlockOperations } from "./BlockOperations";
+import { BlockShifts } from "./BlockShifts";
+import { StudentLedger } from "./StudentLedger";
+import { LocalDeparture } from "./Departure";
+
+type LocalData = {
+  summary: { capacity: number; occupied: number; available: number };
+  items: {
+    number: string;
+    name: string;
+    label: string;
+    placementId: number;
+    pendingDeparture: boolean;
+  }[];
+  total: number;
+};
+type PersonalData = {
+  summary: {
+    number: string;
+    label: string | null;
+    startAt: string | null;
+    pending: number;
+    balance: number;
+  };
+  charges: {
+    name: string;
+    period: string;
+    dueDate: string;
+    amount: number;
+    balance: number;
+  }[];
+  leaves: { startAt: string; endAt: string; status: string }[];
+};
+
+function TransferDialog({resident,close,done}:{
+  resident:LocalData["items"][number]; close:()=>void; done:()=>void;
+}) {
+  const [targets,set]=useState<{bedId:number;label:string}[]>();
+  const [error,fail]=useState("");
+  const [busy,wait]=useState(false);
+  const [bedId,choose]=useState(0);
+  const {placementId}=resident;
+  useEffect(()=>{
+    const c=new AbortController();
+    api<{bedId:number;label:string}[]>("/building/transfer/"+placementId,undefined,c.signal)
+      .then(rows=>{if(!c.signal.aborted)set(rows);})
+      .catch(e=>{if(!c.signal.aborted)fail(e.message);});
+    return ()=>c.abort();
+  },[placementId]);
+  async function save(){
+    if(busy || !bedId) return;
+    wait(true);
+    try { await api("/building/transfer",{placementId,bedId}); done(); }
+    catch(e){ fail((e as Error).message); wait(false); }
+  }
+  return <Modal title="Bina içinde yatak değiştir" close={()=>{if(!busy) close();}}>
+    <p>{resident.name} · {resident.number} · {resident.label}</p>
+    {error && <p role="alert">{error}</p>}
+    {!targets ? !error && <Loading/> : !targets.length ? <p>Binada boş yatak yok.</p> :
+      <label className="field">Yeni yatak
+        <select value={bedId} onChange={e=>choose(Number(e.target.value))} disabled={busy}>
+          <option value={0}>Boş yatak seçin</option>
+          {targets.map(t=><option key={t.bedId} value={t.bedId}>{t.label}</option>)}
+        </select>
+      </label>}
+    <div className="toolbar">
+      <button className="btn" disabled={busy} onClick={close}>Vazgeç</button>
+      <button className="btn primary" disabled={busy || !bedId} onClick={save}>Taşımayı onayla</button>
+    </div>
+  </Modal>;
+}
+
+export function Portal({ user, logout }: { user: User; logout: () => void }) {
+  const { pathname } = useLocation();
+  const { refresh, online, read, revision } = useWorkspaceRefresh(user);
+  const [query, search] = useState("");
+  const [page, go] = useState(1);
+  const [departure, start] = useState<number>();
+  const [transfer, move] = useState<LocalData["items"][number]>();
+  const [notice, tell] = useState("");
+  const [result, set] = useState<{
+    key: string;
+    local?: LocalData;
+    personal?: PersonalData;
+    error?: string;
+  }>();
+  const local = user.home === "/bina";
+  const [rights, setRights] = useState<string[]>();
+  useEffect(() => {
+    if (!local) return;
+    const c = new AbortController();
+    api<{capability:string;granted:boolean}[]>("/building/rights", undefined, c.signal)
+      .then(items => { if (!c.signal.aborted) setRights(items.filter(i => i.granted).map(i => i.capability)); })
+      .catch(() => { if (!c.signal.aborted) setRights([]); });
+    return () => c.abort();
+  }, [local, user.id, revision]);
+  const pages = destinations(
+    user.role,
+    user.canDecideLeave,
+    user.canDecideMove,
+    rights,
+  );
+  const route = pages.find((p) => p.to === pathname);
+  const home = pathname === user.home;
+  const [menu, show] = useState(false);
+  const [compact, shrink] = useState(
+    () => localStorage.getItem("yys.compact") === "1",
+  );
+  useEffect(() => {
+    show(false);
+    tell("");
+    start(undefined);
+    move(undefined);
+  }, [pathname]);
+  const summary =
+    home ||
+    pathname === "/ogrenci/konaklama" ||
+    pathname === "/ogrenci/basvuru" ||
+    pathname === "/ogrenci/izinler";
+  const key = JSON.stringify([revision, pathname, query, page]);
+  useEffect(() => {
+    if (!summary || !online) return;
+    const c = new AbortController();
+    const timer = setTimeout(
+      async () => {
+        try {
+          if (local) {
+            await read("/session", c.signal);
+            const data = await api<LocalData>(
+              "/building/residents",
+              { q: query, page },
+              c.signal,
+            );
+            if (!c.signal.aborted) set({ key, local: data });
+          } else {
+            const data = await read<PersonalData>("/student/home", c.signal);
+            if (!c.signal.aborted) set({ key, personal: data });
+          }
+        } catch (e) {
+          if (!c.signal.aborted) set({ key, error: (e as Error).message });
+        }
+      },
+      query ? 180 : 0,
+    );
+    return () => {
+      clearTimeout(timer);
+      c.abort();
+    };
+  }, [key, local, online, page, pathname, query, read, summary]);
+  if (!route && local && !rights) return <Loading />;
+  if (!route) return <Navigate to={user.home} replace />;
+  const current = result?.key === key ? result : undefined;
+  const building = current?.local;
+  const student = current?.personal;
+  return (
+    <div className={compact ? "portal slim" : "portal"}>
+      <aside className="rail-shell">
+        <Navigation
+          role={user.role}
+          leave={user.canDecideLeave}
+          move={user.canDecideMove}
+          rights={rights}
+          compact={compact}
+          resize={() => {
+            localStorage.setItem("yys.compact", compact ? "0" : "1");
+            shrink(!compact);
+          }}
+          map={() => show(true)}
+        />
+      </aside>
+      {menu && (
+        <Modal title="Menü" close={() => show(false)}>
+          <div className="drawer">
+            <Navigation
+              role={user.role}
+              leave={user.canDecideLeave}
+              move={user.canDecideMove}
+              rights={rights}
+            />
+          </div>
+        </Modal>
+      )}
+      <header>
+        <button
+          className="icon-btn portal-menu"
+          aria-label="Menü"
+          onClick={() => show(true)}
+        >
+          <Menu />
+        </button>
+        <Building2 aria-hidden />
+        <strong>YYS</strong>
+        <span>
+          {user.name} · {user.roleLabel}
+        </span>
+        <button className="btn" onClick={refresh} aria-label="Yenile">
+          <RefreshCw size={18} />
+        </button>
+        <Notifications home={user.home} read={read} />
+        <button className="btn" onClick={logout}>
+          <LogOut size={18} />
+          Çıkış
+        </button>
+      </header>
+      {departure && (
+        <LocalDeparture
+          placementId={departure}
+          close={() => start(undefined)}
+          done={(message) => {
+            tell(message);
+            start(undefined);
+            refresh();
+          }}
+        />
+      )}
+      {transfer && user.canDecideMove && <TransferDialog resident={transfer}
+        close={()=>move(undefined)} done={()=>{move(undefined);tell("Yatak değiştirildi.");refresh();}} />}
+      <main className="stack">
+        {notice && <p role="status">{notice}</p>}
+        <div>
+          <p className="muted">{local ? user.blockName : "Öğrenci portalı"}</p>
+          <h1>{route.label}</h1>
+          <p className="muted">{route.help}</p>
+        </div>
+        {home && (
+          <div className="portal-links">
+            {pages.slice(1).map(({ to, label, icon: Icon }) => (
+              <Link key={to} className="btn" to={to}>
+                <Icon size={18} />
+                {label}
+              </Link>
+            ))}
+          </div>
+        )}
+        {local && online && route.capability === "Personel" && <BlockShifts revision={revision} refresh={refresh} />}
+        {local && online && route.capability === "İnternet" && <Internet local revision={revision} refresh={refresh} />}
+        {local && online && route.capability === "Başvuru" && <Tickets local revision={revision} refresh={refresh} />}
+        {local && online && ["Mali","Geçiş","Rapor"].includes(route.capability ?? "") && route.capability && (
+          <BlockOperations key={pathname} capability={route.capability} revision={revision} refresh={refresh} />
+        )}
+        {local && home && (
+          <label className="field">
+            Bina sakinlerinde ara
+            <input
+              type="search"
+              maxLength={100}
+              placeholder="Ad, öğrenci numarası veya yatak"
+              value={query}
+              onChange={(e) => {
+                search(e.target.value);
+                go(1);
+              }}
+            />
+          </label>
+        )}
+        {!online ? (
+          <Failure
+            error="Çevrimdışısınız. Bağlantınızı kontrol edin."
+            retry={refresh}
+          />
+        ) : !summary ? null : current?.error ? (
+          <Failure error={current.error} retry={refresh} />
+        ) : !current ? (
+          <Loading />
+        ) : building ? (
+          <>
+            <Stats
+              values={[
+                ["Kapasite", building.summary.capacity],
+                ["Dolu yatak", building.summary.occupied],
+                ["Boş yatak", building.summary.available],
+              ]}
+            />
+            <section className="panel">
+              <h2>Bina sakinleri · {building.total}</h2>
+              {building.items.map((r) => (
+                <div className="portal-line" key={r.number}>
+                  <strong>{r.name}</strong>
+                  <span>{r.number}</span>
+                  <span>{r.label}</span>
+                  {user.canDecideMove && !r.pendingDeparture && <button className="btn" onClick={()=>move(r)}>Yatak değiştir</button>}
+                  {r.pendingDeparture ? (
+                    <span>İncelemede</span>
+                  ) : (
+                    <button
+                      className="btn"
+                      onClick={() => {
+                        tell("");
+                        start(r.placementId);
+                      }}
+                    >
+                      Kaydı sonlandır
+                    </button>
+                  )}
+                </div>
+              ))}
+              {!building.items.length && <p>Bu görünümde öğrenci yok.</p>}
+              {building.total > 20 && (
+                <nav aria-label="Sakinler">
+                  <button
+                    className="btn"
+                    disabled={page === 1}
+                    onClick={() => go(page - 1)}
+                  >
+                    Önceki
+                  </button>{" "}
+                  {page} / {Math.ceil(building.total / 20)}{" "}
+                  <button
+                    className="btn"
+                    disabled={page * 20 >= building.total}
+                    onClick={() => go(page + 1)}
+                  >
+                    Sonraki
+                  </button>
+                </nav>
+              )}
+            </section>
+          </>
+        ) : (
+          student &&
+          (pathname === "/ogrenci/konaklama" ? (
+            <Stats
+              values={[
+                ["Yerleşim", student.summary.label ?? "Aktif konaklama yok"],
+                [
+                  "Başlangıç",
+                  student.summary.startAt
+                    ? date(student.summary.startAt, true)
+                    : "—",
+                ],
+                ["Öğrenci numarası", student.summary.number],
+              ]}
+            />
+          ) : (
+            home && (
+              <>
+                <Stats
+                  values={[
+                    [
+                      "Konaklamam",
+                      student.summary.label ?? "Aktif konaklama yok",
+                    ],
+                    ["Kalan borç", money(student.summary.balance)],
+                    ["Bekleyen izin", student.summary.pending],
+                  ]}
+                />
+              </>
+            )
+          ))
+        )}
+        {pathname === user.home + "/izinler" &&
+          online &&
+          (!local || user.canDecideLeave) && (
+            <PortalLeaves
+              local={local}
+              active={online && !!student?.summary.label}
+              revision={revision}
+              refresh={refresh}
+            />
+          )}
+        {pathname === user.home + "/hesabim" && online && (
+          <OwnPassword user={user} />
+        )}
+        {pathname === "/ogrenci/ucretler" && online && (
+          <StudentLedger student={user.name} revision={revision} refresh={refresh} />
+        )}
+        {!local &&
+          online &&
+          [user.home, "/ogrenci/programlar", "/ogrenci/basvurularim"].includes(
+            pathname,
+          ) && (
+            <Programs
+              key={pathname}
+              home={home}
+              mine={pathname === "/ogrenci/basvurularim"}
+              revision={revision}
+              refresh={refresh}
+            />
+          )}
+        {pathname === "/ogrenci/internet" && online && (
+          <Internet student revision={revision} refresh={refresh} />
+        )}
+        {pathname === "/ogrenci/basvuru" && online && (
+          <Tickets
+            student
+            active={!!student?.summary.label}
+            revision={revision}
+            refresh={refresh}
+          />
+        )}
+        {pathname === user.home + "/tasima" && online && (
+          <Moves student={!local} refresh={refresh} revision={revision} />
+        )}
+        {pathname === "/bina/kabul" && online && (
+          <Admissions revision={revision} refresh={refresh} />
+        )}
+        {pathname === "/bina/odalar" && online && (
+          <BuildingRooms revision={revision} refresh={refresh} />
+        )}
+      </main>
+    </div>
+  );
+}
+
+function Stats({ values }: { values: [string, string | number][] }) {
+  return (
+    <dl>
+      {values.map(([label, value]) => (
+        <div className="panel" key={label}>
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}

@@ -1,10 +1,11 @@
+// YYS:browser
 import { expect, test } from "@playwright/test";
 import { login } from "./util";
 
 test("UI01 • Öğrenci kaydı, düzenleme ve profilden ilk yerleşim", async ({
   page,
 }) => {
-  await login(page, "operasyon");
+  await login(page, "admin");
   await page.getByRole("link", { name: "Öğrenciler", exact: true }).click();
   const main = page.getByRole("main");
   const form = page.getByRole("dialog");
@@ -68,16 +69,16 @@ test("UI01 • Öğrenci kaydı, düzenleme ve profilden ilk yerleşim", async (
   await expect(form).toContainText("Büşra Şimşekçi");
   await expect(form).toContainText("95001");
   await form.getByLabel("Yatak ara").fill("F123-03");
-  await form.getByRole("button", { name: "F123-03 · Boş" }).click();
+  await form.getByRole("button", { name: "F / 123 / 03 · Boş" }).click();
   await form.getByRole("button", { name: "Yatak ata", exact: true }).click();
-  await expect(overview).toContainText("F123-03");
+  await expect(overview).toContainText("F / 123 / 03");
   await page.goBack();
   await expect(search).toHaveValue("95001");
   await expect(row).toContainText("Büşra Şimşekçi");
-  await expect(row).toContainText("F123-03");
+  await expect(row).toContainText("F / 123 / 03");
   await page.goForward();
   await page.reload();
-  await expect(overview).toContainText("F123-03");
+  await expect(overview).toContainText("F / 123 / 03");
   await expect(overview).toContainText("29.02.2004");
   await expect(
     main.getByRole("heading", { name: "Büşra Şimşekçi" }),

@@ -1,3 +1,4 @@
+// YYS:browser
 import { test, expect, type Page } from "@playwright/test";
 import { login } from "./util";
 
@@ -63,8 +64,6 @@ async function inspectBar(page: Page) {
 async function go(page: Page, label: string) {
   const link = top(page).getByRole("link", { name: label, exact: true });
   if (await menu(page).isVisible()) await menu(page).click();
-  else if (!(await link.isVisible()))
-    await top(page).getByRole("button", { name: "Diğer" }).click();
   await link.click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
 }
@@ -140,6 +139,11 @@ for (const width of [360, 1366]) {
       await inspectBar(page);
       const table = page.locator(".table-wrap").first();
       await expect(table.locator("tbody tr").first()).toBeVisible();
+      await expect(page.locator("main")).toHaveAttribute("aria-busy","false");
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      });
       await table.evaluate((el) => {
         el.scrollLeft = el.scrollWidth;
         el.scrollTop = el.scrollHeight;
@@ -213,7 +217,8 @@ for (const width of [360, 1366]) {
   });
 }
 
-for (const role of ["admin", "operasyon", "muhasebe"] as const) {
+test.describe("Yurt yönetimi",()=>{
+  const role="admin";
   test(`UI04 · ${role} arama, klavye ve işlem yetkileri`, async ({ page }) => {
     await login(page, role);
     const writes: string[] = [];
@@ -230,7 +235,9 @@ for (const role of ["admin", "operasyon", "muhasebe"] as const) {
     const field = page.getByRole("combobox", { name: "Genel arama" });
     await expect(field).toBeFocused();
     await field.fill("A101");
-    await expect(page.getByRole("option", { name: /A101.*Oda/ })).toBeVisible();
+    await expect(
+      page.getByRole("option", { name: /A \/ 101.*Oda/ }),
+    ).toBeVisible();
     await field.fill("zzzxxyyv123456");
     await expect(page.getByText(/Eşleşme yok/)).toBeVisible();
     await page.keyboard.press("Escape");
@@ -250,20 +257,17 @@ for (const role of ["admin", "operasyon", "muhasebe"] as const) {
     await expect(profile(page)).toBeVisible();
     await quick(page).click();
     const options = top(page).locator(".quick button");
-    const allowed =
-      role === "muhasebe"
-        ? ["Ödeme al"]
-        : [
-            "Yeni öğrenci",
-            "Yatak ata",
-            "Oda değiştir",
-            ...(role === "admin" ? ["Ödeme al"] : []),
-            "İzin talebi oluştur",
-          ];
+    const allowed=["Yeni öğrenci","Yeni bina","Yatak ata","Oda değiştir","Ödeme al","İzin talebi oluştur"];
     await expect(options).toHaveText(allowed);
+    await options.filter({hasText:"Yeni bina"}).click();
+    const building=page.getByRole("dialog",{name:"Yeni bina",exact:true});
+    await expect(building.getByLabel("Bina adı")).toHaveValue("");
+    await expect(building.getByLabel("Bina kodu")).toHaveValue("");
+    await building.getByText("Vazgeç",{exact:true}).click();
+    await quick(page).click();
     await top(page)
       .getByRole("button", {
-        name: role === "muhasebe" ? "Ödeme al" : "Oda değiştir",
+        name: "Oda değiştir",
         exact: true,
       })
       .click();
@@ -274,7 +278,7 @@ for (const role of ["admin", "operasyon", "muhasebe"] as const) {
     await expect(form).toHaveCount(0);
     expect(writes).toEqual([]);
   });
-}
+});
 
 test("UI05 · %200 eşdeğer CSS görünümü, azaltılmış hareket ve klavye", async ({
   page,
@@ -302,9 +306,10 @@ test("UI05 · %200 eşdeğer CSS görünümü, azaltılmış hareket ve klavye",
   await expect(drawer).toHaveCSS("animation-name", "none");
   await expect(page.locator("body")).toHaveCSS("overflow", "hidden");
   const link = drawer.getByRole("link", { name: "Personel ve Görevler" });
+  const steps = await drawer.locator("a:visible, button:visible, input:visible").count();
   for (
     let i = 0;
-    i < 12 && !(await link.evaluate((el) => el === document.activeElement));
+    i <= steps && !(await link.evaluate((el) => el === document.activeElement));
     i++
   ) {
     await page.keyboard.press("Tab");

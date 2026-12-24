@@ -2,13 +2,31 @@
 
 ## Nasıl tekrarlanır?
 
-Kurulumdan sonra kökte PowerShell 7 ile `./scripts/Test.ps1 -Screenshots` çalıştırın. Komut dört yeni hedef oluşturur. `_Sql` boş şemada başlar. `_Reports` dört öğrencili küçük örneği, `_Api` ve `_Browser` geniş örneğin ayrı kopyalarını kullanır. SQL, HTTP ve Chrome aynı bilgisayardadır. Testlerin oluşturduğu veritabanları silinmez. Çıktı `.local/run-<kimlik>/test.txt`, görseller aynı dizindeki `ui` altındadır. Test kayıtları kişisel veri içermez. Erişim dosyalarını paylaşmayın.
+Kurulumdan sonra kökte PowerShell 7 ile `./scripts/Test.ps1 -Screenshots` çalıştırın. Komut beş ana hedef oluşturur. Geçiş, katalog ve örnek veri deneyleri ek yalıtılmış hedefler kullanır. `_Sql` boş şemada başlar. `_Reports` dört öğrencili küçük örneği, `_Api`, `_Browser` ve `_Regression` geniş örneğin ayrı kopyalarını kullanır. SQL, HTTP ve Chrome aynı bilgisayardadır. Testlerin oluşturduğu veritabanları silinmez. Çıktı `.local/run-<kimlik>/test.txt`, görseller aynı dizindeki `ui` altındadır. Test kayıtları kişisel veri içermez. Erişim dosyalarını paylaşmayın.
+
+## Portal sürümü · 8a1ca5d3cf3d
+
+23 Aralık 2026 tarihinde a0d98c0 kaynaklarıyla kökten tam koşum tamamlandı. Kilitli .NET bağımlılıkları, derleme, ESLint, TypeScript ve 76 HTTP yöntem–yol çifti doğrulandı. Test keşfi 61 dosyada 98 Playwright sınaması belirledi.
+
+| Grup | Geçen | Denetim |
+|---|---:|---|
+| Vitest | 30/30 | Tarih, saat, rakamlar ve arayüz yardımcıları |
+| .NET | 18/18 | API, yetki kapsamı, oturum ve iş kuralları |
+| Reports | 1/1 | Q01–Q12 için SQL, API ve ekran karşılaştırması |
+| Browser | 21/21 | Gezinme, öğrenci yaşam döngüsü, rapor günü, ödeme ve erişilebilirlik |
+| Regression | 76/76 | Üç portal, bağımsız oturumlar, H01–H04, yetki devri, talepler, hizmetler ve programlar |
+
+SQL deneyleri bu sayılara dahil değildir. 74 geçişin yeniden çalıştırılması, 788 katalog girdisi, tarihsel yükseltme, veri koruma, kısıtlar, yarışlar ve geri alma denetlendi. Bilinmeyen örnek veri geçmişinde kayıtlar korundu ve hesap açılmadı. Tarayıcı işleminden sonra SQL, 1042 için B / 204 / 01, 300 TL ödeme ve 700 TL bakiye gösterdi.
+
+Önceki d9aca9e5066a koşumunda Browser 19/21 kaldı. Yinelenen düğme adı için seçici kapsamı daraltıldı, kaydırmadan önce verinin yüklenmesi beklendi. Tabloda yalnız son tam koşum yer alır. Masaüstü ve mobil ekranların on görüntüsü incelendi. [İnceleme sırası](evidence/ui/review-queue.png) ayrı Release gösteriminden alınmıştır. [Bulgu kanıtları](audit-remediation-tr.md) her düzeltmenin kapsamını açıklar.
+
+## Önceki akademik teslim · 8aaa70b5d37d
 
 Aşağıda SQL dosyaları için kök `database/10-tests`, tarayıcı için `src/web/e2e` ve kanıt için `docs/evidence` dizinidir. Her satır yukarıdaki komutun bir parçasıdır. SQL betikleri beklenmeyen başarıyı da THROW ile hata sayar. Kimlik sütunları koşuma göre değişebilir. 17 kimlik iş gereksinimi gruplarını sayar. Satır, dal veya kod kapsamı yüzdesi ölçülmedi.
 
 8aaa70b5d37d koşumunda 24 Vitest, 14 .NET ve 18 Playwright testi geçti. Bunlara ek olarak doğrudan SQL sınamaları çalıştı. 17 kabul grubunda başarısız, engellenmiş veya çalıştırılmamış grup kalmadı. Derleme, TypeScript ve ESLint denetimleri geçti.
 
-## Doğrudan SQL Server
+### Doğrudan SQL Server
 
 |Kimlik ve durum|Hazırlık ve eylem|Beklenti|Gözlem ve kanıt|
 |---|---|---|---|
@@ -22,7 +40,7 @@ Aşağıda SQL dosyaları için kök `database/10-tests`, tarayıcı için `src/
 |HR01 · Geçti|Aynı çalışana çakışan ve bitişik iki görev ver, görevsizi listede ara. procedures.sql, lifecycle.spec.ts, Q11|Çakışma reddedilir, görevsiz için sıfır görünür|51007. SQL örneğinde atamalar 2 ve 0. Q11 küçük kümesinde 1, 2, 0. procedures.txt, queries.txt|
 |OUT01 · Geçti|procedures.sql ve lifecycle.spec.ts ile borçlu ayrıl, eski kayda yatak eklemeyi dene ve yeniden al|Onay gerekir, eski yatak boşalır, borç ayrılan dönemde kalır|51006, sonra 51004. SQL örneğinde eski borç 700 TL. Chrome örneğinde 1045 için 25,50 TL ve yeni F124-02. procedures.txt ve browser.txt|
 
-## Uygulama ve raporlar
+### Uygulama ve raporlar
 
 |Kimlik ve durum|Hazırlık ve eylem|Beklenti|Gözlem ve kanıt|
 |---|---|---|---|
@@ -35,7 +53,7 @@ Aşağıda SQL dosyaları için kök `database/10-tests`, tarayıcı için `src/
 |UI06 · Geçti|cards ile dört kartı listeleriyle karşılaştır. classroom ile 1042 için devir ve ödeme yap, sayfalara dön. browser.sql ile bağımsız oku|Özet ve detay yenilenir. Tek devir ve tek tahsilat|Başlangıçta 242 sakin, 138 boş, 122.100 TL ve 21 bekleyen izin. Son durumda B204-01, 300 TL ödeme, 700 TL kalan. browser.txt ve ui/|
 |REP01 · Geçti|scripts/Queries.ps1, reports.spec.ts ve ApiTests ile Q01–12 çalıştır|Küçük örneğin sabit sonuçları ve sıfırları SQL, API ve ekranda eşleşir|Satır sayıları 2, 3, 1, 2, 2, 4, 3, 1, 1, 2, 3, 1. Q06 net 700 ve kalan 2.100 TL. Geniş kümede ayrıca SQL ve HTTP sayıları karşılaştırıldı. queries.txt, reports.txt ve api.txt|
 
-## Bulgular ve sınırlar
+### Bulgular ve sınırlar
 
 - İlk birleşik çağrıda PowerShell tek dosya adını harflere böldü. Küçük kümede yanlışlıkla 16 test koştu, 6 başarısız oldu. Dosya seçimi artık açıkça metin dizisidir. Ayrı bir derleme, önceki test sunucusu DLL kullanırken kilide takıldı. Test koşumlarını aynı klasörde üst üste başlatmayın.
 - Test kopyasındaki ilk geçişe eklenen yorum 51000 ile reddedildi. 26 satırın özeti değişmedi. Uygulanan asıl dosyalar korunur. Şema denetimi ve kayıtlar run.txt içindedir.
@@ -43,8 +61,22 @@ Aşağıda SQL dosyaları için kök `database/10-tests`, tarayıcı için `src/
 - SQL Server bağlantı havuzu, kimlik bağlamı sıfırlanırken görülen 596 sonrasında kapalı tutuldu. Rapor toplamında SQL Server boş değerleri atladığını bildirebilir. Sıfır ve NULL satırları ayrıca karşılaştırıldı.
 - Chrome masaüstü ve dar görünüm kullanıldı. Fiziksel telefon, farklı tarayıcı motorları, çok makineli yük, uzun süreli dayanıklılık ve üretim dağıtımı sınanmadı. Bunlar kabul kimliklerinin dışındadır.
 
-## Ölçüm
+### Ölçüm
 
 `./scripts/Measure.ps1 -Database YYS_V3_Demo` ile 304 öğrenci, 99 oda, 389 yatak, 243 konaklama, 244 yerleşim, 483 tahakkuk ve 403 makbuz üzerinde ilk tur hariç 30 tekrar yapıldı. SQL Server içinde geçici sonuç yazımı dahil, ağ ve HTTP hariç ortalama süreler boş yatak için 7,094 ms, İr araması için 19,615 ms, bakiye için 10,076 ms oldu. Satır sayıları ve uç değerler performance.txt içindedir. Yerel örnek hacmi üretim tahmini vermez.
 
 PK ve aday anahtar dizinleri kimliği ve tekilliği korur. Üç süzülmüş tekil dizin öğrenci, konaklama ve yatak başına en fazla bir açık satır bırakır. IX_Student_Name soyada göre sıralamayı ve adla aramayı, IX_Payment_Charge tahakkuk başına toplamayı, IX_Leave_Period konaklama ve başlangıca göre kesişim kontrolünü destekler. Aranan sözcük metin ortasındaysa tarama gerekebilir. Bu ölçüm tek tek dizin kazancını ayırmaz.
+
+## M15 · Reddin kaynağı
+
+[Altı ayrı SQL deneyi](../database/10-tests/M15.sql) hata numarasıyla birlikte yordam adını veya sunucu iletisindeki etkin dizin adını doğrular.
+
+- İkinci açık konaklamayı usp_CheckIn eklemeden önce 51002 ile reddetti.
+- Doğrudan ekleme denemelerinde UX_Stay_Open, UX_Placement_Bed ve UX_Placement_Stay ayrı ayrı 2601 verdi.
+- Çakışan vardiyada usp_Assign ve doğrudan eklemede tr_StaffDuty ayrı ayrı 51007 verdi. Kaynak ERROR_PROCEDURE ile ayrıldı.
+
+Yordamlar kendi işlemlerini geri aldı. Doğrudan denemeler geri alındıktan sonra konaklama, yerleştirme, vardiya, işlem izi ve yatak görünümü iki yönlü EXCEPT ile eşleşti. Açık işlem kalmadı.
+
+## İkinci kalite incelemesi
+
+[22 bulgunun yerel kanıtları ve yetki matrisi](qa-tr.md), [26 senaryo eşlemesi, dil denetimi ve dış koşum](qa-verification-tr.md) ile [0091 şema eki](qa-schema-tr.md) ayrı tutulur. İlk teslimin sınama sonuçları bu değişikliklerin kanıtı sayılmaz.

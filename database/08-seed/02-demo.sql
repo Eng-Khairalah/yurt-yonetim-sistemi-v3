@@ -6,16 +6,13 @@ IF DB_NAME() NOT LIKE N'YYS[_]V3[_]%' OR NOT EXISTS (
     SELECT 1 FROM sys.extended_properties WHERE class=0 AND name=N'YYS.Project'
     AND CONVERT(nvarchar(128),value)=N'yurt-v3:67ac3c4d:'+DB_NAME()
 ) THROW 51930,N'Gösterim verisi yalnızca proje veritabanına yüklenebilir.',1;
-IF @@TRANCOUNT<>0 THROW 51930,N'Gösterim verisi için ayrı bağlantı kullanın.',1;
+IF @@TRANCOUNT<>1 OR ISNULL(APPLOCK_MODE(N'public',N'yys:write',N'Transaction'),N'NoLock')<>N'Exclusive'
+   OR EXISTS(SELECT 1 FROM dbo.SeedVersion)
+    THROW 51930,N'Örnek veriyi yalnızca kurulum betiğiyle yükleyin.',1;
 
-BEGIN TRY
-    BEGIN TRANSACTION;
-    DECLARE @lock int;
-    EXEC @lock=sys.sp_getapplock @Resource=N'yys:write',@LockMode='Exclusive',@LockOwner='Transaction',@LockTimeout=10000;
-    IF @lock<0 THROW 51930,N'Gösterim verisi kilidi alınamadı.',1;
+BEGIN
     DECLARE @fee int=(SELECT Id FROM yys.FeeType WHERE Name=N'Yurt');
-    IF @fee IS NULL OR NOT EXISTS(SELECT 1 FROM yys.Student WHERE [Number]=N'1042')
-        THROW 51930,N'Önce küçük örnek veriyi kurun.',1;
+    IF @fee IS NULL THROW 51930,N'Küçük örnek verinin ücret türü yüklenemedi.',1;
 
     DECLARE @b TABLE (k int PRIMARY KEY,Code nvarchar(12) UNIQUE,Name nvarchar(80));
     INSERT @b VALUES (0,N'C',N'Çınar'),(1,N'D',N'Defne'),(2,N'E',N'Erguvan'),(3,N'F',N'Fidan');
@@ -23,15 +20,6 @@ BEGIN TRY
     ;WITH digit(d) AS (SELECT d FROM (VALUES(0),(1),(2),(3),(4),(5),(6),(7),(8),(9)) t(d)),
     numbers(n) AS (SELECT h.d*100+t.d*10+u.d FROM digit h CROSS JOIN digit t CROSS JOIN digit u WHERE h.d<3)
     INSERT @n SELECT n,CONVERT(nvarchar(20),2001+n) FROM numbers;
-    DECLARE @known int=(SELECT COUNT(*) FROM @n n JOIN yys.Student s ON s.[Number]=n.No),
-            @blocks int=(SELECT COUNT(*) FROM @b b JOIN yys.Block x ON x.Code=b.Code);
-    IF @known=300 AND @blocks=4
-    BEGIN
-        COMMIT;
-        PRINT N'Geniş gösterim verisi zaten mevcut. Değişiklik yapılmadı.';
-        RETURN;
-    END;
-    IF @known<>0 OR @blocks<>0 THROW 51930,N'Öğrenci numarası veya bina kodu kullanımda. Yeni gösterim veritabanı seçin.',1;
 
     INSERT yys.Block(Code,Name) SELECT Code,Name FROM @b;
     INSERT yys.Room(BlockId,[Number])
@@ -70,8 +58,9 @@ BEGIN TRY
     IF (SELECT COUNT(*) FROM @active a JOIN yys.Placement p ON p.StayId=a.StayId)<>240
         THROW 51931,N'Yerleştirme sayısı beklenenden farklı.',1;
 
-    INSERT yys.Charge(StayId,FeeTypeId,[Period],DueDate,Amount)
-    SELECT a.StayId,@fee,p.dt,DATEADD(day,4,p.dt),1000 FROM @active a
+    INSERT yys.Charge(StayId,FeeTypeId,[Period],DueDate,Amount,IssuedAt)
+    SELECT a.StayId,@fee,p.dt,DATEADD(day,4,p.dt),1000,
+           DATEADD(hour,18,CONVERT(datetime2(3),p.dt)) FROM @active a
     CROSS JOIN (VALUES(CONVERT(date,'20260901')),(CONVERT(date,'20261001'))) p(dt);
     -- Eylül tam ödendi. Ekim ayında eşit sayıda tam, yarım ve ödenmemiş tahakkuk var.
     INSERT yys.Payment(ChargeId,Amount,RequestKey,PaidAt)
@@ -81,15 +70,26 @@ BEGIN TRY
     FROM @active a JOIN yys.Charge c ON c.StayId=a.StayId
     WHERE MONTH(c.[Period])=9 OR a.n%3<>2;
 
+    DECLARE @sampleLeaves TABLE(Id int PRIMARY KEY);
     INSERT yys.LeaveRequest(StayId,StartAt,EndAt,Reason)
+    OUTPUT inserted.Id INTO @sampleLeaves
     SELECT a.StayId,'2026-10-14T12:00:00','2026-10-16T18:00:00',N'Aile ziyareti'
     FROM @active a WHERE a.n%12 IN (0,1);
     INSERT yys.LeaveRequest(StayId,StartAt,EndAt,Reason)
+    OUTPUT inserted.Id INTO @sampleLeaves
     SELECT a.StayId,'2026-10-20T09:00:00','2026-10-21T20:00:00',N'Üniversiteler arası etkinlik'
     FROM @active a WHERE a.n%12 IN (2,3);
     UPDATE l SET [Status]=N'Bekliyor' FROM yys.LeaveRequest l JOIN @active a ON a.StayId=l.StayId WHERE a.n%12<>3;
     UPDATE l SET [Status]=CASE WHEN a.n%12=0 THEN N'Onaylandı' ELSE N'Reddedildi' END
     FROM yys.LeaveRequest l JOIN @active a ON a.StayId=l.StayId WHERE a.n%12 IN (0,1);
+
+    -- Yalnız bu işlemde oluşturulmuş kurgusal izinlerin örnek takvimini sabitle.
+    -- İşlemin gerçek denetim zamanı AuditEvent üzerinde olduğu gibi kalır.
+    UPDATE h SET Origin=N'Örnek',
+     ChangedAt=DATEADD(minute,CASE h.[Status] WHEN N'Taslak' THEN 0 WHEN N'Bekliyor' THEN 1 ELSE 2 END,
+                         CONVERT(datetime2(3),'2026-10-10T09:00:00'))
+    FROM yys.LeaveStatusHistory h JOIN @sampleLeaves f ON f.Id=h.LeaveRequestId
+    WHERE h.Origin=N'İşlem' AND h.AccountId IS NULL;
 
     INSERT yys.GateEvent(StayId,Direction,EventAt)
     SELECT a.StayId,g.yon,DATEADD(minute,a.n%55,CONVERT(datetime2(3),g.an))
@@ -97,10 +97,4 @@ BEGIN TRY
     INSERT yys.GateEvent(StayId,Direction,EventAt)
     SELECT StayId,N'Çıkış',DATEADD(minute,n%55,CONVERT(datetime2(3),'2026-10-14T12:00:00'))
     FROM @active WHERE n%12=0;
-    COMMIT;
-    PRINT N'Gösterim verisi eklendi. 300 öğrenci, 240 konaklama, 480 tahakkuk, 400 ödeme, 80 izin, 500 hareket.';
-END TRY
-BEGIN CATCH
-    IF XACT_STATE()<>0 ROLLBACK;
-    THROW;
-END CATCH;
+END;

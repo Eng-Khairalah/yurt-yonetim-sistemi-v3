@@ -1,0 +1,24 @@
+.add-options {
+  margin: 0;
+  width: min(300px, calc(100vw - 16px));
+  padding: 6px;
+  border: 1px solid #ccd8de;
+  border-radius: 12px;
+  box-shadow: 0 8px 28px #14334426;
+  overflow: auto;
+}
+.add-options button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 10px;
+  min-height: 44px;
+  color: #173744;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.add-options button:is(:hover, :focus-visible) {
+  background: #e3f5f2;
+}

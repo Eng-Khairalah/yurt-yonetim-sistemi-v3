@@ -4,6 +4,23 @@ Bir yurdun öğrenci kaydını, yatak ve konaklama geçmişini, tahakkuk ve öde
 
 **Hızlı erişim** · [Proje raporu](docs/rapor.pdf) · [ER diyagramı](docs/er.svg) · [Uygulamalı gösterim](docs/demo-tr.md) · [Sınama sonuçları](docs/tests-tr.md) · [Savunma](docs/defense-tr.md)
 
+## Üç portal
+
+Ödevin on iki SQL sorgusu ve dokuz teslim başlığı korunur. Portal yetkileri, karar geçmişi, uygulama içi bildirimler, özel başvurular, etkinlikler ve deneme hizmetleri proje genişletmeleridir. Ödeme ve internet etkinleştirmesi simülasyondur. Para aktarılmaz, ağ hesabı açılmaz.
+
+Yeni bir inceleme hedefi için aşağıdaki komutlar kurgusal programları da yükler. Yerel parola dosyası `.local/YYS_V3_Demo_Review.json` olur. Başka bir denemede dolu hedef yerine yeni bir son ek kullanın.
+
+```powershell
+./scripts/Setup.ps1 -Database YYS_V3_Demo_Review -SamplePrograms
+./scripts/Start.ps1 -Database YYS_V3_Demo_Review
+```
+
+| Hesap | İlk durak | Kapsam |
+|---|---|---|
+| admin | Binalar → Bina müdürleri | Yurt yönetimi, yetki ve mali işlemler |
+| bina-a, bina-b | Binam → Odalar ve Yataklar | Kendi binasının sakinleri ve boş yatakları |
+| ogrenci, ogrenci2 | Konaklamam → Ücretlerim | Kendi kayıtları, talepleri ve makbuzları |
+
 ## Kurulum
 
 Windows'ta ZIP'i tamamen çıkarın. Teslim paketindeyseniz `Uygulama` klasöründe, depodaysanız kök dizinde PowerShell 7.4 veya üzerini açın. Boşluk ve Türkçe harf içeren yollar kullanılabilir. Projenin içindeki dosya adlarını ve dizin yapısını koruyun.
@@ -21,7 +38,7 @@ Kurulum API'yi Release kipinde derler, paketlerin kurulum betiklerini çalışt�
 
 Başlatıcı hazır olan sunucunun adresini, sürecini ve veritabanını yazar. Tarayıcıda bu adresi açın. İlk tercih [127.0.0.1 bağlantısı](http://127.0.0.1:5273/), doluysa bir sonraki boş bağlantı noktasıdır. Aynı hedefin ikinci başlatma isteği doğrulanmış sunucuyu kullanır. Durdurma komutu `./scripts/Start.ps1 -Stop` yalnız bu dizindeki doğrulanmış süreci hedefler.
 
-**Giriş** için `.local/YYS_V3_Demo.json` dosyasını yerel bir metin düzenleyicide açın. Kurulum her hesap için ayrı rastgele parola üretir. `admin` tüm işlemlere, `operasyon` konaklama ve öğrenci işlemlerine, `muhasebe` mali işlemlere erişir. Ayrıntılar [yetki ve eylem tablosundadır](docs/ui-actions-tr.md). Parola dosyasını paylaşmayın. SQL'de tuzlu parola özeti saklanır. Yerel dosya kayıpsa hesapları sıfırlamak yerine aşağıdaki gibi yeni hedef seçin.
+**Giriş** için `.local/YYS_V3_Demo.json` dosyasını yerel bir metin düzenleyicide açın. Kurulum her hesap için ayrı rastgele parola üretir. Yeni kurulumdaki beş hesabın kapsamı yukarıdaki tabloda verilmiştir. Ayrıntılar [yetki ve eylem tablosundadır](docs/ui-actions-tr.md). Parola dosyasını paylaşmayın. SQL'de tuzlu parola özeti saklanır. Yerel dosya kayıpsa hesapları sıfırlamak yerine aşağıdaki gibi yeni hedef seçin.
 
 ```powershell
 $db = 'YYS_V3_Demo_' + [guid]::NewGuid().ToString('N').Substring(0,8)
@@ -36,7 +53,7 @@ Her hedefin erişim dosyası `.local/<veritabanı>.json` adını taşır. `YYS_V
 ## SQL çalışma sırası
 
 1. `scripts/Migrate.ps1` sunucu adını ve hedefi denetler. `database/00-bootstrap/000-init.sql` veritabanını oluşturur, sahiplik işaretini, yys şemasını ve dbo.SchemaMigration günlüğünü hazırlar. Kurulum SQLCMD değişkenlerini kendisi doldurur.
-2. Sıra `01-tables → 02-relations → 03-constraints → 04-views → 05-procedures → 06-triggers` biçimindedir. 26 geçişin her biri işlemle kaydedilir. Değişen bir dosya özeti yüklemeyi durdurur. Uygulanmış SQL dosyalarını düzenlemeyin.
+2. Sıra `01-tables → 02-relations → 03-constraints → 04-views → 05-procedures → 06-triggers → 11-upgrades` biçimindedir. 74 geçişin her biri işlemle kaydedilir. Değişen bir dosya özeti yüklemeyi durdurur. Uygulanmış SQL dosyalarını düzenlemeyin.
 3. `Verify.ps1` tablo ve ilişki modelini denetler. `08-seed/01-small.sql` ve ardından `02-demo.sql` kurgusal veriyi yükler. Yordamlar ve tetikleyiciler bu aşamada hazırdır. Hesaplar yerel olarak üretilir. Tekrar kurulum kaydedilmiş işlemleri geri almaz.
 4. `09-queries` raporları hazır veride çalışır. `07-transactions` gösterim, `10-tests` doğrulama içindir. Bu iki klasörü sürüm geçişi olarak çalıştırmayın. [SSMS adımları](docs/demo-tr.md) doğru hedefi seçmeyi ve işlem geri almayı gösterir.
 
@@ -52,9 +69,9 @@ node ./scripts/Report.cjs
 ./scripts/Package.ps1
 ```
 
-Testler dört ayrı SQL hedefinde çalışır. İkinci bir test koşumunu aynı anda başlatmayın. Tarayıcı görselleri için `-Screenshots` isteğe bağlıdır. Test verileri ve tanı kayıtları yerelde kalır. Sonuçların açıklaması [test defterinde](docs/tests-tr.md), izlenebilirliği [kabul matrisindedir](docs/requirements-tr.md).
+SQL, rapor, API, tarayıcı ve regresyon ayrı hedeflerde çalışır. Geçiş ve örnek veri kontrolleri de yeni test veritabanları kullanır. İkinci bir test koşumunu aynı anda başlatmayın. Tarayıcı görselleri için `-Screenshots` isteğe bağlıdır. Test verileri ve tanı kayıtları yerelde kalır. Sonuçların açıklaması [test defterinde](docs/tests-tr.md), izlenebilirliği [kabul matrisindedir](docs/requirements-tr.md).
 
-Rapor HTML kaynağından çevrimdışı yazdırılır. Paketleme betiği dokuz konu dizinini, kaynakların çalıştırılabilir kopyasını, [dizini](docs/teslim-tr.md) ve SHA-256 listesini üretir. `submission/` ve `YYS-V3-Teslim.zip` aynı içeriği taşır. Önceki tanınan çıktı `.local/paket-*` altına taşınır. ZIP içindeki Uygulama kopyası yeniden paketlemede Kaynaklar.txt listesini kullanır.
+Paketleme betiği dokuz konu dizinini, çalıştırılabilir kaynakları, [kaynak dizinini](docs/teslim-tr.md) ve SHA-256 listesini `.local/inceleme-<sürüm>` altında üretir. Sürümlü ZIP yeniden açılır. Betik dosya özetlerini ve yerel bağlantıları denetler. `acilan/OKU.md` konu dizinlerine gider. Önceki teslim yerinde kalır.
 
 ## Tasarım ve sınırlar
 
@@ -62,3 +79,13 @@ Rapor HTML kaynağından çevrimdışı yazdırılır. Paketleme betiği dokuz k
 - API sözleşmeleri [okuma](docs/reads-tr.md) ve [yazma](docs/writes-tr.md) belgelerindedir. Çalışan adreste `/openapi/v1.json` uçları, `/api/ready` SQL erişimini gösterir. Kimlik doğrulama çerezi ve CSRF denetimi uygulanır.
 - Bu sürüm yerel sınıf gösterimi içindir. HTTP yalnız geri döngü adresinde dinler. Gerçek öğrenci verileri, dış ağ yayını, üretim güvenliği, yüksek erişilebilirlik ve yedekten dönüş doğrulanmadı. Personel hesapları gösterim içindir.
 - [Arapça çalışma kılavuzu](docs/study-ar.md) kavramları ve kodun izleneceği yerleri açıklar.
+
+## Kalite incelemesi ve 0091 sürümü
+
+İlk teslimdeki rapor ve tarihsel kanıtlar kendi sürümünü açıklar. Güncel teknik ekler aşağıdadır.
+
+- [22 bulgunun çözüm durumu ve rol matrisi](docs/qa-tr.md)
+- [Akademik şema ve geçiş eki](docs/qa-schema-tr.md)
+- [26 senaryo eşlemesi ve yerelleştirme kontrolü](docs/qa-verification-tr.md)
+
+Yurt Müdürü, Kullanıcılar ekranında Yetki ile izin ve taşımayı, Bina erişimi ile diğer bina haklarını değiştirir. Değişiklikten sonra ilgili kullanıcı yeniden giriş yapar. Öğrenci, Ücretlerim ekranında makbuz numarasından yazdırma görünümünü açar. Ödemeler sekmesinde aynı işlem yöneticiye açıktır. Raporlarda CSV indir, arama ve sıralamayı koruyarak bütün eşleşmeleri indirir.

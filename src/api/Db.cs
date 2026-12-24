@@ -37,16 +37,22 @@ public sealed class Db(IHttpContextAccessor accessor)
         catch { await cn.DisposeAsync(); throw; }
     }
 
+    public string PaymentMode => accessor.HttpContext?.User.IsInRole("Öğrenci")==true ? "Demo" : "Personel";
+
     public async Task<SqlConnection> OpenAsync(CancellationToken ct = default)
     {
         var cn = await Connect(ct);
         try
         {
-            var id = accessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var user = accessor.HttpContext?.User;
+            var id = user?.FindFirstValue(ClaimTypes.NameIdentifier);
+            var version = user?.FindFirstValue("version");
             await cn.ExecuteAsync(new CommandDefinition("""
                 EXEC sys.sp_set_session_context @key=N'AccountId', @value=@actor;
+                EXEC sys.sp_set_session_context @key=N'AccountVersion', @value=@version;
                 EXECUTE AS USER='YysApp';
-                """, new { actor = id is null ? (int?)null : int.Parse(id) }, cancellationToken: ct));
+                """, new { actor = id is null ? (int?)null : int.Parse(id),
+                    version = version is null ? null : Convert.FromBase64String(version) }, cancellationToken: ct));
             return cn;
         }
         catch { await cn.DisposeAsync(); throw; }
@@ -59,25 +65,46 @@ public sealed class Db(IHttpContextAccessor accessor)
         Directory.CreateDirectory(dir);
         var path = Path.Combine(dir, Database + ".json");
         await using var cn = await Connect(default);
-        var count = await cn.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM yys.Account");
-        if (count != 0)
+        using var tx = cn.BeginTransaction();
+        var complete = await cn.ExecuteScalarAsync<bool>("""
+            DECLARE @lock int;
+            EXEC @lock=sys.sp_getapplock @Resource=N'yys:write',@LockMode='Exclusive',@LockOwner='Transaction',@LockTimeout=15000;
+            IF @lock<0 THROW 51930,N'Hesap yükleme kilidi alınamadı.',1;
+            IF NOT EXISTS(SELECT 1 FROM dbo.SeedVersion WITH(UPDLOCK,HOLDLOCK)
+                WHERE Id=1 AND [Profile] IN (N'Small',N'Demo') AND [Version]=1)
+                THROW 51930,N'Örnek veri sürümü doğrulanamadı. Hesap oluşturulmadı.',1;
+            IF EXISTS(SELECT 1 FROM dbo.SeedVersion WHERE ProvisionedAt IS NULL)
+               AND EXISTS(SELECT 1 FROM yys.Account WITH(UPDLOCK,HOLDLOCK))
+                THROW 51930,N'Hesaplar zaten mevcut. Erişim bilgileri değiştirilmedi.',1;
+            SELECT CONVERT(bit,IIF(ProvisionedAt IS NULL,0,1)) FROM dbo.SeedVersion WHERE Id=1;
+            """, transaction: tx);
+        if (complete)
         {
             if (!File.Exists(path)) throw new InvalidOperationException("Hesaplar var fakat yerel erişim dosyası eksik.");
+            tx.Commit();
             return;
         }
-        using var tx = cn.BeginTransaction();
         List<object> credentials = [];
-        foreach (var (username, role, staff) in new[] { ("admin","Yönetici","P01"), ("operasyon","Operasyon","P02"), ("muhasebe","Muhasebe","P03") })
+        foreach (var (username, role, staff, block, student) in new (string,string,string?,string?,string?)[] {
+            ("admin","Yönetici","P01",null,null),
+            ("bina-a","Bina Müdürü","P02","A",null),
+            ("bina-b","Bina Müdürü","P03","B",null),
+            ("ogrenci","Öğrenci",null,null,"1042"),
+            ("ogrenci2","Öğrenci",null,null,"1043")
+        })
         {
             var password = Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
             var hash = new PasswordHasher<string>().HashPassword(username,password);
             var changed = await cn.ExecuteAsync("""
-                INSERT yys.Account(StaffId,Username,PasswordHash,[Role])
-                SELECT Id,@username,@hash,@role FROM yys.Staff WHERE Code=@staff
-                """,new { username,hash,role,staff },tx);
+                INSERT yys.Account(StaffId,Username,PasswordHash,[Role],BlockId,StudentId)
+                VALUES ((SELECT Id FROM yys.Staff WHERE Code=@staff),@username,@hash,@role,
+                    (SELECT Id FROM yys.[Block] WHERE Code=@block),
+                    (SELECT Id FROM yys.Student WHERE [Number]=@student))
+                """,new { username,hash,role,staff,block,student },tx);
             if (changed != 1) throw new InvalidOperationException("Önce gösterim personelini kurun.");
             credentials.Add(new {username,password});
         }
+        await cn.ExecuteAsync("UPDATE dbo.SeedVersion SET ProvisionedAt=SYSUTCDATETIME() WHERE Id=1", transaction: tx);
         await using (var f = new FileStream(path,FileMode.CreateNew,FileAccess.Write,FileShare.None))
             await JsonSerializer.SerializeAsync(f,credentials, new JsonSerializerOptions { WriteIndented=true });
         tx.Commit();

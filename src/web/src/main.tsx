@@ -1,3 +1,9 @@
+import {installTooltips} from "./tooltips";
+import {installValidation} from "./formValidation";
+import type { BedChoice, Student, Room, SearchPage } from "./records";
+import type { TaskContext } from "./workflowTypes";
+import { PaymentRecovery } from "./PaymentRecovery";
+import { Notifications } from "./Notifications";
 import {
   useState,
   useEffect,
@@ -11,7 +17,6 @@ import {
   RouterProvider,
   Outlet,
   Link,
-  NavLink,
   ScrollRestoration,
   useLocation,
   useNavigate,
@@ -23,12 +28,7 @@ import {
   Menu,
   ChevronDown,
   ArrowRight,
-  ArrowLeftRight,
   Plus,
-  UserRoundPlus,
-  BedDouble,
-  Wallet,
-  CalendarPlus,
   LogOut,
   CheckCircle2,
   KeyRound,
@@ -39,6 +39,8 @@ import {
 import "@fontsource-variable/inter";
 
 import "./styles.css";
+installValidation();
+installTooltips();
 import {
   api,
   digits,
@@ -50,11 +52,19 @@ import {
   Loading,
   Failure,
   useApp,
-  type Row,
   type User,
   type Common,
+  type DashboardSummary,
   type Action,
 } from "./shared";
+import { useWorkspaceRefresh } from "./freshness";
+import { Portal } from "./Portal";
+import { AccountSettings } from "./OwnPassword";
+import { Buildings } from "./Buildings";
+import { MoveDesk } from "./Moves";
+import { TicketDesk } from "./Tickets";
+import { InternetDesk } from "./Internet";
+import { ProgramDesk } from "./Programs";
 import { Dashboard } from "./Dashboard";
 import { Workflow } from "./Workflow";
 import { Students, Rooms, Profile, RoomDetail } from "./Directory";
@@ -67,24 +77,9 @@ import {
   Reports,
 } from "./Operations";
 
-const pages = [
-  ["/", "Genel Bakış"],
-  ["/ogrenciler", "Öğrenciler"],
-  ["/odalar", "Odalar"],
-  ["/odemeler", "Ödemeler"],
-  ["/yerlestirmeler", "Yerleştirmeler"],
-  ["/izinler", "İzinler"],
-  ["/giris-cikis", "Giriş Çıkış"],
-  ["/personel", "Personel ve Görevler"],
-  ["/raporlar", "Raporlar"],
-];
-const quick: [Action, string, typeof Plus][] = [
-  ["students", "Yeni öğrenci", UserRoundPlus],
-  ["check-in", "Yatak ata", BedDouble],
-  ["transfer", "Oda değiştir", ArrowLeftRight],
-  ["payments", "Ödeme al", Wallet],
-  ["leaves", "İzin talebi oluştur", CalendarPlus],
-];
+import { Navigation, destinations, currentPage } from "./Navigation";
+const pages = destinations("Yönetici");
+const quick = pages.flatMap((page) => page.actions ?? []);
 function Brand() {
   return (
     <span className="brand">
@@ -196,6 +191,9 @@ function LoginPage({ done }: { done: (user: User) => void }) {
     </main>
   );
 }
+type PaletteItem = { label: string; group: string } & (
+  { kind: Action; to?: never } | { to: string; kind?: never }
+);
 function Palette({
   close,
   pick,
@@ -203,10 +201,10 @@ function Palette({
   close: () => void;
   pick: (kind: Action) => void;
 }) {
-  const { can } = useApp(),
+  const { can, revision } = useApp(),
     navigate = useNavigate();
   const [term, query] = useState(""),
-    [remote, results] = useState<Row[]>([]),
+    [remote, results] = useState<PaletteItem[]>([]),
     [busy, waiting] = useState(false),
     [error, fail] = useState(""),
     [attempt, retry] = useState(0),
@@ -217,24 +215,24 @@ function Palette({
     const c = new AbortController();
     const id = setTimeout(async () => {
       try {
-        const [people, rooms] = await Promise.all(
-          ["students", "rooms"].map((p) =>
-            api("/" + p + "/search", { q: text, pageSize: 6 }, c.signal),
-          ),
-        );
+        const filter = { q: text, pageSize: 6 };
+        const [people, rooms] = await Promise.all([
+          api<SearchPage<Student>>("/students/search", filter, c.signal),
+          api<SearchPage<Room>>("/rooms/search", filter, c.signal),
+        ]);
         if (!c.signal.aborted)
-          results([
-            ...people.items.map((s: Row) => ({
-              label: s.name + " · " + s.number,
-              to: "/ogrenciler/" + s.id,
-              group: "Öğrenci",
-            })),
-            ...rooms.items.map((r: Row) => ({
-              label: r.label,
-              to: "/odalar/" + r.id,
-              group: "Oda",
-            })),
-          ]);
+          {
+            const students=people.items.map(s=>({
+              label:s.name+" · "+s.number,to:"/ogrenciler/"+s.id,group:"Öğrenci"
+            }));
+            const locations=rooms.items.map(r=>({label:r.label,to:"/odalar/"+r.id,group:"Oda"}));
+            const exactRoom=rooms.items.findIndex(r=>[r.number,r.label].some(v=>v.toLocaleLowerCase("tr-TR")===text));
+            const exactStudent=people.items.some(s=>s.number.toLocaleLowerCase("tr-TR")===text);
+            if(exactRoom>=0 && !exactStudent){
+              const [first]=locations.splice(exactRoom,1);
+              results([first,...students,...locations]);
+            }else results([...students,...locations]);
+          }
       } catch (e) {
         if (!c.signal.aborted) fail((e as Error).message);
       } finally {
@@ -245,17 +243,17 @@ function Palette({
       clearTimeout(id);
       c.abort();
     };
-  }, [text, attempt]);
-  const choices: Row[] = [
+  }, [text, attempt, revision]);
+  const choices: PaletteItem[] = [
     ...remote,
     ...[
-      ...pages.map(([to, label]) => ({ label, to, group: "Sayfa" })),
+      ...pages.map(({ to, label }) => ({ label, to, group: "Sayfa" })),
       ...quick
         .filter(([k]) => can(k))
         .map(([kind, label]) => ({ label, kind, group: "İşlem" })),
     ].filter((item) => item.label.toLocaleLowerCase("tr-TR").includes(text)),
   ];
-  const run = (item: Row) => {
+  const run = (item: PaletteItem) => {
     close();
     if (item.kind) pick(item.kind);
     else navigate(item.to);
@@ -336,11 +334,13 @@ function Palette({
   );
 }
 function Header({ logout }: { logout: () => void }) {
-  const { user, can, open, student } = useApp();
+  const { user, can, open, student, sync } = useApp();
   const [menu, set] = useState(""),
     location = useLocation();
-  const section = "/" + location.pathname.split("/")[1],
-    active = pages.findIndex(([to]) => to === section);
+  const active = currentPage(location.pathname);
+  const [compact, shrink] = useState(
+    () => localStorage.getItem("yys.compact") === "1",
+  );
   const header = useRef<HTMLElement>(null),
     trigger = useRef<HTMLElement | null>(null);
   const toggle = (v: string) => {
@@ -348,8 +348,14 @@ function Header({ logout }: { logout: () => void }) {
     set(menu === v ? "" : v);
   };
   const pick = (kind: Action) => {
+    if (menu === "quick") trigger.current?.focus({ preventScroll: true });
     set("");
-    open(kind, kind === "students" ? undefined : student);
+    open(
+      kind,
+      ["check-in", "transfer", "payments", "leaves"].includes(kind)
+        ? student
+        : undefined,
+    );
   };
   useEffect(() => set(""), [location.key]);
   useEffect(() => {
@@ -362,7 +368,12 @@ function Header({ logout }: { logout: () => void }) {
         e.preventDefault();
         set("search");
       }
-      if (e.key === "Escape" && !document.querySelector("dialog[open]")) {
+      if (
+        menu &&
+        e.key === "Escape" &&
+        !e.defaultPrevented &&
+        !document.querySelector("dialog[open]")
+      ) {
         set("");
         trigger.current?.focus({ preventScroll: true });
       }
@@ -384,14 +395,20 @@ function Header({ logout }: { logout: () => void }) {
       window.removeEventListener("keydown", key);
       document.removeEventListener("pointerdown", outside);
     };
-  }, []);
-  const nav = pages.map(([to, label], i) => (
-    <NavLink className={"navitem n" + i} key={to} end={!i} to={to}>
-      {label}
-    </NavLink>
-  ));
+  }, [menu]);
   return (
-    <header ref={header} className="top">
+    <header ref={header} className={compact ? "top compact" : "top"}>
+      <aside className="rail-shell">
+        <Navigation
+          role={user.role}
+          compact={compact}
+          resize={() => {
+            localStorage.setItem("yys.compact", compact ? "0" : "1");
+            shrink(!compact);
+          }}
+          map={() => toggle("map")}
+        />
+      </aside>
       <div className="bar">
         <button
           className="mobile-btn icon-btn"
@@ -403,25 +420,13 @@ function Header({ logout }: { logout: () => void }) {
         <Link to="/" className="home" aria-label="YYS ana sayfa">
           <Brand />
         </Link>
-        <nav aria-label="Ana menü">
-          {nav.slice(0, 4)}
-          <div className="anchor">
-            <button
-              className={
-                "navitem more " +
-                (active >= 4 ? "active" : active === 3 ? "pay-active" : "")
-              }
-              aria-current={active >= 4 ? "page" : undefined}
-              aria-expanded={menu === "more"}
-              onClick={() => toggle("more")}
-            >
-              Diğer
-              <ChevronDown />
-            </button>
-            {menu === "more" && <div className="dropdown">{nav.slice(3)}</div>}
-          </div>
-        </nav>
+        <span className="crumb">{active?.label}</span>
         <div className="tools">
+          <Notifications
+            home={user.home}
+            read={sync.read}
+            beforeOpen={() => set("")}
+          />
           <button
             className="searchbtn"
             aria-label="Ara"
@@ -473,7 +478,10 @@ function Header({ logout }: { logout: () => void }) {
             {menu === "account" && (
               <div className="dropdown right">
                 <b>{user.name}</b>
-                <small>{user.role}</small>
+                <small>{user.roleLabel ?? user.role}</small>
+                <Link className="btn" to="/hesabim">
+                  Hesabım
+                </Link>
                 <button onClick={logout}>
                   <LogOut />
                   Çıkış yap
@@ -483,12 +491,17 @@ function Header({ logout }: { logout: () => void }) {
           </div>
         </div>
         {menu === "search" && <Palette close={() => set("")} pick={pick} />}
+        {menu === "map" && (
+          <Modal title="Menü haritası" close={() => set("")}>
+            <Navigation role={user.role} />
+          </Modal>
+        )}
         {menu === "drawer" && (
           <Modal title="Menü" close={() => set("")}>
             <div className="drawer">
-              {nav}
+              <Navigation role={user.role} />
               <small>
-                {user.name} · {user.role}
+                {user.name} · {user.roleLabel ?? user.role}
               </small>
               <button className="btn" onClick={logout}>
                 <LogOut />
@@ -502,29 +515,60 @@ function Header({ logout }: { logout: () => void }) {
   );
 }
 function Workspace({ user, logout }: { user: User; logout: () => void }) {
+  const { revision, refresh, online, read } = useWorkspaceRefresh(user);
   const [model, update] = useState<{
-      summary: Row;
-      beds: Row[];
+      summary: DashboardSummary;
+      options: string;
+      beds: BedChoice[];
       data: Common;
     }>(),
     [issue, fail] = useState(""),
-    [revision, bump] = useState(0),
-    [student, setStudent] = useState<Row>(),
-    [task, form] = useState<{ kind: Action; row?: Row }>(),
+    [student, setStudent] = useState<Student>(),
+    [task, form] = useState<{ kind: Action; row?: TaskContext }>(),
     [message, toast] = useState(""),
     [busy, setBusy] = useState(true);
-  const refresh = useCallback(() => bump((v) => v + 1), []);
+  const stale = !online
+    ? "Çevrimdışısınız. Bilgiler güncel olmayabilir."
+    : issue;
+  const closeTask = useCallback(() => form(undefined), []);
+  const kind = task?.kind;
+  const id = task?.row?.id;
+  const options =
+    kind && ["check-in", "transfer", "assignments", "charges"].includes(kind)
+      ? "/options/" + kind
+      : kind &&
+          id &&
+          ["staff", "duties", "decide", "delete-draft", "reverse"].includes(
+            kind,
+          )
+        ? "/options/" + kind + "?id=" + id
+        : "";
   useEffect(() => {
     const c = new AbortController();
     setBusy(true);
     fail("");
     Promise.all([
-      api("/dashboard", undefined, c.signal),
-      api<Row[]>("/beds", undefined, c.signal),
-      api<Common>("/data", undefined, c.signal),
+      read<DashboardSummary>("/dashboard", c.signal),
+      options
+        ? read<Partial<Common> & { beds?: BedChoice[] }>(options, c.signal)
+        : undefined,
     ])
-      .then(([summary, beds, data]) => {
-        if (!c.signal.aborted) update({ summary, beds, data });
+      .then(([summary, values]) => {
+        if (!c.signal.aborted)
+          update({
+            summary,
+            beds: values?.beds ?? [],
+            options,
+            data: {
+              asOf: summary.asOf,
+              blocks: summary.blocks,
+              feeTypes: values?.feeTypes ?? [],
+              staff: values?.staff ?? [],
+              duties: values?.duties ?? [],
+              payments: values?.payments ?? [],
+              leaves: values?.leaves ?? [],
+            },
+          });
       })
       .catch((e) => {
         if (!c.signal.aborted) fail(e.message);
@@ -533,7 +577,7 @@ function Workspace({ user, logout }: { user: User; logout: () => void }) {
         if (!c.signal.aborted) setBusy(false);
       });
     return () => c.abort();
-  }, [revision]);
+  }, [read, options]);
   useEffect(() => {
     if (message) {
       const id = setTimeout(() => toast(""), 4000);
@@ -549,6 +593,7 @@ function Workspace({ user, logout }: { user: User; logout: () => void }) {
         user,
         revision,
         refresh,
+        sync: { read, busy, stale },
         student,
         setStudent,
         toast,
@@ -566,16 +611,31 @@ function Workspace({ user, logout }: { user: User; logout: () => void }) {
             Güncelleniyor…
           </div>
         )}
-        {issue && (
+        {stale && (
           <Failure
-            error={"Veriler güncel olmayabilir. " + issue}
+            error={online ? "Veriler güncel olmayabilir. " + stale : stale}
             retry={refresh}
           />
         )}
+        {allowed(user.role, "payments") && task?.kind !== "payments" && (
+          <PaymentRecovery key={user.id} />
+        )}
         <Outlet />
       </main>
-      {task && (
-        <Workflow key={task.kind} {...task} close={() => form(undefined)} />
+      {task && model.options === options && (
+        <Workflow
+          key={[
+            user.id,
+            task.kind,
+            task.row?.studentId,
+            task.row?.stayId,
+            task.row?.id,
+            task.row?.chargeId,
+            task.row?.preferredBedId,
+          ].join("/")}
+          {...task}
+          close={closeTask}
+        />
       )}
       {message && (
         <div className="toast" role="status">
@@ -606,8 +666,10 @@ function App() {
   if (issue) return <Failure error={issue} retry={() => again(attempt + 1)} />;
   if (user === undefined) return <Loading />;
   if (!user) return <LoginPage done={set} />;
+  const Home = user.home && user.home !== "/" ? Portal : Workspace;
   return (
-    <Workspace
+    <Home
+      key={user.id}
       user={user}
       logout={async () => {
         try {
@@ -629,8 +691,15 @@ const router = createBrowserRouter([
     ),
     children: [
       { index: true, element: <Dashboard /> },
+      {
+        path: "inceleme",
+        lazy: async () => ({
+          Component: (await import("./ReviewQueue")).ReviewQueue,
+        }),
+      },
       { path: "ogrenciler", element: <Students /> },
       { path: "ogrenciler/:id", element: <Profile /> },
+      { path: "binalar", element: <Buildings /> },
       { path: "odalar", element: <Rooms /> },
       { path: "odalar/:id", element: <RoomDetail /> },
       { path: "odemeler", element: <Payments /> },
@@ -639,6 +708,21 @@ const router = createBrowserRouter([
       { path: "giris-cikis", element: <Gate /> },
       { path: "personel", element: <Staff /> },
       { path: "raporlar", element: <Reports /> },
+      {
+        path: "kullanicilar",
+        lazy: async () => ({
+          Component: (await import("./Accounts")).Accounts,
+        }),
+      },
+      {
+        path: "ayarlar",
+        lazy: async () => ({ Component: (await import("./Policy")).PolicySettings }),
+      },
+      { path: "hesabim", element: <AccountSettings /> },
+      { path: "tasima", element: <MoveDesk /> },
+      { path: "basvuru", element: <TicketDesk /> },
+      { path: "internet", element: <InternetDesk /> },
+      { path: "programlar", element: <ProgramDesk /> },
       { path: "*", element: <Navigate to="/" replace /> },
     ],
   },

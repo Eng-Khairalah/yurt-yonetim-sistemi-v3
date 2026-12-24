@@ -6,7 +6,7 @@ public sealed record SearchRequest(
     string? Q = null, string? Filter = null, int? BlockId = null,
     string? Sort = null, bool Desc = false, int Page = 1, int PageSize = 20);
 
-public static class ReadRoutes
+public static partial class ReadRoutes
 {
     public static void MapReads(this RouteGroupBuilder api)
     {
@@ -22,6 +22,8 @@ public static class ReadRoutes
             return Results.Ok(row ?? throw new ApiError(404,"not_found","Oda bulunamadı."));
         });
         api.MapGet("/data", (Db db, CancellationToken ct) => DetailsAsync(null, db, ct));
+        api.MapPost("/operations/{list}/search", OperationsAsync);
+        api.MapGet("/options/{kind}", OptionsAsync);
         api.MapGet("/dashboard", DashboardAsync);
         api.MapGet("/beds", BedsAsync);
         api.MapGet("/availability", AvailabilityAsync);
@@ -45,10 +47,27 @@ public static class ReadRoutes
         }).ToArray());
     }
 
+    // Bileşen içindeki \/ ile \\ kaçışlarını çöz. Yalnız kaçırılmamış / ayraçtır.
+    private static string[] AddressParts(string text)
+    {
+        var parts = new List<string> { "" };
+        for (var i = 0; i < text.Length; ++i)
+        {
+            if (text[i] == '/') parts.Add("");
+            else
+            {
+                if (text[i] == '\\' && i + 1 < text.Length && text[i + 1] is '\\' or '/') ++i;
+                parts[^1] += text[i];
+            }
+        }
+        return parts.Select(part => part.Trim()).ToArray();
+    }
+
     private const string StudentRows = """
         SELECT s.Id, s.[Number], s.FirstName, s.LastName, CONCAT(s.FirstName, N' ', s.LastName) AS [Name],
                s.BirthDate, s.Phone, s.[Version], t.Id AS StayId, v.PlacementId, v.BedId, v.Label,
-               v.RoomId, v.BlockId, ISNULL(m.Balance, 0) AS Balance, ISNULL(m.StayBalance, 0) AS StayBalance
+               v.RoomId, v.BlockId, v.BlockCode, v.RoomNumber, v.BedCode,
+               ISNULL(m.Balance, 0) AS Balance, ISNULL(m.StayBalance, 0) AS StayBalance
         FROM yys.Student s
         LEFT JOIN yys.Stay t ON t.StudentId = s.Id AND t.EndAt IS NULL
         LEFT JOIN yys.vBeds v ON v.StayId = t.Id
@@ -61,7 +80,7 @@ public static class ReadRoutes
         """;
 
     private const string RoomRows = """
-        SELECT r.Id, r.[Number], b.Id AS BlockId, b.Code AS BlockCode, CONCAT(b.Code, r.[Number]) AS Label,
+        SELECT r.Id, r.[Number], b.Id AS BlockId, b.Code AS BlockCode, yys.LocationLabel(b.Code, r.[Number], NULL) AS Label,
                r.Enabled, r.[Version], n.Capacity, n.Occupied, n.Available
         FROM yys.Room r JOIN yys.[Block] b ON b.Id = r.BlockId
         CROSS APPLY (
@@ -77,10 +96,31 @@ public static class ReadRoutes
         if (request.Page < 1 || request.PageSize is < 1 or > 100 || request.BlockId is <= 0)
             throw Invalid("Sayfa ve bina numarası pozitif, sayfa boyutu 1 ile 100 arasında olmalı.");
 
-        var term = SearchTerm(request.Q);
-        var match = rooms
-            ? "CHARINDEX(@term, Label) > 0 OR CHARINDEX(@term, BlockCode) > 0"
-            : "CHARINDEX(@term, [Name]) > 0 OR CHARINDEX(@term, Label) > 0";
+        var address = AddressParts(SearchTerm(request.Q));
+        // A101 ve A101-02 kısa biçimleri olası tüm adresleri getirir.
+        // A / 101 / 02 biçimi her bileşeni ayrı ve tam karşılaştırır.
+        var match = (rooms, address.Length) switch
+        {
+            (true, 1) => """
+                @term=N'' OR CHARINDEX(@term, CONCAT(x.BlockCode,x.[Number]))>0
+                OR (CHARINDEX(N'-',@term)>0 AND EXISTS (
+                    SELECT 1 FROM yys.Bed d WHERE d.RoomId=x.Id
+                    AND CHARINDEX(@term, CONCAT(x.BlockCode,x.[Number],N'-',d.Code))>0))
+                """,
+            (false, 1) => """
+                @term=N'' OR CHARINDEX(@term,x.[Number])>0 OR CHARINDEX(@term,x.[Name])>0
+                OR (x.BedId IS NOT NULL
+                    AND CHARINDEX(@term,CONCAT(x.BlockCode,x.RoomNumber,N'-',x.BedCode))>0)
+                """,
+            (true, 2 or 3) => """
+                x.BlockCode=@term AND x.[Number]=@roomPart
+                AND (@bedPart IS NULL OR EXISTS (
+                    SELECT 1 FROM yys.Bed d WHERE d.RoomId=x.Id AND d.Code=@bedPart))
+                """,
+            (false, 2 or 3) =>
+                "x.BlockCode=@term AND x.RoomNumber=@roomPart AND (@bedPart IS NULL OR x.BedCode=@bedPart)",
+            _ => "1=0"
+        };
         var filter = (rooms, request.Filter ?? "all") switch
         {
             (_, "all") => "1 = 1",
@@ -110,13 +150,17 @@ public static class ReadRoutes
         var sql = $"""
             SELECT x.* INTO #Matched FROM ({(rooms ? RoomRows : StudentRows)}) x
             WHERE (@blockId IS NULL OR BlockId = @blockId)
-              AND (@term = N'' OR CHARINDEX(@term, [Number]) > 0 OR {match})
+              AND ({match})
               AND ({filter});
             SELECT COUNT(*) FROM #Matched;
             SELECT * FROM #Matched ORDER BY {sort} {(request.Desc ? "DESC" : "ASC")}, Id
             OFFSET @skip ROWS FETCH NEXT @take ROWS ONLY;
             """;
-        var args = new { term, request.BlockId, skip = (request.Page - 1L) * request.PageSize, take = request.PageSize };
+        var args = new
+        {
+            term = address[0], roomPart = address.ElementAtOrDefault(1), bedPart = address.ElementAtOrDefault(2),
+            request.BlockId, skip = (request.Page - 1L) * request.PageSize, take = request.PageSize
+        };
         await using var cn = await db.OpenAsync(ct);
         using var results = await cn.QueryMultipleAsync(new CommandDefinition(sql, args, cancellationToken: ct));
         var total = await results.ReadSingleAsync<int>();
@@ -145,9 +189,31 @@ public static class ReadRoutes
                  WHERE {ActiveLeave}) AS ActiveLeaves,
                 (SELECT COUNT(*) FROM yys.Student) AS Students
             FROM yys.vBeds b;
+
+            SELECT a.Id, a.Code, a.[Name], a.[Version], COUNT(v.BedId) AS Physical,
+                   COUNT(CASE WHEN v.[State] = N'Boş' THEN 1 END) AS Available,
+                   COUNT(CASE WHEN v.Enabled = 1 THEN 1 END) AS Capacity,
+                   COUNT(CASE WHEN v.Enabled = 1 AND v.[State] = N'Dolu' THEN 1 END) AS Occupied
+            FROM yys.[Block] a LEFT JOIN yys.vBeds v ON v.BlockId = a.Id
+            GROUP BY a.Id, a.Code, a.[Name], a.[Version] ORDER BY a.Code, a.Id;
+
+            SELECT TOP (4) l.Id, s.Id AS StudentId, CONCAT(s.FirstName, N' ', s.LastName) AS StudentName,
+                   l.StartAt, l.EndAt, l.[Status]
+            FROM yys.LeaveRequest l JOIN yys.Stay t ON t.Id = l.StayId JOIN yys.Student s ON s.Id = t.StudentId
+            WHERE l.[Status] = N'Bekliyor' ORDER BY l.StartAt DESC, l.Id DESC;
+
+            SELECT TOP (8) g.Id, s.Id AS StudentId, s.[Number] AS StudentNumber,
+                   CONCAT(s.FirstName, N' ', s.LastName) AS StudentName, g.Direction, g.EventAt
+            FROM yys.GateEvent g JOIN yys.Stay t ON t.Id = g.StayId JOIN yys.Student s ON s.Id = t.StudentId
+            ORDER BY g.EventAt DESC, g.Id DESC;
             """;
         await using var cn = await db.OpenAsync(ct);
-        return Results.Ok(await cn.QuerySingleAsync<object>(new CommandDefinition(sql, cancellationToken: ct)));
+        using var rows = await cn.QueryMultipleAsync(new CommandDefinition(sql, cancellationToken: ct));
+        IDictionary<string, object> summary = await rows.ReadSingleAsync();
+        summary["blocks"] = await rows.ReadAsync();
+        summary["leaves"] = await rows.ReadAsync();
+        summary["gates"] = await rows.ReadAsync();
+        return Results.Ok(summary);
     }
 
     private static async Task<IResult> BedsAsync(int? blockId, int? roomId, Db db, CancellationToken ct)
@@ -168,13 +234,14 @@ public static class ReadRoutes
     }
 
     private const string Lookups = """
-        SELECT Id, Code, [Name] FROM yys.[Block] ORDER BY Code, Id;
+        SELECT Id, Code, [Name], [Version] FROM yys.[Block] ORDER BY Code, Id;
         SELECT Id, [Name] FROM yys.FeeType ORDER BY [Name], Id;
-        SELECT s.Id, s.Code, s.[Name], COUNT(d.Id) AS AssignmentCount
-        FROM yys.Staff s LEFT JOIN yys.StaffDuty d ON d.StaffId = s.Id
-        GROUP BY s.Id, s.Code, s.[Name] ORDER BY s.Code, s.Id;
-        SELECT Id, [Name] FROM yys.Duty ORDER BY [Name], Id;
-        SELECT a.Id, a.StaffId, a.DutyId, s.[Name] AS StaffName, d.[Name] AS DutyName, a.StartAt, a.EndAt
+        SELECT s.Id, s.Code, s.[Name], s.[Version], COUNT(d.Id) AS AssignmentCount
+        FROM yys.Staff s LEFT JOIN yys.StaffDuty d ON d.StaffId = s.Id AND d.CancelledAt IS NULL
+        GROUP BY s.Id, s.Code, s.[Name], s.[Version] ORDER BY s.Code, s.Id;
+        SELECT Id, [Name], [Version] FROM yys.Duty ORDER BY [Name], Id;
+        SELECT a.Id, a.StaffId, a.DutyId, s.[Name] AS StaffName, d.[Name] AS DutyName, a.StartAt, a.EndAt,
+               a.BlockId, a.CancelledAt, a.CancelReason, a.PreviousId, a.[Version]
         FROM yys.StaffDuty a JOIN yys.Staff s ON s.Id = a.StaffId JOIN yys.Duty d ON d.Id = a.DutyId
         ORDER BY a.StartAt DESC, a.Id DESC;
         """ + StudentRows + " WHERE t.Id IS NOT NULL ORDER BY s.[Number], s.Id;";
@@ -187,41 +254,53 @@ public static class ReadRoutes
         """;
 
     // Geçmişi gösterirken bugünkü yatak sahibini değil, ilgili konaklamanın öğrencisini bağla.
-    private const string Histories = $"""
+    private const string PlacementsSql = """
         SELECT p.Id, p.StayId, s.Id AS StudentId, s.[Number] AS StudentNumber,
                CONCAT(s.FirstName, N' ', s.LastName) AS StudentName, p.BedId, b.RoomId, b.BlockId,
-               b.Label, p.StartAt, p.EndAt
+               b.Label, b.BlockCode, b.RoomNumber, b.BedCode, p.StartAt, p.EndAt
         FROM yys.Placement p JOIN yys.Stay t ON t.Id = p.StayId
         JOIN yys.Student s ON s.Id = t.StudentId JOIN yys.vBeds b ON b.BedId = p.BedId
-        WHERE @id IS NULL OR s.Id = @id ORDER BY p.StartAt DESC, p.Id DESC;
+        """;
 
+    private const string ChargesSql = $"""
         SELECT v.ChargeId AS Id, v.ChargeId, v.StayId, v.StudentId, s.[Number] AS StudentNumber,
                CONCAT(s.FirstName, N' ', s.LastName) AS StudentName, v.FeeTypeId, f.[Name] AS FeeTypeName,
                v.[Period], v.DueDate, v.Amount, v.Paid, v.Balance,
                CONVERT(bit, CASE WHEN {Overdue} THEN 1 ELSE 0 END) AS Overdue
         FROM yys.vBalances v JOIN yys.Student s ON s.Id = v.StudentId
         JOIN yys.FeeType f ON f.Id = v.FeeTypeId
-        WHERE @id IS NULL OR s.Id = @id ORDER BY v.[Period] DESC, v.ChargeId DESC;
+        """;
 
+    private const string PaymentsSql = """
         SELECT p.Id, p.ChargeId, c.StayId, s.Id AS StudentId, s.[Number] AS StudentNumber,
                CONCAT(s.FirstName, N' ', s.LastName) AS StudentName, p.Amount, p.PaidAt,
-               r.Id AS ReversalId, r.ReversedAt, r.Reason
-        FROM yys.Payment p JOIN yys.Charge c ON c.Id = p.ChargeId JOIN yys.Stay t ON t.Id = c.StayId
+               r.Id AS ReversalId, r.ReversedAt, r.Reason, origin.PaymentMode
+        FROM yys.Payment p JOIN yys.vPaymentOrigin origin ON origin.Id=p.Id
+        JOIN yys.Charge c ON c.Id = p.ChargeId JOIN yys.Stay t ON t.Id = c.StayId
         JOIN yys.Student s ON s.Id = t.StudentId LEFT JOIN yys.PaymentReversal r ON r.PaymentId = p.Id
-        WHERE @id IS NULL OR s.Id = @id ORDER BY p.PaidAt DESC, p.Id DESC;
+        """;
 
+    private const string LeavesSql = $"""
         SELECT l.Id, l.StayId, s.Id AS StudentId, s.[Number] AS StudentNumber,
                CONCAT(s.FirstName, N' ', s.LastName) AS StudentName, l.StartAt, l.EndAt,
-               l.Reason, l.[Status], l.[Version],
+               l.Reason, l.RejectionReason, l.[Status], l.[Version],
+               CONVERT(bit,CASE WHEN l.EndAt<=@now AND l.Status IN(N'Taslak',N'Bekliyor') THEN 1 ELSE 0 END) AS Expired,
                CONVERT(bit, CASE WHEN {ActiveLeave} THEN 1 ELSE 0 END) AS Active
         FROM yys.LeaveRequest l JOIN yys.Stay t ON t.Id = l.StayId JOIN yys.Student s ON s.Id = t.StudentId
-        WHERE @id IS NULL OR s.Id = @id ORDER BY l.StartAt DESC, l.Id DESC;
+        """;
 
+    private const string GatesSql = """
         SELECT g.Id, g.StayId, s.Id AS StudentId, s.[Number] AS StudentNumber,
                CONCAT(s.FirstName, N' ', s.LastName) AS StudentName, g.Direction, g.EventAt
         FROM yys.GateEvent g JOIN yys.Stay t ON t.Id = g.StayId JOIN yys.Student s ON s.Id = t.StudentId
-        WHERE @id IS NULL OR s.Id = @id ORDER BY g.EventAt DESC, g.Id DESC;
         """;
+
+    private const string Histories =
+        PlacementsSql + " WHERE @id IS NULL OR s.Id = @id ORDER BY p.StartAt DESC, p.Id DESC;\n" +
+        ChargesSql + " WHERE @id IS NULL OR s.Id = @id ORDER BY v.[Period] DESC, v.ChargeId DESC;\n" +
+        PaymentsSql + " WHERE @id IS NULL OR s.Id = @id ORDER BY p.PaidAt DESC, p.Id DESC;\n" +
+        LeavesSql + " WHERE @id IS NULL OR s.Id = @id ORDER BY l.StartAt DESC, l.Id DESC;\n" +
+        GatesSql + " WHERE @id IS NULL OR s.Id = @id ORDER BY g.EventAt DESC, g.Id DESC;\n";
 
     private static async Task<IResult> DetailsAsync(int? id, Db db, CancellationToken ct)
     {
@@ -259,13 +338,14 @@ public static class ReadRoutes
     {
         if (blockId is <= 0) throw Invalid("Bina numarası pozitif olmalı.");
         DateTime day = default;
-        if (asOf is not null && (!DateTime.TryParseExact(asOf, "yyyy-MM-dd", CultureInfo.InvariantCulture,
-            DateTimeStyles.None, out day) || day == DateTime.MaxValue.Date))
+        if (asOf is not null && (asOf.Length != 10 || !DateTime.TryParseExact(asOf, "yyyy-MM-dd",
+            CultureInfo.InvariantCulture, DateTimeStyles.None, out day)))
             throw Invalid("Rapor gününü yıl-ay-gün biçiminde girin.");
         await using var cn = await db.OpenAsync(ct);
-        if (asOf is null)
-            day = await cn.ExecuteScalarAsync<DateTime>(new CommandDefinition(
-                "SELECT CONVERT(date, yys.LocalNow())", cancellationToken: ct));
+        var today = await cn.ExecuteScalarAsync<DateTime>(new CommandDefinition(
+            "SELECT CONVERT(date, yys.LocalNow())", cancellationToken: ct));
+        if (asOf is null) day = today;
+        if (day > today) throw ApiError.ReportDay();
         var args = new DynamicParameters();
         args.Add("AsOf", day, DbType.Date);
         args.Add("BlockId", blockId, DbType.Int32);

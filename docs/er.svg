@@ -1,608 +1,817 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1864" height="2020" viewBox="0 0 1864 2020" role="img" aria-labelledby="title desc">
-<title id="title">Yurt Yönetim Sistemi • Varlık ve ilişki diyagramı</title>
-<desc id="desc">Birincil, yabancı ve alternatif anahtarları, alan türlerini ve çoklukları gösteren mantıksal veri modeli.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2152 3596" width="2152" height="3596" role="img" aria-labelledby="title">
+<title id="title">Yurt Yönetim Sistemi · İlişkisel veri modeli</title>
+<rect width="100%" height="100%" fill="#f3f7fa"/>
 <g font-family="Segoe UI, Arial, sans-serif">
-<rect width="1864" height="2020" fill="#f5f8fb"/>
-<text x="52" y="47" font-size="17" fill="#415970" font-weight="600" text-anchor="start">YURT YÖNETİM SİSTEMİ     /     MANTIKSAL VERİ MODELİ</text>
-<text x="52" y="97" font-size="39" fill="#142d45" font-weight="700" text-anchor="start">Varlık ve ilişki diyagramı</text>
-<text x="1812" y="94" font-size="21" fill="#415970" font-weight="600" text-anchor="end">17 tablo     •     15 ilişki     •     SQL Server</text>
-<path d="M52 119h1760" stroke="#d2dde8"/>
-<text x="52" y="156" font-size="21" fill="#155e76" font-weight="700" text-anchor="start">01    Bina ve yatak düzeni</text>
-<g id="Block" transform="translate(52,250)">
-<rect width="350" height="200" rx="10" fill="white" stroke="#b8c9d8" stroke-width="1.5"/>
-<path d="M0 68V10Q0 0 10 0H340Q350 0 350 10V68Z" fill="#155e76"/>
-<text x="16" y="28" font-size="22" fill="white" font-weight="700" text-anchor="start">Block</text>
-<text x="334" y="27" font-size="16" fill="white" font-weight="600" text-anchor="end">01</text>
-<text x="16" y="53" font-size="16" fill="white" font-weight="400" text-anchor="start">Bina</text>
-<text x="15" y="93" font-size="14" fill="#155e76" font-weight="700" text-anchor="start">PK</text>
-<text x="52" y="94" font-size="17" fill="#142d45" font-weight="600" text-anchor="start">Id</text>
-<text x="334" y="94" font-size="16" fill="#415970" font-weight="400" text-anchor="end">int</text>
-<path d="M12 98h326" stroke="#edf1f6"/>
-<text x="15" y="119" font-size="14" fill="#155e76" font-weight="700" text-anchor="start"></text>
-<text x="52" y="120" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">Code</text>
-<text x="334" y="120" font-size="16" fill="#415970" font-weight="400" text-anchor="end">nvarchar(12)</text>
-<path d="M12 124h326" stroke="#edf1f6"/>
-<text x="15" y="145" font-size="14" fill="#155e76" font-weight="700" text-anchor="start"></text>
-<text x="52" y="146" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">Name</text>
-<text x="334" y="146" font-size="16" fill="#415970" font-weight="400" text-anchor="end">nvarchar(80)</text>
-<path d="M14 158h322" stroke="#d2dde8"/>
-<text x="15" y="182" font-size="14" fill="#155e76" font-weight="700" text-anchor="start">AK1</text>
-<text x="60" y="182" font-size="16" fill="#155e76" font-weight="600" text-anchor="start">Code</text>
+<text x="32" y="52" fill="#163447" font-size="35" font-weight="700">Yurt Yönetim Sistemi</text>
+<text x="32" y="94" fill="#075e58" font-size="22" font-weight="600">34 tablo · 236 alan · 64 yabancı anahtar</text>
+<text x="630" y="94" fill="#163447" font-size="19" font-weight="400">PK  Birincil anahtar     ?  Boş olabilir     →  Üst tablonun Id alanı     Bağlantıya tıklayarak ilgili tabloya geçin.</text>
+<text x="32" y="158" fill="#14546a" font-size="23" font-weight="700">01   Yerleşim</text>
+<g id="Block"><rect x="32" y="174" width="508" height="280" rx="12" fill="white" stroke="#c6d6df"/>
+<text x="48" y="206" fill="#14546a" font-size="21" font-weight="700">Block</text>
+<text x="48" y="238" fill="#163447" font-size="16" font-weight="600">Id</text>
+<text x="244" y="238" fill="#425c70" font-size="15" font-weight="400">int</text>
+<text x="383" y="238" fill="#14546a" font-size="15" font-weight="700">PK</text>
+<text x="48" y="264" fill="#163447" font-size="16" font-weight="600">Code</text>
+<text x="244" y="264" fill="#425c70" font-size="15" font-weight="400">nvarchar(12)</text>
+<text x="48" y="290" fill="#163447" font-size="16" font-weight="600">Name</text>
+<text x="244" y="290" fill="#425c70" font-size="15" font-weight="400">nvarchar(80)</text>
+<text x="48" y="316" fill="#163447" font-size="16" font-weight="600">Version</text>
+<text x="244" y="316" fill="#425c70" font-size="15" font-weight="400">rowversion</text>
 </g>
-<g id="Room" transform="translate(522,224)">
-<rect width="350" height="252" rx="10" fill="white" stroke="#b8c9d8" stroke-width="1.5"/>
-<path d="M0 68V10Q0 0 10 0H340Q350 0 350 10V68Z" fill="#155e76"/>
-<text x="16" y="28" font-size="22" fill="white" font-weight="700" text-anchor="start">Room</text>
-<text x="334" y="27" font-size="16" fill="white" font-weight="600" text-anchor="end">06</text>
-<text x="16" y="53" font-size="16" fill="white" font-weight="400" text-anchor="start">Binadaki oda</text>
-<text x="15" y="93" font-size="14" fill="#155e76" font-weight="700" text-anchor="start">PK</text>
-<text x="52" y="94" font-size="17" fill="#142d45" font-weight="600" text-anchor="start">Id</text>
-<text x="334" y="94" font-size="16" fill="#415970" font-weight="400" text-anchor="end">int</text>
-<path d="M12 98h326" stroke="#edf1f6"/>
-<text x="15" y="119" font-size="14" fill="#155e76" font-weight="700" text-anchor="start">FK</text>
-<text x="52" y="120" font-size="17" fill="#142d45" font-weight="600" text-anchor="start">BlockId</text>
-<text x="334" y="120" font-size="16" fill="#415970" font-weight="400" text-anchor="end">int</text>
-<path d="M12 124h326" stroke="#edf1f6"/>
-<text x="15" y="145" font-size="14" fill="#155e76" font-weight="700" text-anchor="start"></text>
-<text x="52" y="146" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">Number</text>
-<text x="334" y="146" font-size="16" fill="#415970" font-weight="400" text-anchor="end">nvarchar(12)</text>
-<path d="M12 150h326" stroke="#edf1f6"/>
-<text x="15" y="171" font-size="14" fill="#155e76" font-weight="700" text-anchor="start"></text>
-<text x="52" y="172" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">Enabled</text>
-<text x="334" y="172" font-size="16" fill="#415970" font-weight="400" text-anchor="end">bit</text>
-<path d="M12 176h326" stroke="#edf1f6"/>
-<text x="15" y="197" font-size="14" fill="#155e76" font-weight="700" text-anchor="start"></text>
-<text x="52" y="198" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">Version</text>
-<text x="334" y="198" font-size="16" fill="#415970" font-weight="400" text-anchor="end">rowversion</text>
-<path d="M14 210h322" stroke="#d2dde8"/>
-<text x="15" y="234" font-size="14" fill="#155e76" font-weight="700" text-anchor="start">AK1</text>
-<text x="60" y="234" font-size="16" fill="#155e76" font-weight="600" text-anchor="start">BlockId + Number</text>
+<g id="Room"><rect x="558" y="174" width="508" height="280" rx="12" fill="white" stroke="#c6d6df"/>
+<text x="574" y="206" fill="#14546a" font-size="21" font-weight="700">Room</text>
+<text x="574" y="238" fill="#163447" font-size="16" font-weight="600">Id</text>
+<text x="770" y="238" fill="#425c70" font-size="15" font-weight="400">int</text>
+<text x="909" y="238" fill="#14546a" font-size="15" font-weight="700">PK</text>
+<text x="574" y="264" fill="#163447" font-size="16" font-weight="600">BlockId</text>
+<text x="770" y="264" fill="#425c70" font-size="15" font-weight="400">int</text>
+<a href="#Block"><title>Block.Id</title>
+<text x="909" y="264" fill="#006760" font-size="15" font-weight="600">→ Block</text>
+</a>
+<text x="574" y="290" fill="#163447" font-size="16" font-weight="600">Number</text>
+<text x="770" y="290" fill="#425c70" font-size="15" font-weight="400">nvarchar(12)</text>
+<text x="574" y="316" fill="#163447" font-size="16" font-weight="600">Enabled</text>
+<text x="770" y="316" fill="#425c70" font-size="15" font-weight="400">bit</text>
+<text x="574" y="342" fill="#163447" font-size="16" font-weight="600">Version</text>
+<text x="770" y="342" fill="#425c70" font-size="15" font-weight="400">rowversion</text>
 </g>
-<g id="Bed" transform="translate(992,224)">
-<rect width="350" height="252" rx="10" fill="white" stroke="#b8c9d8" stroke-width="1.5"/>
-<path d="M0 68V10Q0 0 10 0H340Q350 0 350 10V68Z" fill="#155e76"/>
-<text x="16" y="28" font-size="22" fill="white" font-weight="700" text-anchor="start">Bed</text>
-<text x="334" y="27" font-size="16" fill="white" font-weight="600" text-anchor="end">07</text>
-<text x="16" y="53" font-size="16" fill="white" font-weight="400" text-anchor="start">Oda içindeki fiziksel yatak</text>
-<text x="15" y="93" font-size="14" fill="#155e76" font-weight="700" text-anchor="start">PK</text>
-<text x="52" y="94" font-size="17" fill="#142d45" font-weight="600" text-anchor="start">Id</text>
-<text x="334" y="94" font-size="16" fill="#415970" font-weight="400" text-anchor="end">int</text>
-<path d="M12 98h326" stroke="#edf1f6"/>
-<text x="15" y="119" font-size="14" fill="#155e76" font-weight="700" text-anchor="start">FK</text>
-<text x="52" y="120" font-size="17" fill="#142d45" font-weight="600" text-anchor="start">RoomId</text>
-<text x="334" y="120" font-size="16" fill="#415970" font-weight="400" text-anchor="end">int</text>
-<path d="M12 124h326" stroke="#edf1f6"/>
-<text x="15" y="145" font-size="14" fill="#155e76" font-weight="700" text-anchor="start"></text>
-<text x="52" y="146" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">Code</text>
-<text x="334" y="146" font-size="16" fill="#415970" font-weight="400" text-anchor="end">nvarchar(12)</text>
-<path d="M12 150h326" stroke="#edf1f6"/>
-<text x="15" y="171" font-size="14" fill="#155e76" font-weight="700" text-anchor="start"></text>
-<text x="52" y="172" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">Enabled</text>
-<text x="334" y="172" font-size="16" fill="#415970" font-weight="400" text-anchor="end">bit</text>
-<path d="M12 176h326" stroke="#edf1f6"/>
-<text x="15" y="197" font-size="14" fill="#155e76" font-weight="700" text-anchor="start"></text>
-<text x="52" y="198" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">Version</text>
-<text x="334" y="198" font-size="16" fill="#415970" font-weight="400" text-anchor="end">rowversion</text>
-<path d="M14 210h322" stroke="#d2dde8"/>
-<text x="15" y="234" font-size="14" fill="#155e76" font-weight="700" text-anchor="start">AK1</text>
-<text x="60" y="234" font-size="16" fill="#155e76" font-weight="600" text-anchor="start">RoomId + Code</text>
+<g id="Bed"><rect x="1084" y="174" width="508" height="280" rx="12" fill="white" stroke="#c6d6df"/>
+<text x="1100" y="206" fill="#14546a" font-size="21" font-weight="700">Bed</text>
+<text x="1100" y="238" fill="#163447" font-size="16" font-weight="600">Id</text>
+<text x="1296" y="238" fill="#425c70" font-size="15" font-weight="400">int</text>
+<text x="1435" y="238" fill="#14546a" font-size="15" font-weight="700">PK</text>
+<text x="1100" y="264" fill="#163447" font-size="16" font-weight="600">RoomId</text>
+<text x="1296" y="264" fill="#425c70" font-size="15" font-weight="400">int</text>
+<a href="#Room"><title>Room.Id</title>
+<text x="1435" y="264" fill="#006760" font-size="15" font-weight="600">→ Room</text>
+</a>
+<text x="1100" y="290" fill="#163447" font-size="16" font-weight="600">Code</text>
+<text x="1296" y="290" fill="#425c70" font-size="15" font-weight="400">nvarchar(12)</text>
+<text x="1100" y="316" fill="#163447" font-size="16" font-weight="600">Enabled</text>
+<text x="1296" y="316" fill="#425c70" font-size="15" font-weight="400">bit</text>
+<text x="1100" y="342" fill="#163447" font-size="16" font-weight="600">Version</text>
+<text x="1296" y="342" fill="#425c70" font-size="15" font-weight="400">rowversion</text>
+<text x="1100" y="368" fill="#163447" font-size="16" font-weight="600">RetiredAt</text>
+<text x="1296" y="368" fill="#425c70" font-size="15" font-weight="400">datetime2(3)?</text>
+<text x="1100" y="394" fill="#163447" font-size="16" font-weight="600">RetiredBy</text>
+<text x="1296" y="394" fill="#425c70" font-size="15" font-weight="400">int?</text>
+<a href="#Account"><title>Account.Id</title>
+<text x="1435" y="394" fill="#006760" font-size="15" font-weight="600">→ Account</text>
+</a>
+<text x="1100" y="420" fill="#163447" font-size="16" font-weight="600">RetirementReason</text>
+<text x="1296" y="420" fill="#425c70" font-size="15" font-weight="400">nvarchar(240)?</text>
 </g>
-<g id="Placement" transform="translate(1462,211)">
-<rect width="350" height="278" rx="10" fill="white" stroke="#b8c9d8" stroke-width="1.5"/>
-<path d="M0 68V10Q0 0 10 0H340Q350 0 350 10V68Z" fill="#155e76"/>
-<text x="16" y="28" font-size="22" fill="white" font-weight="700" text-anchor="start">Placement</text>
-<text x="334" y="27" font-size="16" fill="white" font-weight="600" text-anchor="end">09</text>
-<text x="16" y="53" font-size="16" fill="white" font-weight="400" text-anchor="start">Konaklamada yatak kullanım aralığı</text>
-<text x="15" y="93" font-size="14" fill="#155e76" font-weight="700" text-anchor="start">PK</text>
-<text x="52" y="94" font-size="17" fill="#142d45" font-weight="600" text-anchor="start">Id</text>
-<text x="334" y="94" font-size="16" fill="#415970" font-weight="400" text-anchor="end">int</text>
-<path d="M12 98h326" stroke="#edf1f6"/>
-<text x="15" y="119" font-size="14" fill="#155e76" font-weight="700" text-anchor="start">FK</text>
-<text x="52" y="120" font-size="17" fill="#142d45" font-weight="600" text-anchor="start">StayId</text>
-<text x="334" y="120" font-size="16" fill="#415970" font-weight="400" text-anchor="end">int</text>
-<path d="M12 124h326" stroke="#edf1f6"/>
-<text x="15" y="145" font-size="14" fill="#155e76" font-weight="700" text-anchor="start">FK</text>
-<text x="52" y="146" font-size="17" fill="#142d45" font-weight="600" text-anchor="start">BedId</text>
-<text x="334" y="146" font-size="16" fill="#415970" font-weight="400" text-anchor="end">int</text>
-<path d="M12 150h326" stroke="#edf1f6"/>
-<text x="15" y="171" font-size="14" fill="#155e76" font-weight="700" text-anchor="start"></text>
-<text x="52" y="172" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">StartAt</text>
-<text x="334" y="172" font-size="16" fill="#415970" font-weight="400" text-anchor="end">datetime2(3)</text>
-<path d="M12 176h326" stroke="#edf1f6"/>
-<text x="15" y="197" font-size="14" fill="#155e76" font-weight="700" text-anchor="start"></text>
-<text x="52" y="198" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">EndAt ?</text>
-<text x="334" y="198" font-size="16" fill="#415970" font-weight="400" text-anchor="end">datetime2(3)</text>
-<path d="M14 210h322" stroke="#d2dde8"/>
-<text x="15" y="234" font-size="14" fill="#155e76" font-weight="700" text-anchor="start">AK1</text>
-<text x="60" y="234" font-size="16" fill="#155e76" font-weight="600" text-anchor="start">StayId + StartAt</text>
-<text x="15" y="260" font-size="14" fill="#155e76" font-weight="700" text-anchor="start">AK2</text>
-<text x="60" y="260" font-size="16" fill="#155e76" font-weight="600" text-anchor="start">BedId + StartAt</text>
+<g id="Placement"><rect x="1610" y="174" width="508" height="280" rx="12" fill="white" stroke="#c6d6df"/>
+<text x="1626" y="206" fill="#14546a" font-size="21" font-weight="700">Placement</text>
+<text x="1626" y="238" fill="#163447" font-size="16" font-weight="600">Id</text>
+<text x="1822" y="238" fill="#425c70" font-size="15" font-weight="400">int</text>
+<text x="1961" y="238" fill="#14546a" font-size="15" font-weight="700">PK</text>
+<text x="1626" y="264" fill="#163447" font-size="16" font-weight="600">StayId</text>
+<text x="1822" y="264" fill="#425c70" font-size="15" font-weight="400">int</text>
+<a href="#Stay"><title>Stay.Id</title>
+<text x="1961" y="264" fill="#006760" font-size="15" font-weight="600">→ Stay</text>
+</a>
+<text x="1626" y="290" fill="#163447" font-size="16" font-weight="600">BedId</text>
+<text x="1822" y="290" fill="#425c70" font-size="15" font-weight="400">int</text>
+<a href="#Bed"><title>Bed.Id</title>
+<text x="1961" y="290" fill="#006760" font-size="15" font-weight="600">→ Bed</text>
+</a>
+<text x="1626" y="316" fill="#163447" font-size="16" font-weight="600">StartAt</text>
+<text x="1822" y="316" fill="#425c70" font-size="15" font-weight="400">datetime2(3)</text>
+<text x="1626" y="342" fill="#163447" font-size="16" font-weight="600">EndAt</text>
+<text x="1822" y="342" fill="#425c70" font-size="15" font-weight="400">datetime2(3)?</text>
 </g>
-<text x="52" y="566" font-size="21" fill="#146356" font-weight="700" text-anchor="start">02    Konaklama, izin ve geçiş</text>
-<g id="Student" transform="translate(52,608)">
-<rect width="350" height="304" rx="10" fill="white" stroke="#b8c9d8" stroke-width="1.5"/>
-<path d="M0 68V10Q0 0 10 0H340Q350 0 350 10V68Z" fill="#146356"/>
-<text x="16" y="28" font-size="22" fill="white" font-weight="700" text-anchor="start">Student</text>
-<text x="334" y="27" font-size="16" fill="white" font-weight="600" text-anchor="end">02</text>
-<text x="16" y="53" font-size="16" fill="white" font-weight="400" text-anchor="start">Kayıtlı öğrenci</text>
-<text x="15" y="93" font-size="14" fill="#146356" font-weight="700" text-anchor="start">PK</text>
-<text x="52" y="94" font-size="17" fill="#142d45" font-weight="600" text-anchor="start">Id</text>
-<text x="334" y="94" font-size="16" fill="#415970" font-weight="400" text-anchor="end">int</text>
-<path d="M12 98h326" stroke="#edf1f6"/>
-<text x="15" y="119" font-size="14" fill="#146356" font-weight="700" text-anchor="start"></text>
-<text x="52" y="120" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">Number</text>
-<text x="334" y="120" font-size="16" fill="#415970" font-weight="400" text-anchor="end">nvarchar(20)</text>
-<path d="M12 124h326" stroke="#edf1f6"/>
-<text x="15" y="145" font-size="14" fill="#146356" font-weight="700" text-anchor="start"></text>
-<text x="52" y="146" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">FirstName</text>
-<text x="334" y="146" font-size="16" fill="#415970" font-weight="400" text-anchor="end">nvarchar(60)</text>
-<path d="M12 150h326" stroke="#edf1f6"/>
-<text x="15" y="171" font-size="14" fill="#146356" font-weight="700" text-anchor="start"></text>
-<text x="52" y="172" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">LastName</text>
-<text x="334" y="172" font-size="16" fill="#415970" font-weight="400" text-anchor="end">nvarchar(60)</text>
-<path d="M12 176h326" stroke="#edf1f6"/>
-<text x="15" y="197" font-size="14" fill="#146356" font-weight="700" text-anchor="start"></text>
-<text x="52" y="198" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">BirthDate</text>
-<text x="334" y="198" font-size="16" fill="#415970" font-weight="400" text-anchor="end">date</text>
-<path d="M12 202h326" stroke="#edf1f6"/>
-<text x="15" y="223" font-size="14" fill="#146356" font-weight="700" text-anchor="start"></text>
-<text x="52" y="224" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">Phone ?</text>
-<text x="334" y="224" font-size="16" fill="#415970" font-weight="400" text-anchor="end">nvarchar(24)</text>
-<path d="M12 228h326" stroke="#edf1f6"/>
-<text x="15" y="249" font-size="14" fill="#146356" font-weight="700" text-anchor="start"></text>
-<text x="52" y="250" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">Version</text>
-<text x="334" y="250" font-size="16" fill="#415970" font-weight="400" text-anchor="end">rowversion</text>
-<path d="M14 262h322" stroke="#d2dde8"/>
-<text x="15" y="286" font-size="14" fill="#146356" font-weight="700" text-anchor="start">AK1</text>
-<text x="60" y="286" font-size="16" fill="#146356" font-weight="600" text-anchor="start">Number</text>
+<text x="32" y="494" fill="#146157" font-size="23" font-weight="700">02   Öğrenci ve konaklama</text>
+<g id="Student"><rect x="32" y="510" width="508" height="306" rx="12" fill="white" stroke="#c6d6df"/>
+<text x="48" y="542" fill="#146157" font-size="21" font-weight="700">Student</text>
+<text x="48" y="574" fill="#163447" font-size="16" font-weight="600">Id</text>
+<text x="244" y="574" fill="#425c70" font-size="15" font-weight="400">int</text>
+<text x="383" y="574" fill="#146157" font-size="15" font-weight="700">PK</text>
+<text x="48" y="600" fill="#163447" font-size="16" font-weight="600">Number</text>
+<text x="244" y="600" fill="#425c70" font-size="15" font-weight="400">nvarchar(20)</text>
+<text x="48" y="626" fill="#163447" font-size="16" font-weight="600">FirstName</text>
+<text x="244" y="626" fill="#425c70" font-size="15" font-weight="400">nvarchar(60)</text>
+<text x="48" y="652" fill="#163447" font-size="16" font-weight="600">LastName</text>
+<text x="244" y="652" fill="#425c70" font-size="15" font-weight="400">nvarchar(60)</text>
+<text x="48" y="678" fill="#163447" font-size="16" font-weight="600">BirthDate</text>
+<text x="244" y="678" fill="#425c70" font-size="15" font-weight="400">date</text>
+<text x="48" y="704" fill="#163447" font-size="16" font-weight="600">Phone</text>
+<text x="244" y="704" fill="#425c70" font-size="15" font-weight="400">nvarchar(24)?</text>
+<text x="48" y="730" fill="#163447" font-size="16" font-weight="600">Version</text>
+<text x="244" y="730" fill="#425c70" font-size="15" font-weight="400">rowversion</text>
 </g>
-<g id="Stay" transform="translate(522,647)">
-<rect width="350" height="226" rx="10" fill="white" stroke="#b8c9d8" stroke-width="1.5"/>
-<path d="M0 68V10Q0 0 10 0H340Q350 0 350 10V68Z" fill="#146356"/>
-<text x="16" y="28" font-size="22" fill="white" font-weight="700" text-anchor="start">Stay</text>
-<text x="334" y="27" font-size="16" fill="white" font-weight="600" text-anchor="end">08</text>
-<text x="16" y="53" font-size="16" fill="white" font-weight="400" text-anchor="start">Öğrencinin kesintisiz konaklaması</text>
-<text x="15" y="93" font-size="14" fill="#146356" font-weight="700" text-anchor="start">PK</text>
-<text x="52" y="94" font-size="17" fill="#142d45" font-weight="600" text-anchor="start">Id</text>
-<text x="334" y="94" font-size="16" fill="#415970" font-weight="400" text-anchor="end">int</text>
-<path d="M12 98h326" stroke="#edf1f6"/>
-<text x="15" y="119" font-size="14" fill="#146356" font-weight="700" text-anchor="start">FK</text>
-<text x="52" y="120" font-size="17" fill="#142d45" font-weight="600" text-anchor="start">StudentId</text>
-<text x="334" y="120" font-size="16" fill="#415970" font-weight="400" text-anchor="end">int</text>
-<path d="M12 124h326" stroke="#edf1f6"/>
-<text x="15" y="145" font-size="14" fill="#146356" font-weight="700" text-anchor="start"></text>
-<text x="52" y="146" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">StartAt</text>
-<text x="334" y="146" font-size="16" fill="#415970" font-weight="400" text-anchor="end">datetime2(3)</text>
-<path d="M12 150h326" stroke="#edf1f6"/>
-<text x="15" y="171" font-size="14" fill="#146356" font-weight="700" text-anchor="start"></text>
-<text x="52" y="172" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">EndAt ?</text>
-<text x="334" y="172" font-size="16" fill="#415970" font-weight="400" text-anchor="end">datetime2(3)</text>
-<path d="M14 184h322" stroke="#d2dde8"/>
-<text x="15" y="208" font-size="14" fill="#146356" font-weight="700" text-anchor="start">AK1</text>
-<text x="60" y="208" font-size="16" fill="#146356" font-weight="600" text-anchor="start">StudentId + StartAt</text>
+<g id="Stay"><rect x="558" y="510" width="508" height="306" rx="12" fill="white" stroke="#c6d6df"/>
+<text x="574" y="542" fill="#146157" font-size="21" font-weight="700">Stay</text>
+<text x="574" y="574" fill="#163447" font-size="16" font-weight="600">Id</text>
+<text x="770" y="574" fill="#425c70" font-size="15" font-weight="400">int</text>
+<text x="909" y="574" fill="#146157" font-size="15" font-weight="700">PK</text>
+<text x="574" y="600" fill="#163447" font-size="16" font-weight="600">StudentId</text>
+<text x="770" y="600" fill="#425c70" font-size="15" font-weight="400">int</text>
+<a href="#Student"><title>Student.Id</title>
+<text x="909" y="600" fill="#006760" font-size="15" font-weight="600">→ Student</text>
+</a>
+<text x="574" y="626" fill="#163447" font-size="16" font-weight="600">StartAt</text>
+<text x="770" y="626" fill="#425c70" font-size="15" font-weight="400">datetime2(3)</text>
+<text x="574" y="652" fill="#163447" font-size="16" font-weight="600">EndAt</text>
+<text x="770" y="652" fill="#425c70" font-size="15" font-weight="400">datetime2(3)?</text>
 </g>
-<g id="LeaveRequest" transform="translate(992,626)">
-<rect width="350" height="268" rx="10" fill="white" stroke="#b8c9d8" stroke-width="1.5"/>
-<path d="M0 68V10Q0 0 10 0H340Q350 0 350 10V68Z" fill="#146356"/>
-<text x="16" y="28" font-size="22" fill="white" font-weight="700" text-anchor="start">LeaveRequest</text>
-<text x="334" y="27" font-size="16" fill="white" font-weight="600" text-anchor="end">13</text>
-<text x="16" y="53" font-size="16" fill="white" font-weight="400" text-anchor="start">Tek izin aralığı ve güncel karar</text>
-<text x="15" y="93" font-size="14" fill="#146356" font-weight="700" text-anchor="start">PK</text>
-<text x="52" y="94" font-size="17" fill="#142d45" font-weight="600" text-anchor="start">Id</text>
-<text x="334" y="94" font-size="16" fill="#415970" font-weight="400" text-anchor="end">int</text>
-<path d="M12 98h326" stroke="#edf1f6"/>
-<text x="15" y="119" font-size="14" fill="#146356" font-weight="700" text-anchor="start">FK</text>
-<text x="52" y="120" font-size="17" fill="#142d45" font-weight="600" text-anchor="start">StayId</text>
-<text x="334" y="120" font-size="16" fill="#415970" font-weight="400" text-anchor="end">int</text>
-<path d="M12 124h326" stroke="#edf1f6"/>
-<text x="15" y="145" font-size="14" fill="#146356" font-weight="700" text-anchor="start"></text>
-<text x="52" y="146" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">StartAt</text>
-<text x="334" y="146" font-size="16" fill="#415970" font-weight="400" text-anchor="end">datetime2(3)</text>
-<path d="M12 150h326" stroke="#edf1f6"/>
-<text x="15" y="171" font-size="14" fill="#146356" font-weight="700" text-anchor="start"></text>
-<text x="52" y="172" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">EndAt</text>
-<text x="334" y="172" font-size="16" fill="#415970" font-weight="400" text-anchor="end">datetime2(3)</text>
-<path d="M12 176h326" stroke="#edf1f6"/>
-<text x="15" y="197" font-size="14" fill="#146356" font-weight="700" text-anchor="start"></text>
-<text x="52" y="198" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">Status</text>
-<text x="334" y="198" font-size="16" fill="#415970" font-weight="400" text-anchor="end">nvarchar(16)</text>
-<path d="M12 202h326" stroke="#edf1f6"/>
-<text x="15" y="223" font-size="14" fill="#146356" font-weight="700" text-anchor="start"></text>
-<text x="52" y="224" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">Reason</text>
-<text x="334" y="224" font-size="16" fill="#415970" font-weight="400" text-anchor="end">nvarchar(240)</text>
-<path d="M12 228h326" stroke="#edf1f6"/>
-<text x="15" y="249" font-size="14" fill="#146356" font-weight="700" text-anchor="start"></text>
-<text x="52" y="250" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">Version</text>
-<text x="334" y="250" font-size="16" fill="#415970" font-weight="400" text-anchor="end">rowversion</text>
+<g id="Admission"><rect x="1084" y="510" width="508" height="306" rx="12" fill="white" stroke="#c6d6df"/>
+<text x="1100" y="542" fill="#146157" font-size="21" font-weight="700">Admission</text>
+<text x="1100" y="574" fill="#163447" font-size="16" font-weight="600">Id</text>
+<text x="1296" y="574" fill="#425c70" font-size="15" font-weight="400">int</text>
+<text x="1435" y="574" fill="#146157" font-size="15" font-weight="700">PK</text>
+<text x="1100" y="600" fill="#163447" font-size="16" font-weight="600">StudentId</text>
+<text x="1296" y="600" fill="#425c70" font-size="15" font-weight="400">int</text>
+<a href="#Student"><title>Student.Id</title>
+<text x="1435" y="600" fill="#006760" font-size="15" font-weight="600">→ Student</text>
+</a>
+<text x="1100" y="626" fill="#163447" font-size="16" font-weight="600">BlockId</text>
+<text x="1296" y="626" fill="#425c70" font-size="15" font-weight="400">int</text>
+<a href="#Block"><title>Block.Id</title>
+<text x="1435" y="626" fill="#006760" font-size="15" font-weight="600">→ Block</text>
+</a>
+<text x="1100" y="652" fill="#163447" font-size="16" font-weight="600">AssignedBy</text>
+<text x="1296" y="652" fill="#425c70" font-size="15" font-weight="400">int</text>
+<a href="#Account"><title>Account.Id</title>
+<text x="1435" y="652" fill="#006760" font-size="15" font-weight="600">→ Account</text>
+</a>
+<text x="1100" y="678" fill="#163447" font-size="16" font-weight="600">AssignedAt</text>
+<text x="1296" y="678" fill="#425c70" font-size="15" font-weight="400">datetime2(3)</text>
+<text x="1100" y="704" fill="#163447" font-size="16" font-weight="600">ClosedBy</text>
+<text x="1296" y="704" fill="#425c70" font-size="15" font-weight="400">int?</text>
+<a href="#Account"><title>Account.Id</title>
+<text x="1435" y="704" fill="#006760" font-size="15" font-weight="600">→ Account</text>
+</a>
+<text x="1100" y="730" fill="#163447" font-size="16" font-weight="600">ClosedAt</text>
+<text x="1296" y="730" fill="#425c70" font-size="15" font-weight="400">datetime2(3)?</text>
+<text x="1100" y="756" fill="#163447" font-size="16" font-weight="600">StayId</text>
+<text x="1296" y="756" fill="#425c70" font-size="15" font-weight="400">int?</text>
+<a href="#Stay"><title>Stay.Id</title>
+<text x="1435" y="756" fill="#006760" font-size="15" font-weight="600">→ Stay</text>
+</a>
+<text x="1100" y="782" fill="#163447" font-size="16" font-weight="600">Version</text>
+<text x="1296" y="782" fill="#425c70" font-size="15" font-weight="400">rowversion</text>
 </g>
-<g id="GateEvent" transform="translate(1462,647)">
-<rect width="350" height="226" rx="10" fill="white" stroke="#b8c9d8" stroke-width="1.5"/>
-<path d="M0 68V10Q0 0 10 0H340Q350 0 350 10V68Z" fill="#146356"/>
-<text x="16" y="28" font-size="22" fill="white" font-weight="700" text-anchor="start">GateEvent</text>
-<text x="334" y="27" font-size="16" fill="white" font-weight="600" text-anchor="end">14</text>
-<text x="16" y="53" font-size="16" fill="white" font-weight="400" text-anchor="start">Fiziksel giriş veya çıkış</text>
-<text x="15" y="93" font-size="14" fill="#146356" font-weight="700" text-anchor="start">PK</text>
-<text x="52" y="94" font-size="17" fill="#142d45" font-weight="600" text-anchor="start">Id</text>
-<text x="334" y="94" font-size="16" fill="#415970" font-weight="400" text-anchor="end">int</text>
-<path d="M12 98h326" stroke="#edf1f6"/>
-<text x="15" y="119" font-size="14" fill="#146356" font-weight="700" text-anchor="start">FK</text>
-<text x="52" y="120" font-size="17" fill="#142d45" font-weight="600" text-anchor="start">StayId</text>
-<text x="334" y="120" font-size="16" fill="#415970" font-weight="400" text-anchor="end">int</text>
-<path d="M12 124h326" stroke="#edf1f6"/>
-<text x="15" y="145" font-size="14" fill="#146356" font-weight="700" text-anchor="start"></text>
-<text x="52" y="146" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">Direction</text>
-<text x="334" y="146" font-size="16" fill="#415970" font-weight="400" text-anchor="end">nvarchar(8)</text>
-<path d="M12 150h326" stroke="#edf1f6"/>
-<text x="15" y="171" font-size="14" fill="#146356" font-weight="700" text-anchor="start"></text>
-<text x="52" y="172" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">EventAt</text>
-<text x="334" y="172" font-size="16" fill="#415970" font-weight="400" text-anchor="end">datetime2(3)</text>
-<path d="M14 184h322" stroke="#d2dde8"/>
-<text x="15" y="208" font-size="14" fill="#146356" font-weight="700" text-anchor="start">AK1</text>
-<text x="60" y="208" font-size="16" fill="#146356" font-weight="600" text-anchor="start">StayId + EventAt</text>
+<g id="DepartureRequest"><rect x="1610" y="510" width="508" height="306" rx="12" fill="white" stroke="#c6d6df"/>
+<text x="1626" y="542" fill="#146157" font-size="21" font-weight="700">DepartureRequest</text>
+<text x="1626" y="574" fill="#163447" font-size="16" font-weight="600">Id</text>
+<text x="1822" y="574" fill="#425c70" font-size="15" font-weight="400">int</text>
+<text x="1961" y="574" fill="#146157" font-size="15" font-weight="700">PK</text>
+<text x="1626" y="600" fill="#163447" font-size="16" font-weight="600">PlacementId</text>
+<text x="1822" y="600" fill="#425c70" font-size="15" font-weight="400">int</text>
+<a href="#Placement"><title>Placement.Id</title>
+<text x="1961" y="600" fill="#006760" font-size="15" font-weight="600">→ Placement</text>
+</a>
+<text x="1626" y="626" fill="#163447" font-size="16" font-weight="600">AccountId</text>
+<text x="1822" y="626" fill="#425c70" font-size="15" font-weight="400">int</text>
+<a href="#Account"><title>Account.Id</title>
+<text x="1961" y="626" fill="#006760" font-size="15" font-weight="600">→ Account</text>
+</a>
+<text x="1626" y="652" fill="#163447" font-size="16" font-weight="600">Reason</text>
+<text x="1822" y="652" fill="#425c70" font-size="15" font-weight="400">nvarchar(400)</text>
+<text x="1626" y="678" fill="#163447" font-size="16" font-weight="600">RequestedAt</text>
+<text x="1822" y="678" fill="#425c70" font-size="15" font-weight="400">datetime2(3)</text>
+<text x="1626" y="704" fill="#163447" font-size="16" font-weight="600">Escalated</text>
+<text x="1822" y="704" fill="#425c70" font-size="15" font-weight="400">bit</text>
+<text x="1626" y="730" fill="#163447" font-size="16" font-weight="600">ClosedAt</text>
+<text x="1822" y="730" fill="#425c70" font-size="15" font-weight="400">datetime2(3)?</text>
+<text x="1626" y="756" fill="#163447" font-size="16" font-weight="600">ClosedBy</text>
+<text x="1822" y="756" fill="#425c70" font-size="15" font-weight="400">int?</text>
+<a href="#Account"><title>Account.Id</title>
+<text x="1961" y="756" fill="#006760" font-size="15" font-weight="600">→ Account</text>
+</a>
+<text x="1626" y="782" fill="#163447" font-size="16" font-weight="600">Outcome</text>
+<text x="1822" y="782" fill="#425c70" font-size="15" font-weight="400">nvarchar(16)?</text>
 </g>
-<text x="52" y="992" font-size="21" fill="#4f498f" font-weight="700" text-anchor="start">03    Ücret ve ödeme</text>
-<g id="FeeType" transform="translate(52,1103)">
-<rect width="350" height="174" rx="10" fill="white" stroke="#b8c9d8" stroke-width="1.5"/>
-<path d="M0 68V10Q0 0 10 0H340Q350 0 350 10V68Z" fill="#4f498f"/>
-<text x="16" y="28" font-size="22" fill="white" font-weight="700" text-anchor="start">FeeType</text>
-<text x="334" y="27" font-size="16" fill="white" font-weight="600" text-anchor="end">05</text>
-<text x="16" y="53" font-size="16" fill="white" font-weight="400" text-anchor="start">Ücret türü</text>
-<text x="15" y="93" font-size="14" fill="#4f498f" font-weight="700" text-anchor="start">PK</text>
-<text x="52" y="94" font-size="17" fill="#142d45" font-weight="600" text-anchor="start">Id</text>
-<text x="334" y="94" font-size="16" fill="#415970" font-weight="400" text-anchor="end">int</text>
-<path d="M12 98h326" stroke="#edf1f6"/>
-<text x="15" y="119" font-size="14" fill="#4f498f" font-weight="700" text-anchor="start"></text>
-<text x="52" y="120" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">Name</text>
-<text x="334" y="120" font-size="16" fill="#415970" font-weight="400" text-anchor="end">nvarchar(60)</text>
-<path d="M14 132h322" stroke="#d2dde8"/>
-<text x="15" y="156" font-size="14" fill="#4f498f" font-weight="700" text-anchor="start">AK1</text>
-<text x="60" y="156" font-size="16" fill="#4f498f" font-weight="600" text-anchor="start">Name</text>
+<text x="32" y="856" fill="#414c85" font-size="23" font-weight="700">03   İzin ve hareket</text>
+<g id="GateEvent"><rect x="32" y="872" width="508" height="384" rx="12" fill="white" stroke="#c6d6df"/>
+<text x="48" y="904" fill="#414c85" font-size="21" font-weight="700">GateEvent</text>
+<text x="48" y="936" fill="#163447" font-size="16" font-weight="600">Id</text>
+<text x="244" y="936" fill="#425c70" font-size="15" font-weight="400">int</text>
+<text x="383" y="936" fill="#414c85" font-size="15" font-weight="700">PK</text>
+<text x="48" y="962" fill="#163447" font-size="16" font-weight="600">StayId</text>
+<text x="244" y="962" fill="#425c70" font-size="15" font-weight="400">int</text>
+<a href="#Stay"><title>Stay.Id</title>
+<text x="383" y="962" fill="#006760" font-size="15" font-weight="600">→ Stay</text>
+</a>
+<text x="48" y="988" fill="#163447" font-size="16" font-weight="600">Direction</text>
+<text x="244" y="988" fill="#425c70" font-size="15" font-weight="400">nvarchar(8)</text>
+<text x="48" y="1014" fill="#163447" font-size="16" font-weight="600">EventAt</text>
+<text x="244" y="1014" fill="#425c70" font-size="15" font-weight="400">datetime2(3)</text>
 </g>
-<g id="Charge" transform="translate(522,1051)">
-<rect width="350" height="278" rx="10" fill="white" stroke="#b8c9d8" stroke-width="1.5"/>
-<path d="M0 68V10Q0 0 10 0H340Q350 0 350 10V68Z" fill="#4f498f"/>
-<text x="16" y="28" font-size="22" fill="white" font-weight="700" text-anchor="start">Charge</text>
-<text x="334" y="27" font-size="16" fill="white" font-weight="600" text-anchor="end">10</text>
-<text x="16" y="53" font-size="16" fill="white" font-weight="400" text-anchor="start">Aylık tahakkuk</text>
-<text x="15" y="93" font-size="14" fill="#4f498f" font-weight="700" text-anchor="start">PK</text>
-<text x="52" y="94" font-size="17" fill="#142d45" font-weight="600" text-anchor="start">Id</text>
-<text x="334" y="94" font-size="16" fill="#415970" font-weight="400" text-anchor="end">int</text>
-<path d="M12 98h326" stroke="#edf1f6"/>
-<text x="15" y="119" font-size="14" fill="#4f498f" font-weight="700" text-anchor="start">FK</text>
-<text x="52" y="120" font-size="17" fill="#142d45" font-weight="600" text-anchor="start">StayId</text>
-<text x="334" y="120" font-size="16" fill="#415970" font-weight="400" text-anchor="end">int</text>
-<path d="M12 124h326" stroke="#edf1f6"/>
-<text x="15" y="145" font-size="14" fill="#4f498f" font-weight="700" text-anchor="start">FK</text>
-<text x="52" y="146" font-size="17" fill="#142d45" font-weight="600" text-anchor="start">FeeTypeId</text>
-<text x="334" y="146" font-size="16" fill="#415970" font-weight="400" text-anchor="end">int</text>
-<path d="M12 150h326" stroke="#edf1f6"/>
-<text x="15" y="171" font-size="14" fill="#4f498f" font-weight="700" text-anchor="start"></text>
-<text x="52" y="172" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">Period</text>
-<text x="334" y="172" font-size="16" fill="#415970" font-weight="400" text-anchor="end">date</text>
-<path d="M12 176h326" stroke="#edf1f6"/>
-<text x="15" y="197" font-size="14" fill="#4f498f" font-weight="700" text-anchor="start"></text>
-<text x="52" y="198" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">DueDate</text>
-<text x="334" y="198" font-size="16" fill="#415970" font-weight="400" text-anchor="end">date</text>
-<path d="M12 202h326" stroke="#edf1f6"/>
-<text x="15" y="223" font-size="14" fill="#4f498f" font-weight="700" text-anchor="start"></text>
-<text x="52" y="224" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">Amount</text>
-<text x="334" y="224" font-size="16" fill="#415970" font-weight="400" text-anchor="end">decimal(12,2)</text>
-<path d="M14 236h322" stroke="#d2dde8"/>
-<text x="15" y="260" font-size="14" fill="#4f498f" font-weight="700" text-anchor="start">AK1</text>
-<text x="60" y="260" font-size="16" fill="#4f498f" font-weight="600" text-anchor="start">StayId + FeeTypeId + Period</text>
+<g id="LeaveRequest"><rect x="558" y="872" width="508" height="384" rx="12" fill="white" stroke="#c6d6df"/>
+<text x="574" y="904" fill="#414c85" font-size="21" font-weight="700">LeaveRequest</text>
+<text x="574" y="936" fill="#163447" font-size="16" font-weight="600">Id</text>
+<text x="770" y="936" fill="#425c70" font-size="15" font-weight="400">int</text>
+<text x="909" y="936" fill="#414c85" font-size="15" font-weight="700">PK</text>
+<text x="574" y="962" fill="#163447" font-size="16" font-weight="600">StayId</text>
+<text x="770" y="962" fill="#425c70" font-size="15" font-weight="400">int</text>
+<a href="#Stay"><title>Stay.Id</title>
+<text x="909" y="962" fill="#006760" font-size="15" font-weight="600">→ Stay</text>
+</a>
+<text x="574" y="988" fill="#163447" font-size="16" font-weight="600">StartAt</text>
+<text x="770" y="988" fill="#425c70" font-size="15" font-weight="400">datetime2(3)</text>
+<text x="574" y="1014" fill="#163447" font-size="16" font-weight="600">EndAt</text>
+<text x="770" y="1014" fill="#425c70" font-size="15" font-weight="400">datetime2(3)</text>
+<text x="574" y="1040" fill="#163447" font-size="16" font-weight="600">Status</text>
+<text x="770" y="1040" fill="#425c70" font-size="15" font-weight="400">nvarchar(16)</text>
+<text x="574" y="1066" fill="#163447" font-size="16" font-weight="600">Reason</text>
+<text x="770" y="1066" fill="#425c70" font-size="15" font-weight="400">nvarchar(240)</text>
+<text x="574" y="1092" fill="#163447" font-size="16" font-weight="600">Version</text>
+<text x="770" y="1092" fill="#425c70" font-size="15" font-weight="400">rowversion</text>
+<text x="574" y="1118" fill="#163447" font-size="16" font-weight="600">RejectionReason</text>
+<text x="770" y="1118" fill="#425c70" font-size="15" font-weight="400">nvarchar(240)?</text>
 </g>
-<g id="Payment" transform="translate(992,1064)">
-<rect width="350" height="252" rx="10" fill="white" stroke="#b8c9d8" stroke-width="1.5"/>
-<path d="M0 68V10Q0 0 10 0H340Q350 0 350 10V68Z" fill="#4f498f"/>
-<text x="16" y="28" font-size="22" fill="white" font-weight="700" text-anchor="start">Payment</text>
-<text x="334" y="27" font-size="16" fill="white" font-weight="600" text-anchor="end">11</text>
-<text x="16" y="53" font-size="16" fill="white" font-weight="400" text-anchor="start">Ödeme makbuzu</text>
-<text x="15" y="93" font-size="14" fill="#4f498f" font-weight="700" text-anchor="start">PK</text>
-<text x="52" y="94" font-size="17" fill="#142d45" font-weight="600" text-anchor="start">Id</text>
-<text x="334" y="94" font-size="16" fill="#415970" font-weight="400" text-anchor="end">int</text>
-<path d="M12 98h326" stroke="#edf1f6"/>
-<text x="15" y="119" font-size="14" fill="#4f498f" font-weight="700" text-anchor="start">FK</text>
-<text x="52" y="120" font-size="17" fill="#142d45" font-weight="600" text-anchor="start">ChargeId</text>
-<text x="334" y="120" font-size="16" fill="#415970" font-weight="400" text-anchor="end">int</text>
-<path d="M12 124h326" stroke="#edf1f6"/>
-<text x="15" y="145" font-size="14" fill="#4f498f" font-weight="700" text-anchor="start"></text>
-<text x="52" y="146" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">Amount</text>
-<text x="334" y="146" font-size="16" fill="#415970" font-weight="400" text-anchor="end">decimal(12,2)</text>
-<path d="M12 150h326" stroke="#edf1f6"/>
-<text x="15" y="171" font-size="14" fill="#4f498f" font-weight="700" text-anchor="start"></text>
-<text x="52" y="172" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">RequestKey</text>
-<text x="334" y="172" font-size="16" fill="#415970" font-weight="400" text-anchor="end">uniqueidentifier</text>
-<path d="M12 176h326" stroke="#edf1f6"/>
-<text x="15" y="197" font-size="14" fill="#4f498f" font-weight="700" text-anchor="start"></text>
-<text x="52" y="198" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">PaidAt</text>
-<text x="334" y="198" font-size="16" fill="#415970" font-weight="400" text-anchor="end">datetime2(3)</text>
-<path d="M14 210h322" stroke="#d2dde8"/>
-<text x="15" y="234" font-size="14" fill="#4f498f" font-weight="700" text-anchor="start">AK1</text>
-<text x="60" y="234" font-size="16" fill="#4f498f" font-weight="600" text-anchor="start">RequestKey</text>
+<g id="LeaveStatusHistory"><rect x="1084" y="872" width="508" height="384" rx="12" fill="white" stroke="#c6d6df"/>
+<text x="1100" y="904" fill="#414c85" font-size="21" font-weight="700">LeaveStatusHistory</text>
+<text x="1100" y="936" fill="#163447" font-size="16" font-weight="600">Id</text>
+<text x="1296" y="936" fill="#425c70" font-size="15" font-weight="400">int</text>
+<text x="1435" y="936" fill="#414c85" font-size="15" font-weight="700">PK</text>
+<text x="1100" y="962" fill="#163447" font-size="16" font-weight="600">LeaveRequestId</text>
+<text x="1296" y="962" fill="#425c70" font-size="15" font-weight="400">int</text>
+<a href="#LeaveRequest"><title>LeaveRequest.Id</title>
+<text x="1435" y="962" fill="#006760" font-size="15" font-weight="600">→ LeaveRequest</text>
+</a>
+<text x="1100" y="988" fill="#163447" font-size="16" font-weight="600">Status</text>
+<text x="1296" y="988" fill="#425c70" font-size="15" font-weight="400">nvarchar(16)</text>
+<text x="1100" y="1014" fill="#163447" font-size="16" font-weight="600">ChangedAt</text>
+<text x="1296" y="1014" fill="#425c70" font-size="15" font-weight="400">datetime2(3)</text>
+<text x="1100" y="1040" fill="#163447" font-size="16" font-weight="600">AccountId</text>
+<text x="1296" y="1040" fill="#425c70" font-size="15" font-weight="400">int?</text>
+<a href="#Account"><title>Account.Id</title>
+<text x="1435" y="1040" fill="#006760" font-size="15" font-weight="600">→ Account</text>
+</a>
+<text x="1100" y="1066" fill="#163447" font-size="16" font-weight="600">Origin</text>
+<text x="1296" y="1066" fill="#425c70" font-size="15" font-weight="400">nvarchar(16)</text>
 </g>
-<g id="PaymentReversal" transform="translate(1462,1077)">
-<rect width="350" height="226" rx="10" fill="white" stroke="#b8c9d8" stroke-width="1.5"/>
-<path d="M0 68V10Q0 0 10 0H340Q350 0 350 10V68Z" fill="#4f498f"/>
-<text x="16" y="28" font-size="22" fill="white" font-weight="700" text-anchor="start">PaymentReversal</text>
-<text x="334" y="27" font-size="16" fill="white" font-weight="600" text-anchor="end">12</text>
-<text x="16" y="53" font-size="16" fill="white" font-weight="400" text-anchor="start">Makbuzun tamamını iptal eden kayıt</text>
-<text x="15" y="93" font-size="14" fill="#4f498f" font-weight="700" text-anchor="start">PK</text>
-<text x="52" y="94" font-size="17" fill="#142d45" font-weight="600" text-anchor="start">Id</text>
-<text x="334" y="94" font-size="16" fill="#415970" font-weight="400" text-anchor="end">int</text>
-<path d="M12 98h326" stroke="#edf1f6"/>
-<text x="15" y="119" font-size="14" fill="#4f498f" font-weight="700" text-anchor="start">FK</text>
-<text x="52" y="120" font-size="17" fill="#142d45" font-weight="600" text-anchor="start">PaymentId</text>
-<text x="334" y="120" font-size="16" fill="#415970" font-weight="400" text-anchor="end">int</text>
-<path d="M12 124h326" stroke="#edf1f6"/>
-<text x="15" y="145" font-size="14" fill="#4f498f" font-weight="700" text-anchor="start"></text>
-<text x="52" y="146" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">Reason</text>
-<text x="334" y="146" font-size="16" fill="#415970" font-weight="400" text-anchor="end">nvarchar(240)</text>
-<path d="M12 150h326" stroke="#edf1f6"/>
-<text x="15" y="171" font-size="14" fill="#4f498f" font-weight="700" text-anchor="start"></text>
-<text x="52" y="172" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">ReversedAt</text>
-<text x="334" y="172" font-size="16" fill="#415970" font-weight="400" text-anchor="end">datetime2(3)</text>
-<path d="M14 184h322" stroke="#d2dde8"/>
-<text x="15" y="208" font-size="14" fill="#4f498f" font-weight="700" text-anchor="start">AK1</text>
-<text x="60" y="208" font-size="16" fill="#4f498f" font-weight="600" text-anchor="start">PaymentId</text>
+<g id="MoveRequest"><rect x="1610" y="872" width="508" height="384" rx="12" fill="white" stroke="#c6d6df"/>
+<text x="1626" y="904" fill="#414c85" font-size="21" font-weight="700">MoveRequest</text>
+<text x="1626" y="936" fill="#163447" font-size="16" font-weight="600">Id</text>
+<text x="1822" y="936" fill="#425c70" font-size="15" font-weight="400">int</text>
+<text x="1961" y="936" fill="#414c85" font-size="15" font-weight="700">PK</text>
+<text x="1626" y="962" fill="#163447" font-size="16" font-weight="600">PlacementId</text>
+<text x="1822" y="962" fill="#425c70" font-size="15" font-weight="400">int</text>
+<a href="#Placement"><title>Placement.Id</title>
+<text x="1961" y="962" fill="#006760" font-size="15" font-weight="600">→ Placement</text>
+</a>
+<text x="1626" y="988" fill="#163447" font-size="16" font-weight="600">BedId</text>
+<text x="1822" y="988" fill="#425c70" font-size="15" font-weight="400">int</text>
+<a href="#Bed"><title>Bed.Id</title>
+<text x="1961" y="988" fill="#006760" font-size="15" font-weight="600">→ Bed</text>
+</a>
+<text x="1626" y="1014" fill="#163447" font-size="16" font-weight="600">AccountId</text>
+<text x="1822" y="1014" fill="#425c70" font-size="15" font-weight="400">int</text>
+<a href="#Account"><title>Account.Id</title>
+<text x="1961" y="1014" fill="#006760" font-size="15" font-weight="600">→ Account</text>
+</a>
+<text x="1626" y="1040" fill="#163447" font-size="16" font-weight="600">Reason</text>
+<text x="1822" y="1040" fill="#425c70" font-size="15" font-weight="400">nvarchar(400)</text>
+<text x="1626" y="1066" fill="#163447" font-size="16" font-weight="600">RequestedAt</text>
+<text x="1822" y="1066" fill="#425c70" font-size="15" font-weight="400">datetime2(3)</text>
+<text x="1626" y="1092" fill="#163447" font-size="16" font-weight="600">Status</text>
+<text x="1822" y="1092" fill="#425c70" font-size="15" font-weight="400">nvarchar(20)</text>
+<text x="1626" y="1118" fill="#163447" font-size="16" font-weight="600">ClosedBy</text>
+<text x="1822" y="1118" fill="#425c70" font-size="15" font-weight="400">int?</text>
+<a href="#Account"><title>Account.Id</title>
+<text x="1961" y="1118" fill="#006760" font-size="15" font-weight="600">→ Account</text>
+</a>
+<text x="1626" y="1144" fill="#163447" font-size="16" font-weight="600">ClosedAt</text>
+<text x="1822" y="1144" fill="#425c70" font-size="15" font-weight="400">datetime2(3)?</text>
+<text x="1626" y="1170" fill="#163447" font-size="16" font-weight="600">DecisionReason</text>
+<text x="1822" y="1170" fill="#425c70" font-size="15" font-weight="400">nvarchar(400)?</text>
+<text x="1626" y="1196" fill="#163447" font-size="16" font-weight="600">NewPlacementId</text>
+<text x="1822" y="1196" fill="#425c70" font-size="15" font-weight="400">int?</text>
+<a href="#Placement"><title>Placement.Id</title>
+<text x="1961" y="1196" fill="#006760" font-size="15" font-weight="600">→ Placement</text>
+</a>
+<text x="1626" y="1222" fill="#163447" font-size="16" font-weight="600">Version</text>
+<text x="1822" y="1222" fill="#425c70" font-size="15" font-weight="400">rowversion</text>
 </g>
-<text x="52" y="1376" font-size="21" fill="#84451e" font-weight="700" text-anchor="start">04    Görev, erişim ve denetim</text>
-<g id="StaffDuty" transform="translate(52,1444)">
-<rect width="350" height="252" rx="10" fill="white" stroke="#b8c9d8" stroke-width="1.5"/>
-<path d="M0 68V10Q0 0 10 0H340Q350 0 350 10V68Z" fill="#84451e"/>
-<text x="16" y="28" font-size="22" fill="white" font-weight="700" text-anchor="start">StaffDuty</text>
-<text x="334" y="27" font-size="16" fill="white" font-weight="600" text-anchor="end">15</text>
-<text x="16" y="53" font-size="16" fill="white" font-weight="400" text-anchor="start">Personelin tarihli görev ataması</text>
-<text x="15" y="93" font-size="14" fill="#84451e" font-weight="700" text-anchor="start">PK</text>
-<text x="52" y="94" font-size="17" fill="#142d45" font-weight="600" text-anchor="start">Id</text>
-<text x="334" y="94" font-size="16" fill="#415970" font-weight="400" text-anchor="end">int</text>
-<path d="M12 98h326" stroke="#edf1f6"/>
-<text x="15" y="119" font-size="14" fill="#84451e" font-weight="700" text-anchor="start">FK</text>
-<text x="52" y="120" font-size="17" fill="#142d45" font-weight="600" text-anchor="start">StaffId</text>
-<text x="334" y="120" font-size="16" fill="#415970" font-weight="400" text-anchor="end">int</text>
-<path d="M12 124h326" stroke="#edf1f6"/>
-<text x="15" y="145" font-size="14" fill="#84451e" font-weight="700" text-anchor="start">FK</text>
-<text x="52" y="146" font-size="17" fill="#142d45" font-weight="600" text-anchor="start">DutyId</text>
-<text x="334" y="146" font-size="16" fill="#415970" font-weight="400" text-anchor="end">int</text>
-<path d="M12 150h326" stroke="#edf1f6"/>
-<text x="15" y="171" font-size="14" fill="#84451e" font-weight="700" text-anchor="start"></text>
-<text x="52" y="172" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">StartAt</text>
-<text x="334" y="172" font-size="16" fill="#415970" font-weight="400" text-anchor="end">datetime2(3)</text>
-<path d="M12 176h326" stroke="#edf1f6"/>
-<text x="15" y="197" font-size="14" fill="#84451e" font-weight="700" text-anchor="start"></text>
-<text x="52" y="198" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">EndAt</text>
-<text x="334" y="198" font-size="16" fill="#415970" font-weight="400" text-anchor="end">datetime2(3)</text>
-<path d="M14 210h322" stroke="#d2dde8"/>
-<text x="15" y="234" font-size="14" fill="#84451e" font-weight="700" text-anchor="start">AK1</text>
-<text x="60" y="234" font-size="16" fill="#84451e" font-weight="600" text-anchor="start">StaffId + StartAt</text>
+<text x="32" y="1296" fill="#824425" font-size="23" font-weight="700">04   Ücretler</text>
+<g id="FeeType"><rect x="32" y="1312" width="508" height="254" rx="12" fill="white" stroke="#c6d6df"/>
+<text x="48" y="1344" fill="#824425" font-size="21" font-weight="700">FeeType</text>
+<text x="48" y="1376" fill="#163447" font-size="16" font-weight="600">Id</text>
+<text x="244" y="1376" fill="#425c70" font-size="15" font-weight="400">int</text>
+<text x="383" y="1376" fill="#824425" font-size="15" font-weight="700">PK</text>
+<text x="48" y="1402" fill="#163447" font-size="16" font-weight="600">Name</text>
+<text x="244" y="1402" fill="#425c70" font-size="15" font-weight="400">nvarchar(60)</text>
 </g>
-<g id="Staff" transform="translate(522,1470)">
-<rect width="350" height="200" rx="10" fill="white" stroke="#b8c9d8" stroke-width="1.5"/>
-<path d="M0 68V10Q0 0 10 0H340Q350 0 350 10V68Z" fill="#84451e"/>
-<text x="16" y="28" font-size="22" fill="white" font-weight="700" text-anchor="start">Staff</text>
-<text x="334" y="27" font-size="16" fill="white" font-weight="600" text-anchor="end">03</text>
-<text x="16" y="53" font-size="16" fill="white" font-weight="400" text-anchor="start">Personel</text>
-<text x="15" y="93" font-size="14" fill="#84451e" font-weight="700" text-anchor="start">PK</text>
-<text x="52" y="94" font-size="17" fill="#142d45" font-weight="600" text-anchor="start">Id</text>
-<text x="334" y="94" font-size="16" fill="#415970" font-weight="400" text-anchor="end">int</text>
-<path d="M12 98h326" stroke="#edf1f6"/>
-<text x="15" y="119" font-size="14" fill="#84451e" font-weight="700" text-anchor="start"></text>
-<text x="52" y="120" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">Code</text>
-<text x="334" y="120" font-size="16" fill="#415970" font-weight="400" text-anchor="end">nvarchar(20)</text>
-<path d="M12 124h326" stroke="#edf1f6"/>
-<text x="15" y="145" font-size="14" fill="#84451e" font-weight="700" text-anchor="start"></text>
-<text x="52" y="146" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">Name</text>
-<text x="334" y="146" font-size="16" fill="#415970" font-weight="400" text-anchor="end">nvarchar(100)</text>
-<path d="M14 158h322" stroke="#d2dde8"/>
-<text x="15" y="182" font-size="14" fill="#84451e" font-weight="700" text-anchor="start">AK1</text>
-<text x="60" y="182" font-size="16" fill="#84451e" font-weight="600" text-anchor="start">Code</text>
+<g id="Charge"><rect x="558" y="1312" width="508" height="254" rx="12" fill="white" stroke="#c6d6df"/>
+<text x="574" y="1344" fill="#824425" font-size="21" font-weight="700">Charge</text>
+<text x="574" y="1376" fill="#163447" font-size="16" font-weight="600">Id</text>
+<text x="770" y="1376" fill="#425c70" font-size="15" font-weight="400">int</text>
+<text x="909" y="1376" fill="#824425" font-size="15" font-weight="700">PK</text>
+<text x="574" y="1402" fill="#163447" font-size="16" font-weight="600">StayId</text>
+<text x="770" y="1402" fill="#425c70" font-size="15" font-weight="400">int</text>
+<a href="#Stay"><title>Stay.Id</title>
+<text x="909" y="1402" fill="#006760" font-size="15" font-weight="600">→ Stay</text>
+</a>
+<text x="574" y="1428" fill="#163447" font-size="16" font-weight="600">FeeTypeId</text>
+<text x="770" y="1428" fill="#425c70" font-size="15" font-weight="400">int</text>
+<a href="#FeeType"><title>FeeType.Id</title>
+<text x="909" y="1428" fill="#006760" font-size="15" font-weight="600">→ FeeType</text>
+</a>
+<text x="574" y="1454" fill="#163447" font-size="16" font-weight="600">Period</text>
+<text x="770" y="1454" fill="#425c70" font-size="15" font-weight="400">date</text>
+<text x="574" y="1480" fill="#163447" font-size="16" font-weight="600">DueDate</text>
+<text x="770" y="1480" fill="#425c70" font-size="15" font-weight="400">date</text>
+<text x="574" y="1506" fill="#163447" font-size="16" font-weight="600">Amount</text>
+<text x="770" y="1506" fill="#425c70" font-size="15" font-weight="400">decimal(12,2)</text>
+<text x="574" y="1532" fill="#163447" font-size="16" font-weight="600">IssuedAt</text>
+<text x="770" y="1532" fill="#425c70" font-size="15" font-weight="400">datetime2(3)?</text>
 </g>
-<g id="Account" transform="translate(992,1418)">
-<rect width="350" height="304" rx="10" fill="white" stroke="#b8c9d8" stroke-width="1.5"/>
-<path d="M0 68V10Q0 0 10 0H340Q350 0 350 10V68Z" fill="#84451e"/>
-<text x="16" y="28" font-size="22" fill="white" font-weight="700" text-anchor="start">Account</text>
-<text x="334" y="27" font-size="16" fill="white" font-weight="600" text-anchor="end">16</text>
-<text x="16" y="53" font-size="16" fill="white" font-weight="400" text-anchor="start">Personelin oturum yetkisi</text>
-<text x="15" y="93" font-size="14" fill="#84451e" font-weight="700" text-anchor="start">PK</text>
-<text x="52" y="94" font-size="17" fill="#142d45" font-weight="600" text-anchor="start">Id</text>
-<text x="334" y="94" font-size="16" fill="#415970" font-weight="400" text-anchor="end">int</text>
-<path d="M12 98h326" stroke="#edf1f6"/>
-<text x="15" y="119" font-size="14" fill="#84451e" font-weight="700" text-anchor="start">FK</text>
-<text x="52" y="120" font-size="17" fill="#142d45" font-weight="600" text-anchor="start">StaffId</text>
-<text x="334" y="120" font-size="16" fill="#415970" font-weight="400" text-anchor="end">int</text>
-<path d="M12 124h326" stroke="#edf1f6"/>
-<text x="15" y="145" font-size="14" fill="#84451e" font-weight="700" text-anchor="start"></text>
-<text x="52" y="146" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">Username</text>
-<text x="334" y="146" font-size="16" fill="#415970" font-weight="400" text-anchor="end">nvarchar(50)</text>
-<path d="M12 150h326" stroke="#edf1f6"/>
-<text x="15" y="171" font-size="14" fill="#84451e" font-weight="700" text-anchor="start"></text>
-<text x="52" y="172" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">PasswordHash</text>
-<text x="334" y="172" font-size="16" fill="#415970" font-weight="400" text-anchor="end">nvarchar(512)</text>
-<path d="M12 176h326" stroke="#edf1f6"/>
-<text x="15" y="197" font-size="14" fill="#84451e" font-weight="700" text-anchor="start"></text>
-<text x="52" y="198" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">Role</text>
-<text x="334" y="198" font-size="16" fill="#415970" font-weight="400" text-anchor="end">nvarchar(16)</text>
-<path d="M12 202h326" stroke="#edf1f6"/>
-<text x="15" y="223" font-size="14" fill="#84451e" font-weight="700" text-anchor="start"></text>
-<text x="52" y="224" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">Enabled</text>
-<text x="334" y="224" font-size="16" fill="#415970" font-weight="400" text-anchor="end">bit</text>
-<path d="M14 236h322" stroke="#d2dde8"/>
-<text x="15" y="260" font-size="14" fill="#84451e" font-weight="700" text-anchor="start">AK1</text>
-<text x="60" y="260" font-size="16" fill="#84451e" font-weight="600" text-anchor="start">StaffId</text>
-<text x="15" y="286" font-size="14" fill="#84451e" font-weight="700" text-anchor="start">AK2</text>
-<text x="60" y="286" font-size="16" fill="#84451e" font-weight="600" text-anchor="start">Username</text>
+<g id="Payment"><rect x="1084" y="1312" width="508" height="254" rx="12" fill="white" stroke="#c6d6df"/>
+<text x="1100" y="1344" fill="#824425" font-size="21" font-weight="700">Payment</text>
+<text x="1100" y="1376" fill="#163447" font-size="16" font-weight="600">Id</text>
+<text x="1296" y="1376" fill="#425c70" font-size="15" font-weight="400">int</text>
+<text x="1435" y="1376" fill="#824425" font-size="15" font-weight="700">PK</text>
+<text x="1100" y="1402" fill="#163447" font-size="16" font-weight="600">ChargeId</text>
+<text x="1296" y="1402" fill="#425c70" font-size="15" font-weight="400">int</text>
+<a href="#Charge"><title>Charge.Id</title>
+<text x="1435" y="1402" fill="#006760" font-size="15" font-weight="600">→ Charge</text>
+</a>
+<text x="1100" y="1428" fill="#163447" font-size="16" font-weight="600">Amount</text>
+<text x="1296" y="1428" fill="#425c70" font-size="15" font-weight="400">decimal(12,2)</text>
+<text x="1100" y="1454" fill="#163447" font-size="16" font-weight="600">RequestKey</text>
+<text x="1296" y="1454" fill="#425c70" font-size="15" font-weight="400">uniqueidentifier</text>
+<text x="1100" y="1480" fill="#163447" font-size="16" font-weight="600">PaidAt</text>
+<text x="1296" y="1480" fill="#425c70" font-size="15" font-weight="400">datetime2(3)</text>
 </g>
-<g id="AuditEvent" transform="translate(1462,1449)">
-<rect width="350" height="242" rx="10" fill="white" stroke="#b8c9d8" stroke-width="1.5"/>
-<path d="M0 68V10Q0 0 10 0H340Q350 0 350 10V68Z" fill="#84451e"/>
-<text x="16" y="28" font-size="22" fill="white" font-weight="700" text-anchor="start">AuditEvent</text>
-<text x="334" y="27" font-size="16" fill="white" font-weight="600" text-anchor="end">17</text>
-<text x="16" y="53" font-size="16" fill="white" font-weight="400" text-anchor="start">Değişiklik izi</text>
-<text x="15" y="93" font-size="14" fill="#84451e" font-weight="700" text-anchor="start">PK</text>
-<text x="52" y="94" font-size="17" fill="#142d45" font-weight="600" text-anchor="start">Id</text>
-<text x="334" y="94" font-size="16" fill="#415970" font-weight="400" text-anchor="end">int</text>
-<path d="M12 98h326" stroke="#edf1f6"/>
-<text x="15" y="119" font-size="14" fill="#84451e" font-weight="700" text-anchor="start">FK</text>
-<text x="52" y="120" font-size="17" fill="#142d45" font-weight="600" text-anchor="start">AccountId ?</text>
-<text x="334" y="120" font-size="16" fill="#415970" font-weight="400" text-anchor="end">int</text>
-<path d="M12 124h326" stroke="#edf1f6"/>
-<text x="15" y="145" font-size="14" fill="#84451e" font-weight="700" text-anchor="start"></text>
-<text x="52" y="146" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">Entity</text>
-<text x="334" y="146" font-size="16" fill="#415970" font-weight="400" text-anchor="end">nvarchar(40)</text>
-<path d="M12 150h326" stroke="#edf1f6"/>
-<text x="15" y="171" font-size="14" fill="#84451e" font-weight="700" text-anchor="start"></text>
-<text x="52" y="172" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">RecordId</text>
-<text x="334" y="172" font-size="16" fill="#415970" font-weight="400" text-anchor="end">int</text>
-<path d="M12 176h326" stroke="#edf1f6"/>
-<text x="15" y="197" font-size="14" fill="#84451e" font-weight="700" text-anchor="start"></text>
-<text x="52" y="198" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">Action</text>
-<text x="334" y="198" font-size="16" fill="#415970" font-weight="400" text-anchor="end">nvarchar(40)</text>
-<path d="M12 202h326" stroke="#edf1f6"/>
-<text x="15" y="223" font-size="14" fill="#84451e" font-weight="700" text-anchor="start"></text>
-<text x="52" y="224" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">OccurredAt</text>
-<text x="334" y="224" font-size="16" fill="#415970" font-weight="400" text-anchor="end">datetime2(3)</text>
+<g id="PaymentReversal"><rect x="1610" y="1312" width="508" height="254" rx="12" fill="white" stroke="#c6d6df"/>
+<text x="1626" y="1344" fill="#824425" font-size="21" font-weight="700">PaymentReversal</text>
+<text x="1626" y="1376" fill="#163447" font-size="16" font-weight="600">Id</text>
+<text x="1822" y="1376" fill="#425c70" font-size="15" font-weight="400">int</text>
+<text x="1961" y="1376" fill="#824425" font-size="15" font-weight="700">PK</text>
+<text x="1626" y="1402" fill="#163447" font-size="16" font-weight="600">PaymentId</text>
+<text x="1822" y="1402" fill="#425c70" font-size="15" font-weight="400">int</text>
+<a href="#Payment"><title>Payment.Id</title>
+<text x="1961" y="1402" fill="#006760" font-size="15" font-weight="600">→ Payment</text>
+</a>
+<text x="1626" y="1428" fill="#163447" font-size="16" font-weight="600">Reason</text>
+<text x="1822" y="1428" fill="#425c70" font-size="15" font-weight="400">nvarchar(240)</text>
+<text x="1626" y="1454" fill="#163447" font-size="16" font-weight="600">ReversedAt</text>
+<text x="1822" y="1454" fill="#425c70" font-size="15" font-weight="400">datetime2(3)</text>
 </g>
-<g id="Duty" transform="translate(52,1801)">
-<rect width="350" height="174" rx="10" fill="white" stroke="#b8c9d8" stroke-width="1.5"/>
-<path d="M0 68V10Q0 0 10 0H340Q350 0 350 10V68Z" fill="#84451e"/>
-<text x="16" y="28" font-size="22" fill="white" font-weight="700" text-anchor="start">Duty</text>
-<text x="334" y="27" font-size="16" fill="white" font-weight="600" text-anchor="end">04</text>
-<text x="16" y="53" font-size="16" fill="white" font-weight="400" text-anchor="start">Görev tanımı</text>
-<text x="15" y="93" font-size="14" fill="#84451e" font-weight="700" text-anchor="start">PK</text>
-<text x="52" y="94" font-size="17" fill="#142d45" font-weight="600" text-anchor="start">Id</text>
-<text x="334" y="94" font-size="16" fill="#415970" font-weight="400" text-anchor="end">int</text>
-<path d="M12 98h326" stroke="#edf1f6"/>
-<text x="15" y="119" font-size="14" fill="#84451e" font-weight="700" text-anchor="start"></text>
-<text x="52" y="120" font-size="17" fill="#142d45" font-weight="400" text-anchor="start">Name</text>
-<text x="334" y="120" font-size="16" fill="#415970" font-weight="400" text-anchor="end">nvarchar(80)</text>
-<path d="M14 132h322" stroke="#d2dde8"/>
-<text x="15" y="156" font-size="14" fill="#84451e" font-weight="700" text-anchor="start">AK1</text>
-<text x="60" y="156" font-size="16" fill="#84451e" font-weight="600" text-anchor="start">Name</text>
+<text x="32" y="1606" fill="#14546a" font-size="23" font-weight="700">05   Personel ve kimlik</text>
+<g id="Staff"><rect x="32" y="1622" width="508" height="358" rx="12" fill="white" stroke="#c6d6df"/>
+<text x="48" y="1654" fill="#14546a" font-size="21" font-weight="700">Staff</text>
+<text x="48" y="1686" fill="#163447" font-size="16" font-weight="600">Id</text>
+<text x="244" y="1686" fill="#425c70" font-size="15" font-weight="400">int</text>
+<text x="383" y="1686" fill="#14546a" font-size="15" font-weight="700">PK</text>
+<text x="48" y="1712" fill="#163447" font-size="16" font-weight="600">Code</text>
+<text x="244" y="1712" fill="#425c70" font-size="15" font-weight="400">nvarchar(20)</text>
+<text x="48" y="1738" fill="#163447" font-size="16" font-weight="600">Name</text>
+<text x="244" y="1738" fill="#425c70" font-size="15" font-weight="400">nvarchar(100)</text>
+<text x="48" y="1764" fill="#163447" font-size="16" font-weight="600">Version</text>
+<text x="244" y="1764" fill="#425c70" font-size="15" font-weight="400">rowversion</text>
 </g>
-<g id="FK_Placement_StayId"><title>Placement.StayId → Stay.Id</title>
-<polyline points="692,647 692,552 1637,552 1637,489" fill="none" stroke="#546f89" stroke-linejoin="round" stroke-width="2.4"/>
-<circle cx="692" cy="647" r="4" fill="#546f89" stroke="white" stroke-width="1"/>
-<circle cx="1637" cy="489" r="4" fill="#546f89" stroke="white" stroke-width="1"/>
-<text x="702" y="637" font-size="18" fill="#142d45" font-weight="700" text-anchor="start">1</text>
-<text x="1647" y="513" font-size="18" fill="#142d45" font-weight="700" text-anchor="start">0..*</text>
+<g id="Duty"><rect x="558" y="1622" width="508" height="358" rx="12" fill="white" stroke="#c6d6df"/>
+<text x="574" y="1654" fill="#14546a" font-size="21" font-weight="700">Duty</text>
+<text x="574" y="1686" fill="#163447" font-size="16" font-weight="600">Id</text>
+<text x="770" y="1686" fill="#425c70" font-size="15" font-weight="400">int</text>
+<text x="909" y="1686" fill="#14546a" font-size="15" font-weight="700">PK</text>
+<text x="574" y="1712" fill="#163447" font-size="16" font-weight="600">Name</text>
+<text x="770" y="1712" fill="#425c70" font-size="15" font-weight="400">nvarchar(80)</text>
+<text x="574" y="1738" fill="#163447" font-size="16" font-weight="600">Version</text>
+<text x="770" y="1738" fill="#425c70" font-size="15" font-weight="400">rowversion</text>
 </g>
-<g id="FK_GateEvent_StayId"><title>GateEvent.StayId → Stay.Id</title>
-<polyline points="797,873 797,961 1637,961 1637,873" fill="none" stroke="#546f89" stroke-linejoin="round" stroke-width="2.4"/>
-<circle cx="797" cy="873" r="4" fill="#546f89" stroke="white" stroke-width="1"/>
-<circle cx="1637" cy="873" r="4" fill="#546f89" stroke="white" stroke-width="1"/>
-<text x="807" y="897" font-size="18" fill="#142d45" font-weight="700" text-anchor="start">1</text>
-<text x="1647" y="897" font-size="18" fill="#142d45" font-weight="700" text-anchor="start">0..*</text>
+<g id="StaffDuty"><rect x="1084" y="1622" width="508" height="358" rx="12" fill="white" stroke="#c6d6df"/>
+<text x="1100" y="1654" fill="#14546a" font-size="21" font-weight="700">StaffDuty</text>
+<text x="1100" y="1686" fill="#163447" font-size="16" font-weight="600">Id</text>
+<text x="1296" y="1686" fill="#425c70" font-size="15" font-weight="400">int</text>
+<text x="1435" y="1686" fill="#14546a" font-size="15" font-weight="700">PK</text>
+<text x="1100" y="1712" fill="#163447" font-size="16" font-weight="600">StaffId</text>
+<text x="1296" y="1712" fill="#425c70" font-size="15" font-weight="400">int</text>
+<a href="#Staff"><title>Staff.Id</title>
+<text x="1435" y="1712" fill="#006760" font-size="15" font-weight="600">→ Staff</text>
+</a>
+<text x="1100" y="1738" fill="#163447" font-size="16" font-weight="600">DutyId</text>
+<text x="1296" y="1738" fill="#425c70" font-size="15" font-weight="400">int</text>
+<a href="#Duty"><title>Duty.Id</title>
+<text x="1435" y="1738" fill="#006760" font-size="15" font-weight="600">→ Duty</text>
+</a>
+<text x="1100" y="1764" fill="#163447" font-size="16" font-weight="600">StartAt</text>
+<text x="1296" y="1764" fill="#425c70" font-size="15" font-weight="400">datetime2(3)</text>
+<text x="1100" y="1790" fill="#163447" font-size="16" font-weight="600">EndAt</text>
+<text x="1296" y="1790" fill="#425c70" font-size="15" font-weight="400">datetime2(3)</text>
+<text x="1100" y="1816" fill="#163447" font-size="16" font-weight="600">BlockId</text>
+<text x="1296" y="1816" fill="#425c70" font-size="15" font-weight="400">int?</text>
+<a href="#Block"><title>Block.Id</title>
+<text x="1435" y="1816" fill="#006760" font-size="15" font-weight="600">→ Block</text>
+</a>
+<text x="1100" y="1842" fill="#163447" font-size="16" font-weight="600">CancelledAt</text>
+<text x="1296" y="1842" fill="#425c70" font-size="15" font-weight="400">datetime2(3)?</text>
+<text x="1100" y="1868" fill="#163447" font-size="16" font-weight="600">CancelledBy</text>
+<text x="1296" y="1868" fill="#425c70" font-size="15" font-weight="400">int?</text>
+<a href="#Account"><title>Account.Id</title>
+<text x="1435" y="1868" fill="#006760" font-size="15" font-weight="600">→ Account</text>
+</a>
+<text x="1100" y="1894" fill="#163447" font-size="16" font-weight="600">CancelReason</text>
+<text x="1296" y="1894" fill="#425c70" font-size="15" font-weight="400">nvarchar(240)?</text>
+<text x="1100" y="1920" fill="#163447" font-size="16" font-weight="600">PreviousId</text>
+<text x="1296" y="1920" fill="#425c70" font-size="15" font-weight="400">int?</text>
+<a href="#StaffDuty"><title>StaffDuty.Id</title>
+<text x="1435" y="1920" fill="#006760" font-size="15" font-weight="600">→ StaffDuty</text>
+</a>
+<text x="1100" y="1946" fill="#163447" font-size="16" font-weight="600">Version</text>
+<text x="1296" y="1946" fill="#425c70" font-size="15" font-weight="400">rowversion</text>
 </g>
-<g id="FK_Charge_StayId"><title>Charge.StayId → Stay.Id</title>
-<polyline points="627,873 627,961 627,961 627,1051" fill="none" stroke="#546f89" stroke-linejoin="round" stroke-width="2.4"/>
-<circle cx="627" cy="873" r="4" fill="#546f89" stroke="white" stroke-width="1"/>
-<circle cx="627" cy="1051" r="4" fill="#546f89" stroke="white" stroke-width="1"/>
-<text x="637" y="897" font-size="18" fill="#142d45" font-weight="700" text-anchor="start">1</text>
-<text x="637" y="1041" font-size="18" fill="#142d45" font-weight="700" text-anchor="start">0..*</text>
+<g id="Account"><rect x="1610" y="1622" width="508" height="358" rx="12" fill="white" stroke="#c6d6df"/>
+<text x="1626" y="1654" fill="#14546a" font-size="21" font-weight="700">Account</text>
+<text x="1626" y="1686" fill="#163447" font-size="16" font-weight="600">Id</text>
+<text x="1822" y="1686" fill="#425c70" font-size="15" font-weight="400">int</text>
+<text x="1961" y="1686" fill="#14546a" font-size="15" font-weight="700">PK</text>
+<text x="1626" y="1712" fill="#163447" font-size="16" font-weight="600">StaffId</text>
+<text x="1822" y="1712" fill="#425c70" font-size="15" font-weight="400">int?</text>
+<a href="#Staff"><title>Staff.Id</title>
+<text x="1961" y="1712" fill="#006760" font-size="15" font-weight="600">→ Staff</text>
+</a>
+<text x="1626" y="1738" fill="#163447" font-size="16" font-weight="600">Username</text>
+<text x="1822" y="1738" fill="#425c70" font-size="15" font-weight="400">nvarchar(50)</text>
+<text x="1626" y="1764" fill="#163447" font-size="16" font-weight="600">PasswordHash</text>
+<text x="1822" y="1764" fill="#425c70" font-size="15" font-weight="400">nvarchar(512)</text>
+<text x="1626" y="1790" fill="#163447" font-size="16" font-weight="600">Role</text>
+<text x="1822" y="1790" fill="#425c70" font-size="15" font-weight="400">nvarchar(16)</text>
+<text x="1626" y="1816" fill="#163447" font-size="16" font-weight="600">Enabled</text>
+<text x="1822" y="1816" fill="#425c70" font-size="15" font-weight="400">bit</text>
+<text x="1626" y="1842" fill="#163447" font-size="16" font-weight="600">StudentId</text>
+<text x="1822" y="1842" fill="#425c70" font-size="15" font-weight="400">int?</text>
+<a href="#Student"><title>Student.Id</title>
+<text x="1961" y="1842" fill="#006760" font-size="15" font-weight="600">→ Student</text>
+</a>
+<text x="1626" y="1868" fill="#163447" font-size="16" font-weight="600">BlockId</text>
+<text x="1822" y="1868" fill="#425c70" font-size="15" font-weight="400">int?</text>
+<a href="#Block"><title>Block.Id</title>
+<text x="1961" y="1868" fill="#006760" font-size="15" font-weight="600">→ Block</text>
+</a>
+<text x="1626" y="1894" fill="#163447" font-size="16" font-weight="600">CanDecideLeave</text>
+<text x="1822" y="1894" fill="#425c70" font-size="15" font-weight="400">bit</text>
+<text x="1626" y="1920" fill="#163447" font-size="16" font-weight="600">CanDecideMove</text>
+<text x="1822" y="1920" fill="#425c70" font-size="15" font-weight="400">bit</text>
+<text x="1626" y="1946" fill="#163447" font-size="16" font-weight="600">Version</text>
+<text x="1822" y="1946" fill="#425c70" font-size="15" font-weight="400">rowversion</text>
 </g>
-<g id="FK_StaffDuty_DutyId"><title>StaffDuty.DutyId → Duty.Id</title>
-<polyline points="227,1801 227,1750 227,1750 227,1696" fill="none" stroke="#546f89" stroke-linejoin="round" stroke-width="2.4"/>
-<circle cx="227" cy="1801" r="4" fill="#546f89" stroke="white" stroke-width="1"/>
-<circle cx="227" cy="1696" r="4" fill="#546f89" stroke="white" stroke-width="1"/>
-<text x="237" y="1791" font-size="18" fill="#142d45" font-weight="700" text-anchor="start">1</text>
-<text x="237" y="1720" font-size="18" fill="#142d45" font-weight="700" text-anchor="start">0..*</text>
+<text x="32" y="2020" fill="#146157" font-size="23" font-weight="700">06   İzleme</text>
+<g id="AccountAssignmentHistory"><rect x="32" y="2036" width="508" height="358" rx="12" fill="white" stroke="#c6d6df"/>
+<text x="48" y="2068" fill="#146157" font-size="21" font-weight="700">AccountAssignmentHistory</text>
+<text x="48" y="2100" fill="#163447" font-size="16" font-weight="600">Id</text>
+<text x="244" y="2100" fill="#425c70" font-size="15" font-weight="400">int</text>
+<text x="383" y="2100" fill="#146157" font-size="15" font-weight="700">PK</text>
+<text x="48" y="2126" fill="#163447" font-size="16" font-weight="600">AccountId</text>
+<text x="244" y="2126" fill="#425c70" font-size="15" font-weight="400">int</text>
+<a href="#Account"><title>Account.Id</title>
+<text x="383" y="2126" fill="#006760" font-size="15" font-weight="600">→ Account</text>
+</a>
+<text x="48" y="2152" fill="#163447" font-size="16" font-weight="600">AccountVersion</text>
+<text x="244" y="2152" fill="#425c70" font-size="15" font-weight="400">binary(8)</text>
+<text x="48" y="2178" fill="#163447" font-size="16" font-weight="600">Role</text>
+<text x="244" y="2178" fill="#425c70" font-size="15" font-weight="400">nvarchar(16)</text>
+<text x="48" y="2204" fill="#163447" font-size="16" font-weight="600">BlockId</text>
+<text x="244" y="2204" fill="#425c70" font-size="15" font-weight="400">int?</text>
+<a href="#Block"><title>Block.Id</title>
+<text x="383" y="2204" fill="#006760" font-size="15" font-weight="600">→ Block</text>
+</a>
+<text x="48" y="2230" fill="#163447" font-size="16" font-weight="600">CanDecideLeave</text>
+<text x="244" y="2230" fill="#425c70" font-size="15" font-weight="400">bit</text>
+<text x="48" y="2256" fill="#163447" font-size="16" font-weight="600">CanDecideMove</text>
+<text x="244" y="2256" fill="#425c70" font-size="15" font-weight="400">bit</text>
+<text x="48" y="2282" fill="#163447" font-size="16" font-weight="600">Enabled</text>
+<text x="244" y="2282" fill="#425c70" font-size="15" font-weight="400">bit</text>
+<text x="48" y="2308" fill="#163447" font-size="16" font-weight="600">EventType</text>
+<text x="244" y="2308" fill="#425c70" font-size="15" font-weight="400">nvarchar(24)</text>
+<text x="48" y="2334" fill="#163447" font-size="16" font-weight="600">ActorAccountId</text>
+<text x="244" y="2334" fill="#425c70" font-size="15" font-weight="400">int?</text>
+<a href="#Account"><title>Account.Id</title>
+<text x="383" y="2334" fill="#006760" font-size="15" font-weight="600">→ Account</text>
+</a>
+<text x="48" y="2360" fill="#163447" font-size="16" font-weight="600">ChangedAt</text>
+<text x="244" y="2360" fill="#425c70" font-size="15" font-weight="400">datetime2(3)</text>
 </g>
-<g id="FK_Room_BlockId"><title>Room.BlockId → Block.Id</title>
-<polyline points="402,350 522,350" fill="none" stroke="#546f89" stroke-linejoin="round" stroke-width="2.4"/>
-<circle cx="402" cy="350" r="4" fill="#546f89" stroke="white" stroke-width="1"/>
-<circle cx="522" cy="350" r="4" fill="#546f89" stroke="white" stroke-width="1"/>
-<text x="413" y="340" font-size="18" fill="#142d45" font-weight="700" text-anchor="start">1</text>
-<text x="511" y="340" font-size="18" fill="#142d45" font-weight="700" text-anchor="end">0..*</text>
+<g id="AuditEvent"><rect x="558" y="2036" width="508" height="358" rx="12" fill="white" stroke="#c6d6df"/>
+<text x="574" y="2068" fill="#146157" font-size="21" font-weight="700">AuditEvent</text>
+<text x="574" y="2100" fill="#163447" font-size="16" font-weight="600">Id</text>
+<text x="770" y="2100" fill="#425c70" font-size="15" font-weight="400">int</text>
+<text x="909" y="2100" fill="#146157" font-size="15" font-weight="700">PK</text>
+<text x="574" y="2126" fill="#163447" font-size="16" font-weight="600">AccountId</text>
+<text x="770" y="2126" fill="#425c70" font-size="15" font-weight="400">int?</text>
+<a href="#Account"><title>Account.Id</title>
+<text x="909" y="2126" fill="#006760" font-size="15" font-weight="600">→ Account</text>
+</a>
+<text x="574" y="2152" fill="#163447" font-size="16" font-weight="600">Entity</text>
+<text x="770" y="2152" fill="#425c70" font-size="15" font-weight="400">nvarchar(40)</text>
+<text x="574" y="2178" fill="#163447" font-size="16" font-weight="600">RecordId</text>
+<text x="770" y="2178" fill="#425c70" font-size="15" font-weight="400">int</text>
+<text x="574" y="2204" fill="#163447" font-size="16" font-weight="600">Action</text>
+<text x="770" y="2204" fill="#425c70" font-size="15" font-weight="400">nvarchar(40)</text>
+<text x="574" y="2230" fill="#163447" font-size="16" font-weight="600">OccurredAt</text>
+<text x="770" y="2230" fill="#425c70" font-size="15" font-weight="400">datetime2(3)</text>
 </g>
-<g id="FK_Bed_RoomId"><title>Bed.RoomId → Room.Id</title>
-<polyline points="872,350 992,350" fill="none" stroke="#546f89" stroke-linejoin="round" stroke-width="2.4"/>
-<circle cx="872" cy="350" r="4" fill="#546f89" stroke="white" stroke-width="1"/>
-<circle cx="992" cy="350" r="4" fill="#546f89" stroke="white" stroke-width="1"/>
-<text x="883" y="340" font-size="18" fill="#142d45" font-weight="700" text-anchor="start">1</text>
-<text x="981" y="340" font-size="18" fill="#142d45" font-weight="700" text-anchor="end">0..*</text>
+<g id="Notification"><rect x="1084" y="2036" width="508" height="358" rx="12" fill="white" stroke="#c6d6df"/>
+<text x="1100" y="2068" fill="#146157" font-size="21" font-weight="700">Notification</text>
+<text x="1100" y="2100" fill="#163447" font-size="16" font-weight="600">Id</text>
+<text x="1296" y="2100" fill="#425c70" font-size="15" font-weight="400">int</text>
+<text x="1435" y="2100" fill="#146157" font-size="15" font-weight="700">PK</text>
+<text x="1100" y="2126" fill="#163447" font-size="16" font-weight="600">AccountId</text>
+<text x="1296" y="2126" fill="#425c70" font-size="15" font-weight="400">int</text>
+<a href="#Account"><title>Account.Id</title>
+<text x="1435" y="2126" fill="#006760" font-size="15" font-weight="600">→ Account</text>
+</a>
+<text x="1100" y="2152" fill="#163447" font-size="16" font-weight="600">StudentId</text>
+<text x="1296" y="2152" fill="#425c70" font-size="15" font-weight="400">int?</text>
+<a href="#Student"><title>Student.Id</title>
+<text x="1435" y="2152" fill="#006760" font-size="15" font-weight="600">→ Student</text>
+</a>
+<text x="1100" y="2178" fill="#163447" font-size="16" font-weight="600">StaffId</text>
+<text x="1296" y="2178" fill="#425c70" font-size="15" font-weight="400">int?</text>
+<a href="#Staff"><title>Staff.Id</title>
+<text x="1435" y="2178" fill="#006760" font-size="15" font-weight="600">→ Staff</text>
+</a>
+<text x="1100" y="2204" fill="#163447" font-size="16" font-weight="600">BlockId</text>
+<text x="1296" y="2204" fill="#425c70" font-size="15" font-weight="400">int?</text>
+<a href="#Block"><title>Block.Id</title>
+<text x="1435" y="2204" fill="#006760" font-size="15" font-weight="600">→ Block</text>
+</a>
+<text x="1100" y="2230" fill="#163447" font-size="16" font-weight="600">Topic</text>
+<text x="1296" y="2230" fill="#425c70" font-size="15" font-weight="400">nvarchar(30)</text>
+<text x="1100" y="2256" fill="#163447" font-size="16" font-weight="600">Message</text>
+<text x="1296" y="2256" fill="#425c70" font-size="15" font-weight="400">nvarchar(160)</text>
+<text x="1100" y="2282" fill="#163447" font-size="16" font-weight="600">CreatedAt</text>
+<text x="1296" y="2282" fill="#425c70" font-size="15" font-weight="400">datetime2(3)</text>
+<text x="1100" y="2308" fill="#163447" font-size="16" font-weight="600">ReadAt</text>
+<text x="1296" y="2308" fill="#425c70" font-size="15" font-weight="400">datetime2(3)?</text>
 </g>
-<g id="FK_Stay_StudentId"><title>Stay.StudentId → Student.Id</title>
-<polyline points="402,760 522,760" fill="none" stroke="#546f89" stroke-linejoin="round" stroke-width="2.4"/>
-<circle cx="402" cy="760" r="4" fill="#546f89" stroke="white" stroke-width="1"/>
-<circle cx="522" cy="760" r="4" fill="#546f89" stroke="white" stroke-width="1"/>
-<text x="413" y="750" font-size="18" fill="#142d45" font-weight="700" text-anchor="start">1</text>
-<text x="511" y="750" font-size="18" fill="#142d45" font-weight="700" text-anchor="end">0..*</text>
+<g id="PaymentIntent"><rect x="1610" y="2036" width="508" height="358" rx="12" fill="white" stroke="#c6d6df"/>
+<text x="1626" y="2068" fill="#146157" font-size="21" font-weight="700">PaymentIntent</text>
+<text x="1626" y="2100" fill="#163447" font-size="16" font-weight="600">Id</text>
+<text x="1822" y="2100" fill="#425c70" font-size="15" font-weight="400">int</text>
+<text x="1961" y="2100" fill="#146157" font-size="15" font-weight="700">PK</text>
+<text x="1626" y="2126" fill="#163447" font-size="16" font-weight="600">AccountId</text>
+<text x="1822" y="2126" fill="#425c70" font-size="15" font-weight="400">int</text>
+<a href="#Account"><title>Account.Id</title>
+<text x="1961" y="2126" fill="#006760" font-size="15" font-weight="600">→ Account</text>
+</a>
+<text x="1626" y="2152" fill="#163447" font-size="16" font-weight="600">ChargeId</text>
+<text x="1822" y="2152" fill="#425c70" font-size="15" font-weight="400">int</text>
+<a href="#Charge"><title>Charge.Id</title>
+<text x="1961" y="2152" fill="#006760" font-size="15" font-weight="600">→ Charge</text>
+</a>
+<text x="1626" y="2178" fill="#163447" font-size="16" font-weight="600">Amount</text>
+<text x="1822" y="2178" fill="#425c70" font-size="15" font-weight="400">decimal(12,2)</text>
+<text x="1626" y="2204" fill="#163447" font-size="16" font-weight="600">Mode</text>
+<text x="1822" y="2204" fill="#425c70" font-size="15" font-weight="400">nvarchar(16)</text>
+<text x="1626" y="2230" fill="#163447" font-size="16" font-weight="600">RequestKey</text>
+<text x="1822" y="2230" fill="#425c70" font-size="15" font-weight="400">uniqueidentifier</text>
+<text x="1626" y="2256" fill="#163447" font-size="16" font-weight="600">CreatedAt</text>
+<text x="1822" y="2256" fill="#425c70" font-size="15" font-weight="400">datetime2(3)</text>
+<text x="1626" y="2282" fill="#163447" font-size="16" font-weight="600">ExpiresAt</text>
+<text x="1822" y="2282" fill="#425c70" font-size="15" font-weight="400">datetime2(3)</text>
+<text x="1626" y="2308" fill="#163447" font-size="16" font-weight="600">AcknowledgedAt</text>
+<text x="1822" y="2308" fill="#425c70" font-size="15" font-weight="400">datetime2(3)?</text>
+<text x="1626" y="2334" fill="#163447" font-size="16" font-weight="600">CancelledAt</text>
+<text x="1822" y="2334" fill="#425c70" font-size="15" font-weight="400">datetime2(3)?</text>
 </g>
-<g id="FK_Placement_BedId"><title>Placement.BedId → Bed.Id</title>
-<polyline points="1342,350 1462,350" fill="none" stroke="#546f89" stroke-linejoin="round" stroke-width="2.4"/>
-<circle cx="1342" cy="350" r="4" fill="#546f89" stroke="white" stroke-width="1"/>
-<circle cx="1462" cy="350" r="4" fill="#546f89" stroke="white" stroke-width="1"/>
-<text x="1353" y="340" font-size="18" fill="#142d45" font-weight="700" text-anchor="start">1</text>
-<text x="1451" y="340" font-size="18" fill="#142d45" font-weight="700" text-anchor="end">0..*</text>
+<text x="32" y="2434" fill="#414c85" font-size="23" font-weight="700">07   Başvurular</text>
+<g id="ServiceTicket"><rect x="32" y="2450" width="508" height="358" rx="12" fill="white" stroke="#c6d6df"/>
+<text x="48" y="2482" fill="#414c85" font-size="21" font-weight="700">ServiceTicket</text>
+<text x="48" y="2514" fill="#163447" font-size="16" font-weight="600">Id</text>
+<text x="244" y="2514" fill="#425c70" font-size="15" font-weight="400">int</text>
+<text x="383" y="2514" fill="#414c85" font-size="15" font-weight="700">PK</text>
+<text x="48" y="2540" fill="#163447" font-size="16" font-weight="600">StayId</text>
+<text x="244" y="2540" fill="#425c70" font-size="15" font-weight="400">int</text>
+<a href="#Stay"><title>Stay.Id</title>
+<text x="383" y="2540" fill="#006760" font-size="15" font-weight="600">→ Stay</text>
+</a>
+<text x="48" y="2566" fill="#163447" font-size="16" font-weight="600">AccountId</text>
+<text x="244" y="2566" fill="#425c70" font-size="15" font-weight="400">int</text>
+<a href="#Account"><title>Account.Id</title>
+<text x="383" y="2566" fill="#006760" font-size="15" font-weight="600">→ Account</text>
+</a>
+<text x="48" y="2592" fill="#163447" font-size="16" font-weight="600">Kind</text>
+<text x="244" y="2592" fill="#425c70" font-size="15" font-weight="400">nvarchar(20)</text>
+<text x="48" y="2618" fill="#163447" font-size="16" font-weight="600">Category</text>
+<text x="244" y="2618" fill="#425c70" font-size="15" font-weight="400">nvarchar(40)</text>
+<text x="48" y="2644" fill="#163447" font-size="16" font-weight="600">Subject</text>
+<text x="244" y="2644" fill="#425c70" font-size="15" font-weight="400">nvarchar(120)</text>
+<text x="48" y="2670" fill="#163447" font-size="16" font-weight="600">Body</text>
+<text x="244" y="2670" fill="#425c70" font-size="15" font-weight="400">nvarchar(2000)</text>
+<text x="48" y="2696" fill="#163447" font-size="16" font-weight="600">CreatedAt</text>
+<text x="244" y="2696" fill="#425c70" font-size="15" font-weight="400">datetime2(3)</text>
+<text x="48" y="2722" fill="#163447" font-size="16" font-weight="600">Status</text>
+<text x="244" y="2722" fill="#425c70" font-size="15" font-weight="400">nvarchar(20)</text>
+<text x="48" y="2748" fill="#163447" font-size="16" font-weight="600">Version</text>
+<text x="244" y="2748" fill="#425c70" font-size="15" font-weight="400">rowversion</text>
+<text x="48" y="2774" fill="#163447" font-size="16" font-weight="600">SharedBlockId</text>
+<text x="244" y="2774" fill="#425c70" font-size="15" font-weight="400">int?</text>
+<a href="#Block"><title>Block.Id</title>
+<text x="383" y="2774" fill="#006760" font-size="15" font-weight="600">→ Block</text>
+</a>
 </g>
-<g id="FK_Charge_FeeTypeId"><title>Charge.FeeTypeId → FeeType.Id</title>
-<polyline points="402,1190 522,1190" fill="none" stroke="#546f89" stroke-linejoin="round" stroke-width="2.4"/>
-<circle cx="402" cy="1190" r="4" fill="#546f89" stroke="white" stroke-width="1"/>
-<circle cx="522" cy="1190" r="4" fill="#546f89" stroke="white" stroke-width="1"/>
-<text x="413" y="1180" font-size="18" fill="#142d45" font-weight="700" text-anchor="start">1</text>
-<text x="511" y="1180" font-size="18" fill="#142d45" font-weight="700" text-anchor="end">0..*</text>
+<g id="TicketReply"><rect x="558" y="2450" width="508" height="358" rx="12" fill="white" stroke="#c6d6df"/>
+<text x="574" y="2482" fill="#414c85" font-size="21" font-weight="700">TicketReply</text>
+<text x="574" y="2514" fill="#163447" font-size="16" font-weight="600">Id</text>
+<text x="770" y="2514" fill="#425c70" font-size="15" font-weight="400">int</text>
+<text x="909" y="2514" fill="#414c85" font-size="15" font-weight="700">PK</text>
+<text x="574" y="2540" fill="#163447" font-size="16" font-weight="600">ServiceTicketId</text>
+<text x="770" y="2540" fill="#425c70" font-size="15" font-weight="400">int</text>
+<a href="#ServiceTicket"><title>ServiceTicket.Id</title>
+<text x="909" y="2540" fill="#006760" font-size="15" font-weight="600">→ ServiceTicket</text>
+</a>
+<text x="574" y="2566" fill="#163447" font-size="16" font-weight="600">AccountId</text>
+<text x="770" y="2566" fill="#425c70" font-size="15" font-weight="400">int</text>
+<a href="#Account"><title>Account.Id</title>
+<text x="909" y="2566" fill="#006760" font-size="15" font-weight="600">→ Account</text>
+</a>
+<text x="574" y="2592" fill="#163447" font-size="16" font-weight="600">Status</text>
+<text x="770" y="2592" fill="#425c70" font-size="15" font-weight="400">nvarchar(20)</text>
+<text x="574" y="2618" fill="#163447" font-size="16" font-weight="600">Body</text>
+<text x="770" y="2618" fill="#425c70" font-size="15" font-weight="400">nvarchar(2000)</text>
+<text x="574" y="2644" fill="#163447" font-size="16" font-weight="600">CreatedAt</text>
+<text x="770" y="2644" fill="#425c70" font-size="15" font-weight="400">datetime2(3)</text>
 </g>
-<g id="FK_Payment_ChargeId"><title>Payment.ChargeId → Charge.Id</title>
-<polyline points="872,1190 992,1190" fill="none" stroke="#546f89" stroke-linejoin="round" stroke-width="2.4"/>
-<circle cx="872" cy="1190" r="4" fill="#546f89" stroke="white" stroke-width="1"/>
-<circle cx="992" cy="1190" r="4" fill="#546f89" stroke="white" stroke-width="1"/>
-<text x="883" y="1180" font-size="18" fill="#142d45" font-weight="700" text-anchor="start">1</text>
-<text x="981" y="1180" font-size="18" fill="#142d45" font-weight="700" text-anchor="end">0..*</text>
+<g id="InternetAccess"><rect x="1084" y="2450" width="508" height="358" rx="12" fill="white" stroke="#c6d6df"/>
+<text x="1100" y="2482" fill="#414c85" font-size="21" font-weight="700">InternetAccess</text>
+<text x="1100" y="2514" fill="#163447" font-size="16" font-weight="600">Id</text>
+<text x="1296" y="2514" fill="#425c70" font-size="15" font-weight="400">int</text>
+<text x="1435" y="2514" fill="#414c85" font-size="15" font-weight="700">PK</text>
+<text x="1100" y="2540" fill="#163447" font-size="16" font-weight="600">StayId</text>
+<text x="1296" y="2540" fill="#425c70" font-size="15" font-weight="400">int</text>
+<a href="#Stay"><title>Stay.Id</title>
+<text x="1435" y="2540" fill="#006760" font-size="15" font-weight="600">→ Stay</text>
+</a>
+<text x="1100" y="2566" fill="#163447" font-size="16" font-weight="600">AccountId</text>
+<text x="1296" y="2566" fill="#425c70" font-size="15" font-weight="400">int</text>
+<a href="#Account"><title>Account.Id</title>
+<text x="1435" y="2566" fill="#006760" font-size="15" font-weight="600">→ Account</text>
+</a>
+<text x="1100" y="2592" fill="#163447" font-size="16" font-weight="600">TermsVersion</text>
+<text x="1296" y="2592" fill="#425c70" font-size="15" font-weight="400">nvarchar(16)</text>
+<text x="1100" y="2618" fill="#163447" font-size="16" font-weight="600">AcceptedAt</text>
+<text x="1296" y="2618" fill="#425c70" font-size="15" font-weight="400">datetime2(3)</text>
+<text x="1100" y="2644" fill="#163447" font-size="16" font-weight="600">Status</text>
+<text x="1296" y="2644" fill="#425c70" font-size="15" font-weight="400">nvarchar(20)</text>
+<text x="1100" y="2670" fill="#163447" font-size="16" font-weight="600">EndedAt</text>
+<text x="1296" y="2670" fill="#425c70" font-size="15" font-weight="400">datetime2(3)?</text>
+<text x="1100" y="2696" fill="#163447" font-size="16" font-weight="600">Version</text>
+<text x="1296" y="2696" fill="#425c70" font-size="15" font-weight="400">rowversion</text>
 </g>
-<g id="FK_PaymentReversal_PaymentId"><title>PaymentReversal.PaymentId → Payment.Id</title>
-<polyline points="1342,1190 1462,1190" fill="none" stroke="#546f89" stroke-linejoin="round" stroke-width="2.4"/>
-<circle cx="1342" cy="1190" r="4" fill="#546f89" stroke="white" stroke-width="1"/>
-<circle cx="1462" cy="1190" r="4" fill="#546f89" stroke="white" stroke-width="1"/>
-<text x="1353" y="1180" font-size="18" fill="#142d45" font-weight="700" text-anchor="start">1</text>
-<text x="1451" y="1180" font-size="18" fill="#142d45" font-weight="700" text-anchor="end">0..1</text>
+<g id="InternetEvent"><rect x="1610" y="2450" width="508" height="358" rx="12" fill="white" stroke="#c6d6df"/>
+<text x="1626" y="2482" fill="#414c85" font-size="21" font-weight="700">InternetEvent</text>
+<text x="1626" y="2514" fill="#163447" font-size="16" font-weight="600">Id</text>
+<text x="1822" y="2514" fill="#425c70" font-size="15" font-weight="400">int</text>
+<text x="1961" y="2514" fill="#414c85" font-size="15" font-weight="700">PK</text>
+<text x="1626" y="2540" fill="#163447" font-size="16" font-weight="600">InternetAccessId</text>
+<text x="1822" y="2540" fill="#425c70" font-size="15" font-weight="400">int</text>
+<a href="#InternetAccess"><title>InternetAccess.Id</title>
+<text x="1961" y="2540" fill="#006760" font-size="15" font-weight="600">→ InternetAccess</text>
+</a>
+<text x="1626" y="2566" fill="#163447" font-size="16" font-weight="600">AccountId</text>
+<text x="1822" y="2566" fill="#425c70" font-size="15" font-weight="400">int</text>
+<a href="#Account"><title>Account.Id</title>
+<text x="1961" y="2566" fill="#006760" font-size="15" font-weight="600">→ Account</text>
+</a>
+<text x="1626" y="2592" fill="#163447" font-size="16" font-weight="600">Status</text>
+<text x="1822" y="2592" fill="#425c70" font-size="15" font-weight="400">nvarchar(20)</text>
+<text x="1626" y="2618" fill="#163447" font-size="16" font-weight="600">Reason</text>
+<text x="1822" y="2618" fill="#425c70" font-size="15" font-weight="400">nvarchar(400)</text>
+<text x="1626" y="2644" fill="#163447" font-size="16" font-weight="600">EventAt</text>
+<text x="1822" y="2644" fill="#425c70" font-size="15" font-weight="400">datetime2(3)</text>
 </g>
-<g id="FK_LeaveRequest_StayId"><title>LeaveRequest.StayId → Stay.Id</title>
-<polyline points="872,760 992,760" fill="none" stroke="#546f89" stroke-linejoin="round" stroke-width="2.4"/>
-<circle cx="872" cy="760" r="4" fill="#546f89" stroke="white" stroke-width="1"/>
-<circle cx="992" cy="760" r="4" fill="#546f89" stroke="white" stroke-width="1"/>
-<text x="883" y="750" font-size="18" fill="#142d45" font-weight="700" text-anchor="start">1</text>
-<text x="981" y="750" font-size="18" fill="#142d45" font-weight="700" text-anchor="end">0..*</text>
+<text x="32" y="2848" fill="#824425" font-size="23" font-weight="700">08   Programlar</text>
+<g id="Program"><rect x="32" y="2864" width="508" height="410" rx="12" fill="white" stroke="#c6d6df"/>
+<text x="48" y="2896" fill="#824425" font-size="21" font-weight="700">Program</text>
+<text x="48" y="2928" fill="#163447" font-size="16" font-weight="600">Id</text>
+<text x="244" y="2928" fill="#425c70" font-size="15" font-weight="400">int</text>
+<text x="383" y="2928" fill="#824425" font-size="15" font-weight="700">PK</text>
+<text x="48" y="2954" fill="#163447" font-size="16" font-weight="600">AccountId</text>
+<text x="244" y="2954" fill="#425c70" font-size="15" font-weight="400">int</text>
+<a href="#Account"><title>Account.Id</title>
+<text x="383" y="2954" fill="#006760" font-size="15" font-weight="600">→ Account</text>
+</a>
+<text x="48" y="2980" fill="#163447" font-size="16" font-weight="600">Name</text>
+<text x="244" y="2980" fill="#425c70" font-size="15" font-weight="400">nvarchar(100)</text>
+<text x="48" y="3006" fill="#163447" font-size="16" font-weight="600">Organizer</text>
+<text x="244" y="3006" fill="#425c70" font-size="15" font-weight="400">nvarchar(100)</text>
+<text x="48" y="3032" fill="#163447" font-size="16" font-weight="600">Description</text>
+<text x="244" y="3032" fill="#425c70" font-size="15" font-weight="400">nvarchar(600)</text>
+<text x="48" y="3058" fill="#163447" font-size="16" font-weight="600">Location</text>
+<text x="244" y="3058" fill="#425c70" font-size="15" font-weight="400">nvarchar(120)</text>
+<text x="48" y="3084" fill="#163447" font-size="16" font-weight="600">StartsAt</text>
+<text x="244" y="3084" fill="#425c70" font-size="15" font-weight="400">datetime2(3)</text>
+<text x="48" y="3110" fill="#163447" font-size="16" font-weight="600">OpensAt</text>
+<text x="244" y="3110" fill="#425c70" font-size="15" font-weight="400">datetime2(3)</text>
+<text x="48" y="3136" fill="#163447" font-size="16" font-weight="600">ClosesAt</text>
+<text x="244" y="3136" fill="#425c70" font-size="15" font-weight="400">datetime2(3)</text>
+<text x="48" y="3162" fill="#163447" font-size="16" font-weight="600">Capacity</text>
+<text x="244" y="3162" fill="#425c70" font-size="15" font-weight="400">int</text>
+<text x="48" y="3188" fill="#163447" font-size="16" font-weight="600">Status</text>
+<text x="244" y="3188" fill="#425c70" font-size="15" font-weight="400">nvarchar(16)</text>
+<text x="48" y="3214" fill="#163447" font-size="16" font-weight="600">CreatedAt</text>
+<text x="244" y="3214" fill="#425c70" font-size="15" font-weight="400">datetime2(3)</text>
+<text x="48" y="3240" fill="#163447" font-size="16" font-weight="600">Version</text>
+<text x="244" y="3240" fill="#425c70" font-size="15" font-weight="400">rowversion</text>
 </g>
-<g id="FK_StaffDuty_StaffId"><title>StaffDuty.StaffId → Staff.Id</title>
-<polyline points="522,1570 402,1570" fill="none" stroke="#546f89" stroke-linejoin="round" stroke-width="2.4"/>
-<circle cx="522" cy="1570" r="4" fill="#546f89" stroke="white" stroke-width="1"/>
-<circle cx="402" cy="1570" r="4" fill="#546f89" stroke="white" stroke-width="1"/>
-<text x="511" y="1560" font-size="18" fill="#142d45" font-weight="700" text-anchor="end">1</text>
-<text x="413" y="1560" font-size="18" fill="#142d45" font-weight="700" text-anchor="start">0..*</text>
+<g id="ProgramAudience"><rect x="558" y="2864" width="508" height="410" rx="12" fill="white" stroke="#c6d6df"/>
+<text x="574" y="2896" fill="#824425" font-size="21" font-weight="700">ProgramAudience</text>
+<text x="574" y="2928" fill="#163447" font-size="16" font-weight="600">Id</text>
+<text x="770" y="2928" fill="#425c70" font-size="15" font-weight="400">int</text>
+<text x="909" y="2928" fill="#824425" font-size="15" font-weight="700">PK</text>
+<text x="574" y="2954" fill="#163447" font-size="16" font-weight="600">ProgramId</text>
+<text x="770" y="2954" fill="#425c70" font-size="15" font-weight="400">int</text>
+<a href="#Program"><title>Program.Id</title>
+<text x="909" y="2954" fill="#006760" font-size="15" font-weight="600">→ Program</text>
+</a>
+<text x="574" y="2980" fill="#163447" font-size="16" font-weight="600">BlockId</text>
+<text x="770" y="2980" fill="#425c70" font-size="15" font-weight="400">int</text>
+<a href="#Block"><title>Block.Id</title>
+<text x="909" y="2980" fill="#006760" font-size="15" font-weight="600">→ Block</text>
+</a>
 </g>
-<g id="FK_Account_StaffId"><title>Account.StaffId → Staff.Id</title>
-<polyline points="872,1570 992,1570" fill="none" stroke="#546f89" stroke-linejoin="round" stroke-width="2.4"/>
-<circle cx="872" cy="1570" r="4" fill="#546f89" stroke="white" stroke-width="1"/>
-<circle cx="992" cy="1570" r="4" fill="#546f89" stroke="white" stroke-width="1"/>
-<text x="883" y="1560" font-size="18" fill="#142d45" font-weight="700" text-anchor="start">1</text>
-<text x="981" y="1560" font-size="18" fill="#142d45" font-weight="700" text-anchor="end">0..1</text>
+<g id="ProgramPoster"><rect x="1084" y="2864" width="508" height="410" rx="12" fill="white" stroke="#c6d6df"/>
+<text x="1100" y="2896" fill="#824425" font-size="21" font-weight="700">ProgramPoster</text>
+<text x="1100" y="2928" fill="#163447" font-size="16" font-weight="600">Id</text>
+<text x="1296" y="2928" fill="#425c70" font-size="15" font-weight="400">int</text>
+<text x="1435" y="2928" fill="#824425" font-size="15" font-weight="700">PK</text>
+<text x="1100" y="2954" fill="#163447" font-size="16" font-weight="600">ProgramId</text>
+<text x="1296" y="2954" fill="#425c70" font-size="15" font-weight="400">int</text>
+<a href="#Program"><title>Program.Id</title>
+<text x="1435" y="2954" fill="#006760" font-size="15" font-weight="600">→ Program</text>
+</a>
+<text x="1100" y="2980" fill="#163447" font-size="16" font-weight="600">AltText</text>
+<text x="1296" y="2980" fill="#425c70" font-size="15" font-weight="400">nvarchar(160)</text>
+<text x="1100" y="3006" fill="#163447" font-size="16" font-weight="600">Png</text>
+<text x="1296" y="3006" fill="#425c70" font-size="15" font-weight="400">varbinary(max)</text>
 </g>
-<g id="FK_AuditEvent_AccountId"><title>AuditEvent.AccountId → Account.Id</title>
-<polyline points="1342,1570 1462,1570" fill="none" stroke="#546f89" stroke-linejoin="round" stroke-width="2.4"/>
-<circle cx="1342" cy="1570" r="4" fill="#546f89" stroke="white" stroke-width="1"/>
-<circle cx="1462" cy="1570" r="4" fill="#546f89" stroke="white" stroke-width="1"/>
-<text x="1353" y="1560" font-size="18" fill="#142d45" font-weight="700" text-anchor="start">0..1</text>
-<text x="1451" y="1560" font-size="18" fill="#142d45" font-weight="700" text-anchor="end">0..*</text>
+<g id="ProgramApplication"><rect x="1610" y="2864" width="508" height="410" rx="12" fill="white" stroke="#c6d6df"/>
+<text x="1626" y="2896" fill="#824425" font-size="21" font-weight="700">ProgramApplication</text>
+<text x="1626" y="2928" fill="#163447" font-size="16" font-weight="600">Id</text>
+<text x="1822" y="2928" fill="#425c70" font-size="15" font-weight="400">int</text>
+<text x="1961" y="2928" fill="#824425" font-size="15" font-weight="700">PK</text>
+<text x="1626" y="2954" fill="#163447" font-size="16" font-weight="600">ProgramId</text>
+<text x="1822" y="2954" fill="#425c70" font-size="15" font-weight="400">int</text>
+<a href="#Program"><title>Program.Id</title>
+<text x="1961" y="2954" fill="#006760" font-size="15" font-weight="600">→ Program</text>
+</a>
+<text x="1626" y="2980" fill="#163447" font-size="16" font-weight="600">StudentId</text>
+<text x="1822" y="2980" fill="#425c70" font-size="15" font-weight="400">int</text>
+<a href="#Student"><title>Student.Id</title>
+<text x="1961" y="2980" fill="#006760" font-size="15" font-weight="600">→ Student</text>
+</a>
+<text x="1626" y="3006" fill="#163447" font-size="16" font-weight="600">AccountId</text>
+<text x="1822" y="3006" fill="#425c70" font-size="15" font-weight="400">int</text>
+<a href="#Account"><title>Account.Id</title>
+<text x="1961" y="3006" fill="#006760" font-size="15" font-weight="600">→ Account</text>
+</a>
+<text x="1626" y="3032" fill="#163447" font-size="16" font-weight="600">AppliedAt</text>
+<text x="1822" y="3032" fill="#425c70" font-size="15" font-weight="400">datetime2(3)</text>
+<text x="1626" y="3058" fill="#163447" font-size="16" font-weight="600">Status</text>
+<text x="1822" y="3058" fill="#425c70" font-size="15" font-weight="400">nvarchar(20)</text>
+<text x="1626" y="3084" fill="#163447" font-size="16" font-weight="600">ChangedBy</text>
+<text x="1822" y="3084" fill="#425c70" font-size="15" font-weight="400">int?</text>
+<a href="#Account"><title>Account.Id</title>
+<text x="1961" y="3084" fill="#006760" font-size="15" font-weight="600">→ Account</text>
+</a>
+<text x="1626" y="3110" fill="#163447" font-size="16" font-weight="600">ChangedAt</text>
+<text x="1822" y="3110" fill="#425c70" font-size="15" font-weight="400">datetime2(3)?</text>
+<text x="1626" y="3136" fill="#163447" font-size="16" font-weight="600">Reason</text>
+<text x="1822" y="3136" fill="#425c70" font-size="15" font-weight="400">nvarchar(400)?</text>
+<text x="1626" y="3162" fill="#163447" font-size="16" font-weight="600">Version</text>
+<text x="1822" y="3162" fill="#425c70" font-size="15" font-weight="400">rowversion</text>
 </g>
-<path d="M522 1775h1290" stroke="#d2dde8"/>
-<text x="522" y="1815" font-size="22" fill="#142d45" font-weight="700" text-anchor="start">Diyagram nasıl okunur?</text>
-<text x="522" y="1857" font-size="18" fill="#142d45" font-weight="700" text-anchor="start">PK</text>
-<text x="578" y="1857" font-size="18" fill="#415970" font-weight="400" text-anchor="start">Birincil anahtar</text>
-<text x="522" y="1890" font-size="18" fill="#142d45" font-weight="700" text-anchor="start">FK</text>
-<text x="578" y="1890" font-size="18" fill="#415970" font-weight="400" text-anchor="start">Yabancı anahtar</text>
-<text x="522" y="1923" font-size="18" fill="#142d45" font-weight="700" text-anchor="start">AK</text>
-<text x="578" y="1923" font-size="18" fill="#415970" font-weight="400" text-anchor="start">Alternatif aday anahtar</text>
-<text x="522" y="1956" font-size="18" fill="#142d45" font-weight="700" text-anchor="start">?</text>
-<text x="578" y="1956" font-size="18" fill="#415970" font-weight="400" text-anchor="start">NULL olabilir</text>
-<text x="866" y="1857" font-size="18" fill="#142d45" font-weight="700" text-anchor="start">1</text>
-<text x="922" y="1857" font-size="18" fill="#415970" font-weight="400" text-anchor="start">Tam bir kayıt</text>
-<text x="866" y="1890" font-size="18" fill="#142d45" font-weight="700" text-anchor="start">0..1</text>
-<text x="922" y="1890" font-size="18" fill="#415970" font-weight="400" text-anchor="start">En çok bir kayıt</text>
-<text x="866" y="1923" font-size="18" fill="#142d45" font-weight="700" text-anchor="start">0..*</text>
-<text x="922" y="1923" font-size="18" fill="#415970" font-weight="400" text-anchor="start">Sıfır veya daha çok kayıt</text>
-<text x="866" y="1956" font-size="18" fill="#142d45" font-weight="700" text-anchor="start">+</text>
-<text x="922" y="1956" font-size="18" fill="#415970" font-weight="400" text-anchor="start">Birleşik anahtar alanları</text>
-<text x="1272" y="1857" font-size="18" fill="#415970" font-weight="400" text-anchor="start">Bir ödemenin en fazla bir iptal kaydı olabilir.</text>
-<text x="1272" y="1890" font-size="18" fill="#415970" font-weight="400" text-anchor="start">Her iptal kaydı tek bir ödemeye bağlıdır.</text>
-<text x="1272" y="1923" font-size="18" fill="#415970" font-weight="400" text-anchor="start">Bir kullanıcı hesabına bağlı olmayan işlemlerde</text>
-<text x="1272" y="1956" font-size="18" fill="#415970" font-weight="400" text-anchor="start">AuditEvent.AccountId boş kalabilir.</text>
+<text x="32" y="3314" fill="#14546a" font-size="23" font-weight="700">09   Yurt politikası ve bina yetkileri</text>
+<g id="ResidencePolicy"><rect x="32" y="3330" width="508" height="228" rx="12" fill="white" stroke="#c6d6df"/>
+<text x="48" y="3362" fill="#14546a" font-size="21" font-weight="700">ResidencePolicy</text>
+<text x="48" y="3394" fill="#163447" font-size="16" font-weight="600">Id</text>
+<text x="244" y="3394" fill="#425c70" font-size="15" font-weight="400">int</text>
+<text x="383" y="3394" fill="#14546a" font-size="15" font-weight="700">PK</text>
+<text x="48" y="3420" fill="#163447" font-size="16" font-weight="600">AdmissionFee</text>
+<text x="244" y="3420" fill="#425c70" font-size="15" font-weight="400">decimal(12,2)</text>
+<text x="48" y="3446" fill="#163447" font-size="16" font-weight="600">DueDays</text>
+<text x="244" y="3446" fill="#425c70" font-size="15" font-weight="400">smallint</text>
+<text x="48" y="3472" fill="#163447" font-size="16" font-weight="600">MaxLeaveDays</text>
+<text x="244" y="3472" fill="#425c70" font-size="15" font-weight="400">smallint</text>
+<text x="48" y="3498" fill="#163447" font-size="16" font-weight="600">Version</text>
+<text x="244" y="3498" fill="#425c70" font-size="15" font-weight="400">rowversion</text>
+</g>
+<g id="BlockDelegation"><rect x="558" y="3330" width="508" height="228" rx="12" fill="white" stroke="#c6d6df"/>
+<text x="574" y="3362" fill="#14546a" font-size="21" font-weight="700">BlockDelegation</text>
+<text x="574" y="3394" fill="#163447" font-size="16" font-weight="600">Id</text>
+<text x="770" y="3394" fill="#425c70" font-size="15" font-weight="400">int</text>
+<text x="909" y="3394" fill="#14546a" font-size="15" font-weight="700">PK</text>
+<text x="574" y="3420" fill="#163447" font-size="16" font-weight="600">AssignmentId</text>
+<text x="770" y="3420" fill="#425c70" font-size="15" font-weight="400">int</text>
+<a href="#AccountAssignmentHistory"><title>AccountAssignmentHistory.Id</title>
+<text x="909" y="3420" fill="#006760" font-size="15" font-weight="600">→ AccountAssignmentHistory</text>
+</a>
+<text x="574" y="3446" fill="#163447" font-size="16" font-weight="600">Capability</text>
+<text x="770" y="3446" fill="#425c70" font-size="15" font-weight="400">nvarchar(20)</text>
+<text x="574" y="3472" fill="#163447" font-size="16" font-weight="600">Granted</text>
+<text x="770" y="3472" fill="#425c70" font-size="15" font-weight="400">bit</text>
+<text x="574" y="3498" fill="#163447" font-size="16" font-weight="600">ActorAccountId</text>
+<text x="770" y="3498" fill="#425c70" font-size="15" font-weight="400">int</text>
+<a href="#Account"><title>Account.Id</title>
+<text x="909" y="3498" fill="#006760" font-size="15" font-weight="600">→ Account</text>
+</a>
+<text x="574" y="3524" fill="#163447" font-size="16" font-weight="600">ChangedAt</text>
+<text x="770" y="3524" fill="#425c70" font-size="15" font-weight="400">datetime2(3)</text>
+</g>
 </g></svg>

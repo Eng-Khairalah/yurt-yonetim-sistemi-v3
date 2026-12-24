@@ -1,6 +1,6 @@
 # Okuma sözleşmesi
 
-Tüm yollar `/api` altında ve oturum açmış üç role açıktır. POST için `X-CSRF-TOKEN` başlığı gerekir. Ad ve numara sorguları URL'ye yazılmaz. Zamanlar İstanbul yerel saatinde ISO 8601, tarihler gece yarısı, tutarlar TL cinsinden JSON sayıları, `version` ise Base64 kodlu satır sürümüdür. Aşağıda ? boş olabilen değeri gösterir. Tek başına liste döndüren yolların yanıtı doğrudan JSON dizisidir.
+Bu belgedeki yönetim listeleri ve raporlar `/api` altında yalnız yurt müdürüne açıktır. POST için `X-CSRF-TOKEN` başlığı gerekir. Ad ve numara sorguları URL'ye yazılmaz. Zamanlar İstanbul yerel saatinde ISO 8601, tarihler gece yarısı, tutarlar TL cinsinden JSON sayıları, `version` ise Base64 kodlu satır sürümüdür. Aşağıda ? boş olabilen değeri gösterir. Tek başına liste döndüren yolların yanıtı doğrudan JSON dizisidir.
 
 ## Arama
 
@@ -50,3 +50,14 @@ Bu öğrenci örneğidir. Oda için sıralama alanı olarak `label` kullanılabi
 - `GET /availability?blockId=1` isteğe bağlı bina filtresiyle `yys.usp_Availability` çağırır. Boş yatakların `vBeds` alanlarını verir. Bunlar yatak satırındaki `bedId` ile `studentId` arasındaki ilk 12 alandır.
 - `GET /report?asOf=2026-10-15&blockId=1` isteğe bağlı gün ve bina ile `yys.usp_Report` çağırır. Tarih verilmezse İstanbul'da bugünü kullanır. Gün sonu satırı `{bina,oda,kalanOgrenci}`.
 - `GET /reports/{id}` 1–12 arası numara alır. API çıktısındaki `Queries/Q01.sql`–`Q12.sql` dosyalarını doğrudan çalıştırır. Her dosyanın sabit örnek parametreleri ve sütun sırası korunur. JSON alan adları ilk harfi küçültülmüş SQL sütun başlıklarıdır. Örneğin Q01 için `öğrenci no`, `ad soyad`, `yatak` döner. Bu raporlar gösterge panelinin güncel zamanından bağımsızdır.
+
+## Portal ayrımı
+
+- `GET /api/identity` başlangıç kimliğini sağlar. Oturum yenilenirken `GET /api/session` rolün yanında güncel okunmamış bildirim sayısını da verir. Yetki veya parola değişirse eski oturum 401 alır. Kimliği geçerli fakat kapsamı yetersiz kullanıcı yönetim yollarından 403 alır.
+- Bina müdürü `POST /api/building/residents` ile sakinleri, `GET /api/building/rooms?page=1` ile kendi oda ve yataklarını okur. Kapsam oturumdan gelir. İstemcinin bina seçimiyle genişlemez.
+- Öğrenci ana sayfası `GET /api/student/home` ile kişisel veriyi alır. Başka öğrenci numarası göndermek oturumdaki bağı değiştirmez. İzinler `GET /api/portal/leaves?page=1`, bildirimler `GET /api/notifications?page=1` üzerinden ilgili kişinin kapsamına göre döner.
+- Güncel yollar ve alanlar çalışan uygulamadaki `/openapi/v1.json` belgesindedir. [Yazma kapsamı](write-coverage-tr.md) ilgili işlemleri ve sınama dosyalarını eşler.
+
+### Yönetim inceleme sırası
+
+`GET /api/review-queue?page=1&history=false` yalnız yurt müdürüne açıktır. İsteğe bağlı `kind` değeri İzin, Taşıma, Ayrılış, Başvuru, İnternet veya Program olabilir. Geçersiz tür ya da sıfır ve negatif sayfa 400 döndürür. Yanıt items, total, page ve pageSize alanlarını taşır. Her sayfada en fazla 12 satır vardır. Taslaklar gösterilmez. Geçmiş sekmesi sonuçlanan taleplerin son durumunu ve varsa son açıklamasını gösterir. Ayrıntı ve işlem yolları ilgili modülde kalır.

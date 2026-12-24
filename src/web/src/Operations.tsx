@@ -1,5 +1,15 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { Link, useLocation } from "react-router-dom";
+import {downloadReport} from "./reportCsv";
+import {Receipt, paymentDate} from "./Receipt";
+import {
+  cell,
+  type Lists,
+  type Person,
+  type Address,
+  type ReportRecord,
+} from "./operationTypes";
+import { CalendarField } from "./CalendarField";
+import { useEffect, useState, useId, type ReactNode } from "react";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import {
   ArrowDown,
   ArrowUp,
@@ -12,7 +22,6 @@ import {
 import {
   api,
   date,
-  digits,
   Empty,
   Failure,
   Loading,
@@ -21,16 +30,20 @@ import {
   Title,
   useApp,
   type Action,
-  type Row,
+  type User,
 } from "./shared";
+import { locationSearch } from "./location";
 import "./operations.css";
+import { DepartureQueue } from "./Departure";
 
 // Listeye geri dönüldüğünde kişisel arama metni yalnızca sekme belleğinden okunur.
-const recent = new Map<string, unknown>();
+const sessionLists = new WeakMap<User, Map<string, unknown>>();
 function useListState<T>(name: string, initial: T): [T, (value: T) => void] {
   const { key, pathname } = useLocation();
   const { user } = useApp();
-  const id = user.id + ":" + pathname + ":" + key + ":" + name;
+  const recent = sessionLists.get(user) ?? new Map<string, unknown>();
+  if (!sessionLists.has(user)) sessionLists.set(user, recent);
+  const id = pathname + ":" + key + ":" + name;
   const [saved, setSaved] = useState(() => ({
     id,
     value: (recent.get(id) as T | undefined) ?? initial,
@@ -49,10 +62,57 @@ function useListState<T>(name: string, initial: T): [T, (value: T) => void] {
   ];
 }
 
-type Column = [string, string, ((row: Row) => ReactNode)?, boolean?];
-type Filters = Record<string, [string, (row: Row) => boolean]>;
+type Column<T extends object> = [
+  string,
+  string,
+  ((row: T) => ReactNode)?,
+  boolean?,
+];
+type OperationList = keyof Lists;
+type OperationResult<T> = {
+  items: T[];
+  page: number;
+  total: number;
+  amount: number;
+};
+function useOperationList<T>(source: OperationList | undefined, query: string) {
+  const { revision, refresh } = useApp();
+  const key = JSON.stringify([source, revision, query]);
+  const [result, set] = useState<{
+    key: string;
+    value?: OperationResult<T>;
+    error?: string;
+  }>();
+  useEffect(() => {
+    if (!source) return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      api<OperationResult<T>>(
+        "/operations/" + source + "/search",
+        JSON.parse(query),
+        controller.signal,
+      )
+        .then((value) => {
+          if (!controller.signal.aborted) set({ key, value });
+        })
+        .catch((e) => {
+          if (!controller.signal.aborted) set({ key, error: e.message });
+        });
+    }, 120);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [key, query, source]);
+  return {
+    page: result?.key === key ? result.value : undefined,
+    error: result?.key === key ? result.error : undefined,
+    refresh,
+  };
+}
+type Filters = Record<string, string>;
 const perPage = 20;
-const student: Column = [
+const student: Column<Person> = [
   "studentName",
   "Öğrenci",
   (row) => (
@@ -62,7 +122,7 @@ const student: Column = [
     </Link>
   ),
 ];
-const bed: Column = [
+const bed: Column<Address> = [
   "label",
   "Yatak",
   (row) => (
@@ -71,18 +131,18 @@ const bed: Column = [
     </Link>
   ),
 ];
-const amount = (key: string, label: string): Column => [
+const amount = (key: string, label: string): Column<object> => [
   key,
   label,
-  (row) => money(row[key]),
+  (row) => money(Number(cell(row, key))),
   true,
 ];
-const when = (key: string, label: string, time = true): Column => [
+const when = (key: string, label: string, time = true): Column<object> => [
   key,
   label,
-  (row) => date(row[key], time),
+  (row) => date(String(cell(row, key) ?? ""), time),
 ];
-const action = (render: (row: Row) => ReactNode): Column => [
+const action = <T extends object>(render: (row: T) => ReactNode): Column<T> => [
   "",
   "İşlemler",
   render,
@@ -113,40 +173,86 @@ function Tabs({
   labels,
   selected,
   change,
+  children,
 }: {
   labels: string[];
   selected: number;
   change: (i: number) => void;
+  children: ReactNode;
 }) {
+  const id = useId();
   return (
-    <div className="tabs">
+    <>
+      <div
+        className="operation-tabs"
+        role="tablist"
+        aria-label={labels.join(" / ")}
+      >
+        {labels.map((label, i) => (
+          <button
+            type="button"
+            key={label}
+            id={id + "-tab-" + i}
+            role="tab"
+            aria-controls={id + "-panel-" + i}
+            aria-selected={selected === i}
+            tabIndex={selected === i ? 0 : -1}
+            onClick={() => change(i)}
+            onKeyDown={(e) => {
+              const n = labels.length;
+              const next = (
+                {
+                  ArrowLeft: (i + n - 1) % n,
+                  ArrowRight: (i + 1) % n,
+                  Home: 0,
+                  End: n - 1,
+                } as Record<string, number>
+              )[e.key];
+              if (typeof next !== "number") return;
+              e.preventDefault();
+              change(next);
+              document.getElementById(id + "-tab-" + next)?.focus();
+            }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
       {labels.map((label, i) => (
-        <button
+        <div
           key={label}
-          className={i === selected ? "active" : ""}
-          aria-pressed={i === selected}
-          onClick={() => change(i)}
+          role="tabpanel"
+          hidden={selected !== i}
+          id={id + "-panel-" + i}
+          aria-labelledby={id + "-tab-" + i}
         >
-          {label}
-        </button>
+          {selected === i ? children : null}
+        </div>
       ))}
-    </div>
+    </>
   );
 }
 
-function Grid({
+function Grid<
+  K extends OperationList | "report",
+  T extends object = K extends OperationList ? Lists[K] : ReportRecord,
+>({
   name,
-  rows,
+  rows = [],
+  source,
   columns,
   filters = {},
+  blockId,
   total,
   hint = "Listede ara",
 }: {
   name: string;
-  rows: Row[];
-  columns: Column[];
+  rows?: T[];
+  source?: K & OperationList;
+  columns: Column<T>[];
   filters?: Filters;
-  total?: (rows: Row[]) => ReactNode;
+  blockId?: number;
+  total?: (rows: T[]) => ReactNode;
   hint?: string;
 }) {
   const requested =
@@ -158,26 +264,40 @@ function Grid({
   });
   const update = (patch: Partial<typeof state>) =>
     setState({ ...state, page: 1, ...patch });
-  const term = digits(state.q).trim().toLocaleLowerCase("tr-TR");
-  const matches = filters[state.filter]?.[1];
+  const search = locationSearch(state.q);
+  const { term } = search;
+  const remote = useOperationList<T>(
+    source,
+    JSON.stringify({ ...state, blockId, pageSize: perPage }),
+  );
   const fields = columns
     .map(([key]) => key)
     .filter(Boolean)
     .concat("studentNumber");
-  const list = rows.filter(
-    (row) =>
-      (!matches || matches(row)) &&
-      (!term ||
-        fields.some((key) =>
-          String(row[key] ?? "")
-            .toLocaleLowerCase("tr-TR")
-            .includes(term),
-        )),
-  );
-  if (state.sort)
+  const list =
+    remote.page?.items ??
+    rows.filter((row) => {
+      if (!term) return true;
+      const block = String(cell(row, "blockCode") ?? cell(row, "bina") ?? "");
+      const room = String(cell(row, "roomNumber") ?? cell(row, "oda") ?? "");
+      if (block && room) {
+        const found = search.matches(
+          block,
+          room,
+          String(cell(row, "bedCode") ?? cell(row, "yatak") ?? ""),
+        );
+        if (found || search.exact) return found;
+      }
+      return fields.some((key) =>
+        String(cell(row, key) ?? "")
+          .toLocaleLowerCase("tr-TR")
+          .includes(term),
+      );
+    });
+  if (!source && state.sort)
     list.sort((a, b) => {
-      const x = a[state.sort],
-        y = b[state.sort];
+      const x = cell(a, state.sort),
+        y = cell(b, state.sort);
       const delta =
         typeof x === "number" && typeof y === "number"
           ? x - y
@@ -186,8 +306,9 @@ function Grid({
             });
       return state.desc ? -delta : delta;
     });
-  const pages = Math.max(1, Math.ceil(list.length / perPage));
-  const page = Math.min(state.page, pages);
+  const count = remote.page?.total ?? list.length;
+  const pages = Math.max(1, Math.ceil(count / perPage));
+  const page = remote.page?.page ?? Math.min(state.page, pages);
   const start = (page - 1) * perPage;
   const navigate = (next: number) => {
     setState({ ...state, page: next });
@@ -213,7 +334,7 @@ function Grid({
             onChange={(e) => update({ filter: e.target.value })}
           >
             <option value="">Tüm kayıtlar</option>
-            {Object.entries(filters).map(([key, [label]]) => (
+            {Object.entries(filters).map(([key, label]) => (
               <option key={key} value={key}>
                 {label}
               </option>
@@ -231,11 +352,33 @@ function Grid({
           className="op-count"
           aria-live="polite"
         >
-          <span>{list.length} kayıt</span>
+          <span>{count} kayıt</span>
+          {!source && (
+            <button className="btn" disabled={!count} onClick={() =>
+              downloadReport(name,columns.map(([,label])=>label),list.map(row=>
+                columns.map(([key,,render])=>{
+                  const raw=cell(row,key);
+                  if(typeof raw==="number") return raw;
+                  const value=render?.(row);
+                  return typeof value==="string" ? value : String(raw??"");
+                })
+              ))
+            }>CSV indir</button>
+          )}
           {total?.(list)}
+          {remote.page && (source === "charges" || source === "payments") && (
+            <strong>
+              {source === "charges" ? "Kalan" : "Net"}{" "}
+              {money(remote.page.amount)}
+            </strong>
+          )}
         </div>
       </div>
-      {!list.length ? (
+      {remote.error ? (
+        <Failure error={remote.error} retry={remote.refresh} />
+      ) : source && !remote.page ? (
+        <Loading />
+      ) : !count ? (
         <Empty
           text={
             term || state.filter
@@ -292,15 +435,20 @@ function Grid({
               </tr>
             </thead>
             <tbody>
-              {list.slice(start, start + perPage).map((row, i) => (
-                <tr key={row.id ?? start + i}>
-                  {columns.map(([key, label, render, numeric]) => (
-                    <td key={label} className={numeric ? "amount" : undefined}>
-                      {render ? render(row) : (row[key] ?? "—")}
-                    </td>
-                  ))}
-                </tr>
-              ))}
+              {(source ? list : list.slice(start, start + perPage)).map(
+                (row, i) => (
+                  <tr key={String(cell(row, "id") ?? start + i)}>
+                    {columns.map(([key, label, render, numeric]) => (
+                      <td
+                        key={label}
+                        className={numeric ? "amount" : undefined}
+                      >
+                        {render ? render(row) : (cell(row, key) ?? "—")}
+                      </td>
+                    ))}
+                  </tr>
+                ),
+              )}
             </tbody>
           </table>
         </div>
@@ -308,7 +456,7 @@ function Grid({
       {pages > 1 && (
         <div className="op-pages">
           <span>
-            {start + 1}–{Math.min(start + perPage, list.length)} / {list.length}
+            {start + 1}–{Math.min(start + perPage, count)} / {count}
           </span>
           <button
             className="btn"
@@ -336,19 +484,20 @@ function Grid({
 }
 
 const peopleHint = "Öğrenci adı veya numarası";
-const month = new Intl.DateTimeFormat("tr-TR-u-nu-latn", {
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
+import { months, validDay } from "./calendar";
 
 export function Payments() {
   const { can, open, data } = useApp();
   const [tab, setTab] = useListState("mali", 0);
-  const charges: Column[] = [
+  const charges: Column<Lists["charges"]>[] = [
     student,
     ["feeTypeName", "Ücret"],
-    ["period", "Dönem", (r) => month.format(new Date(r.period.slice(0, 10)))],
+    [
+      "period",
+      "Dönem",
+      (r) =>
+        months[Number(r.period.slice(5, 7)) - 1] + " " + r.period.slice(0, 4),
+    ],
     when("dueDate", "Vade", false),
     amount("amount", "Tutar"),
     amount("paid", "Ödenen"),
@@ -388,10 +537,18 @@ export function Payments() {
         ),
       ),
     );
-  const payments: Column[] = [
+  const payments: Column<Lists["payments"]>[] = [
     student,
-    ["id", "Makbuz no"],
-    when("paidAt", "Ödeme zamanı"),
+    [
+      "id",
+      "Makbuz no",
+      (r) => (
+        <>
+          <Receipt payment={r} student={r.studentName+" · "+r.studentNumber}/> {r.paymentMode === "Demo" && <strong>Deneme ödemesi</strong>}
+        </>
+      ),
+    ],
+    ["paidAt", "Ödeme zamanı", r=>paymentDate(r.paidAt)],
     amount("amount", "Tutar"),
     [
       "reversedAt",
@@ -434,56 +591,37 @@ export function Payments() {
           Ödeme al
         </Start>
       </Title>
-      <Tabs
-        labels={["Tahakkuklar", "Ödemeler"]}
-        selected={tab}
-        change={setTab}
-      />
-      {!tab ? (
-        <Grid
-          name="Tahakkuklar"
-          rows={data.charges}
-          columns={charges}
-          hint={peopleHint}
-          filters={{
-            overdue: ["Vadesi geçenler", (r) => r.overdue],
-            open: ["Borcu olanlar", (r) => r.balance > 0],
-            partial: ["Kısmi ödenenler", (r) => r.paid > 0 && r.balance > 0],
-            paid: ["Ödenenler", (r) => !r.balance],
-          }}
-          total={(rows) => (
-            <strong>
-              Kalan {money(rows.reduce((s, r) => s + r.balance, 0))}
-            </strong>
-          )}
-        />
-      ) : (
-        <Grid
-          name="Ödemeler"
-          rows={data.payments}
-          columns={payments}
-          hint={peopleHint}
-          filters={{
-            valid: ["Geçerli", (r) => !r.reversalId],
-            reversed: ["İptal edilenler", (r) => r.reversalId],
-          }}
-          total={(rows) => (
-            <strong>
-              Net{" "}
-              {money(
-                rows.reduce((s, r) => s + (r.reversalId ? 0 : r.amount), 0),
-              )}
-            </strong>
-          )}
-        />
-      )}
+      <Tabs labels={["Tahakkuklar", "Ödemeler"]} selected={tab} change={setTab}>
+        {!tab ? (
+          <Grid
+            name="Tahakkuklar"
+            source="charges"
+            columns={charges}
+            hint={peopleHint}
+            filters={{
+              overdue: "Vadesi geçenler",
+              open: "Borcu olanlar",
+              partial: "Kısmi ödenenler",
+              paid: "Ödenenler",
+            }}
+          />
+        ) : (
+          <Grid
+            name="Ödemeler"
+            source="payments"
+            columns={payments}
+            hint={peopleHint}
+            filters={{ valid: "Geçerli", reversed: "İptal edilenler" }}
+          />
+        )}
+      </Tabs>
     </div>
   );
 }
 
 export function Placements() {
-  const { data, can, open } = useApp();
-  const columns: Column[] = [
+  const { can, open } = useApp();
+  const columns: Column<Lists["placements"]>[] = [
     student,
     bed,
     when("startAt", "Başlangıç"),
@@ -493,7 +631,9 @@ export function Placements() {
   if (can("transfer"))
     columns.push(
       action((r) => {
-        const resident = data.residents.find((s) => s.placementId === r.id);
+        const resident = r.active
+          ? { studentId: r.studentId, stayId: r.stayId, placementId: r.id }
+          : undefined;
         return resident ? (
           <div className="op-actions">
             <button className="link" onClick={() => open("transfer", resident)}>
@@ -522,28 +662,30 @@ export function Placements() {
           Yatak ata
         </Start>
       </Title>
+      <DepartureQueue />
       <Grid
         name="Yerleştirmeler"
-        rows={data.placements.map((r) => ({ ...r, active: !r.endAt }))}
+        source="placements"
         columns={columns}
         hint="Ad, numara veya yatak"
-        filters={{
-          active: ["Aktif atamalar", (r) => r.active],
-          closed: ["Kapalı atamalar", (r) => !r.active],
-        }}
+        filters={{ active: "Aktif atamalar", closed: "Kapalı atamalar" }}
       />
     </div>
   );
 }
 
 export function Leaves() {
-  const { data, can, open } = useApp();
-  const columns: Column[] = [
+  const { can, open } = useApp();
+  const columns: Column<Lists["leaves"]>[] = [
     student,
     when("startAt", "Başlangıç"),
     when("endAt", "Bitiş"),
-    ["reason", "Gerekçe", (r) => <span className="op-note">{r.reason}</span>],
-    ["status", "Durum", (r) => <Status value={r.status} />],
+    ["reason", "Gerekçe", (r) => <span className="op-note">{r.reason}
+      {r.rejectionReason && <small>Ret gerekçesi · {r.rejectionReason}</small>}</span>],
+    ["status", "Durum", (r) => <>
+      <Status value={r.status} />
+      {r.expired && <span className="badge red">Süresi doldu</span>}
+    </>],
   ];
   if (can("decide"))
     columns.push(
@@ -573,8 +715,7 @@ export function Leaves() {
               {decide("İptal", "İptal et")}
             </div>
           );
-        return r.status === "Onaylandı" &&
-          data.residents.some((s) => s.stayId === r.stayId)
+        return r.status === "Onaylandı" && r.openStay
           ? decide("İptal", "İptal et")
           : "—";
       }),
@@ -591,16 +732,16 @@ export function Leaves() {
       </Title>
       <Grid
         name="İzinler"
-        rows={data.leaves}
+        source="leaves"
         columns={columns}
         hint={peopleHint}
         filters={{
-          pending: ["Onay bekleyenler", (r) => r.status === "Bekliyor"],
-          active: ["Şu anda izinli", (r) => r.active],
-          draft: ["Taslaklar", (r) => r.status === "Taslak"],
-          accepted: ["Onaylananlar", (r) => r.status === "Onaylandı"],
-          denied: ["Reddedilenler", (r) => r.status === "Reddedildi"],
-          cancelled: ["İptal edilenler", (r) => r.status === "İptal"],
+          pending: "Onay bekleyenler",
+          active: "Şu anda izinli",
+          draft: "Taslaklar",
+          accepted: "Onaylananlar",
+          denied: "Reddedilenler",
+          cancelled: "İptal edilenler",
         }}
       />
     </div>
@@ -608,7 +749,6 @@ export function Leaves() {
 }
 
 export function Gate() {
-  const { data } = useApp();
   return (
     <div className="stack">
       <Title
@@ -616,22 +756,19 @@ export function Gate() {
         subtitle="Geçici çıkışta yatak korunur. Kesin ayrılış için öğrenci profilini açın."
       >
         <Start kind="gate" primary>
-          Geçiş kaydet
+          Geçişi kaydet
         </Start>
       </Title>
-      <Grid
+      <Grid<"gates">
         name="Kapı hareketleri"
-        rows={data.gates}
+        source="gates"
         hint={peopleHint}
         columns={[
           student,
           when("eventAt", "Geçiş zamanı"),
           ["direction", "Yön", (r) => <Status value={r.direction} />],
         ]}
-        filters={{
-          enter: ["Girişler", (r) => r.direction === "Giriş"],
-          exit: ["Çıkışlar", (r) => r.direction === "Çıkış"],
-        }}
+        filters={{ enter: "Girişler", exit: "Çıkışlar" }}
       />
     </div>
   );
@@ -639,13 +776,18 @@ export function Gate() {
 
 export function Staff() {
   const { can, open, data } = useApp();
-  const [tab, setTab] = useListState("ekip", 0);
-  const staff: Column[] = [
+  const [params] = useSearchParams();
+  const block = data.blocks.find((b) => b.id === Number(params.get("bina")));
+  const [tab, setTab] = useListState(
+    "ekip",
+    block || params.get("cizelge") === "1" ? 1 : 0,
+  );
+  const staff: Column<Lists["staff"]>[] = [
     ["code", "Sicil no"],
     ["name", "Ad soyad"],
     ["assignmentCount", "Görev sayısı"],
   ];
-  const duties: Column[] = [["name", "Görev adı"]];
+  const duties: Column<Lists["duties"]>[] = [["name", "Görev adı"]];
   if (can("staff")) {
     staff.push(
       action((r) => (
@@ -678,50 +820,99 @@ export function Staff() {
       >
         <Start kind="staff">Personel ekle</Start>
         <Start kind="duties">Görev tanımla</Start>
-        <Start kind="assignments" primary>
-          Görev ata
-        </Start>
+        {block ? (
+          <button
+            className="btn primary"
+            onClick={() => open("assignments", { blockId: block.id })}
+          >
+            Görev ata
+          </button>
+        ) : (
+          <Start kind="assignments" primary>
+            Görev ata
+          </Start>
+        )}
       </Title>
       <Tabs
         labels={["Personel", "Görev çizelgesi", "Görev tanımları"]}
         selected={tab}
         change={setTab}
-      />
-      {tab === 0 && (
-        <Grid
-          name="Personel"
-          rows={data.staff}
-          columns={staff}
-          hint="Ad veya sicil numarası"
-          filters={{
-            idle: ["Ataması olmayanlar", (r) => !r.assignmentCount],
-            assigned: ["Görev atananlar", (r) => r.assignmentCount > 0],
-          }}
-        />
-      )}
-      {tab === 1 && (
-        <Grid
-          name="Görev çizelgesi"
-          rows={data.assignments}
-          columns={[
-            ["staffName", "Personel"],
-            ["dutyName", "Görev"],
-            when("startAt", "Başlangıç"),
-            when("endAt", "Bitiş"),
-          ]}
-          filters={{
-            active: [
-              "Devam eden",
-              (r) => r.startAt <= data.asOf && data.asOf < r.endAt,
-            ],
-            past: ["Tamamlanan", (r) => r.endAt <= data.asOf],
-            next: ["Yaklaşan", (r) => r.startAt > data.asOf],
-          }}
-        />
-      )}
-      {tab === 2 && (
-        <Grid name="Görev tanımları" rows={data.duties} columns={duties} />
-      )}
+      >
+        {tab === 0 && (
+          <Grid
+            name="Personel"
+            source="staff"
+            columns={staff}
+            hint="Ad veya sicil numarası"
+            filters={{
+              idle: "Ataması olmayanlar",
+              assigned: "Görev atananlar",
+            }}
+          />
+        )}
+        {tab === 1 && (
+          <>
+            {block && (
+              <div className="toolbar">
+                <strong>{block.name}</strong>
+                <Link className="btn" to="/binalar">
+                  Binalara dön
+                </Link>
+                <Link className="btn" to="/personel?cizelge=1">
+                  Tüm binalar
+                </Link>
+              </div>
+            )}
+            <Grid<"assignments">
+              name="Görev çizelgesi"
+              source="assignments"
+              blockId={block?.id}
+              columns={[
+                ["staffName", "Personel"],
+                ["dutyName", "Görev"],
+                ["blockName", "Bina"],
+                when("startAt", "Başlangıç"),
+                when("endAt", "Bitiş"),
+                action((r) =>
+                  r.cancelledAt ? (
+                    <span>İptal edildi · {r.cancelReason}</span>
+                  ) : r.editable ? (
+                    <div className="op-actions">
+                      <button
+                        className="link"
+                        onClick={() => open("assignments", r)}
+                      >
+                        Düzenle
+                      </button>
+                      <button
+                        className="link"
+                        onClick={() =>
+                          open("assignments", { ...r, cancel: true })
+                        }
+                      >
+                        İptal et
+                      </button>
+                    </div>
+                  ) : (
+                    <span>
+                      {r.endAt <= data.asOf ? "Tamamlandı" : "Devam ediyor"}
+                    </span>
+                  ),
+                ),
+              ]}
+              filters={{
+                cancelled: "İptal edilen",
+                active: "Devam eden",
+                past: "Tamamlanan",
+                next: "Yaklaşan",
+              }}
+            />
+          </>
+        )}
+        {tab === 2 && (
+          <Grid name="Görev tanımları" source="duties" columns={duties} />
+        )}
+      </Tabs>
     </div>
   );
 }
@@ -746,7 +937,7 @@ const reports = [
   ],
   [
     "Vadesi geçmiş ücretler",
-    "15 Ekim 2026 gün sonu itibarıyla ödenmemiş tutarlar.",
+    "15 Ekim 2026 gün sonunda vadesi geçmiş bakiyeler. Düzenleme zamanı bilinmeyen eski tahakkuklar hariçtir.",
   ],
   [
     "Ödeme istatistikleri",
@@ -754,7 +945,7 @@ const reports = [
   ],
   [
     "İzinli öğrenciler",
-    "15 Ekim 2026 saat 12.00 itibarıyla onaylı izni süren öğrenciler.",
+    "15 Ekim 2026 saat 12.00’de onaylı izni süren öğrenciler. Yalnız o an için belgelenmiş kararlar gösterilir.",
   ],
   ["Son geçişler", "Kapı hareketi bulunmayanlar dahil tüm güncel sakinler."],
   [
@@ -782,7 +973,7 @@ const captions: Record<string, string> = {
   gorevSayisi: "Görev sayısı",
   ayrilmaAni: "Ayrılış zamanı",
 };
-function reportColumn(key: string): Column {
+function reportColumn(key: string): Column<ReportRecord> {
   const title =
     captions[key] ?? key[0].toLocaleUpperCase("tr-TR") + key.slice(1);
   if (
@@ -799,7 +990,7 @@ function reportColumn(key: string): Column {
     return [
       key,
       title,
-      (row) => (row[key] == null ? "—" : money(row[key])),
+      (row) => (row[key] == null ? "—" : money(Number(cell(row, key)))),
       true,
     ];
   if (
@@ -818,12 +1009,12 @@ function reportColumn(key: string): Column {
 }
 
 function Result({ path, report }: { path: string; report: number }) {
-  const [rows, setRows] = useState<Row[]>();
+  const [rows, setRows] = useState<ReportRecord[]>();
   const [error, setError] = useState("");
   const [load, reload] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
-    api<Row[]>(path, undefined, controller.signal)
+    api<ReportRecord[]>(path, undefined, controller.signal)
       .then((list) => {
         if (!controller.signal.aborted) setRows(list);
       })
@@ -843,23 +1034,32 @@ function Result({ path, report }: { path: string; report: number }) {
       />
     );
   if (!rows) return <Loading />;
-  const columns: Column[] =
+  const columns: Column<ReportRecord>[] =
     report === 1
       ? [
           ["blockCode", "Bina"],
           ["roomNumber", "Oda"],
           ["bedCode", "Yatak no"],
-          bed,
-          ["state", "Durum", (r) => <Status value={r.state} />],
+          [
+            "label",
+            "Yatak",
+            (r) => (
+              <Link className="link" to={"/odalar/" + r.roomId}>
+                {r.label}
+              </Link>
+            ),
+          ],
+          ["state", "Durum", (r) => <Status value={String(r.state)} />],
         ]
       : Object.keys(rows[0] ?? {}).map(reportColumn);
   return (
-    <Grid
+    <Grid<"report">
       name={reports[report][0]}
       rows={rows}
       columns={columns}
       total={(list) => {
-        const sum = (key: string) => list.reduce((n, row) => n + row[key], 0);
+        const sum = (key: string) =>
+          list.reduce((n, row) => n + Number(row[key]), 0);
         if (report === 0) return <strong>{sum("kalanOgrenci")} öğrenci</strong>;
         if (report === 7) return <strong>Bakiye {money(sum("bakiye"))}</strong>;
         if (report === 8 || report === 13)
@@ -871,10 +1071,37 @@ function Result({ path, report }: { path: string; report: number }) {
 }
 
 export function Reports() {
-  const { data, revision } = useApp();
-  const [report, setReport] = useListState("rapor", 0);
-  const [asOf, setDate] = useListState("tarih", data.asOf.slice(0, 10));
-  const [block, setBlock] = useListState("bina", "");
+  const { data, revision, refresh } = useApp();
+  const [filters, setFilters] = useSearchParams();
+  const index = Number(filters.get("rapor"));
+  const report = Number.isInteger(index) && reports[index] ? index : 0;
+  const today = data.asOf.slice(0, 10);
+  const asOf = filters.get("asOf") ?? today;
+  const block = filters.get("blockId") ?? "";
+  const validDate = validDay(asOf);
+  const dateError = !validDate
+    ? "Geçerli bir rapor günü seçin."
+    : asOf > today
+      ? "İstanbul saatine göre bugün veya daha eski bir gün seçin."
+      : "";
+
+  function changeFilter(key: string, value: string) {
+    const next = new URLSearchParams(filters);
+    if (value === "" && key !== "asOf") next.delete(key);
+    else next.set(key, value);
+    setFilters(next, { replace: true, preventScrollReset: true });
+  }
+
+  useEffect(() => {
+    // Sunucunun İstanbul duvar saatini kullan. Yalnızca gün belirtilmediyse
+    // yeni gün seçilir. Kullanıcının belirlediği tarih ve bina korunur.
+    const [hour, minute, second] = data.asOf.slice(11).split(":").map(Number);
+    const elapsed = (hour * 3600 + minute * 60 + second) * 1000;
+    if (!Number.isFinite(elapsed) || elapsed < 0 || elapsed >= 86400000) return;
+    const timer = window.setTimeout(refresh, 86400000 - elapsed + 100);
+    return () => window.clearTimeout(timer);
+  }, [data.asOf, refresh]);
+
   const query = new URLSearchParams();
   if (!report) query.set("asOf", asOf);
   if (block) query.set("blockId", block);
@@ -895,7 +1122,7 @@ export function Reports() {
             Rapor
             <select
               value={report}
-              onChange={(e) => setReport(Number(e.target.value))}
+              onChange={(e) => changeFilter("rapor", e.target.value)}
             >
               {reports.map(([label], i) => (
                 <option value={i} key={label}>
@@ -908,7 +1135,10 @@ export function Reports() {
           {report < 2 && (
             <label className="field">
               Bina
-              <select value={block} onChange={(e) => setBlock(e.target.value)}>
+              <select
+                value={block}
+                onChange={(e) => changeFilter("blockId", e.target.value)}
+              >
                 <option value="">Tüm binalar</option>
                 {data.blocks.map((b) => (
                   <option key={b.id} value={b.id}>
@@ -919,23 +1149,21 @@ export function Reports() {
             </label>
           )}
           {!report && (
-            <label className="field">
-              Gün
-              <input
-                type="date"
-                value={asOf}
-                required
-                max={data.asOf.slice(0, 10)}
-                onChange={(e) => setDate(e.target.value)}
-              />
-            </label>
+            <CalendarField
+              kind="day"
+              label="Gün"
+              max={today}
+              value={validDate ? asOf : ""}
+              error={dateError}
+              onChange={(v) => changeFilter("asOf", v)}
+            />
           )}
         </div>
         <p className="muted">{reports[report][1]}</p>
       </section>
-      {!report && (!asOf || asOf > data.asOf.slice(0, 10)) ? (
-        <p role="alert" className="error">
-          Bugün veya daha eski bir gün seçin.
+      {!report && dateError ? (
+        <p role="alert" className="error" id="report-day-error">
+          {dateError}
         </p>
       ) : (
         <Result key={path + ":" + revision} path={path} report={report} />

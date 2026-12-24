@@ -1,0 +1,696 @@
+import { CalendarField } from "./CalendarField";
+import { useEffect, useState } from "react";
+import { useSearchParams, Link } from "react-router-dom";
+import {
+  api,
+  date,
+  digits,
+  Empty,
+  Failure,
+  Loading,
+  Modal,
+  Status,
+  useApp,
+} from "./shared";
+import "./programs.css";
+import { Camera, BookOpen, Leaf, Crown, CalendarDays } from "lucide-react";
+
+type Activity = {
+  id: number;
+  name: string;
+  organizer: string;
+  description: string;
+  location: string;
+  startsAt: string;
+  opensAt: string;
+  closesAt: string;
+  capacity: number;
+  available: number;
+  status: string;
+  windowState: string;
+  version: string;
+  altText: string | null;
+};
+type Entry = {
+  id: number;
+  programId: number;
+  version: string;
+  studentName: string;
+  status: string;
+  reason: string | null;
+  appliedAt: string;
+  changedAt: string | null;
+};
+type Data = {
+  items: (Activity & { total: number })[];
+  applications: Entry[];
+  audience: { programId: number; blockId: number }[];
+};
+type Block = { id: number; name: string };
+const path = "/programs";
+const imageUrl = (p: Activity) =>
+  "/api/programs/" + p.id + "/poster?v=" + encodeURIComponent(p.version);
+export function ProgramDesk() {
+  const { revision, refresh, data } = useApp();
+  return (
+    <div className="stack">
+      <h1>Programlar</h1>
+      <p>Etkinlikleri ve katılım taleplerini yönetin.</p>
+      <Programs revision={revision} refresh={refresh} blocks={data.blocks} />
+    </div>
+  );
+}
+function Poster({ src, alt }: { src?: string; alt: string }) {
+  const [failed, set] = useState("");
+  const Icon = /fotoğraf/i.test(alt)
+    ? Camera
+    : /mutfak/i.test(alt)
+      ? Leaf
+      : /öykü/i.test(alt)
+        ? BookOpen
+        : /satranç/i.test(alt)
+          ? Crown
+          : CalendarDays;
+  return src && src !== failed ? (
+    <img className="event-image" src={src} alt={alt} onError={() => set(src)} />
+  ) : (
+    <div className="event-art" role="img" aria-label={alt}>
+      <Icon aria-hidden size={52} strokeWidth={1.6} />
+      YYS · Etkinlik
+    </div>
+  );
+}
+
+export function Programs({
+  revision,
+  refresh,
+  blocks,
+  mine = false,
+  home = false,
+}: {
+  revision: number;
+  refresh: () => void;
+  blocks?: Block[];
+  mine?: boolean;
+  home?: boolean;
+}) {
+  const [params, changeParams] = useSearchParams();
+  const id = home ? null : params.get("id");
+  const [q, search] = useState("");
+  const [filter, choose] = useState("");
+  const [page, go] = useState(1);
+  const [edit, open] = useState<Activity | "new">();
+  const [busy, wait] = useState(false);
+  const [error, fail] = useState("");
+  const [notice, tell] = useState("");
+  const [decision, ask] = useState<{
+    item: Activity;
+    action: string;
+    entry?: Entry;
+  }>();
+  const [result, set] = useState<{
+    key: string;
+    data?: Data;
+    error?: string;
+  }>();
+  const url =
+    path +
+    "?" +
+    new URLSearchParams({
+      page: String(page),
+      mine: String(mine),
+      q,
+      filter,
+      ...(id ? { id } : {}),
+    });
+  const key = revision + url;
+  useEffect(() => {
+    const c = new AbortController();
+    const timer = setTimeout(
+      () =>
+        api<Data>(url, undefined, c.signal)
+          .then((data) => {
+            if (c.signal.aborted) return;
+            if (page > 1 && !data.items.length) go(page - 1);
+            else set({ key, data });
+          })
+          .catch((e) => {
+            if (!c.signal.aborted) set({ key, error: e.message });
+          }),
+      q ? 200 : 0,
+    );
+    return () => {
+      clearTimeout(timer);
+      c.abort();
+    };
+  }, [url, key, q, page]);
+  const current = result?.key === key ? result : undefined;
+  const data = current?.data;
+  function begin(item: Activity, action: string, entry?: Entry) {
+    fail("");
+    tell("");
+    ask({ item, action, entry });
+  }
+  async function act(reason: string) {
+    if (!decision || busy) return;
+    const { item, action, entry } = decision;
+    wait(true);
+    fail("");
+    try {
+      if (entry || action === "Başvur")
+        await api(path + "/apply", {
+          action,
+          programId: item.id,
+          ...(entry ? { id: entry.id, version: entry.version, reason } : {}),
+        });
+      else await api(path, { id: item.id, version: item.version, action });
+      tell(item.name + " · İşlem kaydedildi.");
+      ask(undefined);
+      refresh();
+    } catch (e) {
+      fail((e as Error).message);
+      refresh();
+    } finally {
+      wait(false);
+    }
+  }
+  return (
+    <section className="stack">
+      {home ? (
+        <h2>Yaklaşan programlar</h2>
+      ) : (
+        <div className="toolbar">
+          {blocks && (
+            <button className="btn primary" onClick={() => open("new")}>
+              Yeni program
+            </button>
+          )}
+          {id ? (
+            <button className="btn" onClick={() => changeParams({})}>
+              Tümünü göster
+            </button>
+          ) : (
+            <>
+              <label className="field">
+                Program ara
+                <input
+                  type="search"
+                  value={q}
+                  maxLength={100}
+                  onChange={(e) => {
+                    search(e.target.value);
+                    go(1);
+                  }}
+                />
+              </label>
+              <label className="field">
+                Kayıt durumu
+                <select
+                  value={filter}
+                  onChange={(e) => {
+                    choose(e.target.value);
+                    go(1);
+                  }}
+                >
+                  <option value="">Tümü</option>
+                  {[
+                    "Açık",
+                    "Dolu",
+                    "Yakında",
+                    "Kapalı",
+                    ...(blocks ? ["Taslak", "İptal", "Arşiv"] : []),
+                  ].map((k) => (
+                    <option key={k}>{k}</option>
+                  ))}
+                </select>
+              </label>
+            </>
+          )}
+        </div>
+      )}
+      {notice && <p role="status">{notice}</p>}
+      {current?.error ? (
+        <Failure error={current.error} retry={refresh} />
+      ) : !data ? (
+        <Loading />
+      ) : (
+        <>
+          {(!home
+            ? !data.items.length
+            : !data.items.some(
+                (i) => new Date(i.startsAt + "+03:00").getTime() > Date.now(),
+              )) && <Empty text="Uygun program bulunamadı." />}
+          <div className="event-grid">
+            {(home
+              ? data.items
+                  .filter(
+                    (i) =>
+                      new Date(i.startsAt + "+03:00").getTime() > Date.now(),
+                  )
+                  .slice(0, 3)
+              : data.items
+            ).map((item) => {
+              const entries = data.applications.filter(
+                (a) => a.programId === item.id,
+              );
+              const closed=item.windowState==="Kapalı";
+              const started=Date.parse(item.startsAt+"+03:00")<=Date.now();
+              const active = ["Dolu", "Açık"].includes(item.windowState);
+              return (
+                <article className="panel stack ticket" key={item.id}>
+                  <Poster
+                    src={item.altText ? imageUrl(item) : undefined}
+                    alt={item.altText ?? item.name}
+                  />
+                  <div>
+                    <Status value={item.windowState} />
+                    <h2>{item.name}</h2>
+                    <p>
+                      {item.organizer} · {item.location}
+                    </p>
+                  </div>
+                  <p>{item.description}</p>
+                  <p>
+                    Etkinlik · {date(item.startsAt, true)}
+                    <br />
+                    Kayıt · {date(item.opensAt, true)} –{" "}
+                    {date(item.closesAt, true)}
+                  </p>
+                  <strong>
+                    {active ? item.available+" / "+item.capacity+" yer kaldı" :
+                      (closed?"Kayıt sona erdi · ":"")+"Kapasite "+item.capacity}
+                  </strong>
+                  {home ? (
+                    <Link
+                      className="link"
+                      to={"/ogrenci/programlar?id=" + item.id}
+                    >
+                      Ayrıntılar
+                    </Link>
+                  ) : (
+                    <>
+                      {blocks ? (
+                        <div className="toolbar">
+                          {!closed && ["Taslak", "Yayında"].includes(item.status) && (
+                            <button className="btn" onClick={() => open(item)}>
+                              Düzenle
+                            </button>
+                          )}
+                          {item.status === "Taslak" && (
+                            <button
+                              className="btn primary"
+                              onClick={() => begin(item, "Yayınla")}
+                            >
+                              Yayınla
+                            </button>
+                          )}
+                          {!closed && item.status === "Yayında" && (
+                            <button
+                              className="btn"
+                              onClick={() => begin(item, "İptal")}
+                            >
+                              Programı iptal et
+                            </button>
+                          )}
+                          {(item.status==="Taslak" || item.status==="İptal" || (item.status==="Yayında" && started)) && (
+                            <button
+                              className="btn"
+                              onClick={() => begin(item, "Arşiv")}
+                            >
+                              Arşivle
+                            </button>
+                          )}
+                        </div>
+                      ) : (
+                        !entries.length &&
+                        item.windowState === "Açık" && (
+                          <button
+                            className="btn primary"
+                            onClick={() => begin(item, "Başvur")}
+                          >
+                            Başvur
+                          </button>
+                        )
+                      )}
+                      {entries.map((a) => (
+                        <div key={a.id} className="stack">
+                          <p>
+                            {a.studentName} · {a.status} ·{" "}
+                            {date(a.appliedAt, true)}
+                          </p>
+                          {a.changedAt && (
+                            <p>
+                              {date(a.changedAt, true)} · {a.reason}
+                            </p>
+                          )}
+                          {active &&
+                            (blocks
+                              ? a.status === "Bekliyor" && (
+                                  <div className="toolbar">
+                                    <button
+                                      disabled={!item.available}
+                                      className="btn"
+                                      onClick={() =>
+                                        begin(item, "Onaylandı", a)
+                                      }
+                                    >
+                                      Onayla
+                                    </button>
+                                    <button
+                                      className="btn"
+                                      onClick={() =>
+                                        begin(item, "Reddedildi", a)
+                                      }
+                                    >
+                                      Reddet
+                                    </button>
+                                  </div>
+                                )
+                              : ["Bekliyor", "Onaylandı"].includes(
+                                  a.status,
+                                ) && (
+                                  <button
+                                    className="btn"
+                                    onClick={() =>
+                                      begin(item, "Geri çekildi", a)
+                                    }
+                                  >
+                                    Başvuruyu geri çek
+                                  </button>
+                                ))}
+                        </div>
+                      ))}
+                    </>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+          {!home && data.items[0]?.total > 12 && (
+            <div className="toolbar">
+              <button
+                className="btn"
+                disabled={page === 1}
+                onClick={() => go(page - 1)}
+              >
+                Önceki
+              </button>
+              {page}
+              <button
+                className="btn"
+                disabled={page * 12 >= data.items[0].total}
+                onClick={() => go(page + 1)}
+              >
+                Sonraki
+              </button>
+            </div>
+          )}
+        </>
+      )}
+      {decision && (
+        <Modal
+          title="Program işlemi"
+          close={() => {
+            if (!busy) ask(undefined);
+          }}
+        >
+          <form
+            className="stack"
+            onSubmit={(e) => {
+              e.preventDefault();
+              act(String(new FormData(e.currentTarget).get("reason") ?? ""));
+            }}
+          >
+            <strong>
+              {decision.item.name} · {decision.action}
+            </strong>
+            {decision.action === "Geri çekildi" && (
+              <p>
+                Onaylı yer serbest kalır. Aynı programa yeniden başvuramazsınız.
+              </p>
+            )}
+            {decision.entry && (
+              <label className="field">
+                Gerekçe
+                <textarea name="reason" required maxLength={400} />
+              </label>
+            )}
+            {error && <p role="alert">{error}</p>}
+            <div className="modal-foot">
+              <button
+                className="btn"
+                type="button"
+                disabled={busy}
+                onClick={() => ask(undefined)}
+              >
+                Vazgeç
+              </button>
+              <button className="btn primary" disabled={busy}>
+                İşlemi doğrula
+              </button>
+            </div>
+          </form>
+        </Modal>
+      )}
+      {blocks && edit && (
+        <Editor
+          item={edit === "new" ? undefined : edit}
+          blocks={blocks}
+          audience={data?.audience ?? []}
+          close={() => open(undefined)}
+          done={() => {
+            open(undefined);
+            tell("Program kaydedildi.");
+            refresh();
+          }}
+        />
+      )}
+    </section>
+  );
+}
+function Editor({
+  item,
+  blocks,
+  audience,
+  close,
+  done,
+}: {
+  item?: Activity;
+  blocks: Block[];
+  audience: Data["audience"];
+  close: () => void;
+  done: () => void;
+}) {
+  const [name, setName] = useState(item?.name ?? "");
+  const [poster, setPoster] = useState<string>();
+  const [remove, drop] = useState(false);
+  const [alt, describe] = useState(item?.altText ?? "");
+  const [error, fail] = useState("");
+  const [busy, wait] = useState(false);
+  const [loading, load] = useState(false);
+  async function upload(file?: File) {
+    if (!file) return;
+    fail("");
+    load(true);
+    try {
+      if (file.size > 524288 || file.type !== "image/png")
+        throw Error("En fazla 512 KiB PNG seçin.");
+      const image = await createImageBitmap(file);
+      const ok = image.width <= 1600 && image.height <= 1600;
+      image.close();
+      if (!ok) throw Error("Görsel en fazla 1600 × 1600 piksel olabilir.");
+      const reader = new FileReader();
+      const url = await new Promise<string>((resolve, reject) => {
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(Error("Dosya okunamadı."));
+        reader.readAsDataURL(file);
+      });
+      setPoster(url);
+      drop(false);
+    } catch (e) {
+      fail((e as Error).message);
+    } finally {
+      load(false);
+    }
+  }
+  return (
+    <Modal
+      title={item ? "Programı düzenle" : "Yeni program"}
+      close={() => {
+        if (!busy) close();
+      }}
+      wide
+    >
+      <form
+        className="stack"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (busy || loading) return;
+          const f = new FormData(e.currentTarget);
+          const fields = Object.fromEntries(f);
+          const { opensAt, closesAt, startsAt } = fields;
+          if (opensAt >= closesAt || closesAt > startsAt) {
+            fail(
+              "Kayıt başlangıcı bitişten önce, bitiş etkinlik saatinden geç olmamalı.",
+            );
+            return;
+          }
+          wait(true);
+          fail("");
+          try {
+            await api(path, {
+              ...fields,
+              action: "Kaydet",
+              id: item?.id,
+              version: item?.version,
+              capacity: Number(fields.capacity),
+              blocks: f.getAll("blocks").map(Number),
+              png: poster?.split(",")[1],
+              altText: poster ? alt : undefined,
+              removePoster: remove,
+            });
+            done();
+          } catch (e) {
+            fail((e as Error).message);
+          } finally {
+            wait(false);
+          }
+        }}
+      >
+        <div className="form-grid">
+          <label className="field">
+            Program adı
+            <input
+              name="name"
+              required
+              maxLength={100}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </label>
+          <label className="field">
+            Düzenleyen
+            <input
+              name="organizer"
+              required
+              maxLength={100}
+              defaultValue={item?.organizer}
+            />
+          </label>
+          <label className="field span">
+            Açıklama
+            <textarea
+              name="description"
+              required
+              maxLength={600}
+              defaultValue={item?.description}
+            />
+          </label>
+          <label className="field">
+            Yer
+            <input
+              name="location"
+              required
+              maxLength={120}
+              defaultValue={item?.location}
+            />
+          </label>
+          <label className="field">
+            Kontenjan
+            <input
+              name="capacity"
+              required
+              inputMode="numeric"
+              pattern="[0-9]{1,5}"
+              defaultValue={item?.capacity}
+              onInput={(e) =>
+                (e.currentTarget.value = digits(e.currentTarget.value))
+              }
+            />
+          </label>
+          {(
+            [
+              ["opensAt", "Kayıt başlangıcı"],
+              ["closesAt", "Kayıt bitişi"],
+              ["startsAt", "Etkinlik zamanı"],
+            ] as const
+          ).map(([key, label]) => (
+            <CalendarField
+              key={key}
+              label={label}
+              name={key}
+              kind="time"
+              initial={item?.[key].slice(0, 16)}
+            />
+          ))}
+          <fieldset className="span">
+            <legend>Hedef kitle · Seçim yoksa tüm yurt</legend>
+            <div className="toolbar">
+              {blocks.map((b) => (
+                <label key={b.id}>
+                  <input
+                    name="blocks"
+                    value={b.id}
+                    type="checkbox"
+                    defaultChecked={audience.some(
+                      (a) => a.programId === item?.id && a.blockId === b.id,
+                    )}
+                  />
+                  {b.name}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <label className="field span">
+            Afiş · PNG, 512 KiB, 1600 × 1600
+            <input
+              type="file"
+              accept="image/png"
+              disabled={loading}
+              onChange={(e) => upload(e.target.files?.[0])}
+            />
+          </label>
+          {poster && (
+            <label className="field span">
+              Görsel açıklaması
+              <input
+                required
+                maxLength={160}
+                value={alt}
+                onChange={(e) => describe(e.target.value)}
+              />
+            </label>
+          )}
+        </div>
+        <strong>Önizleme · {name}</strong>
+        <Poster
+          src={
+            poster ?? (item?.altText && !remove ? imageUrl(item) : undefined)
+          }
+          alt={alt || name}
+        />
+        {(poster || (item?.altText && !remove)) && (
+          <button
+            type="button"
+            className="btn"
+            onClick={() => {
+              drop(true);
+              setPoster(undefined);
+            }}
+          >
+            Afişi kaldır
+          </button>
+        )}
+        {error && <p role="alert">{error}</p>}
+        <div className="modal-foot">
+          <button type="button" className="btn" disabled={busy} onClick={close}>
+            Vazgeç
+          </button>
+          <button className="btn primary" disabled={busy || loading}>
+            Kaydet
+          </button>
+        </div>
+      </form>
+    </Modal>
+  );
+}

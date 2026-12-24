@@ -1,3 +1,5 @@
+import type { BedChoice, Student } from "./records";
+import type { TaskContext, FormOption } from "./workflowTypes";
 import {
   createContext,
   useContext,
@@ -6,8 +8,10 @@ import {
   type ReactNode,
 } from "react";
 import { X, Inbox, AlertCircle, LoaderCircle } from "lucide-react";
+import type { Reader } from "./freshness";
+import { useLocation } from "react-router-dom";
+import { currentPage } from "./Navigation";
 
-export type Row = Record<string, any>;
 export type Action =
   | "students"
   | "blocks"
@@ -26,33 +30,77 @@ export type Action =
   | "decide"
   | "delete-draft"
   | "gate";
-export type User = { id: number; username: string; role: string; name: string };
+export type User = {
+  id: number;
+  username: string;
+  role: string;
+  name: string;
+  roleLabel: string;
+  home: "/" | "/bina" | "/ogrenci";
+  blockName: string | null;
+  canDecideLeave: boolean;
+  canDecideMove: boolean;
+};
+export type VersionedName = {
+  id: number;
+  name: string;
+  version: string;
+  code?: string;
+};
 export type Common = {
   asOf: string;
-  blocks: Row[];
-  feeTypes: Row[];
-  staff: Row[];
-  duties: Row[];
-  assignments: Row[];
-  residents: Row[];
-  placements: Row[];
-  charges: Row[];
-  payments: Row[];
-  leaves: Row[];
-  gates: Row[];
+  blocks: DashboardSummary["blocks"];
+  feeTypes: FormOption[];
+  staff: (VersionedName & { code: string })[];
+  duties: VersionedName[];
+  payments: { id: number; reversalId: number | null }[];
+  leaves: { id: number; version: string }[];
+};
+type PreviewStudent = { id: number; studentId: number; studentName: string };
+export type DashboardSummary = {
+  asOf: string;
+  capacity: number;
+  occupied: number;
+  available: number;
+  overdue: number;
+  overdueCount: number;
+  pendingLeaves: number;
+  activeLeaves: number;
+  students: number;
+  blocks: {
+    id: number;
+    code: string;
+    name: string;
+    physical: number;
+    available: number;
+    version: string;
+    capacity: number;
+    occupied: number;
+  }[];
+  leaves: (PreviewStudent & {
+    status: string;
+    startAt: string;
+    endAt: string;
+  })[];
+  gates: (PreviewStudent & {
+    studentNumber: string;
+    direction: string;
+    eventAt: string;
+  })[];
 };
 export type Context = {
   user: User;
-  open: (kind: Action, row?: Row) => void;
+  open: (kind: Action, row?: TaskContext) => void;
   can: (kind: Action) => boolean;
   refresh: () => void;
   revision: number;
+  sync: { read: Reader; busy: boolean; stale: string };
   data: Common;
-  beds: Row[];
-  summary: Row;
+  beds: BedChoice[];
+  summary: DashboardSummary;
   toast: (text: string) => void;
-  student?: Row;
-  setStudent: (row?: Row) => void;
+  student?: Student;
+  setStudent: (row?: Student) => void;
 };
 export const AppContext = createContext<Context | null>(null);
 export function useApp() {
@@ -60,12 +108,8 @@ export function useApp() {
   if (!v) throw Error("Oturum yok");
   return v;
 }
-export const allowed = (role: string, kind: Action) =>
-  role === "Yönetici" ||
-  (["payments", "reverse", "charges"].includes(kind)
-    ? role === "Muhasebe"
-    : !["staff", "duties", "assignments"].includes(kind) &&
-      role === "Operasyon");
+export const allowed: (role: string, kind: Action) => boolean = (role) =>
+  role === "Yönetici";
 export class ApiFailure extends Error {
   constructor(
     message: string,
@@ -76,7 +120,11 @@ export class ApiFailure extends Error {
   }
 }
 let token: Promise<string> | undefined;
-export async function api<T = Row>(
+export function endSession() {
+  token = undefined;
+  window.dispatchEvent(new Event("sessionend"));
+}
+export async function api<T = unknown>(
   path: string,
   body?: unknown,
   signal?: AbortSignal,
@@ -93,6 +141,7 @@ export async function api<T = Row>(
       init.body = JSON.stringify(body);
     }
     const res = await fetch("/api" + path, init);
+    signal?.throwIfAborted();
     if (
       ["/login", "/logout"].includes(path) ||
       res.status === 401 ||
@@ -101,8 +150,7 @@ export async function api<T = Row>(
       token = undefined;
     if (!res.ok) {
       const problem = await res.json().catch(() => ({}));
-      if (res.status === 401 && !["/session", "/login"].includes(path))
-        window.dispatchEvent(new Event("sessionend"));
+      if (res.status === 401 && path !== "/login") endSession();
       throw new ApiFailure(
         problem.title || "İşlem gerçekleştirilemedi.",
         res.status,
@@ -125,18 +173,7 @@ export const money = (value: number) =>
     style: "currency",
     currency: "TRY",
   }).format(value);
-export function date(value?: string | null, time = false) {
-  if (!value) return "—";
-  const d = new Date(value.length === 10 ? value + "T00:00:00" : value);
-  return isNaN(d.getTime())
-    ? "—"
-    : d.toLocaleString("tr-TR-u-nu-latn", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-        ...(time ? { hour: "2-digit", minute: "2-digit" } : {}),
-      });
-}
+export { date } from "./calendar";
 export const digits = (str: string) =>
   str
     .replace(/[٠-٩۰-۹]/g, (d) => String(d.charCodeAt(0) & 15))
@@ -158,10 +195,12 @@ export function Title({
   subtitle?: ReactNode;
   children?: ReactNode;
 }) {
+  const page = currentPage(useLocation().pathname);
   return (
     <div className="title">
       <div>
         <h1>{title}</h1>
+        {page && <div className="muted">{page.help}</div>}
         {subtitle && <div className="muted">{subtitle}</div>}
       </div>
       <div className="toolbar">{children}</div>
@@ -207,7 +246,7 @@ export const Failure = ({
   <div className="empty error" role="alert">
     <AlertCircle />
     {error}
-    <button className="btn" onClick={retry}>
+    <button type="button" className="btn" onClick={retry}>
       Tekrar dene
     </button>
   </div>

@@ -8,6 +8,8 @@
   line-height: 1.5;
   --ink: #192d36;
   --muted: #586d78;
+  --field-edge: #70838a;
+  --field-hint: #526872;
   --line: #dce4e7;
   --brand: #00776f;
   --soft: #e2f5f1;
@@ -89,7 +91,7 @@ select,
 textarea {
   min-height: 44px;
   max-width: 100%;
-  border: 1px solid #bdcdd1;
+  border: 1px solid var(--field-edge);
   border-radius: 9px;
   color: var(--ink);
   background: white;
@@ -97,8 +99,10 @@ textarea {
   padding: 9px 12px;
   min-width: 0;
 }
-input::placeholder {
-  color: #70838a;
+input::placeholder,
+textarea::placeholder {
+  color: var(--field-hint);
+  opacity: 1;
 }
 input:focus,
 textarea:focus,
@@ -246,6 +250,11 @@ a.person:hover {
   height: 72px;
   gap: clamp(16px, 2.4vw, 44px);
 }
+.overview a.person,
+.overview a.link {
+  min-width: 44px;
+  min-height: 44px;
+}
 .brand {
   gap: 9px;
   font-size: 1.34rem;
@@ -311,6 +320,20 @@ a.person:hover {
 .account-btn > svg,
 .shortcuts svg:last-child {
   width: 15px;
+}
+.bell {
+  position: relative;
+}
+.bell b {
+  position: absolute;
+  top: 0;
+  right: 0;
+  border-radius: 14px;
+  background: #953825;
+  color: #fff;
+  font-size: 0.72rem;
+  min-width: 17px;
+  padding: 2px 4px;
 }
 .tools {
   margin-left: auto;
@@ -414,6 +437,12 @@ kbd {
 }
 .stack > * {
   min-width: 0;
+}
+.ticket {
+  overflow-wrap: anywhere;
+}
+.ticket p {
+  white-space: pre-wrap;
 }
 .title {
   gap: 16px;
@@ -1030,7 +1059,6 @@ dialog input[role="combobox"] {
 }
 @media (max-width: 760px) {
   .bar nav,
-  .account,
   .welcome {
     display: none;
   }
@@ -1206,4 +1234,21 @@ dialog input[role="combobox"] {
     transition: none !important;
     scroll-behavior: auto !important;
   }
+}
+.review-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+@media (max-width:760px) {
+  .bar .account-btn { min-width:44px; height:44px; justify-content:center; padding:0; }
+  .bar .account-btn > svg {display:none;}
+  .bar .tools {gap:3px;}
+  .bar .dropdown.right.quick {right:-47px;}
+}
+@media (max-width:420px) {
+  .bar .brand {font-size:0;}
+  .top .bar .brand > span {display:flex;}
+  .bar .home {width:44px;}
 }

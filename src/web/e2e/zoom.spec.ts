@@ -1,3 +1,4 @@
+// YYS:browser
 import { chromium, expect, test } from "@playwright/test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";

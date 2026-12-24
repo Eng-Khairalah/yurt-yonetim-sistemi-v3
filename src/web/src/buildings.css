@@ -1,0 +1,25 @@
+.building-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: 1rem;
+}
+.building-grid article {
+  padding: 1.25rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.building-grid h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+.building-grid progress {
+  display: block;
+  width: 100%;
+  margin-top: 0.5rem;
+  accent-color: var(--brand);
+}
+.building-grid .toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

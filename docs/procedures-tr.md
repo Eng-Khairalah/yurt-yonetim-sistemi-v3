@@ -1,5 +1,21 @@
 # Saklı yordamlar ve çalıştırılabilir örnekler
 
+## Güncel şema
+
+0074 sonunda SQL Server kataloğunda yys şeması 55 saklı yordam içerir. İlk tanımdan sonra aynı adla gelen CREATE OR ALTER yeni sözleşmeyi belirler. Uygulama sırasını database/migrations.txt gösterir. [Yazma dizini](write-coverage-tr.md) HTTP yolunu yordama ve sınamaya bağlar.
+
+| Karar | Denetimin yeri | Sonuç |
+|---|---|---|
+| İnceleme sırası | usp_ReviewQueue | İzin, taşıma, ayrılış, özel başvuru, internet ve program kayıtlarını yöneticiye 12 satırlık sayfalarda gösterir. |
+| Ana kaydın düzenlenmesi | usp_EditActor → usp_RequireWrite | Yurt müdürü ve hesap sürümü işlem kilidi altında yeniden doğrulanır. |
+| Kesin ayrılış | usp_CheckOutPreview → usp_CheckOutFacts → usp_CheckOut | Önizleme hesap sürümü, yerleştirme, izinler, bakiye ve açık hizmetleri bağlar. Değişiklik 51003 ile yeniden inceleme gerektirir. |
+| Yerel işlem | usp_LocalBed, usp_Admit, usp_LocalDeparture | Kapsam oturumdan alınır. Dolu yatak kaldırılamaz. Borçlu ayrılış yönetime gider. |
+| Ödeme | usp_PaymentIntent → usp_Payment | Hesap ve istek anahtarı aynı makbuzu bulur. Yanıt kaybında yeni tahsilat başlatılmaz. |
+| Öğrenci talebi | usp_PortalLeave, usp_Move | Aynı bina içindeki müdürün iki ayrı karar yetkisi vardır. Başka binaya taşıma yönetime aittir. |
+| Hizmet ve program | usp_Ticket, usp_Internet, usp_ProgramSave, usp_ProgramApply | Özel başvurunun sahibi, konaklama, hedef kitle ve kontenjan işlem türüne göre denetlenir. |
+
+## Temel yordamlar
+
 Kaynak dizini `database/05-procedures`, ortak şema `yys`. İlk dört SQL dosyasında 17 yazma ve iki okuma yordamı bulunur. Aşağıdaki tablolarda parametreler bildirim sırasındadır. Kimlikler `int`, sürümler SQL Server `rowversion` sütunundan alınan `binary(8)`, parasal tutarlar `decimal(12,2)`, takvim günleri `date`, saat içeren değerler İstanbul saatinde `datetime2(3)` türündedir. Metin uzunlukları `nvarchar` için parantez içinde gösterilmiştir. Eşittir işaretinden sonraki değer, parametre atlanırsa kullanılan varsayılandır.
 
 ## Deneme ortamı
@@ -33,7 +49,7 @@ Olumsuz örnekler beklenen hata numarasıyla birlikte `@@TRANCOUNT = 0` ve `XACT
 |usp_Bed|@RoomId, @Code(12), @Enabled bit=1, @Id=NULL, @Version=NULL|Bed|İki etkin, bir bakımdaki yatak eklenir. Dolu yatağı kapatma 51002 verir.|
 |usp_Staff|@Code(20), @Name(100), @Id=NULL|Staff|İki personel eklenir. Mükerrer kod 2627 verir.|
 |usp_Duty|@Name(80), @Id=NULL|Duty|Görev tanımlanır. Mükerrer ad 2627 verir.|
-|usp_Assign|@StaffId, @DutyId, @StartAt, @EndAt|StaffDuty|08.00–12.00 ve 12.00–16.00 geçerlidir. 11.59 başlangıçlı ara vardiya 51007, ters aralık 51004 verir.|
+|usp_Assign|@StaffId, @DutyId, @StartAt, @EndAt, @BlockId?, @Id?, @Version?, @Reason?, @Cancel?|StaffDuty|08.00–12.00 ve 12.00–16.00 geçerlidir. 11.59 başlangıçlı ara vardiya 51007, ters aralık 51004 verir.|
 
 ## 02-housing.sql — Barınma ve rapor
 
@@ -41,7 +57,7 @@ Olumsuz örnekler beklenen hata numarasıyla birlikte `@@TRANCOUNT = 0` ve `XACT
 |---|---|---|---|
 |usp_CheckIn|@StudentId, @BedId|Stay ve Placement açılır. Konaklama kimliği döner.|Öğrenci ilk yatağa yerleşir. Öğrenci yoksa 51001, ikinci açık konaklamada 51002, uygunsuz yatakta 51005 döner.|
 |usp_TransferBed|@PlacementId, @BedId|Eski Placement kapanır, yenisinin kimliği döner.|İkinci yatağa aynı anda geçilir. Aynı yatak 51002, eski atama 51003, kullanılamayan hedef 51005 verir.|
-|usp_CheckOut|@StayId, @ConfirmDebt bit=0|Placement ve Stay kapanır. Tetikleyici LeaveRequest durumlarını günceller. Konaklama kimliği döner.|Borç onaysızsa 51006, kapalı konaklamada 51003, atama eksikse 51002 döner. Onayla ayrılanın borcu korunur.|
+|usp_CheckOut|@StayId, @ConfirmDebt, @Preview|Placement ve Stay kapanır. Tetikleyici LeaveRequest durumlarını günceller. Konaklama kimliği döner.|Borç onaysızsa 51006, kapalı konaklamada 51003, atama eksikse 51002 döner. Onayla ayrılanın borcu korunur.|
 |usp_Availability|@BlockId=NULL|vBeds üzerinden uygun yatak satırları ve etiketleri|Deneme binasında tek boş yatak bulunur. Olmayan bina boş sonuç, metin kimlik tür dönüşümü hatası verir.|
 |usp_Report|@AsOf, @BlockId=NULL|Block, Room, Bed ve Placement üzerinden Bina, Oda, KalanOgrenci|301'de gün sonunda bir öğrenci sayılır. Olmayan bina boş sonuç, geçersiz gün dönüşüm hatası verir.|
 
@@ -51,7 +67,7 @@ Okuma yordamları veri yazmaz. Bina filtresi atlanırsa bütün binalar kapsanı
 
 |Yordam|Parametreler|Tablo ve dönen kimlik|Başarılı örnek ve ret ölçütü|
 |---|---|---|---|
-|usp_Charge|@StayId, @FeeTypeId, @Period, @DueDate, @Amount|Charge|Ayın ilk günüyle 1.000 TL borç oluşturulur. Aynı konaklama, tür ve ay için tekrar 51002, dönem dışında 51004 döner.|
+|usp_Charge|@StayId, @FeeTypeId, @Period, @DueDate, @Amount|Charge|Dönem ayın ilk günüdür. Açık konaklamada ileri ay seçilebilir. Vade dönemden önce olamaz. Aynı konaklama, tür ve ay için tekrar 51002, dönem dışında 51004 döner.|
 |usp_Payment|@ChargeId, @Amount, @RequestKey uniqueidentifier|Payment|300 TL'lik aynı istek aynı makbuzu döndürür. Anahtar farklı tutarda 51012, bakiye aşımı veya pozitif olmayan tutar 51008, eksik bilgi 51004, bulunamayan tahakkuk 51001 verir.|
 |usp_Reverse|@PaymentId, @Reason(240)|PaymentReversal|200 TL makbuz iptal edilince borç 500 TL'den 700 TL'ye çıkar. İkinci iptal 51002, olmayan makbuz 51001 verir.|
 

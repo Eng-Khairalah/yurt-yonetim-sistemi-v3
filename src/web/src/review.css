@@ -1,0 +1,9 @@
+.review-entry {
+  display: grid;
+  gap: 10px;
+  padding: 18px;
+  overflow-wrap: anywhere;
+}
+.review-entry .toolbar {
+  justify-content: space-between;
+}

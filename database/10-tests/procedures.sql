@@ -12,6 +12,21 @@ SET XACT_ABORT ON;
 
 DECLARE @tag nvarchar(12)=N'SP'+LEFT(REPLACE(CONVERT(nvarchar(36),NEWID()),N'-',N''),10);
 DECLARE @other nvarchar(20)=@tag+N'2', @version binary(8), @missing int=-1;
+INSERT yys.Staff(Code,[Name]) VALUES(@tag+N'X',N'Yordam sınaması');
+DECLARE @loginStaff int=SCOPE_IDENTITY();
+INSERT yys.Account(StaffId,Username,PasswordHash,[Role])
+VALUES(@loginStaff,@tag,CONVERT(nvarchar(36),NEWID()),N'Yönetici');
+DECLARE @actor int=SCOPE_IDENTITY();
+-- Askıya alma örneği tek başına da son müdürü korur.
+IF NOT EXISTS(SELECT 1 FROM yys.Account WHERE Id<>@actor AND [Role]=N'Yönetici' AND Enabled=1)
+BEGIN
+ INSERT yys.Staff(Code,[Name]) VALUES(@tag+N'Y',N'İkinci yönetici');
+ INSERT yys.Account(StaffId,Username,PasswordHash,[Role])
+ VALUES(SCOPE_IDENTITY(),@tag+N'Y',CONVERT(nvarchar(36),NEWID()),N'Yönetici');
+END;
+EXEC sys.sp_set_session_context @key=N'AccountId',@value=@actor;
+DECLARE @loginVersion binary(8)=(SELECT [Version] FROM yys.Account WHERE Id=@actor);
+EXEC sys.sp_set_session_context @key=N'AccountVersion',@value=@loginVersion;
 EXEC yys.usp_Block @tag, N'Yordam deneme binası';
 DECLARE @block int=(SELECT Id FROM yys.Block WHERE Code=@tag);
 BEGIN TRY
@@ -121,7 +136,7 @@ IF NOT EXISTS (
 -- İki salt okunur yordamın sonucunu ve eşleşmeyen bina filtresini denetle.
 DECLARE @today date=CONVERT(date,yys.LocalNow());
 DECLARE @free TABLE(BedId int,RoomId int,BlockId int,BlockCode nvarchar(12),RoomNumber nvarchar(12),
-                    BedCode nvarchar(12),Label nvarchar(50),Enabled bit,[State] nvarchar(16),
+                    BedCode nvarchar(12),Label nvarchar(78),Enabled bit,[State] nvarchar(16),
                     PlacementId int,StayId int,StudentId int);
 DECLARE @report TABLE(Bina nvarchar(12),Oda nvarchar(12),KalanOgrenci int);
 INSERT @free EXEC yys.usp_Availability @missing;
@@ -192,6 +207,7 @@ FROM yys.Staff s LEFT JOIN yys.StaffDuty sd ON sd.StaffId=s.Id
 WHERE s.Id IN (@staff,@freeStaff) GROUP BY s.Id,s.[Name] ORDER BY s.Id;
 
 -- FIN01 • Para hareketleri, aynı isteğin tekrarı, makbuz iptali ve bakiye.
+EXEC sys.sp_set_session_context @key=N'AccountId',@value=NULL;
 INSERT yys.FeeType([Name]) VALUES(@tag);
 DECLARE @fee int=SCOPE_IDENTITY(),@period date=DATEFROMPARTS(YEAR(@today),MONTH(@today),1);
 DECLARE @due date=EOMONTH(@period), @key1 uniqueidentifier=NEWID(), @key2 uniqueidentifier=NEWID(), @key3 uniqueidentifier=NEWID();
@@ -273,20 +289,35 @@ BEGIN CATCH
     IF ERROR_NUMBER() NOT IN (51009) OR XACT_STATE()<>0 OR @@TRANCOUNT<>0 THROW;
     PRINT CONCAT(N'Onaylı izin silme reddedildi. Hata ', ERROR_NUMBER());
 END CATCH;
-EXEC yys.usp_Leave @stay,@partial,@until,N'Etkinlik';
+BEGIN TRY
+    EXEC yys.usp_Leave @stay,@partial,@until,N'Çakışma';
+    THROW 51940,N'Çakışan taslak kabul edildi.',1;
+END TRY
+BEGIN CATCH
+    IF ERROR_NUMBER()<>51028 OR XACT_STATE()<>0 OR @@TRANCOUNT<>0 THROW;
+END CATCH;
+DECLARE @later datetime2(3)=DATEADD(day,1,@until),@far datetime2(3)=DATEADD(day,16,@until);
+BEGIN TRY
+    EXEC yys.usp_Leave @stay,@until,@far,N'Uzun izin';
+    THROW 51940,N'Azami süre aşıldı.',1;
+END TRY
+BEGIN CATCH
+    IF ERROR_NUMBER()<>51027 OR XACT_STATE()<>0 OR @@TRANCOUNT<>0 THROW;
+END CATCH;
+EXEC yys.usp_Leave @stay,@until,@later,N'Etkinlik';
 DECLARE @pending int=(SELECT Id FROM yys.LeaveRequest WHERE StayId=@stay AND Reason=N'Etkinlik');
 SELECT @version=[Version] FROM yys.LeaveRequest WHERE Id=@pending;
 EXEC yys.usp_Decide @pending,N'Bekliyor',@version;
 SELECT @version=[Version] FROM yys.LeaveRequest WHERE Id=@pending;
 BEGIN TRY
-    EXEC yys.usp_Decide @pending,N'Onaylandı',@version;
-    THROW 51940, N'Çakışan izin onayı kabul edildi.', 1;
+    EXEC yys.usp_Leave @stay,@until,@later,N'Bekleyen ile çakışma';
+    THROW 51940, N'Bekleyen izinle çakışan taslak kabul edildi.', 1;
 END TRY
 BEGIN CATCH
-    IF ERROR_NUMBER() NOT IN (51007) OR XACT_STATE()<>0 OR @@TRANCOUNT<>0 THROW;
-    PRINT CONCAT(N'Çakışan izin onayı reddedildi. Hata ', ERROR_NUMBER());
+    IF ERROR_NUMBER()<>51028 OR XACT_STATE()<>0 OR @@TRANCOUNT<>0 THROW;
+    PRINT CONCAT(N'Çakışan izin taslağı reddedildi. Hata ', ERROR_NUMBER());
 END CATCH;
-EXEC yys.usp_Leave @stay,@from,@until,N'Vazgeçilen başvuru';
+EXEC yys.usp_Leave @stay,@later,@far,N'Vazgeçilen başvuru';
 DECLARE @draft int=(SELECT Id FROM yys.LeaveRequest WHERE StayId=@stay AND Reason=N'Vazgeçilen başvuru');
 EXEC yys.usp_DeleteLeaveDraft @draft;
 IF EXISTS (SELECT 1 FROM yys.LeaveRequest WHERE Id=@draft)
@@ -294,7 +325,7 @@ IF EXISTS (SELECT 1 FROM yys.LeaveRequest WHERE Id=@draft)
  OR NOT EXISTS (SELECT 1 FROM yys.LeaveRequest WHERE Id=@approved AND [Status]=N'Onaylandı')
  OR NOT EXISTS (SELECT 1 FROM yys.LeaveRequest WHERE Id=@pending AND [Status]=N'Bekliyor')
     THROW 51940,N'İzin geçmişi tutarsız.',11;
-EXEC yys.usp_Leave @stay,@from,@until,N'Açık taslak';
+EXEC yys.usp_Leave @stay,@later,@far,N'Açık taslak';
 EXEC yys.usp_Gate @stay,N'Çıkış';
 IF NOT EXISTS (SELECT 1 FROM yys.vBeds WHERE StayId=@stay AND BedId=@b AND [State]=N'Dolu')
     THROW 51940,N'Geçici çıkışta yatak boşaldı.',12;
@@ -310,11 +341,65 @@ WAITFOR DELAY '00:00:00.025';
 EXEC yys.usp_Gate @stay,N'Giriş';
 IF (SELECT COUNT(*) FROM yys.GateEvent WHERE StayId=@stay)<>2
     THROW 51940,N'Geçiş sayısı hatalı.',13;
-PRINT N'LV01 • Onay korundu, çakışan başvuru bekliyor, taslak silindi, iki kapı hareketinde yatak korundu.';
+PRINT N'LV01 • Onay korundu, bitişik başvuru bekliyor, taslak silindi, iki kapı hareketinde yatak korundu.';
 
 -- OUT01 • İptal edilen izinler, borçlu çıkış ve yeni konaklama.
+-- H02 • Hesabı ve izin sürümünü yalnız bu sınamanın ürettiği satırlarda değiştir.
+DECLARE @advance date=DATEADD(month,2,@period);
+EXEC yys.usp_Charge @stay,@fee,@advance,@advance,456.75;
+DECLARE @stamp binary(32),@beforeExit int=(SELECT COUNT(*) FROM yys.AuditEvent);
+EXEC sys.sp_set_session_context @key=N'AccountId',@value=@actor;
+EXEC yys.usp_CheckOutPreview @stay,@stamp OUTPUT;
+IF @stamp IS NULL THROW 51940,N'Önizleme sürümü üretilmedi.',18;
 BEGIN TRY
-    EXEC yys.usp_CheckOut @stay,0;
+    EXEC yys.usp_CheckOut @stay,1;
+    THROW 51940,N'Önizlemesiz ayrılış kabul edildi.',19;
+END TRY
+BEGIN CATCH
+    IF ERROR_NUMBER()<>51003 OR XACT_STATE()<>0 OR @@TRANCOUNT<>0 THROW;
+    PRINT N'H02 • Eksik önizleme 51003 ile reddedildi.';
+END CATCH;
+UPDATE yys.Account SET Enabled=0 WHERE Id=@actor;
+BEGIN TRY
+    EXEC yys.usp_CheckOut @stay,1,@stamp;
+    THROW 51940,N'Askıdaki hesap ayrılışı tamamladı.',20;
+END TRY
+BEGIN CATCH
+    IF ERROR_NUMBER()<>51015 OR XACT_STATE()<>0 OR @@TRANCOUNT<>0 THROW;
+    PRINT N'H02 • Onay anında askıdaki hesap 51015 ile reddedildi.';
+END CATCH;
+UPDATE yys.Account SET Enabled=1 WHERE Id=@actor;
+BEGIN TRY
+    EXEC yys.usp_CheckOut @stay,1,@stamp;
+    THROW 51940,N'Etkinleştirme öncesi oturum ayrılışı tamamladı.',22;
+END TRY
+BEGIN CATCH
+    IF ERROR_NUMBER()<>51015 OR XACT_STATE()<>0 OR @@TRANCOUNT<>0 THROW;
+END CATCH;
+SET @loginVersion=(SELECT [Version] FROM yys.Account WHERE Id=@actor);
+EXEC sys.sp_set_session_context @key=N'AccountVersion',@value=@loginVersion;
+BEGIN TRY
+    EXEC yys.usp_CheckOut @stay,1,@stamp;
+    THROW 51940,N'Yeni oturum eski hesap önizlemesini kullandı.',23;
+END TRY
+BEGIN CATCH
+    IF ERROR_NUMBER()<>51003 OR XACT_STATE()<>0 OR @@TRANCOUNT<>0 THROW;
+    PRINT N'H02 • Önceki hesap sürümünün oturumu ve önizlemesi reddedildi.';
+END CATCH;
+EXEC yys.usp_CheckOutPreview @stay,@stamp OUTPUT;
+-- Yalnız rowversion değişir. İzin kimliği, durum ve tarih aralığı korunur.
+UPDATE yys.LeaveRequest SET [Status]=[Status] WHERE Id=@pending;
+BEGIN TRY
+    EXEC yys.usp_CheckOut @stay,1,@stamp;
+    THROW 51940,N'Eski izin sürümü ile ayrılış kabul edildi.',21;
+END TRY
+BEGIN CATCH
+    IF ERROR_NUMBER()<>51003 OR XACT_STATE()<>0 OR @@TRANCOUNT<>0 THROW;
+    PRINT N'H02 • Değişen izin sürümü 51003 ile reddedildi.';
+END CATCH;
+EXEC yys.usp_CheckOutPreview @stay,@stamp OUTPUT;
+BEGIN TRY
+    EXEC yys.usp_CheckOut @stay,0,@stamp;
     THROW 51940, N'Borcun onaylanmadığı ayrılma kabul edildi.', 1;
 END TRY
 BEGIN CATCH
@@ -322,10 +407,21 @@ BEGIN CATCH
     PRINT CONCAT(N'Borcun onaylanmadığı ayrılma reddedildi. Hata ', ERROR_NUMBER());
 END CATCH;
 IF NOT EXISTS (SELECT 1 FROM yys.vBeds WHERE StayId=@stay AND BedId=@b AND [State]=N'Dolu')
+ OR NOT EXISTS (SELECT 1 FROM yys.Stay WHERE Id=@stay AND EndAt IS NULL)
+ OR (SELECT COUNT(*) FROM yys.AuditEvent)<>@beforeExit+2
+ OR (SELECT COUNT(DISTINCT [Action]) FROM yys.AuditEvent WHERE Entity=N'Account' AND RecordId=@actor
+     AND [Action] IN(N'Askıya alma',N'Etkinleştirme'))<>2
  OR EXISTS (SELECT 1 FROM yys.LeaveRequest WHERE StayId=@stay AND [Status]=N'İptal')
     THROW 51940,N'Reddedilen ayrılma veriyi değiştirdi.',14;
 WAITFOR DELAY '00:00:00.025';
-EXEC yys.usp_CheckOut @stay,1;
+EXEC yys.usp_CheckOut @stay,1,@stamp;
+IF NOT EXISTS (SELECT 1 FROM yys.vBalances WHERE StayId=@stay AND [Period]=@advance AND Balance=456.75)
+    THROW 51940,N'Erken ayrılış ileri ay borcunu değiştirdi.',24;
+PRINT N'BUG-19 ileri ay borcu onaylı ayrılıştan sonra korundu.';
+IF NOT EXISTS (SELECT 1 FROM yys.AuditEvent WHERE Entity=N'Stay' AND RecordId=@stay AND [Action]=N'UPDATE' AND AccountId=@actor)
+    THROW 51940,N'Ayrılış izi hesapla eşleşmiyor.',22;
+EXEC sys.sp_set_session_context @key=N'AccountId',@value=NULL;
+UPDATE yys.Account SET Enabled=0 WHERE Id=@actor;
 IF NOT EXISTS (SELECT 1 FROM yys.vBeds WHERE BedId=@b AND [State]=N'Boş')
  OR NOT EXISTS (SELECT 1 FROM yys.Stay s JOIN yys.Placement p ON p.StayId=s.Id
                WHERE s.Id=@stay AND s.EndAt=p.EndAt AND p.BedId=@b)
@@ -363,7 +459,12 @@ DECLARE @newStay int=(SELECT Id FROM yys.Stay WHERE StudentId=@student AND EndAt
 IF @newStay IS NULL OR @newStay=@stay OR (SELECT COUNT(*) FROM yys.Stay WHERE StudentId=@student)<>2
  OR NOT EXISTS (SELECT 1 FROM yys.vBeds WHERE StayId=@newStay AND BedId=@b)
  OR NOT EXISTS (SELECT 1 FROM yys.vBalances WHERE StayId=@stay AND Balance=700.00)
- OR EXISTS (SELECT 1 FROM yys.Charge WHERE StayId=@newStay)
+ OR (SELECT COUNT(*) FROM yys.Charge WHERE StayId=@newStay)<>1
+ OR NOT EXISTS (SELECT 1 FROM yys.Charge c JOIN yys.FeeType f ON f.Id=c.FeeTypeId
+     JOIN yys.Stay s ON s.Id=c.StayId CROSS JOIN yys.ResidencePolicy p
+     WHERE c.StayId=@newStay AND f.Name=N'Yurt' AND c.Amount=p.AdmissionFee
+     AND c.DueDate=DATEADD(day,p.DueDays,CONVERT(date,s.StartAt))
+     AND c.[Period]=DATEFROMPARTS(YEAR(s.StartAt),MONTH(s.StartAt),1))
     THROW 51940,N'Yeni konaklama ve geçmiş alacak ayrılmadı.',16;
 SELECT N'OUT01' AS Test,@stay AS EskiKonaklama,@newStay AS YeniKonaklama,Balance AS EskiBorc
 FROM yys.vBalances WHERE ChargeId=@charge;

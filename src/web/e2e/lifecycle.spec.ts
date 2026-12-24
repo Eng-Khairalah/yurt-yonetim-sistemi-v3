@@ -1,3 +1,4 @@
+// YYS:browser
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { login } from "./util";
 
@@ -84,16 +85,16 @@ test("UI01, LV01 ve OUT01 • İki sekme, geçici çıkış, izin, kesin ayrıl�
     const other = await context.newPage();
     try {
       await other.goto(page.url());
-      await selectBed(other, "F124-02");
-      await selectBed(page, "F124-01");
+      await selectBed(other, "F / 124 / 02");
+      await selectBed(page, "F / 124 / 01");
       expect(entries).toBe(0);
       firstStay = (await submit(page, "check-in", "Yatak ata", "double")).id;
-      await expect(overview).toContainText("F124-01");
+      await expect(overview).toContainText("F / 124 / 01");
       expect(entries).toBe(1);
       const stale = await submit(other, "check-in", "Yatak ata", "click", 409);
       expect(stale.code).toBe("conflict");
       await expect(dialog(other)).toContainText("Şule Işık");
-      await expect(button(dialog(other), "F124-02 · Boş")).toHaveAttribute(
+      await expect(button(dialog(other), "F / 124 / 02 · Boş")).toHaveAttribute(
         "aria-pressed",
         "true",
       );
@@ -104,7 +105,7 @@ test("UI01, LV01 ve OUT01 • İki sekme, geçici çıkış, izin, kesin ayrıl�
       await other.close();
     }
     await page.reload();
-    await expect(overview).toContainText("F124-01");
+    await expect(overview).toContainText("F / 124 / 01");
     await expect(
       history(page, "Yatak geçmişi").locator("tbody tr"),
     ).toHaveCount(1);
@@ -122,7 +123,7 @@ test("UI01, LV01 ve OUT01 • İki sekme, geçici çıkış, izin, kesin ayrıl�
       await expect(form.locator("dd").last()).toHaveText(movement);
       await submit(page, "gate", "Geçişi kaydet", "enter");
       await expect(overview).toContainText(state);
-      await expect(overview).toContainText("F124-01");
+      await expect(overview).toContainText("F / 124 / 01");
     }
     await expect(
       history(page, "Geçici giriş ve çıkışlar").locator("tbody tr"),
@@ -136,8 +137,8 @@ test("UI01, LV01 ve OUT01 • İki sekme, geçici çıkış, izin, kesin ayrıl�
     const profileUrl = page.url();
     for (const remove of [true, false]) {
       await button(page, "İzin talebi oluştur").click();
-      await form.getByLabel("Başlangıç").fill(future(3) + "T09:00");
-      await form.getByLabel("Bitiş").fill(future(4) + "T18:00");
+      await form.getByLabel("Başlangıç",{exact:true}).fill(future(3) + "T09:00");
+      await form.getByLabel("Bitiş",{exact:true}).fill(future(4) + "T18:00");
       await form.getByLabel("İzin gerekçesi").fill(reason);
       await submit(page, "leaves", "Taslağı kaydet");
       await expect(history(page, "İzinler")).toContainText("Taslak");
@@ -164,7 +165,7 @@ test("UI01, LV01 ve OUT01 • İki sekme, geçici çıkış, izin, kesin ayrıl�
         await expect(button(request, "Taslağı sil")).toHaveCount(0);
       }
       await page.goto(profileUrl);
-      await expect(overview).toContainText("F124-01");
+      await expect(overview).toContainText("F / 124 / 01");
     }
     await expect(history(page, "İzinler")).toContainText("Onaylandı");
   });
@@ -172,13 +173,13 @@ test("UI01, LV01 ve OUT01 • İki sekme, geçici çıkış, izin, kesin ayrıl�
   await test.step("OUT01 • Borç onayı, izin iptali ve yeni konaklama", async () => {
     await button(page, "Ücret ekle").click();
     const month = await form.locator("input[name=period]").inputValue();
-    await form.getByLabel("Son ödeme tarihi").fill(month + "-28");
+    await form.getByLabel("Son ödeme tarihi",{exact:true}).fill(month + "-28");
     await form.getByLabel("Tutar (₺)").fill("٢٥٫٥٠");
     await expect(form.getByLabel("Tutar (₺)")).toHaveValue("25,50");
     await submit(page, "charges", "Ücret oluştur");
     await expect(overview).toContainText("25,50");
     await button(page, "Kesin ayrılış").click();
-    await expect(form).toContainText("F124-01");
+    await expect(form).toContainText("F / 124 / 01");
     await expect(
       form
         .locator("div")
@@ -197,14 +198,14 @@ test("UI01, LV01 ve OUT01 • İki sekme, geçici çıkış, izin, kesin ayrıl�
     await expect(overview).toContainText("25,50");
     await expect(history(page, "İzinler")).toContainText("İptal");
     await expect(page.getByRole("main")).toHaveAttribute("aria-busy", "false");
-    await selectBed(page, "F124-02");
-    await expect(button(form, "F124-01 · Boş")).toBeEnabled();
+    await selectBed(page, "F / 124 / 02");
+    await expect(button(form, "F / 124 / 01 · Boş")).toBeEnabled();
     const opened = await submit(page, "check-in", "Yatak ata", "enter");
     expect(opened.id).not.toBe(firstStay);
     expect(entries).toBe(2);
-    await expect(overview).toContainText("F124-02");
+    await expect(overview).toContainText("F / 124 / 02");
     await page.reload();
-    await expect(overview).toContainText("F124-02");
+    await expect(overview).toContainText("F / 124 / 02");
     await expect(overview).toContainText("25,50");
     const stays = history(page, "Konaklamalar").locator("tbody tr");
     await expect(stays).toHaveCount(2);
@@ -241,15 +242,15 @@ test("HR01 • Görevsiz personel, çakışan ve bitişik vardiyalar", async ({
   await form
     .getByLabel("Görev", { exact: true })
     .selectOption({ label: "Kat denetimi" });
-  await form.getByLabel("Başlangıç").fill("2026-10-14T11:59");
-  await form.getByLabel("Bitiş").fill("2026-10-14T14:00");
+  await form.getByLabel("Başlangıç",{exact:true}).fill("2026-10-14T11:59");
+  await form.getByLabel("Bitiş",{exact:true}).fill("2026-10-14T14:00");
   const conflict = await submit(page, "assignments", "Görev ata", "click", 409);
   expect(conflict.code).toBe("overlap");
-  await expect(form.getByLabel("Bitiş")).toHaveValue("2026-10-14T14:00");
-  await form.getByLabel("Başlangıç").fill("2026-10-14T12:00");
+  await expect(form.getByLabel("Bitiş",{exact:true})).toHaveValue("14.10.2026 14:00");
+  await form.getByLabel("Başlangıç",{exact:true}).fill("2026-10-14T12:00");
   await submit(page, "assignments", "Görev ata");
   await expect(staff.getByRole("cell").nth(2)).toHaveText("2");
-  await button(page, "Görev çizelgesi").click();
+  await page.getByRole("tab",{name:"Görev çizelgesi"}).click();
   const shifts = page.getByRole("row").filter({ hasText: "Elif Aydın" });
   await expect(shifts).toHaveCount(2);
   await expect(shifts.filter({ hasText: "14:00" })).toContainText(

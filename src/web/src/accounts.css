@@ -1,0 +1,58 @@
+.account-panel,
+.account-editor {
+  padding: 1.25rem;
+}
+.account-editor,
+.account-directory {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.account-row {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 1rem 0;
+  border-top: 1px solid #dce4ee;
+}
+.account-row .toolbar,
+.account-editor .toolbar {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.account-editor .account-directory {
+  max-height: 36vh;
+  overflow: auto;
+  padding: 0.3rem;
+}
+.account-editor code {
+  padding: 1rem;
+  background: #edf5f7;
+  user-select: all;
+}
+.account-editor [role="alert"] {
+  color: #9f1e29;
+}
+.account-editor input[type="checkbox"] {
+  width: 1.2rem;
+  height: 1.2rem;
+  vertical-align: middle;
+}
+.account-head, .account-listing {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.6fr);
+  gap:.75rem;
+}
+.account-head {color:#48626b;font-size:.875rem;}
+@media (max-width:850px) {
+  .account-head {display:none;}
+  .account-listing {grid-template-columns:1fr;}
+  .account-listing > div:nth-child(1)::before {content:"Ad soyad · Kullanıcı adı";}
+  .account-listing > div:nth-child(2)::before {content:"Rol · Bina · Durum";}
+  .account-listing > .toolbar::before {content:"İşlemler";width:100%;}
+  .account-listing > div::before {display:block;color:#48626b;font-size:.82rem;}
+}

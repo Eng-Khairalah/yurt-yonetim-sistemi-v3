@@ -5,14 +5,20 @@ param()
 $ErrorActionPreference='Stop'
 $PSNativeCommandUseErrorActionPreference=$true
 $root=(Resolve-Path -LiteralPath (Split-Path $PSScriptRoot)).Path
-$work=Join-Path $root ('.local/paket-'+[guid]::NewGuid().ToString('N'))
+. "$PSScriptRoot/DocumentLinks.ps1"
+if((Test-Path -LiteralPath "$root/.local") -and ((Get-Item -LiteralPath "$root/.local" -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)){
+    throw 'Yerel paket yolu bağlantı olamaz.'
+}
+$version=(Get-Date -Format 'yyyyMMdd-HHmmss')+'-'+[guid]::NewGuid().ToString('N').Substring(0,8)
+$work=Join-Path $root ('.local/inceleme-'+$version)
+if(Test-Path -LiteralPath $work){throw 'Paket hedefi dolu.'}
 $stage=Join-Path $work 'submission'
 $app=Join-Path $stage 'Uygulama'
-$zip=Join-Path $work 'YYS-V3-Teslim.zip'
+$zip=Join-Path $work "YYS-V3-Inceleme-$version.zip"
 $groups=[ordered]@{
  '01-Proje-Raporu'=@('docs/rapor.html','docs/rapor.pdf','docs/evidence/ui/*','docs/requirements-tr.md','docs/tests-tr.md','docs/ui-actions-tr.md','docs/reads-tr.md','docs/writes-tr.md')
  '02-ER-Diyagrami'=@('docs/er.*','docs/model.json','docs/dictionary-tr.md','docs/business-rules-tr.md','scripts/Diagram.py')
- '03-Veritabani-ve-Tablolar'=@('database/00-*','database/01-*','database/02-*','database/03-*','database/04-*','database/10-tests/catalog.sql')
+ '03-Veritabani-ve-Tablolar'=@('database/00-*','database/01-*','database/02-*','database/03-*','database/04-*','database/10-tests/catalog.sql','database/11-*','database/migrations.txt','database/catalog.txt')
  '04-Ornek-Veriler'=@('database/08-*')
  '05-SQL-Sorgulari'=@('database/09-*','docs/evidence/queries.txt','docs/evidence/reports.txt')
  '06-Stored-Procedures'=@('database/05-*','database/06-triggers/02-access.sql','docs/procedures-tr.md','database/10-tests/procedures.sql')
@@ -31,10 +37,11 @@ try {
         $files=@(git -c core.quotepath=false ls-files -- .gitignore .gitattributes README.md database docs scripts src tests |
             Where-Object {$_ -ne 'docs/PROGRESS.md'})
         # Betiğin ilk paket denemesinde de kendisi ve kurulum kılavuzu bulunur.
-        $files=@(($files + @('scripts/Package.ps1','README.md')) | Sort-Object -Unique)
+        $files=@(($files + @('scripts/Package.ps1','scripts/DocumentLinks.ps1','README.md')) | Sort-Object -Unique)
     } elseif(Test-Path -LiteralPath Kaynaklar.txt){
         $files=Get-Content -LiteralPath Kaynaklar.txt
     } else { throw 'Kaynak listesi bulunamadı.' }
+    Test-YysDocumentLinks $root $files
     $null=[IO.Directory]::CreateDirectory($app)
     foreach($file in $files){
         if($file -notmatch '^(README\.md|\.gitignore|\.gitattributes|(src|tests|scripts|database|docs)/[a-zA-Z0-9_./-]+\.(md|ps1|py|cs|csproj|sql|html|js|cjs|ts|tsx|css|json|svg|mmd|png|pdf|txt))$' -or
@@ -53,11 +60,30 @@ try {
             if(!$matchesForPattern.Count){ throw "Eksik kaynak $pattern" }
             foreach($file in $matchesForPattern){
                 $relative=if($group -eq '08-Transactions'){$file}else{$file -replace '^docs/',''}
-                Copy-YysFile "$app/$file" "$stage/$group/$relative"
+                $copy="$stage/$group/$relative"
+                Copy-YysFile "$app/$file" $copy
+                if($relative.EndsWith('.md')){
+                    $prefix=if($group -eq '08-Transactions'){'../../'}else{'../'}
+                    $body=Get-Content -LiteralPath $copy -Raw
+                    [regex]::Replace($body,'\]\((?!https?://|#)',"](${prefix}Uygulama/docs/") |
+                        Set-Content -LiteralPath $copy -Encoding utf8 -NoNewline
+                }
             }
         }
     }
-    Copy-YysFile "$app/docs/teslim-tr.md" "$stage/OKU.md"
+    $index=foreach($line in Get-Content "$app/docs/teslim-tr.md"){
+        if($line.StartsWith('[Kurulum kılavuzu]')){
+            'Önce ZIP dosyasını açın. [Kurulum kılavuzu](Uygulama/README.md) için Uygulama dizinine geçin.'
+        } elseif($line -match '^\|([0-9]{2}-[^|]+)\|'){
+            $folder=$Matches[1]
+            if(!$groups.Contains($folder)){throw "Bilinmeyen konu $folder"}
+            if($folder -eq '08-Transactions'){$folder+='/docs'}
+            $line.Replace('](',"]($folder/")
+        } else {
+            $line.Replace('](','](Uygulama/docs/').Replace('Paket kökündeki `SHA256.txt` dosyası','[Dosya özetleri](SHA256.txt)')
+        }
+    }
+    $index | Set-Content "$stage/OKU.md" -Encoding utf8
     $list=Get-ChildItem -LiteralPath $stage -Force -File -Recurse
     $hashes=@{}
     foreach($f in $list){
@@ -82,24 +108,11 @@ try {
         if($seen.Count -ne $hashes.Count){throw 'ZIP eksik.'}
     } finally { $archive.Dispose() }
 
-    # Mevcut çıktı yalnız bu betiğin oluşturduğu teslimse arşivlenir.
-    $dest=Join-Path $root 'submission'
-    $final=Join-Path $root 'YYS-V3-Teslim.zip'
-    if(Test-Path -LiteralPath $dest){
-        $existing=Get-Item -LiteralPath $dest -Force
-        if($existing.FullName -ne $dest -or ($existing.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
-           !(Test-Path -LiteralPath "$dest/Uygulama/Kaynaklar.txt") -or !(Test-Path -LiteralPath "$dest/SHA256.txt")){
-            throw 'Mevcut teslim klasörünün kaynağı doğrulanamadı.'
-        }
-    } elseif(Test-Path -LiteralPath $final){throw 'Önceki ZIP dosyasının kaynağı doğrulanamadı.'}
-    if(!(Resolve-Path -LiteralPath $work).Path.StartsWith("$root\.local\paket-") -or
-       (Get-Item -LiteralPath "$root/.local" -Force).Attributes -band [IO.FileAttributes]::ReparsePoint){
-        throw 'Geçici hedef proje dışında.'
-    }
-    if(Test-Path -LiteralPath $dest){Move-Item -LiteralPath $dest -Destination "$work/onceki"}
-    if(Test-Path -LiteralPath $final){Move-Item -LiteralPath $final -Destination "$work/onceki.zip"}
-    Move-Item -LiteralPath $stage -Destination $dest
-    Move-Item -LiteralPath $zip -Destination $final
+    $extracted=Join-Path $work 'acilan'
+    [IO.Compression.ZipFile]::ExtractToDirectory($zip,$extracted)
+    Test-YysDocumentLinks $extracted @($seen.Keys)
+    Test-YysDocumentLinks "$extracted/Uygulama" $files
+    $final=$zip
     Write-Output "9 konu ve uygulama. $($seen.Count) dosyanın ZIP özeti doğrulandı."
     Write-Output "$final  SHA256 $(Get-YysHash $final)"
 } finally { Pop-Location }

@@ -95,6 +95,7 @@ $race.Log
 $student = @($a,$b)[$race.Winner]
 Invoke-YysSql $Database @"
 IF (SELECT COUNT(*) FROM yys.Stay WHERE StudentId IN ($a,$b))<>1
+ OR (SELECT COUNT(*) FROM yys.vBalances WHERE StudentId IN ($a,$b))<>1
  OR (SELECT COUNT(*) FROM yys.Placement WHERE BedId=$single)<>1
  OR NOT EXISTS(SELECT 1 FROM yys.Stay s JOIN yys.Placement p ON p.StayId=s.Id
     WHERE s.StudentId=$student AND s.EndAt IS NULL AND p.BedId=$single AND p.EndAt IS NULL)
@@ -110,6 +111,7 @@ $race.Log
 $bed = @($left,$right)[$race.Winner]
 $billing = Invoke-YysSql $Database @"
 IF (SELECT COUNT(*) FROM yys.Stay WHERE StudentId=$c)<>1
+ OR (SELECT COUNT(*) FROM yys.vBalances WHERE StudentId=$c)<>1
  OR (SELECT COUNT(*) FROM yys.Placement WHERE BedId IN ($left,$right))<>1
  OR NOT EXISTS(SELECT 1 FROM yys.Stay s JOIN yys.Placement p ON p.StayId=s.Id
     WHERE s.StudentId=$c AND s.EndAt IS NULL AND p.BedId=$bed AND p.EndAt IS NULL)

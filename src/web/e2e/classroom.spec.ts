@@ -1,3 +1,4 @@
+// YYS:browser
 import { test, expect, type Page } from "@playwright/test";
 import { login } from "./util";
 import { mkdirSync } from "node:fs";
@@ -51,7 +52,7 @@ test("UI01 UI04 UI06 • iki sekme, gerçek devir ve tahsilat", async ({
   const other = await context.newPage();
   await other.goto("/");
   await expect(other.locator(".metrics")).toBeVisible();
-  await transfer(other, "1043", "B204-01");
+  await transfer(other, "1043", "B / 204 / 01");
   for (const [label, width, height] of [
     ["mobile", 360, 820],
     ["desktop", 1366, 900],
@@ -68,7 +69,7 @@ test("UI01 UI04 UI06 • iki sekme, gerçek devir ve tahsilat", async ({
     await expect(page.getByRole("option").first()).toContainText("İpek Şahin");
     await capture(page, label + "-lookup");
     await page.keyboard.press("Escape");
-    const d = await transfer(page, "1042", "B204-01");
+    const d = await transfer(page, "1042", "B / 204 / 01");
     await capture(page, label + "-transfer");
     expect(mutations).toHaveLength(0);
     if (label === "mobile") {
@@ -111,10 +112,10 @@ test("UI01 UI04 UI06 • iki sekme, gerçek devir ve tahsilat", async ({
   await page.getByRole("combobox").fill("1042");
   await expect(page.getByRole("option").first()).toContainText("İpek Şahin");
   await page.keyboard.press("Enter");
-  await expect(page.locator("main")).toContainText("B204-01");
+  await expect(page.locator("main")).toContainText("B / 204 / 01");
   await expect(page.locator("main")).toContainText("700,00");
   await page.reload();
-  await expect(page.locator("main")).toContainText("B204-01");
+  await expect(page.locator("main")).toContainText("B / 204 / 01");
   await expect(page.locator("main")).toContainText("700,00");
   expect(errors).toEqual([]);
 });

@@ -26,6 +26,12 @@
         "type": "nvarchar(80)",
         "nullable": false,
         "ref": null
+      },
+      {
+        "n": "Version",
+        "type": "rowversion",
+        "nullable": false,
+        "ref": null
       }
     ]
   },
@@ -110,6 +116,12 @@
         "type": "nvarchar(100)",
         "nullable": false,
         "ref": null
+      },
+      {
+        "n": "Version",
+        "type": "rowversion",
+        "nullable": false,
+        "ref": null
       }
     ]
   },
@@ -132,6 +144,12 @@
       {
         "n": "Name",
         "type": "nvarchar(80)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Version",
+        "type": "rowversion",
         "nullable": false,
         "ref": null
       }
@@ -243,6 +261,24 @@
         "n": "Version",
         "type": "rowversion",
         "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "RetiredAt",
+        "type": "datetime2(3)",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "n": "RetiredBy",
+        "type": "int",
+        "nullable": true,
+        "ref": "Account"
+      },
+      {
+        "n": "RetirementReason",
+        "type": "nvarchar(240)",
+        "nullable": true,
         "ref": null
       }
     ]
@@ -378,6 +414,12 @@
         "type": "decimal(12,2)",
         "nullable": false,
         "ref": null
+      },
+      {
+        "n": "IssuedAt",
+        "type": "datetime2(3)",
+        "nullable": true,
+        "ref": null
       }
     ]
   },
@@ -506,6 +548,12 @@
         "type": "rowversion",
         "nullable": false,
         "ref": null
+      },
+      {
+        "n": "RejectionReason",
+        "type": "nvarchar(240)",
+        "nullable": true,
+        "ref": null
       }
     ]
   },
@@ -550,12 +598,7 @@
     "name": "StaffDuty",
     "tr": "Personelin tarihli görev ataması",
     "index": 15,
-    "keys": [
-      [
-        "StaffId",
-        "StartAt"
-      ]
-    ],
+    "keys": [],
     "columns": [
       {
         "n": "Id",
@@ -586,17 +629,50 @@
         "type": "datetime2(3)",
         "nullable": false,
         "ref": null
+      },
+      {
+        "n": "BlockId",
+        "type": "int",
+        "nullable": true,
+        "ref": "Block"
+      },
+      {
+        "n": "CancelledAt",
+        "type": "datetime2(3)",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "n": "CancelledBy",
+        "type": "int",
+        "nullable": true,
+        "ref": "Account"
+      },
+      {
+        "n": "CancelReason",
+        "type": "nvarchar(240)",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "n": "PreviousId",
+        "type": "int",
+        "nullable": true,
+        "ref": "StaffDuty"
+      },
+      {
+        "n": "Version",
+        "type": "rowversion",
+        "nullable": false,
+        "ref": null
       }
     ]
   },
   {
     "name": "Account",
-    "tr": "Personelin oturum yetkisi",
+    "tr": "Oturum ve kişi bağı",
     "index": 16,
     "keys": [
-      [
-        "StaffId"
-      ],
       [
         "Username"
       ]
@@ -611,7 +687,7 @@
       {
         "n": "StaffId",
         "type": "int",
-        "nullable": false,
+        "nullable": true,
         "ref": "Staff"
       },
       {
@@ -635,6 +711,36 @@
       {
         "n": "Enabled",
         "type": "bit",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "StudentId",
+        "type": "int",
+        "nullable": true,
+        "ref": "Student"
+      },
+      {
+        "n": "BlockId",
+        "type": "int",
+        "nullable": true,
+        "ref": "Block"
+      },
+      {
+        "n": "CanDecideLeave",
+        "type": "bit",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "CanDecideMove",
+        "type": "bit",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Version",
+        "type": "rowversion",
         "nullable": false,
         "ref": null
       }
@@ -678,6 +784,997 @@
       },
       {
         "n": "OccurredAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      }
+    ]
+  },
+  {
+    "name": "PaymentIntent",
+    "tr": "Ödeme isteği",
+    "index": 18,
+    "keys": [
+      [
+        "RequestKey"
+      ]
+    ],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "AccountId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Account"
+      },
+      {
+        "n": "ChargeId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Charge"
+      },
+      {
+        "n": "Amount",
+        "type": "decimal(12,2)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Mode",
+        "type": "nvarchar(16)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "RequestKey",
+        "type": "uniqueidentifier",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "CreatedAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "ExpiresAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "AcknowledgedAt",
+        "type": "datetime2(3)",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "n": "CancelledAt",
+        "type": "datetime2(3)",
+        "nullable": true,
+        "ref": null
+      }
+    ]
+  },
+  {
+    "name": "LeaveStatusHistory",
+    "tr": "İzin durum geçmişi",
+    "index": 19,
+    "keys": [],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "LeaveRequestId",
+        "type": "int",
+        "nullable": false,
+        "ref": "LeaveRequest"
+      },
+      {
+        "n": "Status",
+        "type": "nvarchar(16)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "ChangedAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "AccountId",
+        "type": "int",
+        "nullable": true,
+        "ref": "Account"
+      },
+      {
+        "n": "Origin",
+        "type": "nvarchar(16)",
+        "nullable": false,
+        "ref": null
+      }
+    ]
+  },
+  {
+    "name": "AccountAssignmentHistory",
+    "tr": "Hesap yetki geçmişi",
+    "index": 20,
+    "keys": [
+      [
+        "AccountId",
+        "AccountVersion"
+      ]
+    ],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "AccountId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Account"
+      },
+      {
+        "n": "AccountVersion",
+        "type": "binary(8)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Role",
+        "type": "nvarchar(16)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "BlockId",
+        "type": "int",
+        "nullable": true,
+        "ref": "Block"
+      },
+      {
+        "n": "CanDecideLeave",
+        "type": "bit",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "CanDecideMove",
+        "type": "bit",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Enabled",
+        "type": "bit",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "EventType",
+        "type": "nvarchar(24)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "ActorAccountId",
+        "type": "int",
+        "nullable": true,
+        "ref": "Account"
+      },
+      {
+        "n": "ChangedAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      }
+    ]
+  },
+  {
+    "name": "DepartureRequest",
+    "tr": "Yerleştirme ayrılış talebi",
+    "index": 21,
+    "keys": [
+      [
+        "PlacementId"
+      ]
+    ],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "PlacementId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Placement"
+      },
+      {
+        "n": "AccountId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Account"
+      },
+      {
+        "n": "Reason",
+        "type": "nvarchar(400)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "RequestedAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Escalated",
+        "type": "bit",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "ClosedAt",
+        "type": "datetime2(3)",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "n": "ClosedBy",
+        "type": "int",
+        "nullable": true,
+        "ref": "Account"
+      },
+      {
+        "n": "Outcome",
+        "type": "nvarchar(16)",
+        "nullable": true,
+        "ref": null
+      }
+    ]
+  },
+  {
+    "name": "Notification",
+    "tr": "Alıcının kişi ve bina bağıyla sınırlandırılmış uygulama içi bildirimler",
+    "index": 22,
+    "keys": [],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "AccountId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Account"
+      },
+      {
+        "n": "StudentId",
+        "type": "int",
+        "nullable": true,
+        "ref": "Student"
+      },
+      {
+        "n": "StaffId",
+        "type": "int",
+        "nullable": true,
+        "ref": "Staff"
+      },
+      {
+        "n": "BlockId",
+        "type": "int",
+        "nullable": true,
+        "ref": "Block"
+      },
+      {
+        "n": "Topic",
+        "type": "nvarchar(30)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Message",
+        "type": "nvarchar(160)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "CreatedAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "ReadAt",
+        "type": "datetime2(3)",
+        "nullable": true,
+        "ref": null
+      }
+    ]
+  },
+  {
+    "name": "Admission",
+    "tr": "Bina kabul yetkisi ve sonuçlanan konaklama",
+    "index": 23,
+    "keys": [],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "StudentId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Student"
+      },
+      {
+        "n": "BlockId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Block"
+      },
+      {
+        "n": "AssignedBy",
+        "type": "int",
+        "nullable": false,
+        "ref": "Account"
+      },
+      {
+        "n": "AssignedAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "ClosedBy",
+        "type": "int",
+        "nullable": true,
+        "ref": "Account"
+      },
+      {
+        "n": "ClosedAt",
+        "type": "datetime2(3)",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "n": "StayId",
+        "type": "int",
+        "nullable": true,
+        "ref": "Stay"
+      },
+      {
+        "n": "Version",
+        "type": "rowversion",
+        "nullable": false,
+        "ref": null
+      }
+    ]
+  },
+  {
+    "name": "MoveRequest",
+    "tr": "Öğrenci oda veya yatak değişikliği talebi ve sonucu",
+    "index": 24,
+    "keys": [],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "PlacementId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Placement"
+      },
+      {
+        "n": "BedId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Bed"
+      },
+      {
+        "n": "AccountId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Account"
+      },
+      {
+        "n": "Reason",
+        "type": "nvarchar(400)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "RequestedAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Status",
+        "type": "nvarchar(20)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "ClosedBy",
+        "type": "int",
+        "nullable": true,
+        "ref": "Account"
+      },
+      {
+        "n": "ClosedAt",
+        "type": "datetime2(3)",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "n": "DecisionReason",
+        "type": "nvarchar(400)",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "n": "NewPlacementId",
+        "type": "int",
+        "nullable": true,
+        "ref": "Placement"
+      },
+      {
+        "n": "Version",
+        "type": "rowversion",
+        "nullable": false,
+        "ref": null
+      }
+    ]
+  },
+  {
+    "name": "ServiceTicket",
+    "tr": "Öğrencinin özel veya kendi binasıyla paylaştığı başvuru",
+    "index": 25,
+    "keys": [],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "StayId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Stay"
+      },
+      {
+        "n": "AccountId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Account"
+      },
+      {
+        "n": "Kind",
+        "type": "nvarchar(20)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Category",
+        "type": "nvarchar(40)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Subject",
+        "type": "nvarchar(120)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Body",
+        "type": "nvarchar(2000)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "CreatedAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Status",
+        "type": "nvarchar(20)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Version",
+        "type": "rowversion",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "SharedBlockId",
+        "type": "int",
+        "nullable": true,
+        "ref": "Block"
+      }
+    ]
+  },
+  {
+    "name": "TicketReply",
+    "tr": "Başvuruya verilen tarih sıralı müdür yanıtları",
+    "index": 26,
+    "keys": [],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "ServiceTicketId",
+        "type": "int",
+        "nullable": false,
+        "ref": "ServiceTicket"
+      },
+      {
+        "n": "AccountId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Account"
+      },
+      {
+        "n": "Status",
+        "type": "nvarchar(20)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Body",
+        "type": "nvarchar(2000)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "CreatedAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      }
+    ]
+  },
+  {
+    "name": "InternetAccess",
+    "tr": "Konaklama süresiyle sınırlı demo internet erişimi",
+    "index": 27,
+    "keys": [],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "StayId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Stay"
+      },
+      {
+        "n": "AccountId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Account"
+      },
+      {
+        "n": "TermsVersion",
+        "type": "nvarchar(16)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "AcceptedAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Status",
+        "type": "nvarchar(20)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "EndedAt",
+        "type": "datetime2(3)",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "n": "Version",
+        "type": "rowversion",
+        "nullable": false,
+        "ref": null
+      }
+    ]
+  },
+  {
+    "name": "InternetEvent",
+    "tr": "Demo erişim kararları ve durum geçmişi",
+    "index": 28,
+    "keys": [],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "InternetAccessId",
+        "type": "int",
+        "nullable": false,
+        "ref": "InternetAccess"
+      },
+      {
+        "n": "AccountId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Account"
+      },
+      {
+        "n": "Status",
+        "type": "nvarchar(20)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Reason",
+        "type": "nvarchar(400)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "EventAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      }
+    ]
+  },
+  {
+    "name": "Program",
+    "tr": "Etkinlik, kayıt aralığı ve kontenjan",
+    "index": 29,
+    "keys": [],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "AccountId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Account"
+      },
+      {
+        "n": "Name",
+        "type": "nvarchar(100)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Organizer",
+        "type": "nvarchar(100)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Description",
+        "type": "nvarchar(600)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Location",
+        "type": "nvarchar(120)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "StartsAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "OpensAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "ClosesAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Capacity",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Status",
+        "type": "nvarchar(16)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "CreatedAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Version",
+        "type": "rowversion",
+        "nullable": false,
+        "ref": null
+      }
+    ]
+  },
+  {
+    "name": "ProgramAudience",
+    "tr": "Bina ile sınırlandırılmış program hedef kitlesi",
+    "index": 30,
+    "keys": [
+      [
+        "ProgramId",
+        "BlockId"
+      ]
+    ],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "ProgramId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Program"
+      },
+      {
+        "n": "BlockId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Block"
+      }
+    ]
+  },
+  {
+    "name": "ProgramPoster",
+    "tr": "Programa ait doğrulanmış PNG görseli ve alternatif metin",
+    "index": 31,
+    "keys": [
+      [
+        "ProgramId"
+      ]
+    ],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "ProgramId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Program"
+      },
+      {
+        "n": "AltText",
+        "type": "nvarchar(160)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Png",
+        "type": "varbinary(max)",
+        "nullable": false,
+        "ref": null
+      }
+    ]
+  },
+  {
+    "name": "ProgramApplication",
+    "tr": "Program için öğrenci başvurusu ve güncel karar",
+    "index": 32,
+    "keys": [
+      [
+        "ProgramId",
+        "StudentId"
+      ]
+    ],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "ProgramId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Program"
+      },
+      {
+        "n": "StudentId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Student"
+      },
+      {
+        "n": "AccountId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Account"
+      },
+      {
+        "n": "AppliedAt",
+        "type": "datetime2(3)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Status",
+        "type": "nvarchar(20)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "ChangedBy",
+        "type": "int",
+        "nullable": true,
+        "ref": "Account"
+      },
+      {
+        "n": "ChangedAt",
+        "type": "datetime2(3)",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "n": "Reason",
+        "type": "nvarchar(400)",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "n": "Version",
+        "type": "rowversion",
+        "nullable": false,
+        "ref": null
+      }
+    ]
+  },
+  {
+    "name": "ResidencePolicy",
+    "tr": "Yurt kabul ücreti, vade ve izin süresi ayarları",
+    "index": 33,
+    "keys": [],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "AdmissionFee",
+        "type": "decimal(12,2)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "DueDays",
+        "type": "smallint",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "MaxLeaveDays",
+        "type": "smallint",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Version",
+        "type": "rowversion",
+        "nullable": false,
+        "ref": null
+      }
+    ]
+  },
+  {
+    "name": "BlockDelegation",
+    "tr": "Bina atamasına bağlı yetki verme ve geri alma geçmişi",
+    "index": 34,
+    "keys": [],
+    "columns": [
+      {
+        "n": "Id",
+        "type": "int",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "AssignmentId",
+        "type": "int",
+        "nullable": false,
+        "ref": "AccountAssignmentHistory"
+      },
+      {
+        "n": "Capability",
+        "type": "nvarchar(20)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "Granted",
+        "type": "bit",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "n": "ActorAccountId",
+        "type": "int",
+        "nullable": false,
+        "ref": "Account"
+      },
+      {
+        "n": "ChangedAt",
         "type": "datetime2(3)",
         "nullable": false,
         "ref": null

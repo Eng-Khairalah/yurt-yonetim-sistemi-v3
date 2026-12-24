@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { longDay } from "./calendar";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -12,7 +13,8 @@ import {
 } from "lucide-react";
 import { useApp, Avatar, date, money, Empty, Status } from "./shared";
 export function Dashboard() {
-  const { summary: s, data, beds } = useApp();
+  const { summary: s } = useApp();
+  const physical = s.blocks.reduce((sum, b) => sum + b.physical, 0);
   const capacity = s.capacity,
     occupied = s.occupied;
   const cards = [
@@ -49,22 +51,19 @@ export function Dashboard() {
       tone: "gold",
     },
   ];
-  const focus = data.leaves.filter((l) => l.status === "Bekliyor").slice(0, 4);
+  const focus = s.leaves;
   return (
     <div className="stack overview">
       <div className="title">
         <div>
           <h1>Genel Bakış</h1>
-          <p className="muted">Yurdun güncel durumu ve son işlemler</p>
+          <Link className="link review-link" to="/inceleme">
+            Bekleyen işleri incele <ArrowRight size={17} />
+          </Link>
         </div>
         <span className="today">
           <CalendarDays />
-          {new Date(s.asOf).toLocaleDateString("tr-TR-u-nu-latn", {
-            day: "numeric",
-            month: "long",
-            year: "numeric",
-            weekday: "long",
-          })}
+          {longDay(s.asOf)}
         </span>
       </div>
       <div className="metrics">
@@ -114,11 +113,8 @@ export function Dashboard() {
               </div>
             </div>
             <div className="bars">
-              {data.blocks.map((b) => {
-                const inBlock = beds.filter(
-                    (v) => v.blockId === b.id && v.enabled,
-                  ),
-                  used = inBlock.filter((v) => v.state === "Dolu").length;
+              {s.blocks.map((b) => {
+                const used = b.occupied;
                 return (
                   <div className="bar-row" key={b.id}>
                     <span title={b.name}>{b.code} Blok</span>
@@ -126,24 +122,22 @@ export function Dashboard() {
                       <i
                         style={{
                           width:
-                            (inBlock.length
-                              ? (used * 100) / inBlock.length
-                              : 0) + "%",
+                            (b.capacity ? (used * 100) / b.capacity : 0) + "%",
                         }}
                       />
                     </div>
                     <small>
-                      {used} / {inBlock.length}
+                      {used} / {b.capacity}
                     </small>
                   </div>
                 );
               })}
-              {!data.blocks.length && <Empty text="Henüz bina yok." />}
+              {!s.blocks.length && <Empty text="Henüz bina yok." />}
             </div>
           </div>
           <div className="capacity-note">
-            <Building2 /> {beds.length} yataktan {beds.length - capacity} tanesi
-            bakımda.
+            <Building2 /> {physical} yataktan {physical - capacity} tanesi
+            kullanım dışı.
           </div>
         </section>
         <section className="panel">
@@ -179,7 +173,7 @@ export function Dashboard() {
             Hareketler <ArrowRight />
           </Link>
         </div>
-        {data.gates.length ? (
+        {s.gates.length ? (
           <div className="table-wrap">
             <table>
               <thead>
@@ -192,7 +186,7 @@ export function Dashboard() {
                 </tr>
               </thead>
               <tbody>
-                {data.gates.slice(0, 8).map((g) => (
+                {s.gates.map((g) => (
                   <tr key={g.id}>
                     <td>
                       <Link

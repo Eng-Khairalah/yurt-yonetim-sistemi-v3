@@ -161,7 +161,7 @@ Sürüm denetimli kayıtlarda `rowversion` eşleşmesi aranır. Yatak devrinde i
 
 **18. Arayüzde düğmenin gizlenmesi yeterli mi?**
 
-Yetki API'de de denetlenir. Örneğin Operasyon rolü yatak devri yapabilir, ödeme alamaz. Kimliği doğrulanmamış isteğe `401`, rolü yetersiz kullanıcıya `403` döner. Uygulamanın SQL kullanıcısı `YysApp` doğrudan tablo değişikliği yapamaz. Yazma çağrıları parametreli yordamlardan geçer.
+Yetki API'de de denetlenir. Bina müdürü kendi binasına yönlendirilen öğrencinin kabulünü yapabilir. Mali yönetim yollarına erişemez. Kimliği doğrulanmamış isteğe `401`, rolü yetersiz kullanıcıya `403` döner. Uygulamanın SQL kullanıcısı `YysApp` doğrudan tablo değişikliği yapamaz. Yazma çağrıları parametreli yordamlardan geçer.
 
 **19. Sonuçları nasıl yeniden üretirsiniz?**
 
@@ -170,3 +170,27 @@ Proje kökünde `./scripts/Test.ps1 -Screenshots` komutunu çalıştırırım. S
 **20. Bir geliştirme hakkınız olsa neyi ölçerdiniz?**
 
 Önce eşzamanlı yazma sayısı arttığında kilit bekleme süresini ölçerdim. Gerektiğinde öğrenci, yatak ve tahakkuk bazında kilitlemeyi sabit bir edinme sırasıyla denerdim. Sonra aynı yarış ve geri alma sınamalarını yeniden çalıştırırdım. Bu, mevcut sürümün tek yazma kilidine ilişkin bir geliştirme önerisidir.
+
+## M15 · Reddin kaynağı
+
+[Altı ayrı SQL deneyi](../database/10-tests/M15.sql) hata numarasıyla birlikte yordam adını veya sunucu iletisindeki etkin dizin adını doğrular.
+
+- İkinci açık konaklamayı usp_CheckIn eklemeden önce 51002 ile reddetti.
+- Doğrudan ekleme denemelerinde UX_Stay_Open, UX_Placement_Bed ve UX_Placement_Stay ayrı ayrı 2601 verdi.
+- Çakışan vardiyada usp_Assign ve doğrudan eklemede tr_StaffDuty ayrı ayrı 51007 verdi. Kaynak ERROR_PROCEDURE ile ayrıldı.
+
+Yordamlar kendi işlemlerini geri aldı. Doğrudan denemeler geri alındıktan sonra konaklama, yerleştirme, vardiya, işlem izi ve yatak görünümü iki yönlü EXCEPT ile eşleşti. Açık işlem kalmadı.
+
+## Portal genişletmesini savunma
+
+**Bir oda değişikliği iki öğrenciye aynı yatağı verebilir mi?**
+
+Yordam yazma kilidini aldıktan sonra yerleştirmeyi ve boş yatağı tekrar denetler. Açık yerleştirmeler için süzülmüş tekil dizin ikinci korumadır. TX02 iki ayrı bağlantıyı yarışa sokar. TX1 aktarımın ortasındaki hatada eski yerleşimin, talebin ve bildirimlerin birlikte korunduğunu sınar.
+
+**Çerez geçerliyken bir müdürün görevi değişirse ne olur?**
+
+Erişim kimliği ile hesap sürümü her korumalı istekte doğrulanır. Önceki değer yeni görevi devralmaz. Ayrılış önizlemesi de hesap sürümünü içerir. Yetki değişiminden sonra kullanıcı tekrar giriş yapıp güncel önizlemeyi almalıdır.
+
+**Karttaki ücret ve kontenjan niçin değişebilir?**
+
+Başka bir oturum aynı anda ödeme yapabilir veya son yeri onaylayabilir. Gösterilen değerler karar anında yeniden denetlenir. Ödeme numarası ile isteğin anahtarı farklıdır. Aynı isteğin tekrarı ikinci bir makbuz üretmez. İnternet ve ödeme hizmetleri yalnız sınıf gösterimidir.

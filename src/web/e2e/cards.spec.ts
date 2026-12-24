@@ -1,3 +1,4 @@
+// YYS:browser
 import { expect, test, type Page } from "@playwright/test";
 import { login } from "./util";
 
@@ -10,7 +11,7 @@ type Bed = {
 type Data = {
   asOf: string;
   charges: { dueDate: string; balance: number; studentNumber: string }[];
-  leaves: { status: string; studentNumber: string }[];
+  leaves: { status: string; studentNumber: string; endAt: string; expired: boolean }[];
 };
 
 const money = new Intl.NumberFormat("tr-TR", {
@@ -54,7 +55,9 @@ test("UI06 • Dört göstergeyi süzülmüş listelerin tüm sayfalarıyla kar�
   const free = beds.filter((b) => b.state === "Boş");
   const byRoom = new Map<string, number>();
   for (const bed of free) {
-    const room = bed.blockCode + bed.roomNumber;
+    const room = [bed.blockCode, bed.roomNumber]
+      .map((code) => code.replace(/[\\/]/g, "\\$&"))
+      .join(" / ");
     byRoom.set(room, (byRoom.get(room) ?? 0) + 1);
   }
   const overdue = data.charges.filter(
@@ -115,7 +118,11 @@ test("UI06 • Dört göstergeyi süzülmüş listelerin tüm sayfalarıyla kar�
   );
   const leaves = await readRows(page, pending.length);
   expect(leaves.map((r) => [r[0], r[4]]).sort()).toEqual(
-    pending.map((r) => [r.studentNumber, "Bekliyor"]).sort(),
+    pending.map((r) => {
+      const expired = Date.parse(r.endAt) <= Date.parse(data.asOf);
+      expect(r.expired).toBe(expired);
+      return [r.studentNumber, expired ? "BekliyorSüresi doldu" : "Bekliyor"];
+    }).sort(),
   );
   console.log("UI06", {
     kalan: resident.length,
@@ -162,7 +169,7 @@ test("UI03 • Odadan öğrenciye geçiş ve oda listesine geri dönüş", async
   await page.getByRole("button", { name: roomLabel }).click();
   await expect(title).toBeVisible();
   await expect(student.locator("small")).toHaveText(number);
-  await page.getByRole("button", { name: "Odalar ve Yataklar" }).click();
+  await page.getByRole("main").getByRole("button", { name: "Odalar ve Yataklar" }).click();
   await expect(filter).toHaveValue("occupied");
   await expect(sort).toHaveValue("occupied");
   await expect(size).toHaveValue("10");

@@ -1,3 +1,5 @@
+import {paymentDate} from "./Receipt";
+import { AddMenu } from "./AddMenu";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
@@ -6,17 +8,12 @@ import {
   ArrowLeft,
   ArrowUpAZ,
   BedDouble,
-  Building2,
   ChevronLeft,
   ChevronRight,
-  CircleCheck,
-  CircleUserRound,
   DoorOpen,
   Pencil,
-  Plus,
   Search,
   UserPlus,
-  Wrench,
 } from "lucide-react";
 import {
   api,
@@ -31,7 +28,17 @@ import {
   Title,
   useApp,
 } from "./shared";
-import type { Row, User } from "./shared";
+import { RoomInfo } from "./RoomInfo";
+import type {
+  RoomDetailRecord,
+  Location,
+  Bed,
+  Room,
+  StudentDetail,
+  Student,
+  SearchPage,
+} from "./records";
+import type { User } from "./shared";
 import "./directory.css";
 
 type Query = {
@@ -43,8 +50,16 @@ type Query = {
   page: number;
   pageSize: number;
 };
-type Page = { items: Row[]; total: number; page: number; pageSize: number };
-type Entry = { query?: Query; page?: Page; detail?: Row; left?: number };
+type Page =
+  | ({ rooms: true } & SearchPage<Room>)
+  | ({ rooms: false } & SearchPage<Student>);
+type DetailRecord = RoomDetailRecord | StudentDetail;
+type Entry = {
+  query?: Query;
+  page?: Page;
+  detail?: DetailRecord;
+  left?: number;
+};
 
 // Arama metni ve listeyi yalnızca oturum nesnesi yaşadığı sürece bellekte tut.
 // Geri gezinmede ilk çizim, tarayıcının kaydırma konumunu geri yükleyebileceği yükseklikte olur.
@@ -93,7 +108,7 @@ export function Rooms() {
 }
 
 function Directory({ rooms }: { rooms: boolean }) {
-  const { user, can, open, revision, data, beds } = useApp();
+  const { user, can, open, revision, data } = useApp();
   const { key, search, pathname } = useLocation();
   const navigate = useNavigate();
   const filters = rooms ? roomFilters : studentFilters;
@@ -104,7 +119,10 @@ function Directory({ rooms }: { rooms: boolean }) {
     filter: "all",
     sort: rooms ? "label" : "number",
     desc: false,
-    blockId: null,
+    blockId:
+      data.blocks.find(
+        (b) => b.id === Number(new URLSearchParams(search).get("bina")),
+      )?.id ?? null,
     page: 1,
     pageSize: 20,
   };
@@ -140,11 +158,23 @@ function Directory({ rooms }: { rooms: boolean }) {
     const timer = window.setTimeout(
       async () => {
         try {
-          const result = await api<Page>(
-            rooms ? "/rooms/search" : "/students/search",
-            query,
-            abort.signal,
-          );
+          const result: Page = rooms
+            ? {
+                rooms: true,
+                ...(await api<SearchPage<Room>>(
+                  "/rooms/search",
+                  query,
+                  abort.signal,
+                )),
+              }
+            : {
+                rooms: false,
+                ...(await api<SearchPage<Student>>(
+                  "/students/search",
+                  query,
+                  abort.signal,
+                )),
+              };
           if (abort.signal.aborted) return;
           const last = Math.max(1, Math.ceil(result.total / query.pageSize));
           if (query.page > last) {
@@ -195,11 +225,11 @@ function Directory({ rooms }: { rooms: boolean }) {
   const entity = rooms ? "oda" : "öğrenci";
   const vacancies =
     rooms && query.filter === "available" && !query.q
-      ? beds.filter(
-          (b) =>
-            b.state === "Boş" &&
-            (!query.blockId || b.blockId === query.blockId),
-        ).length
+      ? data.blocks.reduce(
+          (sum, b) =>
+            sum + (!query.blockId || query.blockId === b.id ? b.available : 0),
+          0,
+        )
       : null;
   return (
     <div className="stack directory">
@@ -208,23 +238,7 @@ function Directory({ rooms }: { rooms: boolean }) {
           title="Odalar ve Yataklar"
           subtitle="Binalar, oda kapasitesi ve güncel yatak durumu"
         >
-          {can("blocks") && (
-            <button className="btn" onClick={() => open("blocks")}>
-              <Building2 size={18} />
-              Yeni bina
-            </button>
-          )}
-          {can("rooms") && data.blocks.length > 0 && (
-            <button
-              className="btn primary"
-              onClick={() =>
-                open("rooms", { blockId: query.blockId ?? undefined })
-              }
-            >
-              <Plus size={18} />
-              Yeni oda
-            </button>
-          )}
+          <AddMenu blockId={query.blockId ?? undefined} />
         </Title>
       ) : (
         <Title
@@ -356,7 +370,7 @@ function Directory({ rooms }: { rooms: boolean }) {
               role="region"
               aria-label={rooms ? "Oda listesi" : "Öğrenci listesi"}
             >
-              {rooms ? (
+              {page.rooms ? (
                 <RoomRows items={page.items} />
               ) : (
                 <StudentRows items={page.items} />
@@ -409,7 +423,7 @@ function Directory({ rooms }: { rooms: boolean }) {
   );
 }
 
-function StudentRows({ items }: { items: Row[] }) {
+function StudentRows({ items }: { items: Student[] }) {
   const { can, open } = useApp();
   return (
     <table>
@@ -428,7 +442,7 @@ function StudentRows({ items }: { items: Row[] }) {
           const action = s.stayId ? "transfer" : "check-in";
           return (
             <tr key={s.id}>
-              <td>
+              <td data-label="Öğrenci">
                 <Link
                   to={`/ogrenciler/${s.id}`}
                   className="person directory-name"
@@ -438,11 +452,11 @@ function StudentRows({ items }: { items: Row[] }) {
                   <span>{s.name}</span>
                 </Link>
               </td>
-              <td>{s.number}</td>
-              <td>
+              <td data-label="Öğrenci no">{s.number}</td>
+              <td data-label="Konaklama">
                 <Status value={s.stayId ? "Konaklıyor" : "Konaklamıyor"} />
               </td>
-              <td>
+              <td data-label="Yatak">
                 {s.label ? (
                   <Link
                     className="link"
@@ -455,8 +469,8 @@ function StudentRows({ items }: { items: Row[] }) {
                   "—"
                 )}
               </td>
-              <td className="amount">{money(s.balance)}</td>
-              <td>
+              <td data-label="Bakiye" className="amount">{money(s.balance)}</td>
+              <td data-label="İşlemler">
                 {can(action) ? (
                   <button className="link" onClick={() => open(action, s)}>
                     {s.stayId ? "Oda değiştir" : "Yatak ata"}
@@ -479,7 +493,7 @@ function StudentRows({ items }: { items: Row[] }) {
   );
 }
 
-function RoomRows({ items }: { items: Row[] }) {
+function RoomRows({ items }: { items: Room[] }) {
   const { open, can } = useApp();
   return (
     <table>
@@ -497,7 +511,7 @@ function RoomRows({ items }: { items: Row[] }) {
       <tbody>
         {items.map((r) => (
           <tr key={r.id}>
-            <td>
+            <td data-label="Oda">
               <Link
                 className="link directory-name"
                 to={`/odalar/${r.id}`}
@@ -506,7 +520,7 @@ function RoomRows({ items }: { items: Row[] }) {
                 {r.label}
               </Link>
             </td>
-            <td>
+            <td data-label="Durum">
               <Status
                 value={
                   !r.enabled
@@ -519,21 +533,24 @@ function RoomRows({ items }: { items: Row[] }) {
                 }
               />
             </td>
-            <td>{r.capacity}</td>
-            <td>{r.occupied}</td>
-            <td>{r.available}</td>
-            <td>
+            <td data-label="Kapasite">{r.capacity}</td>
+            <td data-label="Dolu">{r.occupied}</td>
+            <td data-label="Boş">{r.available}</td>
+            <td data-label="Doluluk">
               {r.capacity ? (
-                <progress
-                  value={r.occupied}
-                  max={r.capacity}
-                  aria-label={`${r.label} doluluk`}
-                />
+                <span className="room-occupancy">
+                  <progress
+                    value={r.occupied}
+                    max={r.capacity}
+                    aria-label={`${r.label} doluluk`}
+                  />
+                  %{Math.round(100*r.occupied/r.capacity)}
+                </span>
               ) : (
-                "—"
+                "Kapasite yok"
               )}
             </td>
-            <td>
+            <td data-label="İşlemler">
               <div className="directory-inline">
                 <Link
                   className="link"
@@ -571,9 +588,13 @@ export function RoomDetail() {
 function Details({ room }: { room: boolean }) {
   const { id } = useParams();
   const { key, state } = useLocation();
-  const { user, revision, setStudent } = useApp();
+  const {
+    user,
+    sync: { read },
+    setStudent,
+  } = useApp();
   const navigate = useNavigate();
-  const [record, setRecord] = useState<Row | undefined>(
+  const [record, setRecord] = useState<DetailRecord | undefined>(
     () => historyCache.get(user)?.get(key)?.detail,
   );
   const [error, setError] = useState("");
@@ -581,11 +602,14 @@ function Details({ room }: { room: boolean }) {
   const back = state?.directoryBack;
   useEffect(() => {
     const abort = new AbortController();
-    api(
-      `/${room ? "rooms" : "students"}/${encodeURIComponent(id ?? "")}`,
-      undefined,
-      abort.signal,
-    )
+    const recordId = encodeURIComponent(id ?? "");
+    const detail = room
+      ? Promise.all([
+          read<Room>("/rooms/" + recordId, abort.signal),
+          read<Bed[]>("/beds?roomId=" + recordId, abort.signal),
+        ]).then(([metadata, slots]) => ({ ...metadata, slots }))
+      : read<StudentDetail>("/students/" + recordId, abort.signal);
+    detail
       .then((row) => {
         if (abort.signal.aborted) return;
         setRecord(row);
@@ -596,10 +620,10 @@ function Details({ room }: { room: boolean }) {
         if (!abort.signal.aborted) setError(e.message);
       });
     return () => abort.abort();
-  }, [id, room, user, revision, key, attempt]);
+  }, [id, room, user, read, key, attempt]);
 
   useEffect(() => {
-    if (!room && record && !error) {
+    if (record && "student" in record && !error) {
       setStudent(record.student);
       return () => setStudent();
     }
@@ -631,7 +655,7 @@ function Details({ room }: { room: boolean }) {
         />
       ) : !record ? (
         <Loading />
-      ) : room ? (
+      ) : "slots" in record ? (
         <RoomInfo room={record} />
       ) : (
         <StudentInfo detail={record} />
@@ -640,114 +664,7 @@ function Details({ room }: { room: boolean }) {
   );
 }
 
-function RoomInfo({ room }: { room: Row }) {
-  const { open, can, data, beds } = useApp();
-  const block = data.blocks.find((b) => b.id === room.blockId);
-  const slots = beds.filter((b) => b.roomId === room.id);
-  return (
-    <>
-      <Title title={`${room.label} odası`} subtitle={block?.name}>
-        {block && can("blocks") && (
-          <button className="btn" onClick={() => open("blocks", block)}>
-            Binayı düzenle
-          </button>
-        )}
-        {can("rooms") && (
-          <button className="btn" onClick={() => open("rooms", room)}>
-            <Pencil size={16} />
-            Odayı düzenle
-          </button>
-        )}
-        {can("beds") && (
-          <button
-            className="btn primary"
-            onClick={() => open("beds", { roomId: room.id, label: room.label })}
-          >
-            <Plus size={18} />
-            Yatak ekle
-          </button>
-        )}
-      </Title>
-      <section className="panel">
-        <div className="panel-head">
-          <h2>Yataklar</h2>
-          <span className="muted">
-            {room.enabled
-              ? `${room.capacity} kullanılabilir · ${room.occupied} dolu · ${room.available} boş`
-              : "Oda kullanıma kapalı"}
-          </span>
-        </div>
-        {!slots.length ? (
-          <Empty text="Bu odada henüz yatak tanımlanmadı." />
-        ) : (
-          <ul className="directory-beds">
-            {slots.map((b) => {
-              const Icon = !b.enabled
-                ? Wrench
-                : b.studentId
-                  ? CircleUserRound
-                  : CircleCheck;
-              return (
-                <li key={b.id}>
-                  <div className="directory-bed-label">
-                    <Icon size={21} aria-hidden="true" />
-                    <strong>{b.label}</strong>
-                    <Status value={b.state} />
-                  </div>
-                  {b.studentId ? (
-                    <Link
-                      className="person directory-name"
-                      to={`/ogrenciler/${b.studentId}`}
-                      state={{ directoryBack: `${room.label} odası` }}
-                    >
-                      <Avatar name={b.studentName} />
-                      <span>
-                        {b.studentName}
-                        <small>{b.studentNumber}</small>
-                      </span>
-                    </Link>
-                  ) : !b.enabled ? (
-                    <span className="muted">
-                      {room.enabled ? "Yatak bakımda" : "Oda kapalı"}
-                    </span>
-                  ) : (
-                    can("check-in") && (
-                      <button
-                        className="link"
-                        onClick={() =>
-                          open("check-in", { preferredBedId: b.id })
-                        }
-                      >
-                        Yatak ata
-                      </button>
-                    )
-                  )}
-                  {can("beds") && (
-                    <button
-                      className="icon-btn"
-                      aria-label={`${b.label} yatağını düzenle`}
-                      onClick={() =>
-                        open("beds", {
-                          ...b,
-                          enabled: b.bedEnabled,
-                          roomLabel: room.label,
-                        })
-                      }
-                    >
-                      <Pencil size={17} />
-                    </button>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
-    </>
-  );
-}
-
-function History({
+function History<T extends { id: number }>({
   title,
   headers,
   items,
@@ -756,8 +673,8 @@ function History({
 }: {
   title: string;
   headers: string[];
-  items: Row[];
-  cells: (r: Row) => ReactNode;
+  items: T[];
+  cells: (r: T) => ReactNode;
   actions?: ReactNode;
 }) {
   return (
@@ -804,18 +721,19 @@ function History({
   );
 }
 
-function StudentInfo({ detail }: { detail: Row }) {
+import { AssignAdmission } from "./Admissions";
+function StudentInfo({ detail }: { detail: StudentDetail }) {
   const { open, can } = useApp();
   const s = detail.student;
-  const stay = detail.stays.find((r: Row) => r.id === s.stayId);
-  const lastGate = detail.gates.find((r: Row) => r.stayId === s.stayId);
+  const stay = detail.stays.find((r) => r.id === s.stayId);
+  const lastGate = detail.gates.find((r) => r.stayId === s.stayId);
   const affected = detail.leaves.filter(
-    (l: Row) =>
+    (l) =>
       l.stayId === s.stayId &&
       (["Taslak", "Bekliyor"].includes(l.status) ||
         (l.status === "Onaylandı" && l.endAt > detail.asOf)),
   );
-  const roomLink = (r: Row) => (
+  const roomLink = (r: Location) => (
     <Link
       className="link"
       to={`/odalar/${r.roomId}`}
@@ -827,6 +745,9 @@ function StudentInfo({ detail }: { detail: Row }) {
   return (
     <>
       <Title title={s.name} subtitle={`Öğrenci no · ${s.number}`}>
+        {!stay && can("students") && (
+          <AssignAdmission id={s.id} version={s.version} />
+        )}
         {can("students") && (
           <button className="btn" onClick={() => open("students", s)}>
             <Pencil size={16} />
@@ -972,7 +893,7 @@ function StudentInfo({ detail }: { detail: Row }) {
         headers={["Tarih", "Tutar", "Durum", "İptal bilgisi"]}
         cells={(p) => (
           <>
-            <td>{date(p.paidAt, true)}</td>
+            <td>{paymentDate(p.paidAt)}</td>
             <td className="amount">{money(p.amount)}</td>
             <td>
               <Status value={p.reversalId ? "İptal" : "Tahsil edildi"} />
@@ -1010,6 +931,7 @@ function StudentInfo({ detail }: { detail: Row }) {
             <td>{l.reason}</td>
             <td>
               <Status value={l.status} />
+              {l.expired && <span className="badge red">Süresi doldu</span>}
             </td>
           </>
         )}

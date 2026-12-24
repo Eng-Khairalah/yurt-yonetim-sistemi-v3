@@ -1,4 +1,4 @@
-param([Parameter(Mandatory)][string]$Database,[int]$Count=17,[switch]$Relations)
+param([Parameter(Mandatory)][string]$Database,[int]$Count=[int]::MaxValue,[switch]$Relations)
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/Sql.ps1"
 $model=Get-Content "$Root/docs/model.json" -Raw | ConvertFrom-Json | Select-Object -First $Count
@@ -14,7 +14,7 @@ $rows=foreach($table in $model){
 }
 $query=@"
 SELECT t.name AS tbl,c.column_id AS pos,c.name col,
- CASE ty.name WHEN 'nvarchar' THEN CONCAT(ty.name,'(',c.max_length/2,')') WHEN 'decimal' THEN CONCAT(ty.name,'(',c.precision,',',c.scale,')') WHEN 'datetime2' THEN CONCAT(ty.name,'(',c.scale,')') ELSE ty.name END kind,
+ CASE ty.name WHEN 'varbinary' THEN CONCAT(ty.name,'(',IIF(c.max_length=-1,'max',CONVERT(varchar(6),c.max_length)),')') WHEN 'binary' THEN CONCAT(ty.name,'(',c.max_length,')') WHEN 'nvarchar' THEN CONCAT(ty.name,'(',c.max_length/2,')') WHEN 'decimal' THEN CONCAT(ty.name,'(',c.precision,',',c.scale,')') WHEN 'datetime2' THEN CONCAT(ty.name,'(',c.scale,')') ELSE ty.name END kind,
  c.is_nullable nul,CONVERT(int,CASE WHEN k.name=CONCAT('PK_',t.name) AND c.is_identity=1 THEN 1 ELSE 0 END) pk INTO #actual
 FROM sys.tables t JOIN sys.columns c ON c.object_id=t.object_id JOIN sys.types ty ON ty.user_type_id=c.user_type_id
 LEFT JOIN sys.key_constraints k ON k.parent_object_id=t.object_id AND k.type='PK' AND INDEX_COL('yys.'+t.name,k.unique_index_id,1)=c.name
@@ -37,3 +37,4 @@ SELECT COUNT(*) AS Iliskiler FROM #links;
 "@
 }
 Invoke-YysSql $Database $query
+if($Relations){ & "$PSScriptRoot/VerifyCatalog.ps1" $Database }

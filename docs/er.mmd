@@ -1,129 +1,369 @@
 erDiagram
     Block {
-        int Id PK
-        nvarchar Code
-        nvarchar Name
+        int Id PK "int"
+        nvarchar Code "nvarchar(12)"
+        nvarchar Name "nvarchar(80)"
+        rowversion Version "rowversion"
     }
     Student {
-        int Id PK
-        nvarchar Number
-        nvarchar FirstName
-        nvarchar LastName
-        date BirthDate
-        nvarchar Phone
-        rowversion Version
+        int Id PK "int"
+        nvarchar Number "nvarchar(20)"
+        nvarchar FirstName "nvarchar(60)"
+        nvarchar LastName "nvarchar(60)"
+        date BirthDate "date"
+        nvarchar Phone "nvarchar(24)?"
+        rowversion Version "rowversion"
     }
     Staff {
-        int Id PK
-        nvarchar Code
-        nvarchar Name
+        int Id PK "int"
+        nvarchar Code "nvarchar(20)"
+        nvarchar Name "nvarchar(100)"
+        rowversion Version "rowversion"
     }
     Duty {
-        int Id PK
-        nvarchar Name
+        int Id PK "int"
+        nvarchar Name "nvarchar(80)"
+        rowversion Version "rowversion"
     }
     FeeType {
-        int Id PK
-        nvarchar Name
+        int Id PK "int"
+        nvarchar Name "nvarchar(60)"
     }
     Room {
-        int Id PK
-        int BlockId FK
-        nvarchar Number
-        bit Enabled
-        rowversion Version
+        int Id PK "int"
+        int BlockId FK "int"
+        nvarchar Number "nvarchar(12)"
+        bit Enabled "bit"
+        rowversion Version "rowversion"
     }
     Bed {
-        int Id PK
-        int RoomId FK
-        nvarchar Code
-        bit Enabled
-        rowversion Version
+        int Id PK "int"
+        int RoomId FK "int"
+        nvarchar Code "nvarchar(12)"
+        bit Enabled "bit"
+        rowversion Version "rowversion"
+        datetime2 RetiredAt "datetime2(3)?"
+        int RetiredBy FK "int?"
+        nvarchar RetirementReason "nvarchar(240)?"
     }
     Stay {
-        int Id PK
-        int StudentId FK
-        datetime2 StartAt
-        datetime2 EndAt
+        int Id PK "int"
+        int StudentId FK "int"
+        datetime2 StartAt "datetime2(3)"
+        datetime2 EndAt "datetime2(3)?"
     }
     Placement {
-        int Id PK
-        int StayId FK
-        int BedId FK
-        datetime2 StartAt
-        datetime2 EndAt
+        int Id PK "int"
+        int StayId FK "int"
+        int BedId FK "int"
+        datetime2 StartAt "datetime2(3)"
+        datetime2 EndAt "datetime2(3)?"
     }
     Charge {
-        int Id PK
-        int StayId FK
-        int FeeTypeId FK
-        date Period
-        date DueDate
-        decimal Amount
+        int Id PK "int"
+        int StayId FK "int"
+        int FeeTypeId FK "int"
+        date Period "date"
+        date DueDate "date"
+        decimal Amount "decimal(12,2)"
+        datetime2 IssuedAt "datetime2(3)?"
     }
     Payment {
-        int Id PK
-        int ChargeId FK
-        decimal Amount
-        uniqueidentifier RequestKey
-        datetime2 PaidAt
+        int Id PK "int"
+        int ChargeId FK "int"
+        decimal Amount "decimal(12,2)"
+        uniqueidentifier RequestKey "uniqueidentifier"
+        datetime2 PaidAt "datetime2(3)"
     }
     PaymentReversal {
-        int Id PK
-        int PaymentId FK
-        nvarchar Reason
-        datetime2 ReversedAt
+        int Id PK "int"
+        int PaymentId FK "int"
+        nvarchar Reason "nvarchar(240)"
+        datetime2 ReversedAt "datetime2(3)"
     }
     LeaveRequest {
-        int Id PK
-        int StayId FK
-        datetime2 StartAt
-        datetime2 EndAt
-        nvarchar Status
-        nvarchar Reason
-        rowversion Version
+        int Id PK "int"
+        int StayId FK "int"
+        datetime2 StartAt "datetime2(3)"
+        datetime2 EndAt "datetime2(3)"
+        nvarchar Status "nvarchar(16)"
+        nvarchar Reason "nvarchar(240)"
+        rowversion Version "rowversion"
+        nvarchar RejectionReason "nvarchar(240)?"
     }
     GateEvent {
-        int Id PK
-        int StayId FK
-        nvarchar Direction
-        datetime2 EventAt
+        int Id PK "int"
+        int StayId FK "int"
+        nvarchar Direction "nvarchar(8)"
+        datetime2 EventAt "datetime2(3)"
     }
     StaffDuty {
-        int Id PK
-        int StaffId FK
-        int DutyId FK
-        datetime2 StartAt
-        datetime2 EndAt
+        int Id PK "int"
+        int StaffId FK "int"
+        int DutyId FK "int"
+        datetime2 StartAt "datetime2(3)"
+        datetime2 EndAt "datetime2(3)"
+        int BlockId FK "int?"
+        datetime2 CancelledAt "datetime2(3)?"
+        int CancelledBy FK "int?"
+        nvarchar CancelReason "nvarchar(240)?"
+        int PreviousId FK "int?"
+        rowversion Version "rowversion"
     }
     Account {
-        int Id PK
-        int StaffId FK
-        nvarchar Username
-        nvarchar PasswordHash
-        nvarchar Role
-        bit Enabled
+        int Id PK "int"
+        int StaffId FK "int?"
+        nvarchar Username "nvarchar(50)"
+        nvarchar PasswordHash "nvarchar(512)"
+        nvarchar Role "nvarchar(16)"
+        bit Enabled "bit"
+        int StudentId FK "int?"
+        int BlockId FK "int?"
+        bit CanDecideLeave "bit"
+        bit CanDecideMove "bit"
+        rowversion Version "rowversion"
     }
     AuditEvent {
-        int Id PK
-        int AccountId FK
-        nvarchar Entity
-        int RecordId
-        nvarchar Action
-        datetime2 OccurredAt
+        int Id PK "int"
+        int AccountId FK "int?"
+        nvarchar Entity "nvarchar(40)"
+        int RecordId "int"
+        nvarchar Action "nvarchar(40)"
+        datetime2 OccurredAt "datetime2(3)"
     }
-    Block ||--o{ Room : BlockId
-    Room ||--o{ Bed : RoomId
-    Student ||--o{ Stay : StudentId
-    Stay ||--o{ Placement : StayId
-    Bed ||--o{ Placement : BedId
-    Stay ||--o{ Charge : StayId
-    FeeType ||--o{ Charge : FeeTypeId
-    Charge ||--o{ Payment : ChargeId
-    Payment ||--o| PaymentReversal : PaymentId
-    Stay ||--o{ LeaveRequest : StayId
-    Stay ||--o{ GateEvent : StayId
-    Staff ||--o{ StaffDuty : StaffId
-    Duty ||--o{ StaffDuty : DutyId
-    Staff ||--o| Account : StaffId
-    Account |o--o{ AuditEvent : AccountId
+    PaymentIntent {
+        int Id PK "int"
+        int AccountId FK "int"
+        int ChargeId FK "int"
+        decimal Amount "decimal(12,2)"
+        nvarchar Mode "nvarchar(16)"
+        uniqueidentifier RequestKey "uniqueidentifier"
+        datetime2 CreatedAt "datetime2(3)"
+        datetime2 ExpiresAt "datetime2(3)"
+        datetime2 AcknowledgedAt "datetime2(3)?"
+        datetime2 CancelledAt "datetime2(3)?"
+    }
+    LeaveStatusHistory {
+        int Id PK "int"
+        int LeaveRequestId FK "int"
+        nvarchar Status "nvarchar(16)"
+        datetime2 ChangedAt "datetime2(3)"
+        int AccountId FK "int?"
+        nvarchar Origin "nvarchar(16)"
+    }
+    AccountAssignmentHistory {
+        int Id PK "int"
+        int AccountId FK "int"
+        binary AccountVersion "binary(8)"
+        nvarchar Role "nvarchar(16)"
+        int BlockId FK "int?"
+        bit CanDecideLeave "bit"
+        bit CanDecideMove "bit"
+        bit Enabled "bit"
+        nvarchar EventType "nvarchar(24)"
+        int ActorAccountId FK "int?"
+        datetime2 ChangedAt "datetime2(3)"
+    }
+    DepartureRequest {
+        int Id PK "int"
+        int PlacementId FK "int"
+        int AccountId FK "int"
+        nvarchar Reason "nvarchar(400)"
+        datetime2 RequestedAt "datetime2(3)"
+        bit Escalated "bit"
+        datetime2 ClosedAt "datetime2(3)?"
+        int ClosedBy FK "int?"
+        nvarchar Outcome "nvarchar(16)?"
+    }
+    Notification {
+        int Id PK "int"
+        int AccountId FK "int"
+        int StudentId FK "int?"
+        int StaffId FK "int?"
+        int BlockId FK "int?"
+        nvarchar Topic "nvarchar(30)"
+        nvarchar Message "nvarchar(160)"
+        datetime2 CreatedAt "datetime2(3)"
+        datetime2 ReadAt "datetime2(3)?"
+    }
+    Admission {
+        int Id PK "int"
+        int StudentId FK "int"
+        int BlockId FK "int"
+        int AssignedBy FK "int"
+        datetime2 AssignedAt "datetime2(3)"
+        int ClosedBy FK "int?"
+        datetime2 ClosedAt "datetime2(3)?"
+        int StayId FK "int?"
+        rowversion Version "rowversion"
+    }
+    MoveRequest {
+        int Id PK "int"
+        int PlacementId FK "int"
+        int BedId FK "int"
+        int AccountId FK "int"
+        nvarchar Reason "nvarchar(400)"
+        datetime2 RequestedAt "datetime2(3)"
+        nvarchar Status "nvarchar(20)"
+        int ClosedBy FK "int?"
+        datetime2 ClosedAt "datetime2(3)?"
+        nvarchar DecisionReason "nvarchar(400)?"
+        int NewPlacementId FK "int?"
+        rowversion Version "rowversion"
+    }
+    ServiceTicket {
+        int Id PK "int"
+        int StayId FK "int"
+        int AccountId FK "int"
+        nvarchar Kind "nvarchar(20)"
+        nvarchar Category "nvarchar(40)"
+        nvarchar Subject "nvarchar(120)"
+        nvarchar Body "nvarchar(2000)"
+        datetime2 CreatedAt "datetime2(3)"
+        nvarchar Status "nvarchar(20)"
+        rowversion Version "rowversion"
+        int SharedBlockId FK "int?"
+    }
+    TicketReply {
+        int Id PK "int"
+        int ServiceTicketId FK "int"
+        int AccountId FK "int"
+        nvarchar Status "nvarchar(20)"
+        nvarchar Body "nvarchar(2000)"
+        datetime2 CreatedAt "datetime2(3)"
+    }
+    InternetAccess {
+        int Id PK "int"
+        int StayId FK "int"
+        int AccountId FK "int"
+        nvarchar TermsVersion "nvarchar(16)"
+        datetime2 AcceptedAt "datetime2(3)"
+        nvarchar Status "nvarchar(20)"
+        datetime2 EndedAt "datetime2(3)?"
+        rowversion Version "rowversion"
+    }
+    InternetEvent {
+        int Id PK "int"
+        int InternetAccessId FK "int"
+        int AccountId FK "int"
+        nvarchar Status "nvarchar(20)"
+        nvarchar Reason "nvarchar(400)"
+        datetime2 EventAt "datetime2(3)"
+    }
+    Program {
+        int Id PK "int"
+        int AccountId FK "int"
+        nvarchar Name "nvarchar(100)"
+        nvarchar Organizer "nvarchar(100)"
+        nvarchar Description "nvarchar(600)"
+        nvarchar Location "nvarchar(120)"
+        datetime2 StartsAt "datetime2(3)"
+        datetime2 OpensAt "datetime2(3)"
+        datetime2 ClosesAt "datetime2(3)"
+        int Capacity "int"
+        nvarchar Status "nvarchar(16)"
+        datetime2 CreatedAt "datetime2(3)"
+        rowversion Version "rowversion"
+    }
+    ProgramAudience {
+        int Id PK "int"
+        int ProgramId FK "int"
+        int BlockId FK "int"
+    }
+    ProgramPoster {
+        int Id PK "int"
+        int ProgramId FK "int"
+        nvarchar AltText "nvarchar(160)"
+        varbinary Png "varbinary(max)"
+    }
+    ProgramApplication {
+        int Id PK "int"
+        int ProgramId FK "int"
+        int StudentId FK "int"
+        int AccountId FK "int"
+        datetime2 AppliedAt "datetime2(3)"
+        nvarchar Status "nvarchar(20)"
+        int ChangedBy FK "int?"
+        datetime2 ChangedAt "datetime2(3)?"
+        nvarchar Reason "nvarchar(400)?"
+        rowversion Version "rowversion"
+    }
+    ResidencePolicy {
+        int Id PK "int"
+        decimal AdmissionFee "decimal(12,2)"
+        smallint DueDays "smallint"
+        smallint MaxLeaveDays "smallint"
+        rowversion Version "rowversion"
+    }
+    BlockDelegation {
+        int Id PK "int"
+        int AssignmentId FK "int"
+        nvarchar Capability "nvarchar(20)"
+        bit Granted "bit"
+        int ActorAccountId FK "int"
+        datetime2 ChangedAt "datetime2(3)"
+    }
+    Block ||..o{ Room : BlockId
+    Room ||..o{ Bed : RoomId
+    Account |o..o{ Bed : RetiredBy
+    Student ||..o{ Stay : StudentId
+    Stay ||..o{ Placement : StayId
+    Bed ||..o{ Placement : BedId
+    Stay ||..o{ Charge : StayId
+    FeeType ||..o{ Charge : FeeTypeId
+    Charge ||..o{ Payment : ChargeId
+    Payment ||..o| PaymentReversal : PaymentId
+    Stay ||..o{ LeaveRequest : StayId
+    Stay ||..o{ GateEvent : StayId
+    Staff ||..o{ StaffDuty : StaffId
+    Duty ||..o{ StaffDuty : DutyId
+    Block |o..o{ StaffDuty : BlockId
+    Account |o..o{ StaffDuty : CancelledBy
+    StaffDuty |o..o{ StaffDuty : PreviousId
+    Staff |o..o| Account : StaffId
+    Student |o..o| Account : StudentId
+    Block |o..o{ Account : BlockId
+    Account |o..o{ AuditEvent : AccountId
+    Account ||..o{ PaymentIntent : AccountId
+    Charge ||..o{ PaymentIntent : ChargeId
+    LeaveRequest ||..o{ LeaveStatusHistory : LeaveRequestId
+    Account |o..o{ LeaveStatusHistory : AccountId
+    Account ||..o{ AccountAssignmentHistory : AccountId
+    Block |o..o{ AccountAssignmentHistory : BlockId
+    Account |o..o{ AccountAssignmentHistory : ActorAccountId
+    Placement ||..o| DepartureRequest : PlacementId
+    Account ||..o{ DepartureRequest : AccountId
+    Account |o..o{ DepartureRequest : ClosedBy
+    Account ||..o{ Notification : AccountId
+    Student |o..o{ Notification : StudentId
+    Staff |o..o{ Notification : StaffId
+    Block |o..o{ Notification : BlockId
+    Student ||..o{ Admission : StudentId
+    Block ||..o{ Admission : BlockId
+    Account ||..o{ Admission : AssignedBy
+    Account |o..o{ Admission : ClosedBy
+    Stay |o..o{ Admission : StayId
+    Placement ||..o{ MoveRequest : PlacementId
+    Bed ||..o{ MoveRequest : BedId
+    Account ||..o{ MoveRequest : AccountId
+    Account |o..o{ MoveRequest : ClosedBy
+    Placement |o..o{ MoveRequest : NewPlacementId
+    Stay ||..o{ ServiceTicket : StayId
+    Account ||..o{ ServiceTicket : AccountId
+    Block |o..o{ ServiceTicket : SharedBlockId
+    ServiceTicket ||..o{ TicketReply : ServiceTicketId
+    Account ||..o{ TicketReply : AccountId
+    Stay ||..o{ InternetAccess : StayId
+    Account ||..o{ InternetAccess : AccountId
+    InternetAccess ||..o{ InternetEvent : InternetAccessId
+    Account ||..o{ InternetEvent : AccountId
+    Account ||..o{ Program : AccountId
+    Program ||..o{ ProgramAudience : ProgramId
+    Block ||..o{ ProgramAudience : BlockId
+    Program ||..o| ProgramPoster : ProgramId
+    Program ||..o{ ProgramApplication : ProgramId
+    Student ||..o{ ProgramApplication : StudentId
+    Account ||..o{ ProgramApplication : AccountId
+    Account |o..o{ ProgramApplication : ChangedBy
+    AccountAssignmentHistory ||..o{ BlockDelegation : AssignmentId
+    Account ||..o{ BlockDelegation : ActorAccountId

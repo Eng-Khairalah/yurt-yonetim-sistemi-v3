@@ -229,6 +229,8 @@
   border-top: 1px solid var(--line);
 }
 .wf-beds h3 {
+  overflow-wrap: anywhere;
+  gap: 0.5rem;
   font-size: 0.9375rem;
   font-weight: 600;
   margin: 0 0 0.5rem;
@@ -292,6 +294,23 @@
   color: white;
   background: var(--brand);
   border-color: var(--brand);
+}
+.wf-version {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 1rem;
+  background: #eef6fa;
+  color: #31576a;
+  border-radius: 0.75rem;
+}
+.wf-version p {
+  margin: 0;
+  line-height: 1.5;
+}
+.wf-version button {
+  min-height: 44px;
+  white-space: normal;
 }
 .wf-review {
   margin: 0;
