@@ -593,6 +593,9 @@ export function Workflow({ kind, row, close }: Props) {
   const amount =
     typeof fields.amount === "string" ? amountText(fields.amount ?? "") : "";
   const validMoney = /^\d{1,10}([.]\d{1,2})?$/.test(amount) && +amount > 0;
+  const amountIssue = !fields.amount ? "" : !validMoney
+    ? "Sıfırdan büyük, en fazla 10 tam ve 2 ondalık basamaklı bir tutar girin."
+    : kind==="payments" && charge && +amount>charge.balance ? "Tutar kalan borcu aşıyor." : "";
   const cannotSubmit =
     conflict ||
     busy ||
@@ -995,6 +998,8 @@ export function Workflow({ kind, row, close }: Props) {
       <input
         aria-label="Tutar (₺)"
         name="amount"
+        aria-invalid={!!amountIssue}
+        aria-describedby={amountIssue?"amount-error":undefined}
         type="text"
         inputMode="decimal"
         required
@@ -1004,6 +1009,7 @@ export function Workflow({ kind, row, close }: Props) {
         value={fields.amount}
         onChange={(e) => change("amount", digits(e.target.value))}
       />
+      {amountIssue && <span className="error" role="alert" id="amount-error">{amountIssue}</span>}
     </label>
   );
   function controls() {
@@ -1286,25 +1292,11 @@ export function Workflow({ kind, row, close }: Props) {
                     Tümünü al
                   </button>
                 </div>
-                {/^\d{1,10}([.]\d{1,2})?$/.test(
-                  amountText(fields.amount ?? ""),
-                ) &&
-                  +amountText(fields.amount ?? "") > 0 && (
-                    <div className="wf-balance">
-                      {+amountText(fields.amount ?? "") > charge.balance ? (
-                        "Tutar kalan borcu aşıyor."
-                      ) : (
-                        <>
-                          Ödeme sonrası kalan{" "}
-                          <strong>
-                            {money(
-                              charge.balance - +amountText(fields.amount ?? ""),
-                            )}
-                          </strong>
-                        </>
-                      )}
-                    </div>
-                  )}
+                {validMoney && !amountIssue && (
+                  <div className="wf-balance">
+                    Ödeme sonrası kalan <strong>{money(charge.balance - +amount)}</strong>
+                  </div>
+                )}
               </>
             )}
           </>

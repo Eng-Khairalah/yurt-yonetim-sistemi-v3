@@ -431,3 +431,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - BUG-05 · 0091. Var olan kayıtlar değiştirilmedi. SQL işleminde geçersiz değer reddedildi, uluslararası numara kabul edildi ve işlem geri alındı. Chrome 1/1, API 400, Arapça rakam dönüşümü, derleme ve 876 katalog satırı doğrulandı. 7 açık.
 
 - BUG-04 · validation-tr.spec.ts Chrome 3/3 geçti. en-US, ar-SA ve tr-TR oturum açma alanlarında ilk hataya odak, erişilebilir Türkçe açıklama ve düzeltme sonrası uyarının kalkması sınandı. Ortak doğrulama tüm formlarda kullanılır.
+
+- BUG-09 · amount-errors.spec.ts Chrome 2/2 geçti. Sıfır, negatif, metin, fazla ondalık ve bakiyeyi aşan tutarlar engellendi. Düzeltince erişilebilir hata kayboldu.
