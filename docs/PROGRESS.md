@@ -429,3 +429,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - BUG-14 · room-fill.spec.ts Chrome 1/1 geçti. Odaların kapasitesi, dolu yatak sayısı, görünür yüzde ve çubuk değerleri karşılaştırıldı. TypeScript ve ESLint geçti.
 
 - BUG-05 · 0091. Var olan kayıtlar değiştirilmedi. SQL işleminde geçersiz değer reddedildi, uluslararası numara kabul edildi ve işlem geri alındı. Chrome 1/1, API 400, Arapça rakam dönüşümü, derleme ve 876 katalog satırı doğrulandı. 7 açık.
+
+- BUG-04 · validation-tr.spec.ts Chrome 3/3 geçti. en-US, ar-SA ve tr-TR oturum açma alanlarında ilk hataya odak, erişilebilir Türkçe açıklama ve düzeltme sonrası uyarının kalkması sınandı. Ortak doğrulama tüm formlarda kullanılır.

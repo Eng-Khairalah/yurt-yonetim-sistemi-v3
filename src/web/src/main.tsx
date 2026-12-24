@@ -1,3 +1,4 @@
+import {installValidation} from "./formValidation";
 import type { BedChoice, Student, Room, SearchPage } from "./records";
 import type { TaskContext } from "./workflowTypes";
 import { PaymentRecovery } from "./PaymentRecovery";
@@ -37,6 +38,7 @@ import {
 import "@fontsource-variable/inter";
 
 import "./styles.css";
+installValidation();
 import {
   api,
   digits,
