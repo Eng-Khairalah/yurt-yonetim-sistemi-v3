@@ -15,9 +15,42 @@ function message(control:Control){
   return "Lütfen istenen biçimde bir değer girin.";
 }
 
+function localizeRequiredTooltip(event: Event) {
+  const field = event.target;
+
+  if (!(field instanceof HTMLInputElement ||
+        field instanceof HTMLTextAreaElement ||
+        field instanceof HTMLSelectElement)) return;
+
+  const marker = "data-yys-required-tooltip";
+
+  if (field.willValidate && field.validity.valueMissing) {
+    if (!field.hasAttribute("title") ||
+        field.hasAttribute(marker)) {
+      field.setAttribute("title", message(field));
+      field.setAttribute(marker, "");
+    }
+  } else if (field.hasAttribute(marker)) {
+    field.removeAttribute("title");
+    field.removeAttribute(marker);
+  }
+}
 export function installValidation(){
   const cleanup=new WeakMap<Element,()=>void>();
   let handling=false;
+
+  document.addEventListener(
+    "pointerover", localizeRequiredTooltip, true
+  );
+  document.addEventListener(
+    "focusin", localizeRequiredTooltip, true
+  );
+  document.addEventListener(
+    "input", localizeRequiredTooltip, true
+  );
+  document.addEventListener(
+    "change", localizeRequiredTooltip, true
+  );
   document.addEventListener("invalid",event=>{
     const field=event.target;
     if(!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement || field instanceof HTMLSelectElement))return;
