@@ -450,6 +450,8 @@ function RoomSearch({
   );
 }
 
+const phonePattern = /^(?:0?[2-5][0-9]{9}|\+[1-9][0-9]{7,14})$/;
+
 export function Workflow({ kind, row, close }: Props) {
   const { can, data, beds, toast, refresh, sync } = useApp();
   const [title, submitLabel, success] = labels[kind];
@@ -904,6 +906,9 @@ export function Workflow({ kind, row, close }: Props) {
           aria-label={label}
           maxLength={maxLength}
           required={key !== "phone"}
+          pattern={key==="phone"?phonePattern.source:undefined}
+          aria-invalid={key==="phone" && !!fields.phone && !phonePattern.test(fields.phone) || undefined}
+          aria-describedby={key==="phone"?"phone-help":undefined}
           autoComplete="off"
           value={fields[key] ?? ""}
           onChange={(e) => change(key, digits(e.target.value))}
@@ -1029,7 +1034,9 @@ export function Workflow({ kind, row, close }: Props) {
               </label>
             )}
             <small className="muted span">
-              Telefon bilgisi isteğe bağlıdır.
+              <span id="phone-help">{fields.phone && !phonePattern.test(fields.phone)
+                ? "Geçersiz telefon numarası. 05XXXXXXXXX veya +905XXXXXXXXX biçiminde girin."
+                : "Telefon isteğe bağlıdır. Örnek 05XXXXXXXXX veya +905XXXXXXXXX."}</span>
             </small>
           </div>
         );

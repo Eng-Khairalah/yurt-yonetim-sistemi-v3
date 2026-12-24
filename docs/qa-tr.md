@@ -8,7 +8,7 @@ Başlangıç 0accfdc. İkinci incelemenin düzeltmeleri esas alındı. İzin ça
 | BUG-02 | Orta | PortalLeaves, tr_LeavePolicy | Taslak, gönderim ve onayda çakışma | Doğrulandı. 0079, procedures.sql ve leave-policy.spec.ts. Çakışma 409, bitişik süre kabul edilir. |
 | BUG-03 | Orta | StudentLedger, Operations | Öğrenci ve yönetim için makbuz açma ve yazdırma | Doğrulandı. BUG-03 ve BUG-21 için receipts.spec.ts 3/3 geçti. Öğrenci ve yönetici makbuzları, yalnız makbuzu içeren baskı görünümü, Chrome PDF üretimi ve İstanbul zamanı doğrulandı. TypeScript ve ESLint geçti. |
 | BUG-04 | Orta | main, shared | Tarayıcı dilinden bağımsız Türkçe doğrulama | Açık |
-| BUG-05 | Orta | Workflow, Writes, Student | Telefon biçimi ve isteğe bağlı boş değer | Açık |
+| BUG-05 | Orta | Workflow, Writes, Student | Telefon biçimi ve isteğe bağlı boş değer | Doğrulandı. 0091, phone.spec.ts ve geri alınan SQL güncellemesi. Boş telefon isteğe bağlı. Ulusal 10 hane, ön sıfırlı 11 hane ve + ile uluslararası 8–15 hane kabul edilir. |
 | BUG-06 | Orta | PortalLeaves, Workflow, usp_Decide | Ret gerekçesini saklama ve gösterme | Doğrulandı. 0080 ile eski kayıtlar korunur. Yeni retlerde boş açıklama reddedildi, öğrenci ekranında ve yönetim listesinde gerekçe görüldü. |
 | BUG-07 | Düşük | ReviewQueue, PortalLeaves | Süresi geçen bekleyen izinleri ayırma | Doğrulandı. 0081 ve review-queue.spec.ts. İstanbul saatinde bitiş geçince durum korunur, inceleme ve izin listesinde Süresi doldu uyarısı görünür. |
 | BUG-08 | Düşük | CalendarField, Workflow | Geçmiş gün ve ters tarih açıklaması | Doğrulandı. portal-leave-ui.spec.ts ile geri ok, yazılı geçmiş gün ve ters saat. |

@@ -117,6 +117,15 @@ internal sealed class WriteService(Db db, CancellationToken ct)
         return value.Trim();
     }
 
+    private static string? Phone(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return null;
+        var phone = Digits(Text(value, 24, "Telefon"));
+        if (!System.Text.RegularExpressions.Regex.IsMatch(phone, @"\A(?:0?[2-5][0-9]{9}|\+[1-9][0-9]{7,14})\z"))
+            throw Invalid("Telefon numarasını 05XXXXXXXXX veya uluslararası +ülke kodu biçiminde girin.");
+        return phone;
+    }
+
     private static int Key(int id) => id > 0 ? id : throw Invalid("Geçerli bir kayıt seçin.");
     private static int? Existing(int? id) => id is null ? null : Key(id.Value);
 
@@ -163,7 +172,7 @@ internal sealed class WriteService(Db db, CancellationToken ct)
             Number = Digits(Text(r.Number, 20, "Öğrenci numarası")),
             FirstName = Text(r.FirstName, 60, "Ad"),
             LastName = Text(r.LastName, 60, "Soyad"),
-            Phone = string.IsNullOrWhiteSpace(r.Phone) ? null : Digits(Text(r.Phone, 24, "Telefon")),
+            Phone = Phone(r.Phone),
             Id = Existing(r.Id), Version = Version(r.Id, r.Version)
         });
         args.Add("BirthDate", r.BirthDate.ToDateTime(TimeOnly.MinValue), DbType.Date);

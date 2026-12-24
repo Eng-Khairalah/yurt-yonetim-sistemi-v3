@@ -427,3 +427,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - BUG-11 · report-export.spec.ts 2/2 geçti. On iki sorguda satır sayısı, CSV başlıkları, Türkçe ondalık gösterimi, tırnak ve formül başlangıcı sınandı. TypeScript ve ESLint geçti.
 
 - BUG-14 · room-fill.spec.ts Chrome 1/1 geçti. Odaların kapasitesi, dolu yatak sayısı, görünür yüzde ve çubuk değerleri karşılaştırıldı. TypeScript ve ESLint geçti.
+
+- BUG-05 · 0091. Var olan kayıtlar değiştirilmedi. SQL işleminde geçersiz değer reddedildi, uluslararası numara kabul edildi ve işlem geri alındı. Chrome 1/1, API 400, Arapça rakam dönüşümü, derleme ve 876 katalog satırı doğrulandı. 7 açık.
