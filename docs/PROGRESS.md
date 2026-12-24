@@ -423,3 +423,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - BUG-01 · duplicate-close.spec.ts Chrome 1/1 geçti. Oda ve yatak için 409 sonrasında Vazgeç, Kapat ve Escape ile çıkıldı. Yeni kayıtlar yenileme sonrası okundu. TypeScript ve ESLint geçti. 12 açık.
 
 - BUG-03 · BUG-03 ve BUG-21 için receipts.spec.ts 3/3 geçti. Öğrenci ve yönetici makbuzları, yalnız makbuzu içeren baskı görünümü, Chrome PDF üretimi ve İstanbul zamanı doğrulandı. TypeScript ve ESLint geçti.
+
+- BUG-11 · report-export.spec.ts 2/2 geçti. On iki sorguda satır sayısı, CSV başlıkları, Türkçe ondalık gösterimi, tırnak ve formül başlangıcı sınandı. TypeScript ve ESLint geçti.

@@ -14,7 +14,7 @@ Başlangıç 0accfdc. İkinci incelemenin düzeltmeleri esas alındı. İzin ça
 | BUG-08 | Düşük | CalendarField, Workflow | Geçmiş gün ve ters tarih açıklaması | Doğrulandı. portal-leave-ui.spec.ts ile geri ok, yazılı geçmiş gün ve ters saat. |
 | BUG-09 | Düşük | Workflow, StudentLedger | Geçersiz tutar için açıklama | Açık |
 | BUG-10 | Düşük | Accounts | Hesaba uygun kişi bulunamadığında yönlendirme | Açık |
-| BUG-11 | Düşük | Operations | On iki raporu dışa aktarma | Açık |
+| BUG-11 | Düşük | Operations | On iki raporu dışa aktarma | Doğrulandı. report-export.spec.ts 2/2 geçti. On iki sorguda satır sayısı, CSV başlıkları, Türkçe ondalık gösterimi, tırnak ve formül başlangıcı sınandı. TypeScript ve ESLint geçti. |
 | BUG-12 | Düşük | Navigation, Directory | 390 ve 768 pikselde sütunlara ve hesaba erişim | Açık |
 | BUG-13 | Düşük | Navigation, shared | Fare ve klavye ipuçları | Açık |
 | BUG-14 | Düşük | Directory, RoomInfo | Doluluk sayı ve göstergesi | Açık |

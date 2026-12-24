@@ -1,3 +1,4 @@
+import {downloadReport} from "./reportCsv";
 import {Receipt, paymentDate} from "./Receipt";
 import {
   cell,
@@ -352,6 +353,18 @@ function Grid<
           aria-live="polite"
         >
           <span>{count} kayıt</span>
+          {!source && (
+            <button className="btn" disabled={!count} onClick={() =>
+              downloadReport(name,columns.map(([,label])=>label),list.map(row=>
+                columns.map(([key,,render])=>{
+                  const raw=cell(row,key);
+                  if(typeof raw==="number") return raw;
+                  const value=render?.(row);
+                  return typeof value==="string" ? value : String(raw??"");
+                })
+              ))
+            }>CSV indir</button>
+          )}
           {total?.(list)}
           {remote.page && (source === "charges" || source === "payments") && (
             <strong>
