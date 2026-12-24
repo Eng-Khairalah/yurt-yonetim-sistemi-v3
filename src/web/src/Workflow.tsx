@@ -86,6 +86,7 @@ const needsStudent: Action[] = [
   "charges",
   "payments",
 ];
+import {LengthHint} from "./LengthHint";
 import { months, pad, validDay } from "./calendar";
 const amountText = (value: string) =>
   digits(value).trim().replace(/[٫,]/g, ".");
@@ -916,6 +917,7 @@ export function Workflow({ kind, row, close }: Props) {
           value={fields[key] ?? ""}
           onChange={(e) => change(key, digits(e.target.value))}
         />
+        <LengthHint value={fields[key]} max={maxLength}/>
       </label>
     );
   }
@@ -946,6 +948,7 @@ export function Workflow({ kind, row, close }: Props) {
       {label}
       <textarea
         name="reason"
+        aria-label={label}
         placeholder="Kısa bir açıklama yazın"
         maxLength={240}
         required
@@ -953,6 +956,7 @@ export function Workflow({ kind, row, close }: Props) {
         value={fields.reason ?? ""}
         onChange={(e) => change("reason", e.target.value)}
       />
+      <LengthHint value={fields.reason} max={240}/>
     </label>
   );
   const timeFields = (

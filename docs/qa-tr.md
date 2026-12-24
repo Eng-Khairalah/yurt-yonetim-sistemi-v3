@@ -18,7 +18,7 @@ Başlangıç 0accfdc. İkinci incelemenin düzeltmeleri esas alındı. İzin ça
 | BUG-12 | Düşük | Navigation, Directory | 390 ve 768 pikselde sütunlara ve hesaba erişim | Doğrulandı. responsive-lists.spec.ts Chrome 2/2 geçti. 390×844 ve 768×1024 ekranlarda Oda ve Öğrenci kartları, alan başlıkları, taşma, işlemler ve hesap menüsü doğrulandı. |
 | BUG-13 | Düşük | Navigation, shared | Fare ve klavye ipuçları | Doğrulandı. tooltips.spec.ts Chrome 1/1 geçti. Bilgi simgesinde fare, tıklama, hesap odağı, Escape ve dar menüde ekran sınırları doğrulandı. |
 | BUG-14 | Düşük | Directory, RoomInfo | Doluluk sayı ve göstergesi | Doğrulandı. room-fill.spec.ts Chrome 1/1 geçti. Odaların kapasitesi, dolu yatak sayısı, görünür yüzde ve çubuk değerleri karşılaştırıldı. TypeScript ve ESLint geçti. |
-| BUG-15 | Düşük | Workflow, shared | Uzunluk sınırını görünür kılma | Açık |
+| BUG-15 | Düşük | Workflow, shared | Uzunluk sınırını görünür kılma | Doğrulandı. length-hint.spec.ts Chrome 2/2 geçti. 12 ve 240 karaktere ulaşma uyarısı ve kısaltma sonrası güncel sayaç doğrulandı. Boş değer tipi düzeltildikten sonra TypeScript ve ESLint geçti. |
 | BUG-16 | Düşük | Workflow, Programs, Accounts, Navigation | Geçiş metni, vazgeçme, kapalı program, arama ve sütun başlıkları | Açık |
 | BUG-17 | Yüksek | usp_CheckIn, Admissions | Ayarlanabilir tarife ve tek işlemde tek tahakkuk | Doğrulandı. 0076–78, policy.spec.ts, admission.spec.ts, admission-rollback.sql ve iki TX02 yarışı. |
 | BUG-18 | Yüksek | tr_LeavePolicy, PortalLeaves | Ayarlanabilir izin üst sınırı | Doğrulandı. leave-policy.spec.ts iki ve üç günlük sınırları taslak, gönderim ve onayda değiştirdi. |

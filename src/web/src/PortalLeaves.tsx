@@ -1,3 +1,4 @@
+import {LeaveReason} from "./LengthHint";
 import { CalendarField } from "./CalendarField";
 import { useLeavePolicy } from "./useLeavePolicy";
 import { useEffect, useState, type FormEvent } from "react";
@@ -247,10 +248,7 @@ export function PortalLeaves({
             <CalendarField name="startAt" kind="time" label="Başlangıç" min={leave.min} onChange={from} />
             <CalendarField name="endAt" kind="time" label="Bitiş" min={leave.min} onChange={until} />
             {leave.issue && <p role="alert" className="error">{leave.issue}</p>}
-            <label className="field">
-              Gerekçe
-              <textarea name="reason" required maxLength={240} />
-            </label>
+            <LeaveReason/>
             {issue && <p role="alert">{issue}</p>}
             <div className="toolbar">
               <button type="button" className="btn" disabled={busy} onClick={() => open(false)}>Vazgeç</button>

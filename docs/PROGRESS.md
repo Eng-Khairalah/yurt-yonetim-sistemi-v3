@@ -439,3 +439,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - BUG-12 · responsive-lists.spec.ts Chrome 2/2 geçti. 390×844 ve 768×1024 ekranlarda Oda ve Öğrenci kartları, alan başlıkları, taşma, işlemler ve hesap menüsü doğrulandı.
 
 - BUG-13 · tooltips.spec.ts Chrome 1/1 geçti. Bilgi simgesinde fare, tıklama, hesap odağı, Escape ve dar menüde ekran sınırları doğrulandı.
+
+- BUG-15 · length-hint.spec.ts Chrome 2/2 geçti. 12 ve 240 karaktere ulaşma uyarısı ve kısaltma sonrası güncel sayaç doğrulandı. Boş değer tipi düzeltildikten sonra TypeScript ve ESLint geçti.
