@@ -15,6 +15,7 @@ groups = [
     ("İzleme", "AccountAssignmentHistory AuditEvent Notification PaymentIntent"),
     ("Başvurular", "ServiceTicket TicketReply InternetAccess InternetEvent"),
     ("Programlar", "Program ProgramAudience ProgramPoster ProgramApplication"),
+    ("Yurt politikası ve bina yetkileri", "ResidencePolicy BlockDelegation"),
 ]
 names = [n for _, row in groups for n in row.split()]
 assert len(names) == len(set(names)) and set(names) == set(tables)

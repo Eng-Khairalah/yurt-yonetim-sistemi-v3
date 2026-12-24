@@ -89,6 +89,7 @@ erDiagram
         nvarchar Status "nvarchar(16)"
         nvarchar Reason "nvarchar(240)"
         rowversion Version "rowversion"
+        nvarchar RejectionReason "nvarchar(240)?"
     }
     GateEvent {
         int Id PK "int"
@@ -221,6 +222,7 @@ erDiagram
         datetime2 CreatedAt "datetime2(3)"
         nvarchar Status "nvarchar(20)"
         rowversion Version "rowversion"
+        int SharedBlockId FK "int?"
     }
     TicketReply {
         int Id PK "int"
@@ -286,6 +288,21 @@ erDiagram
         nvarchar Reason "nvarchar(400)?"
         rowversion Version "rowversion"
     }
+    ResidencePolicy {
+        int Id PK "int"
+        decimal AdmissionFee "decimal(12,2)"
+        smallint DueDays "smallint"
+        smallint MaxLeaveDays "smallint"
+        rowversion Version "rowversion"
+    }
+    BlockDelegation {
+        int Id PK "int"
+        int AssignmentId FK "int"
+        nvarchar Capability "nvarchar(20)"
+        bit Granted "bit"
+        int ActorAccountId FK "int"
+        datetime2 ChangedAt "datetime2(3)"
+    }
     Block ||..o{ Room : BlockId
     Room ||..o{ Bed : RoomId
     Account |o..o{ Bed : RetiredBy
@@ -333,6 +350,7 @@ erDiagram
     Placement |o..o{ MoveRequest : NewPlacementId
     Stay ||..o{ ServiceTicket : StayId
     Account ||..o{ ServiceTicket : AccountId
+    Block |o..o{ ServiceTicket : SharedBlockId
     ServiceTicket ||..o{ TicketReply : ServiceTicketId
     Account ||..o{ TicketReply : AccountId
     Stay ||..o{ InternetAccess : StayId
@@ -347,3 +365,5 @@ erDiagram
     Student ||..o{ ProgramApplication : StudentId
     Account ||..o{ ProgramApplication : AccountId
     Account |o..o{ ProgramApplication : ChangedBy
+    AccountAssignmentHistory ||..o{ BlockDelegation : AssignmentId
+    Account ||..o{ BlockDelegation : ActorAccountId

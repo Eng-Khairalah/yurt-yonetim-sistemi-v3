@@ -445,3 +445,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - BUG-04 · session-history.spec.ts Chrome 4/4 geçti. SESSION-001 çıkıştan sonra geri tuşu ve API 401. LOCALIZATION-001 tr-TR, ar-SA ve en-US ile Odalar, Öğrenciler, Ödemeler, Raporlar. BUG-16 izin penceresinde odak kaybı izleniyor.
 
 - BUG-16 · consistency.spec.ts Chrome 1/1 geçti. Geçiş eylemi, hesap başlıkları ve izin iptali gerçek sayfalarda, kapanmış kayıt ve çakışan arama kontrollü yanıtlarla doğrulandı. Takvim odağı kaybolunca kayan Vazgeç düğmesi düzeltildi. 22 bulgunun hedefli kontrolleri bitti. Tam koşum ve teslim raporu bekleniyor.
+
+- BUG-05, BUG-17 ve BUG-20 şema eki. scripts/Diagram.py çıktısı 34 tablo, 236 alan, 64 FK. Verify -Relations ile 34 PK ve 876 katalog girdisi doğrulandı. İlk teslimin rapor ve paketleri korundu. Tam koşum 6f2cfc05e327 sürüyor.

@@ -1257,7 +1257,7 @@
   },
   {
     "name": "ServiceTicket",
-    "tr": "Öğrenciye ve yurt müdürüne özel başvuru",
+    "tr": "Öğrencinin özel veya kendi binasıyla paylaştığı başvuru",
     "index": 25,
     "keys": [],
     "columns": [
@@ -1331,7 +1331,7 @@
   },
   {
     "name": "TicketReply",
-    "tr": "Özel başvurunun tarih sıralı müdür yanıtları",
+    "tr": "Başvuruya verilen tarih sıralı müdür yanıtları",
     "index": 26,
     "keys": [],
     "columns": [
