@@ -16,6 +16,8 @@ function message(control:Control){
 }
 
 export function installValidation(){
+  const cleanup=new WeakMap<Element,()=>void>();
+  let handling=false;
   document.addEventListener("invalid",event=>{
     const field=event.target;
     if(!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement || field instanceof HTMLSelectElement))return;
