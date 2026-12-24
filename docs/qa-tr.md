@@ -13,7 +13,7 @@ Başlangıç 0accfdc. İkinci incelemenin düzeltmeleri esas alındı. İzin ça
 | BUG-07 | Düşük | ReviewQueue, PortalLeaves | Süresi geçen bekleyen izinleri ayırma | Doğrulandı. 0081 ve review-queue.spec.ts. İstanbul saatinde bitiş geçince durum korunur, inceleme ve izin listesinde Süresi doldu uyarısı görünür. |
 | BUG-08 | Düşük | CalendarField, Workflow | Geçmiş gün ve ters tarih açıklaması | Doğrulandı. portal-leave-ui.spec.ts ile geri ok, yazılı geçmiş gün ve ters saat. |
 | BUG-09 | Düşük | Workflow, StudentLedger | Geçersiz tutar için açıklama | Doğrulandı. amount-errors.spec.ts Chrome 2/2 geçti. Sıfır, negatif, metin, fazla ondalık ve bakiyeyi aşan tutarlar engellendi. Düzeltince erişilebilir hata kayboldu. |
-| BUG-10 | Düşük | Accounts | Hesaba uygun kişi bulunamadığında yönlendirme | Açık |
+| BUG-10 | Düşük | Accounts | Hesaba uygun kişi bulunamadığında yönlendirme | Doğrulandı. person-empty.spec.ts Chrome 1/1 geçti. Boş personel yanıtı kontrollü örnekle, eşleşmeyen arama gerçek API ile sınandı. Onay için kişi seçme gereği düğmeye bağlandı. |
 | BUG-11 | Düşük | Operations | On iki raporu dışa aktarma | Doğrulandı. report-export.spec.ts 2/2 geçti. On iki sorguda satır sayısı, CSV başlıkları, Türkçe ondalık gösterimi, tırnak ve formül başlangıcı sınandı. TypeScript ve ESLint geçti. |
 | BUG-12 | Düşük | Navigation, Directory | 390 ve 768 pikselde sütunlara ve hesaba erişim | Açık |
 | BUG-13 | Düşük | Navigation, shared | Fare ve klavye ipuçları | Açık |

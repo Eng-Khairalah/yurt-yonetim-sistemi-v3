@@ -81,7 +81,12 @@ function Directory<T extends Person | Account>({
         <Failure error={current.error} retry={refresh} />
       ) : (
         <>
-          {!current.items?.length && <p>Eşleşen kayıt yok.</p>}
+          {!current.items?.length && <p role="status">
+            {kind==="hesap" ? "Eşleşen kayıt yok." :
+              q.trim() ? "Bu aramayla eşleşen hesapsız kişi yok. Aramayı temizleyin veya farklı bir ad deneyin." :
+              kind==="personel" ? "Hesabı olmayan personel yok. Önce Personel ve Görevler sayfasından personel ekleyin." :
+              "Hesabı olmayan öğrenci yok. Önce Öğrenciler sayfasından öğrenci ekleyin."}
+          </p>}
           {current.items?.map((item) => (
             <div className="account-row" key={item.id}>
               {render(item)}
@@ -307,6 +312,7 @@ function Editor({ edit, close }: { edit: Edit; close: () => void }) {
             <p>Mevcut oturumlar geçersiz olacak. İşlemi onaylıyor musunuz?</p>
           )}
           {error && <p role="alert">{error}</p>}
+          {!row && !person && <p id="person-needed">Onaylamak için listeden bir {student?"öğrenci":"personel"} seçin.</p>}
           <div className="toolbar">
             <button
               type="button"
@@ -319,6 +325,7 @@ function Editor({ edit, close }: { edit: Edit; close: () => void }) {
             <button
               className="btn primary"
               disabled={busy || (!row && !person)}
+              aria-describedby={!row && !person?"person-needed":undefined}
             >
               {busy ? "Kaydediliyor…" : "Onayla"}
             </button>
