@@ -76,3 +76,7 @@ PK ve aday anahtar dizinleri kimliği ve tekilliği korur. Üç süzülmüş tek
 - Çakışan vardiyada usp_Assign ve doğrudan eklemede tr_StaffDuty ayrı ayrı 51007 verdi. Kaynak ERROR_PROCEDURE ile ayrıldı.
 
 Yordamlar kendi işlemlerini geri aldı. Doğrudan denemeler geri alındıktan sonra konaklama, yerleştirme, vardiya, işlem izi ve yatak görünümü iki yönlü EXCEPT ile eşleşti. Açık işlem kalmadı.
+
+## İkinci kalite incelemesi
+
+[22 bulgunun yerel kanıtları ve yetki matrisi](qa-tr.md), [26 senaryo eşlemesi, dil denetimi ve dış koşum](qa-verification-tr.md) ile [0091 şema eki](qa-schema-tr.md) ayrı tutulur. İlk teslimin sınama sonuçları bu değişikliklerin kanıtı sayılmaz.

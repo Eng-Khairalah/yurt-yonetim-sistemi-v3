@@ -79,3 +79,13 @@ Paketleme betiği dokuz konu dizinini, çalıştırılabilir kaynakları, [kayna
 - API sözleşmeleri [okuma](docs/reads-tr.md) ve [yazma](docs/writes-tr.md) belgelerindedir. Çalışan adreste `/openapi/v1.json` uçları, `/api/ready` SQL erişimini gösterir. Kimlik doğrulama çerezi ve CSRF denetimi uygulanır.
 - Bu sürüm yerel sınıf gösterimi içindir. HTTP yalnız geri döngü adresinde dinler. Gerçek öğrenci verileri, dış ağ yayını, üretim güvenliği, yüksek erişilebilirlik ve yedekten dönüş doğrulanmadı. Personel hesapları gösterim içindir.
 - [Arapça çalışma kılavuzu](docs/study-ar.md) kavramları ve kodun izleneceği yerleri açıklar.
+
+## Kalite incelemesi ve 0091 sürümü
+
+İlk teslimdeki rapor ve tarihsel kanıtlar kendi sürümünü açıklar. Güncel teknik ekler aşağıdadır.
+
+- [22 bulgunun çözüm durumu ve rol matrisi](docs/qa-tr.md)
+- [Akademik şema ve geçiş eki](docs/qa-schema-tr.md)
+- [26 senaryo eşlemesi ve yerelleştirme kontrolü](docs/qa-verification-tr.md)
+
+Yurt Müdürü, Kullanıcılar ekranında Yetki ile izin ve taşımayı, Bina erişimi ile diğer bina haklarını değiştirir. Değişiklikten sonra ilgili kullanıcı yeniden giriş yapar. Öğrenci, Ücretlerim ekranında makbuz numarasından yazdırma görünümünü açar. Ödemeler sekmesinde aynı işlem yöneticiye açıktır. Raporlarda CSV indir, arama ve sıralamayı koruyarak bütün eşleşmeleri indirir.

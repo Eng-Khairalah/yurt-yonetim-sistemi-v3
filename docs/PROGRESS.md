@@ -449,3 +449,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - BUG-05, BUG-17 ve BUG-20 şema eki. scripts/Diagram.py çıktısı 34 tablo, 236 alan, 64 FK. Verify -Relations ile 34 PK ve 876 katalog girdisi doğrulandı. İlk teslimin rapor ve paketleri korundu. Tam koşum 6f2cfc05e327 sürüyor.
 
 - 6f2cfc05e327 derleme, lint, 30/30 birim testi, göç ve tarihsel yükseltme geçti. Eski 000 başarı örneği 0091 tarafından reddedildi. Geçerli telefonla sürüm sınaması ve 000 için 51004 ile işlem kapanışı eklendi. 617e21cd35c6 SQL aşaması, TX02 yarışları, FIN01 ve çevrim dışı API geçti. Rapor, API, tarayıcı ve regresyon aşamaları sürüyor.
+
+- BUG-01–22 yerel izleme matrisi ve 26 dış senaryo için 26 dosya eşlemesi doğrulandı. BUG-04 kapsamındaki üç dilde 6/6 dil testi, kontrollü örneklerin sınırları ve TestSprite yeniden çalıştırma adımları kaydedildi. Harici koşum yapılmadı.
