@@ -415,3 +415,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - BUG-20 · 0087. Mevcut taşıma yetkisi ile bina içi yatak değişimi ve yeniden yükleme, farklı bina kaynak/hedef reddi, yetki öncesi/sonrası 403, eski oturum 401 Chrome 1/1 geçti. 858 katalog satırı ve 86 HTTP işlemi doğrulandı. Personel, internet ve başvuru sürüyor.
 
 - BUG-20 · 0088. Personel yetkisinin verilmesi ve kaldırılması, bina dışı personel ve iptal reddi, vardiya oluşturma/düzeltme/iptal ve çakışma, yönetici eşzamanlılık kontrolü Chrome 2/2 geçti. 862 katalog satırı, 88 HTTP işlemi, derleme ve arayüz kontrolleri geçti. Başvuru ve internet sürüyor.
+
+- BUG-20 · 0089. Varsayılan ve geçmiş başvurular özel kalır. Öğrenci yalnız yeni başvurusunu paylaşabilir. Bina müdürü hakkındaki şikâyetin paylaşımı yasak. Atanan bina, yetki kaldırma, gizlilik, öğrenci ve müdür yanıtları Chrome 3/3 geçti. Katalog 869, FK 64, HTTP 90. İnternet sürüyor.

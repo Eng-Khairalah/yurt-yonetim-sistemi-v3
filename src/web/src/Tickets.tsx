@@ -16,6 +16,7 @@ type Entry = {
   kind: string;
   subject: string;
   category: string;
+  sharedBlockId: number | null;
   studentName: string;
   body: string;
   createdAt: string;
@@ -39,11 +40,13 @@ export function TicketDesk() {
 export function Tickets({
   revision,
   refresh,
+  local = false,
   student = false,
   active = false,
 }: {
   revision: number;
   refresh: () => void;
+  local?: boolean;
   student?: boolean;
   active?: boolean;
 }) {
@@ -60,10 +63,12 @@ export function Tickets({
   const [busy, wait] = useState(false);
   const [issue, fail] = useState("");
   const [notice, tell] = useState("");
-  const key = page + "/" + revision;
+  const [privateOnly, protect] = useState(false);
+  const path = local ? "/building/tickets" : "/tickets";
+  const key = path + "/" + page + "/" + revision;
   useEffect(() => {
     const c = new AbortController();
-    api<Data>("/tickets?page=" + page, undefined, c.signal)
+    api<Data>(path + "?page=" + page, undefined, c.signal)
       .then((data) => {
         if (!c.signal.aborted) set({ key, data });
       })
@@ -71,12 +76,13 @@ export function Tickets({
         if (!c.signal.aborted) set({ key, error: e.message });
       });
     return () => c.abort();
-  }, [page, key]);
+  }, [page, key, path]);
   const current = result?.key === key ? result : undefined;
   const data = current?.data;
   function begin(entry: Entry | "new") {
     fail("");
     tell("");
+    protect(false);
     open(entry);
   }
   const stale =
@@ -89,8 +95,8 @@ export function Tickets({
       {student && (
         <>
           <p>
-            Şikâyetiniz doğrudan yurt müdürüne gider. Bina müdürü başvurunuzu ve
-            yanıtları göremez.
+            Başvurular varsayılan olarak yalnız yurt müdürüne gider. Bina müdürü hakkındaki
+            başvurular her zaman özeldir.
           </p>
           {active ? (
             <button className="btn primary" onClick={() => begin("new")}>
@@ -119,7 +125,7 @@ export function Tickets({
               </div>
               <h2>{item.subject}</h2>
               <p>
-                {item.studentName} · {date(item.createdAt, true)}
+                {item.sharedBlockId ? "Bina ile paylaşıldı" : "Özel"} · {item.studentName} · {date(item.createdAt, true)}
               </p>
               <p>{item.body}</p>
               <ol>
@@ -177,7 +183,7 @@ export function Tickets({
               wait(true);
               fail("");
               try {
-                const result = await api<{ id: number }>("/tickets", {
+                const result = await api<{ id: number }>(path, {
                   ...fields,
                   ...(form === "new"
                     ? {}
@@ -211,6 +217,7 @@ export function Tickets({
                   Kategori
                   <select
                     name="category"
+                    onChange={e=>protect(e.target.value==="Bina müdürü")}
                     defaultValue={internet ? "İnternet" : "Konaklama"}
                   >
                     <option>Konaklama</option>
@@ -219,6 +226,12 @@ export function Tickets({
                     <option>Temizlik</option>
                     <option>Diğer</option>
                   </select>
+                </label>
+                <label className="field">
+                  {privateOnly ? "Yalnız yurt müdürü görebilir." : <>
+                    <input type="checkbox" name="share" value="Bina"/>
+                    Başvurumu ve yanıtları bu binadaki yetkili bina müdürüyle de paylaş
+                  </>}
                 </label>
                 <label className="field">
                   Konu

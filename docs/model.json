@@ -1320,6 +1320,12 @@
         "type": "rowversion",
         "nullable": false,
         "ref": null
+      },
+      {
+        "n": "SharedBlockId",
+        "type": "int",
+        "nullable": true,
+        "ref": "Block"
       }
     ]
   },

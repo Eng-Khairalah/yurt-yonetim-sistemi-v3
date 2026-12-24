@@ -249,7 +249,8 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
           </div>
         )}
         {local && online && route.capability === "Personel" && <BlockShifts revision={revision} refresh={refresh} />}
-        {local && online && route.capability && route.capability !== "Personel" && (
+        {local && online && route.capability === "Başvuru" && <Tickets local revision={revision} refresh={refresh} />}
+        {local && online && ["Mali","Geçiş","Rapor"].includes(route.capability ?? "") && route.capability && (
           <BlockOperations key={pathname} capability={route.capability} revision={revision} refresh={refresh} />
         )}
         {local && home && (
