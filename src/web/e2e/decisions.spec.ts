@@ -57,7 +57,7 @@ test("M14 • İptal edilen makbuz korunur ve bakiye geri yüklenir", async ({
     return page
       .getByRole("row")
       .filter({
-        has: page.getByRole("cell", { name: String(id), exact: true }),
+        has: page.getByRole("button", { name: "Makbuz #" + id, exact: true }),
       });
   };
   await (await list()).getByText("İptal et").click();
@@ -67,6 +67,9 @@ test("M14 • İptal edilen makbuz korunur ve bakiye geri yüklenir", async ({
   const row = await list();
   await expect(row).toContainText(reason);
   await expect(row.getByText("İptal et")).toHaveCount(0);
+  await row.getByRole("button",{name:"Makbuz #"+id,exact:true}).click();
+  await expect(page.getByRole("dialog")).toContainText("İptal edildi");
+  await page.keyboard.press("Escape");
   expect(await balance()).toBe(current.balance);
   const receipt = (await read()).payments.filter(
     (r: { id: number }) => r.id === id,
