@@ -1,3 +1,4 @@
+import {Receipt, paymentDate} from "./Receipt";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api, date, money, Failure, Loading, Modal } from "./shared";
 import { Recovery } from "./PaymentRecovery";
@@ -24,9 +25,11 @@ type Ledger = {
 const warning = "Deneme ödemesi — gerçek para çekilmez";
 
 export function StudentLedger({
+  student,
   revision,
   refresh,
 }: {
+  student: string;
   revision: number;
   refresh: () => void;
 }) {
@@ -116,6 +119,7 @@ export function StudentLedger({
       ) : (
         <>
           {!ledger.charges.length && <p>Henüz tahakkuk yok.</p>}
+          {ledger.receipts.length>0 && <h3>Ödeme geçmişi ve tahakkuklar</h3>}
           {ledger.charges.map((r) => (
             <div key={r.chargeId}>
               <div className="portal-line">
@@ -140,7 +144,7 @@ export function StudentLedger({
                 .filter((p) => p.chargeId === r.chargeId)
                 .map((p) => (
                   <p key={p.id}>
-                    Makbuz #{p.id} · {date(p.paidAt, true)} · {money(p.amount)}{" "}
+                    <Receipt payment={p} student={student}/> · {paymentDate(p.paidAt)} · {money(p.amount)}{" "}
                     ·{" "}
                     {p.paymentMode === "Demo" ? warning : "Personel tahsilatı"}{" "}
                     {p.reversedAt && "· İptal edildi"}

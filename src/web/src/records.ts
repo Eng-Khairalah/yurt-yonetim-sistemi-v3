@@ -67,6 +67,7 @@ export type StudentDetail = {
   placements: (Interval & Location)[];
   charges: Charge[];
   payments: {
+    chargeId: number;
     id: number;
     paidAt: string;
     amount: number;

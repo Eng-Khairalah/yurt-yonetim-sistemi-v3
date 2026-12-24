@@ -1,3 +1,4 @@
+import {paymentDate} from "./Receipt";
 import { useEffect, useState } from "react";
 import { api, date, money, Loading, Failure } from "./shared";
 
@@ -71,7 +72,7 @@ export function BlockOperations({capability, revision, refresh}:{
       <strong>{b.studentName} · {b.number} · {b.label}</strong>
       <div className="portal-line"><span>{b.feeType} · {date(b.period)}</span><span>Vade {date(b.dueDate)}</span><strong>{money(b.amount)}</strong></div>
       {data.details.filter(r=>r.chargeId===b.chargeId).map(r=><p key={r.id}>
-        Makbuz #{r.id} · {date(r.paidAt,true)} · {money(r.amount)} {r.reversed && "· İptal edildi"}
+        Makbuz #{r.id} · {paymentDate(r.paidAt)} · {money(r.amount)} {r.reversed && "· İptal edildi"}
       </p>)}
     </article>)}
     {!data.items.length && data.kind!=="Rapor" && <p>Bu sayfada kayıt yok.</p>}

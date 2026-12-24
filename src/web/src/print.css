@@ -1,0 +1,25 @@
+.print-sheet { overflow-wrap:anywhere; }
+@media print {
+  body:has(> dialog[open] .print-sheet) {
+    display:block !important;
+    overflow:visible !important;
+    background:white;
+    color:black;
+  }
+  body:has(> dialog[open] .print-sheet) > :not(dialog[open]),
+  dialog:has(.print-sheet) .modal-head,
+  .print-sheet button { display:none !important; }
+  dialog[open]:has(.print-sheet) {
+    position:static;
+    width:100%;
+    max-width:none;
+    max-height:none;
+    overflow:visible;
+    box-shadow:none;
+    margin:0;
+    border:none;
+    color:black;
+    background:white;
+  }
+  dialog:has(.print-sheet)::backdrop { background:transparent; }
+}

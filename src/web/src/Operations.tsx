@@ -1,3 +1,4 @@
+import {Receipt, paymentDate} from "./Receipt";
 import {
   cell,
   type Lists,
@@ -530,11 +531,11 @@ export function Payments() {
       "Makbuz no",
       (r) => (
         <>
-          {r.id} {r.paymentMode === "Demo" && <strong>Deneme ödemesi</strong>}
+          <Receipt payment={r} student={r.studentName+" · "+r.studentNumber}/> {r.paymentMode === "Demo" && <strong>Deneme ödemesi</strong>}
         </>
       ),
     ],
-    when("paidAt", "Ödeme zamanı"),
+    ["paidAt", "Ödeme zamanı", r=>paymentDate(r.paidAt)],
     amount("amount", "Tutar"),
     [
       "reversedAt",

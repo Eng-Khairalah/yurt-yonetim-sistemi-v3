@@ -6,7 +6,7 @@ Başlangıç 0accfdc. İkinci incelemenin düzeltmeleri esas alındı. İzin ça
 |---|---|---|---|---|
 | BUG-01 | Yüksek | Workflow, Buildings | 409 sonrası üç kapatma yolu ve yeniden kayıt | Doğrulandı. duplicate-close.spec.ts Chrome 1/1 geçti. Oda ve yatak için 409 sonrasında Vazgeç, Kapat ve Escape ile çıkıldı. Yeni kayıtlar yenileme sonrası okundu. TypeScript ve ESLint geçti. 12 açık. |
 | BUG-02 | Orta | PortalLeaves, tr_LeavePolicy | Taslak, gönderim ve onayda çakışma | Doğrulandı. 0079, procedures.sql ve leave-policy.spec.ts. Çakışma 409, bitişik süre kabul edilir. |
-| BUG-03 | Orta | StudentLedger, Operations | Öğrenci ve yönetim için makbuz açma ve yazdırma | Açık |
+| BUG-03 | Orta | StudentLedger, Operations | Öğrenci ve yönetim için makbuz açma ve yazdırma | Doğrulandı. BUG-03 ve BUG-21 için receipts.spec.ts 3/3 geçti. Öğrenci ve yönetici makbuzları, yalnız makbuzu içeren baskı görünümü, Chrome PDF üretimi ve İstanbul zamanı doğrulandı. TypeScript ve ESLint geçti. |
 | BUG-04 | Orta | main, shared | Tarayıcı dilinden bağımsız Türkçe doğrulama | Açık |
 | BUG-05 | Orta | Workflow, Writes, Student | Telefon biçimi ve isteğe bağlı boş değer | Açık |
 | BUG-06 | Orta | PortalLeaves, Workflow, usp_Decide | Ret gerekçesini saklama ve gösterme | Doğrulandı. 0080 ile eski kayıtlar korunur. Yeni retlerde boş açıklama reddedildi, öğrenci ekranında ve yönetim listesinde gerekçe görüldü. |
@@ -24,7 +24,7 @@ Başlangıç 0accfdc. İkinci incelemenin düzeltmeleri esas alındı. İzin ça
 | BUG-18 | Yüksek | tr_LeavePolicy, PortalLeaves | Ayarlanabilir izin üst sınırı | Doğrulandı. leave-policy.spec.ts iki ve üç günlük sınırları taslak, gönderim ve onayda değiştirdi. |
 | BUG-19 | Orta | usp_Charge, tr_Charge, tr_Stay, Workflow | Açık konaklamada gelecek ay ve erken ayrılış | Doğrulandı. 0075, procedures.sql ve context.spec.ts. İleri ay, vade, 409, yeniden okuma ve borçlu ayrılış. |
 | BUG-20 | Orta | Portal, BuildingRooms, Admissions, Program | Bina yetki sınırları ve yazma yasakları | Doğrulandı. 0082–0090, local-beds ve block-* testleri. Yetki verme, geri alma, eski oturum reddi ve bina sınırı yerel Chrome ve API ile sınandı. |
-| BUG-21 | Düşük | StudentLedger | Ödeme zamanının doğru gösterimi | Açık |
+| BUG-21 | Düşük | StudentLedger | Ödeme zamanının doğru gösterimi | Doğrulandı. receipts.spec.ts ile tarih, gece yarısı ve saat dilimli İstanbul zamanı doğrulandı. |
 | BUG-22 | Düşük | PortalLeaves | Geri çekme onayı | Doğrulandı. portal-leave-ui.spec.ts ile vazgeçme ve onay sonrası yenileme, zaman çizelgesi ve bildirim. |
 
 ## Hedef yetkiler

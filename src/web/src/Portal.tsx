@@ -378,7 +378,7 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
           <OwnPassword user={user} />
         )}
         {pathname === "/ogrenci/ucretler" && online && (
-          <StudentLedger revision={revision} refresh={refresh} />
+          <StudentLedger student={user.name} revision={revision} refresh={refresh} />
         )}
         {!local &&
           online &&

@@ -421,3 +421,5 @@ Boş ve bağımsız kök doğrulandı. Ödevin üç sayfası ve geliştirme şar
 - BUG-20 tamamlandı. 0090 ile yerel internet yetkisi, bina dışı ret, sürüm çakışması, askı ve iptal, öğrenci ve yönetim akışı Chrome 3/3 geçti. 873 katalog satırı ve 92 HTTP işlemi. 9 bulgu doğrulandı, 13 açık. Sıradaki BUG-01. Harici TestSprite çalıştırılmadı.
 
 - BUG-01 · duplicate-close.spec.ts Chrome 1/1 geçti. Oda ve yatak için 409 sonrasında Vazgeç, Kapat ve Escape ile çıkıldı. Yeni kayıtlar yenileme sonrası okundu. TypeScript ve ESLint geçti. 12 açık.
+
+- BUG-03 · BUG-03 ve BUG-21 için receipts.spec.ts 3/3 geçti. Öğrenci ve yönetici makbuzları, yalnız makbuzu içeren baskı görünümü, Chrome PDF üretimi ve İstanbul zamanı doğrulandı. TypeScript ve ESLint geçti.

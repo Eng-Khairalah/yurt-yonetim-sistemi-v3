@@ -110,3 +110,7 @@ export function date(value?: string | null, time = false) {
     return "—";
   return calendarText(value.slice(0, time ? 16 : 10));
 }
+
+export function paymentDate(value:string){
+  return date(value,true).replace(/ 00:00$/,"");
+}

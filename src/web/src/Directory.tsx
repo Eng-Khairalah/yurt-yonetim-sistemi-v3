@@ -1,3 +1,4 @@
+import {paymentDate} from "./Receipt";
 import { AddMenu } from "./AddMenu";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
@@ -889,7 +890,7 @@ function StudentInfo({ detail }: { detail: StudentDetail }) {
         headers={["Tarih", "Tutar", "Durum", "İptal bilgisi"]}
         cells={(p) => (
           <>
-            <td>{date(p.paidAt, true)}</td>
+            <td>{paymentDate(p.paidAt)}</td>
             <td className="amount">{money(p.amount)}</td>
             <td>
               <Status value={p.reversalId ? "İptal" : "Tahsil edildi"} />
