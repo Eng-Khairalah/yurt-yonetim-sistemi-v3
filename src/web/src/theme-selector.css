@@ -1,25 +1,11 @@
-.theme-selector { display:inline-flex; align-items:center; gap:6px; min-width:0; color:var(--ink); }
-.theme-selector > svg { width:18px; height:18px; color:var(--brand); flex-shrink:0; }
-.theme-selector select { width:auto; min-height:44px; max-width:100%; padding:6px 8px; font-size:.85rem; font-weight:550; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:9px; cursor:pointer; }
-.signin .theme-selector { margin-bottom:18px; }
-@media(max-width:760px) { .theme-selector > svg { display:none; } .theme-selector select { max-width:108px; font-size:.75rem; padding:4px; } }
-
-/* Persistent control outside the router and role-specific headers. */
-.global-theme-control {
-  position: fixed;
-  right: max(16px, env(safe-area-inset-right));
-  bottom: max(16px, env(safe-area-inset-bottom));
-  z-index: 65;
-  padding: 6px 8px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface);
-  box-shadow: var(--shadow-lg);
-}
-body:has(.global-theme-control) .workspace,
-body:has(.global-theme-control) .portal { padding-bottom: 90px; }
-@media (max-width: 760px) {
-  .global-theme-control { right: max(8px, env(safe-area-inset-right)); bottom: max(8px, env(safe-area-inset-bottom)); }
-  .global-theme-control select { max-width: none; }
-}
-@media print { .global-theme-control { display: none !important; } }
+.theme-selector { position:relative; display:inline-flex; flex:none; align-items:center; color:var(--ink); }
+.theme-trigger { width:44px; min-width:44px; height:44px; color:var(--ink); }
+.theme-trigger svg { width:20px; height:20px; }
+.theme-trigger[aria-expanded="true"] { background:var(--surface-active); color:var(--brand); }
+.theme-options { position:absolute; top:calc(100% + 8px); right:0; width:190px; padding:6px; border:1px solid var(--line); border-radius:12px; background:var(--surface); box-shadow:var(--shadow-lg); z-index:80; }
+.theme-options button { display:flex; align-items:center; gap:10px; width:100%; padding:8px 10px; text-align:left; border-radius:8px; font-size:.875rem; color:var(--ink); }
+.theme-options button span { flex:1; }
+.theme-options button:hover { background:var(--surface-hover); }
+.theme-options button[aria-pressed="true"] { background:var(--surface-active); color:var(--brand); }
+.signin .theme-selector { display:flex; justify-content:flex-end; margin-bottom:12px; }
+@media print { .theme-selector { display:none !important; } }
