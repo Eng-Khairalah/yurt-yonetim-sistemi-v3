@@ -3,6 +3,7 @@ export type ThemePreference = "light" | "dark" | "system";
 
 export type ResolvedTheme = "light" | "dark";
 
+let fallbackPreference: ThemePreference = "light";
 const STORAGE_KEY = "yys.theme";
 
 const SYSTEM_QUERY = "(prefers-color-scheme: dark)";
@@ -22,7 +23,7 @@ export function getThemePreference(): ThemePreference {
     // Storage may be unavailable.
   }
 
-  return "light";
+  return fallbackPreference;
 }
 
 export function resolveTheme(
@@ -40,6 +41,7 @@ export function resolveTheme(
 export function applyTheme(
   preference: ThemePreference,
 ): ResolvedTheme {
+  fallbackPreference = preference;
   const resolved = resolveTheme(preference);
 
   const root = document.documentElement;
@@ -48,6 +50,7 @@ export function applyTheme(
   root.dataset.themePreference = preference;
   root.style.colorScheme = resolved;
 
+  window.dispatchEvent(new Event("yys-theme-change"));
   return resolved;
 }
 
@@ -81,6 +84,7 @@ export function initializeTheme(): () => void {
       event.key === STORAGE_KEY ||
       event.key === null
     ) {
+      fallbackPreference = "light";
       applyTheme(getThemePreference());
     }
   };
