@@ -22,4 +22,22 @@ test("Oda ve dört yatak tek işlemde açılır", async ({ page }) => {
   expect(room).toMatchObject({ number, capacity: 4, operationalCapacity: 4, occupied: 0, available: 4, maintenance: 0 });
   const beds = await (await page.request.get("/api/beds?roomId=" + id)).json();
   expect(beds.map((b: { code: string }) => b.code)).toEqual(["1", "2", "3", "4"]);
+  await page.goto("/odalar/" + id);
+  for (const target of [5, 8, 4, 5]) {
+    await page.getByRole("button", { name: "Oda Kapasitesini Düzenle" }).click();
+    await dialog.getByLabel("Yeni kapasite").fill(String(target));
+    if (target === 4) {
+      await expect(dialog).toContainText("Kalıcı olarak kaldırılacak yataklar");
+      await expect(dialog.getByText("Kaldırmayı onayla")).toBeDisabled();
+      await dialog.getByLabel("Kaldırma gerekçesi").fill("Deneme kapasitesi");
+      await dialog.getByText("Kaldırmayı onayla").click();
+    } else {
+      await dialog.getByText("Yatakları ekle").click();
+    }
+    await expect(dialog).toBeHidden();
+    await expect(page.locator(".panel-head")).toContainText("Kapasite " + target + " · 0 dolu · " + target + " boş");
+  }
+  const after = await (await page.request.get("/api/beds?roomId=" + id)).json();
+  expect(after.filter((b: { state: string }) => b.state === "Kaldırıldı")).toHaveLength(4);
+  expect(new Set(after.map((b: { code: string }) => b.code)).size).toBe(9);
 });
