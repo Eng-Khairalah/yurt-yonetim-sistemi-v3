@@ -231,7 +231,7 @@ export const sections: Section[] = [
       },
       {
         to: "/internet",
-        label: "İnternet erişimi",
+        label: "İnternet Yönetimi",
         icon: Wifi,
         help: "Başvuruları değerlendirin ve erişim durumunu yönetin.",
       },
