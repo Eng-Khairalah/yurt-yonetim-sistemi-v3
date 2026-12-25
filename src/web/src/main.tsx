@@ -146,7 +146,7 @@ function LoginPage({ done }: { done: (user: User) => void }) {
           <div className="mobile-brand">
             <Brand />
           </div>
-          <ThemeSelector />
+
           <h2>Oturum açın</h2>
           <p className="muted">Personel hesabınızla devam edin.</p>
           <label className="field">
@@ -426,7 +426,7 @@ function Header({ logout }: { logout: () => void }) {
         </Link>
         <span className="crumb">{active?.label}</span>
         <div className="tools">
-          <ThemeSelector />
+
           <Notifications
             home={user.home}
             read={sync.read}
@@ -733,5 +733,8 @@ const router = createBrowserRouter([
   },
 ]);
 createRoot(document.getElementById("root")!).render(
-  <RouterProvider router={router} />,
+  <>
+    <RouterProvider router={router} />
+    <div className="global-theme-control"><ThemeSelector /></div>
+  </>,
 );
