@@ -3,3 +3,23 @@
 .theme-selector select { width:auto; min-height:44px; max-width:100%; padding:6px 8px; font-size:.85rem; font-weight:550; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:9px; cursor:pointer; }
 .signin .theme-selector { margin-bottom:18px; }
 @media(max-width:760px) { .theme-selector > svg { display:none; } .theme-selector select { max-width:108px; font-size:.75rem; padding:4px; } }
+
+/* Persistent control outside the router and role-specific headers. */
+.global-theme-control {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 65;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+}
+body:has(.global-theme-control) .workspace,
+body:has(.global-theme-control) .portal { padding-bottom: 90px; }
+@media (max-width: 760px) {
+  .global-theme-control { right: max(8px, env(safe-area-inset-right)); bottom: max(8px, env(safe-area-inset-bottom)); }
+  .global-theme-control select { max-width: none; }
+}
+@media print { .global-theme-control { display: none !important; } }
