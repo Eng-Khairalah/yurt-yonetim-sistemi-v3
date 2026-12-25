@@ -1,13 +1,13 @@
 # Mantıksal veri sözlüğü
 
-34 tablo · 236 alan · 64 yabancı anahtar
+34 tablo · 237 alan · 64 yabancı anahtar
 
 Her tablonun birincil anahtarı Id alanıdır. ? boş bırakılabilen alanı gösterir. Okun sağındaki tabloya Id üzerinden başvurulur. Ek anahtarlar tüm satırlarda geçerlidir. Koşullu tekillik kuralları ayrıca açıklanır.
 
 |Tablo|Bir satır|Ek anahtarlar|Alanlar|
 |---|---|---|---|
 |Block|Bina|Code|Id int<br>Code nvarchar(12)<br>Name nvarchar(80)<br>Version rowversion|
-|Student|Kayıtlı öğrenci|Number|Id int<br>Number nvarchar(20)<br>FirstName nvarchar(60)<br>LastName nvarchar(60)<br>BirthDate date<br>Phone nvarchar(24)?<br>Version rowversion|
+|Student|Kayıtlı öğrenci|Number|Id int<br>Number nvarchar(20)<br>FirstName nvarchar(60)<br>LastName nvarchar(60)<br>BirthDate date<br>Phone nvarchar(24)?<br>Version rowversion<br>ArchivedAt datetime2(3)?|
 |Staff|Personel|Code|Id int<br>Code nvarchar(20)<br>Name nvarchar(100)<br>Version rowversion|
 |Duty|Görev tanımı|Name|Id int<br>Name nvarchar(80)<br>Version rowversion|
 |FeeType|Ücret türü|Name|Id int<br>Name nvarchar(60)|

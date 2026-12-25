@@ -65,7 +65,7 @@ public static partial class ReadRoutes
 
     private const string StudentRows = """
         SELECT s.Id, s.[Number], s.FirstName, s.LastName, CONCAT(s.FirstName, N' ', s.LastName) AS [Name],
-               s.BirthDate, s.Phone, s.[Version], t.Id AS StayId, v.PlacementId, v.BedId, v.Label,
+               s.BirthDate, s.Phone, s.ArchivedAt, s.[Version], t.Id AS StayId, v.PlacementId, v.BedId, v.Label,
                v.RoomId, v.BlockId, v.BlockCode, v.RoomNumber, v.BedCode,
                ISNULL(m.Balance, 0) AS Balance, ISNULL(m.StayBalance, 0) AS StayBalance
         FROM yys.Student s
@@ -125,14 +125,16 @@ public static partial class ReadRoutes
         };
         var filter = (rooms, request.Filter ?? "all") switch
         {
-            (_, "all") => "1 = 1",
+            (true, "all") => "1 = 1",
+            (false, "all") => "ArchivedAt IS NULL",
+            (false, "archived") => "ArchivedAt IS NOT NULL",
             (true, "available") => "Available > 0",
             (true, "occupied") => "Occupied > 0",
             (true, "full") => "Capacity > 0 AND Occupied = Capacity",
             (true, "disabled") => "Enabled = 0",
             (false, "active") => "StayId IS NOT NULL",
-            (false, "inactive") => "StayId IS NULL",
-            (false, "debt") => "Balance > 0",
+            (false, "inactive") => "StayId IS NULL AND ArchivedAt IS NULL",
+            (false, "debt") => "Balance > 0 AND ArchivedAt IS NULL",
             _ => throw Invalid("Geçersiz liste filtresi.")
         };
         var sort = (rooms, request.Sort ?? (rooms ? "label" : "number")) switch
@@ -191,7 +193,7 @@ public static partial class ReadRoutes
                 (SELECT COUNT(*) FROM yys.LeaveRequest WHERE [Status] = N'Bekliyor') AS PendingLeaves,
                 (SELECT COUNT(*) FROM yys.LeaveRequest l JOIN yys.Stay t ON t.Id = l.StayId
                  WHERE {ActiveLeave}) AS ActiveLeaves,
-                (SELECT COUNT(*) FROM yys.Student) AS Students
+                (SELECT COUNT(*) FROM yys.Student WHERE ArchivedAt IS NULL) AS Students
             FROM yys.vBeds b;
 
             SELECT a.Id, a.Code, a.[Name], a.[Version], COUNT(CASE WHEN v.[State] <> N'Kaldırıldı' THEN 1 END) AS Physical,

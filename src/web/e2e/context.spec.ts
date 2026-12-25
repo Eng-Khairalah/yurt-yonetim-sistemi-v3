@@ -400,7 +400,7 @@ test("H01 • Borç onayı öğrenci değişince korunmaz", async ({ page }) => 
   await page.getByRole("combobox", { name: "Genel arama" }).fill("2008");
   await page.getByRole("option", { name: /2008/ }).click();
   await page
-    .getByRole("button", { name: "Kesin ayrılış", exact: true })
+    .getByRole("button", { name: "Barınmayı Sonlandır", exact: true })
     .click();
   const form = dialog(page);
   const confirmation = form.getByRole("checkbox", {

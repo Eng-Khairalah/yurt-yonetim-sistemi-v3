@@ -178,7 +178,7 @@ test("UI01, LV01 ve OUT01 • İki sekme, geçici çıkış, izin, kesin ayrıl�
     await expect(form.getByLabel("Tutar (₺)")).toHaveValue("25,50");
     await submit(page, "charges", "Ücret oluştur");
     await expect(overview).toContainText("25,50");
-    await button(page, "Kesin ayrılış").click();
+    await button(page, "Barınmayı Sonlandır").click();
     await expect(form).toContainText("F / 124 / 01");
     await expect(
       form

@@ -13,7 +13,7 @@ test("H02 • Başka oturumda izin açılınca yeni önizleme ve yeni onay gerek
     await page.getByRole("combobox", { name: "Genel arama" }).fill("2014");
     await page.getByRole("option", { name: /2014/ }).click();
     await page
-      .getByRole("button", { name: "Kesin ayrılış", exact: true })
+      .getByRole("button", { name: "Barınmayı Sonlandır", exact: true })
       .click();
     const dialog = page.getByRole("dialog");
     const debt = dialog.getByRole("checkbox", { name: /borcun korunacağını/ });

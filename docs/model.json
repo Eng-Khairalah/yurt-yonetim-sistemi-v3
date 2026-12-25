@@ -86,6 +86,12 @@
         "type": "rowversion",
         "nullable": false,
         "ref": null
+      },
+      {
+        "n": "ArchivedAt",
+        "type": "datetime2(3)",
+        "nullable": true,
+        "ref": null
       }
     ]
   },

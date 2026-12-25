@@ -89,6 +89,7 @@ POST /api/student/payment-intents/{key}/acknowledge
 POST /api/student/payment-intents/{key}/cancel
 POST /api/student/payments
 POST /api/students
+POST /api/students/record
 POST /api/students/search
 POST /api/tickets
 POST /api/transfer

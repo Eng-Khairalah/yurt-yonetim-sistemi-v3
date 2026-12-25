@@ -1,0 +1,46 @@
+// YYS:regression
+import {test,expect} from "@playwright/test";
+import {login,testAccount} from "./util";
+import {departureFixture} from "./departure-fixture";
+
+test("Öğrenci silme ve geçmişi koruyan arşiv",async({page,request})=>{
+  await login(page);
+  const api=page.request;
+  const headers={"X-CSRF-TOKEN":(await (await api.get("/api/csrf")).json()).token};
+  const post=(path:string,data:object)=>api.post("/api/"+path,{headers,data});
+  const profile=async(id:number)=>(await api.get("/api/students/"+id)).json();
+  const route="students/record";
+  const number="D"+Date.now();
+  const {id}=await (await post("students",{number,firstName:"Ada",lastName:"Örnek",birthDate:"2004-01-01"})).json();
+  const {version}=(await profile(id)).student;
+  const csrf=async()=>({"X-CSRF-TOKEN":(await (await request.get("/api/csrf")).json()).token});
+  expect((await request.post("/api/login",{headers:await csrf(),data:testAccount("bina-a")})).status()).toBe(200);
+  for(const archive of [false,true]) expect((await request.post("/api/"+route,{headers:await csrf(),data:{id,version,archive}})).status()).toBe(403);
+  await page.goto("/ogrenciler/"+id);
+  await page.getByRole("button",{name:"Öğrenci Kaydını Sil"}).click();
+  const dialog=page.getByRole("dialog");
+  await expect(dialog).toContainText(number);
+  await expect(dialog.getByText("Vazgeç")).toBeFocused();
+  await dialog.getByText("Silmeyi onayla").click();
+  await expect(page).toHaveURL(/\/ogrenciler$/);
+  expect((await api.get("/api/students/"+id)).status()).toBe(404);
+  const q=await departureFixture(api);
+  const find=async(filter:string)=>(await (await post("students/search",{q,filter})).json()).items;
+  const [student]=await find("active");
+  const input={id:student.id,version:student.version,archive:true};
+  expect((await post(route,input)).status()).toBe(409);
+  const {preview}=await (await api.get("/api/check-out/"+student.stayId+"/preview")).json();
+  expect((await post("check-out",{stayId:student.stayId,confirmDebt:true,preview})).status()).toBe(200);
+  const before=await profile(student.id);
+  input.version=before.student.version;
+  expect((await post(route,{...input,archive:false})).status()).toBe(409);
+  expect((await post(route,input)).status()).toBe(200);
+  const after=await profile(student.id);
+  expect(after.student.archivedAt).toBeTruthy();
+  expect(after.student.balance).toBeGreaterThan(0);
+  expect(after.student.balance).toBe(before.student.balance);
+  for(const key of ["stays","placements","charges","payments"]) expect(after[key]).toEqual(before[key]);
+  expect(await find("all")).toHaveLength(0);
+  expect(await find("archived")).toHaveLength(1);
+  expect((await post("check-in",{studentId:student.id,bedId:student.bedId})).status()).toBe(409);
+});
