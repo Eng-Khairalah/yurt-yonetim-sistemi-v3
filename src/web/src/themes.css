@@ -1,0 +1,111 @@
+
+/* UI-005 — Global Theme Design Tokens */
+
+/* Light theme */
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* Text */
+  --ink: #192d36;
+  --muted: #586d78;
+  --field-hint: #526872;
+  --text-inverse: #ffffff;
+
+  /* Backgrounds and surfaces */
+  --bg: #f5f8f9;
+  --surface: #ffffff;
+  --surface-secondary: #f7f9fa;
+  --surface-hover: #eef5f5;
+  --surface-active: #d9efed;
+  --surface-disabled: #edf2f3;
+
+  /* Borders */
+  --line: #dce4e7;
+  --field-edge: #70838a;
+  --button-edge: #cad7d9;
+
+  /* Brand */
+  --brand: #00776f;
+  --brand-hover: #00605b;
+  --brand-text: #ffffff;
+  --soft: #e2f5f1;
+  --focus: #1e9bcd;
+
+  /* Semantic status colors */
+  --success: #006f60;
+  --success-bg: #def5ed;
+
+  --warning: #915302;
+  --warning-bg: #fff1d7;
+
+  --red: #ad3839;
+  --danger-hover: #912a30;
+  --danger-bg: #fff3f1;
+
+  --info: #415fb0;
+  --info-bg: #e8eeff;
+
+  /* Overlays and shadows */
+  --overlay: rgba(10, 37, 55, 0.37);
+
+  --shadow:
+    0 2px 3px #22394704,
+    0 1px 2px #22394704;
+
+  --shadow-lg: 0 14px 40px #132e3c1f;
+}
+
+/* Dark theme */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Text */
+  --ink: #e6edf3;
+  --muted: #a6b6c3;
+  --field-hint: #9bafbc;
+  --text-inverse: #10191f;
+
+  /* Backgrounds and surfaces */
+  --bg: #10191f;
+  --surface: #1b2932;
+  --surface-secondary: #202f39;
+  --surface-hover: #293c46;
+  --surface-active: #23433f;
+  --surface-disabled: #26343d;
+
+  /* Borders */
+  --line: #344650;
+  --field-edge: #718895;
+  --button-edge: #405660;
+
+  /* Brand */
+  --brand: #5ed6c5;
+  --brand-hover: #80e3d4;
+  --brand-text: #102e2b;
+  --soft: #193c38;
+  --focus: #65c7ed;
+
+  /* Semantic status colors */
+  --success: #71dcb5;
+  --success-bg: #163c32;
+
+  --warning: #f4c16d;
+  --warning-bg: #44351e;
+
+  --red: #ff9b9b;
+  --danger-hover: #ffb5b5;
+  --danger-bg: #48272c;
+
+  --info: #a7bbff;
+  --info-bg: #293553;
+
+  /* Overlays and shadows */
+  --overlay: rgba(0, 0, 0, 0.65);
+
+  --shadow:
+    0 2px 4px rgba(0, 0, 0, 0.2),
+    0 1px 2px rgba(0, 0, 0, 0.15);
+
+  --shadow-lg: 0 14px 40px rgba(0, 0, 0, 0.35);
+}
