@@ -591,12 +591,40 @@ export function Workflow({ kind, row, close }: Props) {
               : kind === "rooms" && !data.blocks.length
                 ? "Önce bir bina oluşturun."
                 : "";
-  const amount =
-    typeof fields.amount === "string" ? amountText(fields.amount ?? "") : "";
-  const validMoney = /^\d{1,10}([.]\d{1,2})?$/.test(amount) && +amount > 0;
-  const amountIssue = !fields.amount ? "" : !validMoney
-    ? "Sıfırdan büyük, en fazla 10 tam ve 2 ondalık basamaklı bir tutar girin."
-    : kind==="payments" && charge && +amount>charge.balance ? "Tutar kalan borcu aşıyor." : "";
+ const amount =
+  typeof fields.amount === "string"
+    ? amountText(fields.amount ?? "")
+    : "";
+
+const validMoney =
+  /^\d{1,10}([.]\d{1,2})?$/.test(amount) && +amount > 0;
+
+const amountIssue = (() => {
+  if (!fields.amount) return "";
+
+  if (!validMoney) {
+    if (!/^-?\d+(\.\d+)?$/.test(amount))
+      return "Lütfen geçerli bir tutar girin.";
+
+    if (+amount <= 0)
+      return "Tutar sıfırdan büyük olmalıdır.";
+
+    const [whole, decimal = ""] = amount.split(".");
+
+    if (whole.length > 10)
+      return "Girilen tutar çok büyük.";
+
+    if (decimal.length > 2)
+      return "En fazla iki ondalık basamak girin.";
+
+    return "Lütfen geçerli bir tutar girin.";
+  }
+
+  if (kind === "payments" && charge && +amount > charge.balance)
+    return "Tutar kalan borcu aşıyor.";
+
+  return "";
+})();
   const cannotSubmit =
     conflict ||
     busy ||
