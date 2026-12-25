@@ -15,10 +15,26 @@ public static class Internet
 
     private static void Register(RouteGroupBuilder group,bool local)
     {
-        group.MapGet("", async (int page, Db db, CancellationToken ct) =>
+        group.MapGet("", async (int page, string? q, int? blockId, string? status, DateOnly? from, DateOnly? until,
+            System.Security.Claims.ClaimsPrincipal user, Db db, CancellationToken ct) =>
         {
             if (page < 1) throw new ApiError(400,"invalid","Sayfa geçersiz.");
             await using var cn = await db.OpenAsync(ct);
+            if (!user.IsInRole("Öğrenci"))
+            {
+                if (q?.Length > 100 || blockId is <= 0 || status?.Length > 20 || from > until)
+                    throw new ApiError(400,"invalid","Arama, bina ve tarih aralığını kontrol edin.");
+                var args = new { page, Q = q?.Trim() ?? "", blockId, status,
+                    From = from?.ToDateTime(TimeOnly.MinValue), Until = until?.ToDateTime(TimeOnly.MinValue) };
+                using var desk = await cn.QueryMultipleAsync(new CommandDefinition("yys.usp_InternetDesk",
+                    args, commandType: CommandType.StoredProcedure, cancellationToken: ct));
+                return Results.Ok(new {
+                    eligibility = await desk.ReadSingleAsync(), items = await desk.ReadAsync(),
+                    events = await desk.ReadAsync(), blocks = await desk.ReadAsync(),
+                    report = await desk.ReadAsync(), issueCounts = await desk.ReadSingleAsync(),
+                    issues = await desk.ReadAsync(), replies = await desk.ReadAsync()
+                });
+            }
             using var rows = await cn.QueryMultipleAsync(new CommandDefinition(local ? "yys.usp_BlockInternetList" : "yys.usp_InternetList",
                 new { Page = page }, commandType: CommandType.StoredProcedure, cancellationToken: ct));
             return Results.Ok(new { eligibility = await rows.ReadSingleAsync(), items = await rows.ReadAsync(), events = await rows.ReadAsync() });

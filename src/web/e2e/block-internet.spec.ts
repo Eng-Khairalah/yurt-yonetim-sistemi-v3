@@ -34,7 +34,7 @@ test("BUG-20 · internet kararları yalnız yerel aktif kayıtlar için",async({
     await page.locator("[name=password]").fill(user.password);
     await page.getByRole("button",{name:"Giriş yap"}).click();
     await page.locator("main").getByRole("link",{name:"Bina interneti"}).click();
-    const entry=page.locator("article").filter({hasText:"#"+id+" ·"});
+    const entry=page.getByRole("row").filter({hasText:"#"+id+" ·"});
     await entry.getByRole("button",{name:"Etkinleştir"}).click();
     await page.getByLabel("Karar gerekçesi").fill("Yerel onay");
     await page.getByRole("dialog").getByRole("button",{name:"Kaydet"}).click();
