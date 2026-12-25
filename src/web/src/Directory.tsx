@@ -504,6 +504,7 @@ function RoomRows({ items }: { items: Room[] }) {
           <th>Kapasite</th>
           <th>Dolu</th>
           <th>Boş</th>
+          <th>Bakımda</th>
           <th>Doluluk</th>
           <th>İşlemler</th>
         </tr>
@@ -527,15 +528,16 @@ function RoomRows({ items }: { items: Room[] }) {
                     ? "Kapalı"
                     : !r.capacity
                       ? "Kullanılabilir yatak yok"
-                      : !r.available
+                      : r.occupied === r.capacity
                         ? "Tam dolu"
-                        : "Yer var"
+                        : r.available ? "Yer var" : "Boş yatak yok"
                 }
               />
             </td>
             <td data-label="Kapasite">{r.capacity}</td>
             <td data-label="Dolu">{r.occupied}</td>
             <td data-label="Boş">{r.available}</td>
+            <td data-label="Bakımda">{r.maintenance}</td>
             <td data-label="Doluluk">
               {r.capacity ? (
                 <span className="room-occupancy">

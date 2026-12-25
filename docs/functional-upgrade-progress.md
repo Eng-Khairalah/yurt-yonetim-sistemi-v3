@@ -1,14 +1,14 @@
 # İşlevsel yükseltme
 
-Dal feature/functional-improvements. Başlangıç [9b0142e](https://github.com/Eng-Khairalah/yurt-yonetim-sistemi-v3/commit/9b0142e9cbb2ef79a102fcd5a8083609ed5bf12f). Yalıtılmış hedef YYS_V3_Test_Func9b0142. [M0 bulguları ve sınamalar](functional-m0-integrity.md). Sıradaki işlem M1 için 0092 fiziksel kapasite geçişini hazırlamak. Ana dal ve demo şeması korunacak.
+Dal feature/functional-improvements. Başlangıç [9b0142e](https://github.com/Eng-Khairalah/yurt-yonetim-sistemi-v3/commit/9b0142e9cbb2ef79a102fcd5a8083609ed5bf12f). Yalıtılmış hedef YYS_V3_Test_Func9b0142. [M0 bulguları ve sınamalar](functional-m0-integrity.md). M1 sürüyor. 0092 temiz ve 0091 üzerinden kuruldu. İkinci çalıştırma değişiklik üretmedi. Katalog, derleme, lint ve Chrome 2/2 geçti. Sırada 0093 yataklı oda ve kapsamlı kapasite işlemi var. Ana dal ve demo şeması korunacak.
 
 |Kimlik|İş|Durum|Dosya|Veritabanı|Yetki|Kanıt ve commit|Eksik|
 |---|---|---|---|---|---|---|---|
 |FUNC-001|Yatak ekleme|Pending|—|—|—|—|Uygulama ve doğrulama|
 |FUNC-002|Yataklı oda|Pending|—|—|—|—|Uygulama ve doğrulama|
 |FUNC-003|Kapasite düzenleme|Pending|—|—|—|—|Uygulama ve doğrulama|
-|FUNC-004|Fiziksel kapasite|Pending|—|—|—|—|Uygulama ve doğrulama|
-|FUNC-005|Bakım sütunu|Pending|—|—|—|—|Uygulama ve doğrulama|
+|FUNC-004|Fiziksel kapasite|In Progress|Reads.cs, Directory, Dashboard, Buildings, RoomInfo, Portal, BlockOperations|0092|Mevcut okuma sınırı|buildings, room-fill (Chrome)|Bina oturumu, emeklilik|
+|FUNC-005|Bakım sütunu|Verified|Reads.cs, Directory, Dashboard, Buildings, RoomInfo, Portal, BlockOperations|0092|Mevcut okuma sınırı|buildings, room-fill (Chrome)|—|
 |FUNC-006|Oda silme|Pending|—|—|—|—|Uygulama ve doğrulama|
 |FUNC-007|Bina silme|Pending|—|—|—|—|Uygulama ve doğrulama|
 |FUNC-008|Bina sınırı|Pending|—|—|—|—|Uygulama ve doğrulama|

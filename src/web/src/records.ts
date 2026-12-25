@@ -24,6 +24,8 @@ export type Room = {
   enabled: boolean;
   version: string;
   capacity: number;
+  maintenance: number;
+  operationalCapacity: number;
   occupied: number;
   available: number;
 };

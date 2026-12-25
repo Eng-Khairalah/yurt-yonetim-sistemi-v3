@@ -13,6 +13,7 @@ export function RoomInfo({ room }: { room: RoomDetailRecord }) {
   const block = data.blocks.find((b) => b.id === room.blockId);
   // Başlık sayıları ve kartlar aynı oda yanıtından hesaplanır.
   const slots = room.slots;
+  const maintenance = slots.filter((b) => b.state === "Bakımda").length;
   const occupied = slots.filter((b) => b.state === "Dolu").length;
   const available = slots.filter((b) => b.state === "Boş").length;
   return (
@@ -35,9 +36,8 @@ export function RoomInfo({ room }: { room: RoomDetailRecord }) {
         <div className="panel-head">
           <h2>Yataklar</h2>
           <span className="muted">
-            {room.enabled
-              ? `${occupied + available} kullanılabilir · ${occupied} dolu · ${available} boş`
-              : "Oda kullanıma kapalı"}
+            {!room.enabled && "Oda kullanıma kapalı · "}
+            Kapasite {occupied + available + maintenance} · {occupied} dolu · {available} boş · {maintenance} bakımda
           </span>
         </div>
         {!slots.length ? (

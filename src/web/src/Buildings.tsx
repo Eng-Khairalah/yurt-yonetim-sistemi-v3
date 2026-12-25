@@ -24,7 +24,7 @@ export function Buildings() {
               <strong>
                 {b.occupied} / {b.capacity} dolu
               </strong>{" "}
-              · {b.physical - b.capacity} kullanım dışı
+              · {b.maintenance} bakımda
               <progress
                 aria-label={b.name + " doluluk"}
                 max={b.capacity || 1}

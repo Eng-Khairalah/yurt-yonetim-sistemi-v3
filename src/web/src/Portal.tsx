@@ -21,7 +21,7 @@ import { StudentLedger } from "./StudentLedger";
 import { LocalDeparture } from "./Departure";
 
 type LocalData = {
-  summary: { capacity: number; occupied: number; available: number };
+  summary: { capacity: number; maintenance: number; occupied: number; available: number };
   items: {
     number: string;
     name: string;
@@ -288,6 +288,7 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
                 ["Kapasite", building.summary.capacity],
                 ["Dolu yatak", building.summary.occupied],
                 ["Boş yatak", building.summary.available],
+                ["Bakımda", building.summary.maintenance],
               ]}
             />
             <section className="panel">
