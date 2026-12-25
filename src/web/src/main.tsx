@@ -147,6 +147,7 @@ function LoginPage({ done }: { done: (user: User) => void }) {
             <Brand />
           </div>
 
+          <ThemeSelector />
           <h2>Oturum açın</h2>
           <p className="muted">Personel hesabınızla devam edin.</p>
           <label className="field">
@@ -470,6 +471,7 @@ function Header({ logout }: { logout: () => void }) {
               </div>
             )}
           </div>
+          <ThemeSelector />
           <div className="anchor account">
             <button
               className="account-btn"
@@ -733,8 +735,5 @@ const router = createBrowserRouter([
   },
 ]);
 createRoot(document.getElementById("root")!).render(
-  <>
-    <RouterProvider router={router} />
-    <div className="global-theme-control"><ThemeSelector /></div>
-  </>,
+  <RouterProvider router={router} />,
 );
