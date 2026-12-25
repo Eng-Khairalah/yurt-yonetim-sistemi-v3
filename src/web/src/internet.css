@@ -1,0 +1,106 @@
+
+/* Internet management — UI-001 */
+
+.internet-page {
+  gap: 16px;
+}
+
+.internet-page > h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.internet-page > p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.internet-panel.panel {
+  padding: 20px;
+  gap: 16px;
+  min-width: 0;
+}
+
+.internet-panel > h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.internet-panel p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.internet-panel .internet-card {
+  padding: 20px;
+  gap: 16px;
+  border-radius: 12px;
+  min-width: 0;
+}
+
+.internet-card .portal-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.internet-card .portal-line strong {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.internet-history {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 14px 14px 14px 32px;
+  border-inline-start: 2px solid currentColor;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.internet-history li {
+  padding-inline-start: 4px;
+  overflow-wrap: anywhere;
+}
+
+.internet-card > .portal-line:last-child:not(:first-child) {
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(128, 128, 128, 0.22);
+}
+
+.internet-card .btn {
+  min-height: 40px;
+  padding: 10px 16px;
+  font-size: 13px;
+}
+
+@media (max-width: 640px) {
+  .internet-page > h1 {
+    font-size: 24px;
+  }
+
+  .internet-panel.panel,
+  .internet-panel .internet-card {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .internet-card > .portal-line:last-child:not(:first-child) .btn {
+    flex: 1 1 140px;
+  }
+
+  .internet-history {
+    padding-inline-start: 26px;
+  }
+}
