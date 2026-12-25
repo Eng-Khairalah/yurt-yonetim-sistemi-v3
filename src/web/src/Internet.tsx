@@ -1,4 +1,4 @@
-import "./internet.css";
+import "./management.css";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -46,7 +46,7 @@ const commands: Record<string, string> = {
 export function InternetDesk() {
   const { revision, refresh } = useApp();
   return (
-    <div className="stack internet-page">
+    <div className="stack management-page">
       <h1>İnternet Yönetimi</h1>
       <p>Başvuruları değerlendirin ve erişim durumunu yönetin.</p>
       <Internet revision={revision} refresh={refresh} />
@@ -120,7 +120,7 @@ export function Internet({
     }
   }
   return (
-    <section className="panel stack internet-panel">
+    <section className="panel stack management-panel">
       <h2>İnternet Hizmeti</h2>
       <p>
         Bu hizmet yalnızca başvuru ve yetki kaydı oluşturur. Gerçek ağa
@@ -173,7 +173,7 @@ export function Internet({
             />
           )}
           {data.items.map((item) => (
-            <article className="panel stack ticket internet-card" key={item.id}>
+            <article className="panel stack ticket management-card" key={item.id}>
               <div className="portal-line">
                 <strong>
                   #{item.id} · {item.studentName}
@@ -187,7 +187,7 @@ export function Internet({
                   kendi giriş ekranını kullanın. Demo erişimi parola sağlamaz.
                 </p>
               )}
-              <ol className="internet-history">
+              <ol className="management-history">
                 {data.events
                   .filter((e) => e.internetAccessId === item.id)
                   .map((e, index) => (
