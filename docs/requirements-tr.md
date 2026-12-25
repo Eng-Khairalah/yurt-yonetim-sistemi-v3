@@ -32,7 +32,7 @@ UI01 tekrar, ağ ve gezinme. UI02 dört genişlik ve üç dil. UI03 sabit başl�
 
 ## Teslim kapsamına eklenen çalışmalar
 
-Ödevin on iki örnek sorgusu küçük veri kümesinde korunur. 0027–0074 geçişleri, rol portalları, kişisel bildirimler, deneme interneti, programlar ve ödeme kurtarma proje genişletmeleridir. Yönetim kararının kullanıcı kimliği, kapsamı ve kayıt sürümü denetlenir.
+Ödevin on iki örnek sorgusu küçük veri kümesinde korunur. 0027–0099 geçişleri, rol portalları, kişisel bildirimler, deneme interneti, programlar ve ödeme kurtarma proje genişletmeleridir. Yönetim kararının kullanıcı kimliği, kapsamı ve kayıt sürümü denetlenir.
 
 | Kabul | Doğrulama |
 |---|---|

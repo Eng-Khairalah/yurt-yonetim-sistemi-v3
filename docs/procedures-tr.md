@@ -2,7 +2,7 @@
 
 ## Güncel şema
 
-0074 sonunda SQL Server kataloğunda yys şeması 55 saklı yordam içerir. İlk tanımdan sonra aynı adla gelen CREATE OR ALTER yeni sözleşmeyi belirler. Uygulama sırasını database/migrations.txt gösterir. [Yazma dizini](write-coverage-tr.md) HTTP yolunu yordama ve sınamaya bağlar.
+[0099 sonunda](functional-upgrade-tr.md) SQL Server kataloğunda yys şeması 77 saklı yordam içerir. İlk tanımdan sonra aynı adla gelen CREATE OR ALTER yeni sözleşmeyi belirler. Uygulama sırasını database/migrations.txt gösterir. [Yazma dizini](write-coverage-tr.md) HTTP yolunu yordama ve sınamaya bağlar.
 
 | Karar | Denetimin yeri | Sonuç |
 |---|---|---|

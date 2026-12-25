@@ -106,7 +106,7 @@ Bu bölümdeki yolların tümü POST kullanır. Rolü uygun olmayan kullanıcı 
 | Öğrenci ara, sonuç, ↑ ve ↓, Enter, Önceki, Sonraki, Değiştir | İlgili formun rolü | Altışar sonuçtan seçilir. Atama açık konaklaması olmayanları, ödeme borçluları, diğer işlemler sakinleri arar. Seçilen öğrencinin profili yeniden okunur. Değiştir seçimi kaldırır. | UI01, UI04 |
 | Öğrenci numarası, Ad, Soyad, Doğum günü, ayı ve yılı, Telefon, Öğrenciyi kaydet | Y | `/students` geçmişteki geçerli doğum tarihini kabul eder. Yıl doğrudan seçilebilir. Telefon isteğe bağlıdır. Tekrarlanan numara reddedilir. | DB01, UI02 |
 | Bina kodu, Bina adı, Binayı kaydet | Y | `/blocks` tekil kodlu binayı kaydeder. | DB01 |
-| Bina, Oda numarası, Hizmete açık, Odayı kaydet | Y | `/rooms` aynı binadaki ikinci eş numarayı reddeder. Kapalı oda kapasiteye katılmaz. | DB01, DB02 |
+| Bina, Oda numarası, Hizmete açık, Odayı kaydet | Y | `/rooms` aynı binadaki ikinci eş numarayı reddeder. Kapalı odanın kaldırılmamış yatakları bakımda sayılır. | DB01, DB02 |
 | Oda, Yatak kodu, Hizmete açık, Yatağı kaydet | Y | `/beds` seçilen odanın yatağını kaydeder. Oda verilmişse sabit gelir, oda seçimi gerektiğinde Oda ara listeyi daraltır. | DB01, DB02 |
 | Değişiklikleri kaydet | İlgili formun rolü | İlgili ekleme yolu kimlikle çağrılır. Öğrenci, oda ve yatak düzenlenirken eski satır sürümü 409 döndürür. | API01, UI01 |
 | Bina, Oda, Yatak ara, Boş yatak düğmesi | Y | Oda listesi binaya göre değişir. Boş yatak seçilince Mevcut yatak ile Yeni yatak yan yana görülür. Dolu ve Bakımda seçenekleri pasiftir. | DB02, UI05 |
@@ -131,7 +131,7 @@ Rapor seçicisini tüm roller kullanabilir. Sonuç tablosunun arama, sıralama v
 |---|---|---|
 | Gün sonu doluluğu, Bina, Gün | `GET /report` seçilen binadaki her oda ve öğrenci toplamını verir. Gelecek gün seçimi engellenir. | REP01 |
 | Boş yataklar, Bina, yatak kodu | `GET /availability` güncel boş yatakları verir. Kod oda ayrıntısına gider. | REP01, UI06 |
-| Q01 Güncel yerleşim, Q02 Oda kapasitesi, Q03 Tam dolu odalar | `GET /reports/1`–`3` güncel atama, kapasite ve tam doluluk kayıtlarını açar. | REP01 |
+| Q01 Güncel yerleşim, Q02 Oda kapasitesi, Q03 İşletme kapasitesi dolu odalar | `GET /reports/1`–`3` güncel atama, kapasite ve tam doluluk kayıtlarını açar. | REP01 |
 | Q04 Yurtta kalmayan öğrenciler, Q05 Yatak geçmişi | `GET /reports/4` ve `5` açık konaklaması olmayanlar ile 1043 numaralı öğrencinin sıralı geçmişini verir. | REP01, TX01 |
 | Q06 Öğrenci bakiyeleri, Q07 Vadesi geçmiş ücretler, Q08 Ödeme istatistikleri | `GET /reports/6`–`8` net bakiye, 15 Ekim 2026 gün sonu gecikmeleri ve Eylül–Ekim 2026 ödeme istatistiklerini döndürür. | REP01, FIN01 |
 | Q09 İzinli öğrenciler, Q10 Son geçişler | `GET /reports/9` ve `10` 15 Ekim 2026 öğleninde izinli öğrencileri ve hareketi olmayanlar dahil güncel sakinlerin son geçişlerini verir. | REP01, LV01 |

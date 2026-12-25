@@ -105,7 +105,7 @@ Bir kişi farklı zamanlarda farklı görevler üstlenebilir. Aynı görev farkl
 
 **5. Boş yatak sayısını nasıl hesaplarsınız?**
 
-`vBeds` önce oda ve yatak için kullanıma açıklığı kontrol eder. Bakımdakiler kapasite dışında kalır. Kullanılabilir bir yatakta açık yerleştirme varsa yatak doludur. Yoksa boştur. Geçici kapı çıkışı doluluğu değiştirmez.
+`vBeds` önce oda ve yatak için kullanıma açıklığı kontrol eder. Bakımdakiler fiziksel kapasiteye girer, işletme kapasitesi dışında kalır. Kullanılabilir bir yatakta açık yerleştirme varsa yatak doludur. Yoksa boştur. Geçici kapı çıkışı doluluğu değiştirmez.
 
 ### SQL ve iş kuralları
 

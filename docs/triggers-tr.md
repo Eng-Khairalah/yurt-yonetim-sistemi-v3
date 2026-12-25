@@ -2,7 +2,7 @@
 
 ## Güncel katalog
 
-0074 sonunda yys şemasında 26 tetikleyici vardır. Temel on tetikleyici aşağıda anlatılır. İleri geçişler aynı nesnenin tanımını değiştirebilir. Güncel tanımları database/migrations.txt sırasıyla izleyin.
+[0099 sonunda](functional-upgrade-tr.md) yys şemasında 33 tetikleyici vardır. Temel on tetikleyici aşağıda anlatılır. İleri geçişler aynı nesnenin tanımını değiştirebilir. Güncel tanımları database/migrations.txt sırasıyla izleyin.
 
 | Ek tetikleyiciler | İşlev |
 |---|---|

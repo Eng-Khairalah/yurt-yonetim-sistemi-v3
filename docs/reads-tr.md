@@ -15,7 +15,7 @@ Bu öğrenci örneğidir. Oda için sıralama alanı olarak `label` kullanılabi
 - Öğrenci araması numarada, ad soyadda ve güncel yatak etiketinde eşleşme arar. `filter` seçenekleri `all`, `active` (açık konaklama), `inactive` (açık konaklama yok), `debt` (toplam borç pozitif). `sort` seçenekleri `number` (varsayılan), `name`, `bed`, `balance`. `blockId` güncel yatağı sınırlar.
 - Öğrenci satırı `{id,number,firstName,lastName,name,birthDate,phone?,version,stayId?,placementId?,bedId?,label?,roomId?,blockId?,balance,stayBalance}`. `balance` bütün konaklamaları, `stayBalance` yalnız açık konaklamayı kapsar.
 - Oda araması bina kodu, oda numarası ve birleşik etikette eşleşme arar. `filter` seçenekleri `all`, `available` (boş yatağı var), `occupied` (en az bir öğrenci kalıyor), `full` (pozitif kapasite dolu), `disabled` (oda kapalı). `sort` seçenekleri `label` (varsayılan), `number`, `capacity`, `available`, `occupied`.
-- Oda satırı `{id,number,blockId,blockCode,label,enabled,version,capacity,occupied,available}`. Bakımdaki yataklar kapasiteden düşülür.
+- Oda satırı `{id,number,blockId,blockCode,label,enabled,version,capacity,maintenance,operationalCapacity,occupied,available}`. Fiziksel kapasiteye bakım dahil, kaldırılmış yataklar hariçtir. İşletme kapasitesi dolu ve boş yatakların toplamıdır.
 
 ## Özet, yatak ve öğrenci
 
