@@ -6,6 +6,7 @@ GET /api/building/departure/{id}
 GET /api/building/internet
 GET /api/building/operations
 GET /api/building/rights
+GET /api/building/drafts
 GET /api/building/rooms
 GET /api/building/shifts
 GET /api/building/tickets
@@ -69,6 +70,7 @@ POST /api/leaves
 POST /api/locations/remove
 POST /api/login
 POST /api/logout
+POST /api/managed-leaves
 POST /api/moves
 POST /api/notifications/{id}/read
 POST /api/operations/{list}/search

@@ -140,7 +140,7 @@ test("UI01, LV01 ve OUT01 • İki sekme, geçici çıkış, izin, kesin ayrıl�
       await form.getByLabel("Başlangıç",{exact:true}).fill(future(3) + "T09:00");
       await form.getByLabel("Bitiş",{exact:true}).fill(future(4) + "T18:00");
       await form.getByLabel("İzin gerekçesi").fill(reason);
-      await submit(page, "leaves", "Taslağı kaydet");
+      await submit(page, "leaves", "Taslak Olarak Kaydet");
       await expect(history(page, "İzinler")).toContainText("Taslak");
       await page.goto("/izinler");
       await page

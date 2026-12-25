@@ -58,7 +58,7 @@ const labels: Record<Action, [string, string, string]> = {
   reverse: ["Ödemeyi iptal et", "İptali onayla", "Ödeme iptal edildi."],
   leaves: [
     "İzin talebi oluştur",
-    "Taslağı kaydet",
+    "Taslak Olarak Kaydet",
     "İzin taslağı oluşturuldu.",
   ],
   decide: ["İzin kararı", "Kararı kaydet", "İzin durumu güncellendi."],
@@ -873,10 +873,12 @@ const amountIssue = (() => {
               amount: body.amount,
             })
           : undefined;
-      if (kind !== "payments") await api("/" + kind, body);
+      const direct = kind === "leaves" && (e.nativeEvent as SubmitEvent).submitter?.getAttribute("value") === "submitLeave";
+      if (direct) await api("/managed-leaves", { ...body, action: "Gönder" });
+      else if (kind !== "payments") await api("/" + kind, body);
       refresh();
       toast(
-        cancelling
+        direct ? "İzin talebi onaya gönderildi." : cancelling
           ? "Görev iptal edildi."
           : kind === "assignments" && editable
             ? "Görev güncellendi."
@@ -1538,6 +1540,7 @@ const amountIssue = (() => {
                   ? "Değişiklikleri kaydet"
                   : submitLabel}
           </button>
+          {kind === "leaves" && <button type="submit" value="submitLeave" className="btn primary" disabled={cannotSubmit}>Onaya Gönder</button>}
           {repeatable && (
             <button
               type="submit"

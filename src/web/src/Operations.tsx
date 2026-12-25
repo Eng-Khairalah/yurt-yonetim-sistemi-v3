@@ -7,6 +7,7 @@ import {
   type Address,
   type ReportRecord,
 } from "./operationTypes";
+import { ManagedLeave } from "./ManagedLeave";
 import { CalendarField } from "./CalendarField";
 import { useEffect, useState, useId, type ReactNode } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
@@ -675,7 +676,7 @@ export function Placements() {
 }
 
 export function Leaves() {
-  const { can, open } = useApp();
+  const { can, open, refresh, toast } = useApp();
   const columns: Column<Lists["leaves"]>[] = [
     student,
     when("startAt", "Başlangıç"),
@@ -701,6 +702,7 @@ export function Leaves() {
         if (r.status === "Taslak")
           return (
             <div className="op-actions">
+              <ManagedLeave name={r.studentName} draft={r} done={message=>{toast(message);refresh();}} />
               {decide("Bekliyor", "Onaya gönder")}
               <button className="link" onClick={() => open("delete-draft", r)}>
                 Taslağı sil

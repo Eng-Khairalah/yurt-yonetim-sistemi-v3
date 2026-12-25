@@ -4,6 +4,7 @@ import { Link, Navigate, useLocation } from "react-router-dom";
 import { Building2, LogOut, RefreshCw, Menu } from "lucide-react";
 import { api, money, Loading, Failure, Modal, date, type User } from "./shared";
 import { Navigation, destinations } from "./Navigation";
+import { ManagedLeave } from "./ManagedLeave";
 import { PortalLeaves } from "./PortalLeaves";
 import { Notifications } from "./Notifications";
 import { Admissions } from "./Admissions";
@@ -298,6 +299,7 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
                   <strong>{r.name}</strong>
                   <span>{r.number}</span>
                   <span>{r.label}</span>
+                  <ManagedLeave name={r.name} placementId={r.placementId} done={message=>{tell(message);refresh();}} />
                   {user.canDecideMove && !r.pendingDeparture && <button className="btn" onClick={()=>move(r)}>Yatak değiştir</button>}
                   {r.pendingDeparture ? (
                     <span>İncelemede</span>
