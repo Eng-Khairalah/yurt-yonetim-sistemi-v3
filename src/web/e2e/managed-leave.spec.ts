@@ -20,7 +20,7 @@ test("Müdür izin taslağı, düzenleme, doğrudan gönderim ve kapsam",async({
     const placementId=row.placementId;
     const url="managed-leaves";
     const list=async()=> (await request.get("/api/building/drafts?placementId="+placementId)).json();
-    const date=new Date(Date.now()+86400000*(400+Math.floor(Math.random()*300))).toISOString().slice(0,10);
+    const date=new Date(Date.now()+86400000*427).toISOString().slice(0,10);
     const data={placementId,startAt:date+"T09:00",endAt:date+"T10:00",reason:"Gezi",action:"Taslak"};
     expect((await foreign(url,data)).status()).toBe(403);
     expect((await other.get("/api/building/drafts?placementId="+placementId)).status()).toBe(403);

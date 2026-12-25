@@ -1227,8 +1227,7 @@ const amountIssue = (() => {
               {reasonBox("İzin gerekçesi")}
             </div>
             <Hint>
-              Talep taslak olarak açılır. İzinler sayfasından onaya
-              gönderebilirsiniz.
+              Talebi taslak olarak kaydedebilir veya doğrudan onaya gönderebilirsiniz.
             </Hint>
           </>
         );
