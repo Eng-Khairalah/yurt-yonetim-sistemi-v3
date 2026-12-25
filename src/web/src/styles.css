@@ -1244,3 +1244,23 @@ dialog input[role="combobox"] {
   .top .bar .brand > span {display:flex;}
   .bar .home {width:44px;}
 }
+
+.op-search, .directory-search, .wf-input {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+:is(.op-search, .directory-search, .wf-input) > svg {
+  position: absolute;
+  inset-inline-start: 0.875rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+:is(.op-search, .directory-search, .wf-input) > input {
+  width: 100%;
+  min-height: 44px;
+  padding-inline-start: 2.625rem;
+}

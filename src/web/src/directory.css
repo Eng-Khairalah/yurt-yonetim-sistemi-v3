@@ -92,21 +92,6 @@
   text-overflow: ellipsis;
   min-height: 44px;
 }
-.directory-search {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-.directory-search > svg {
-  position: absolute;
-  left: 14px;
-  color: var(--muted);
-  pointer-events: none;
-}
-.directory .directory-search input {
-  padding-left: 42px;
-  min-height: 44px;
-}
 .directory-inline,
 .directory-sort,
 .directory-meta,

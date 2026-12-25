@@ -158,21 +158,6 @@
 .wf-search .muted {
   font-size: 0.875rem;
 }
-.wf-input {
-  position: relative;
-  display: block;
-}
-.wf-input svg {
-  position: absolute;
-  top: 50%;
-  left: 0.875rem;
-  transform: translateY(-50%);
-  pointer-events: none;
-  color: var(--muted);
-}
-.wf-input input[type="search"] {
-  padding-inline-start: 2.5rem;
-}
 .wf-pages {
   display: flex;
   justify-content: space-between;
