@@ -187,7 +187,7 @@ export function Internet({
                   kendi giriş ekranını kullanın. Demo erişimi parola sağlamaz.
                 </p>
               )}
-              <<ol className="internet-history">>
+              <ol className="internet-history">
                 {data.events
                   .filter((e) => e.internetAccessId === item.id)
                   .map((e, index) => (
