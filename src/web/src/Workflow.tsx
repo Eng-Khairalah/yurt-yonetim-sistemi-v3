@@ -1,3 +1,4 @@
+import { validStudentName } from "./studentName";
 import { CalendarField } from "./CalendarField";
 import { useLeavePolicy } from "./useLeavePolicy";
 import {
@@ -740,6 +741,8 @@ const amountIssue = (() => {
     const original = editable ? { id: row!.id, version: f.version } : {};
     switch (kind) {
       case "students": {
+        if (!validStudentName(f.firstName ?? "") || !validStudentName(f.lastName ?? ""))
+          throw Error("Ad ve soyad yalnızca harf, boşluk, kesme işareti ve kısa çizgi içerebilir.");
         const birthDate = [f.year, f.month, f.day].join("-");
         if (!validDay(birthDate) || birthDate >= today)
           throw Error(
@@ -947,7 +950,7 @@ const amountIssue = (() => {
           aria-describedby={key==="phone"?"phone-help":undefined}
           autoComplete="off"
           value={fields[key] ?? ""}
-          onChange={(e) => change(key, digits(e.target.value))}
+          onChange={(e) => change(key, key === "firstName" || key === "lastName" ? e.target.value : digits(e.target.value))}
         />
         <LengthHint value={fields[key]} max={maxLength}/>
       </label>

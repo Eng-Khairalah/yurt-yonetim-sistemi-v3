@@ -119,6 +119,22 @@ internal sealed class WriteService(Db db, CancellationToken ct)
         return value.Trim();
     }
 
+    private static string StudentName(string? value, string label)
+    {
+        var name = Text(value, 60, label);
+        bool letter = false;
+        foreach (var rune in value!.EnumerateRunes())
+        {
+            if (Rune.IsLetter(rune)) { letter = true; continue; }
+            if (letter && Rune.GetUnicodeCategory(rune) is UnicodeCategory.NonSpacingMark
+                or UnicodeCategory.SpacingCombiningMark or UnicodeCategory.EnclosingMark) continue;
+            if (rune.Value is ' ' or '-' or '‐' or '‑' or '\'' or 0x2019) { letter = false; continue; }
+            throw Invalid($"{label} yalnızca harf, boşluk, kesme işareti ve kısa çizgi içerebilir.");
+        }
+        if (!name.EnumerateRunes().Any(Rune.IsLetter)) throw Invalid($"{label} en az bir harf içermelidir.");
+        return name;
+    }
+
     private static string? Phone(string? value)
     {
         if (string.IsNullOrWhiteSpace(value)) return null;
@@ -172,8 +188,8 @@ internal sealed class WriteService(Db db, CancellationToken ct)
         var args = new DynamicParameters(new
         {
             Number = Digits(Text(r.Number, 20, "Öğrenci numarası")),
-            FirstName = Text(r.FirstName, 60, "Ad"),
-            LastName = Text(r.LastName, 60, "Soyad"),
+            FirstName = StudentName(r.FirstName, "Ad"),
+            LastName = StudentName(r.LastName, "Soyad"),
             Phone = Phone(r.Phone),
             Id = Existing(r.Id), Version = Version(r.Id, r.Version)
         });
