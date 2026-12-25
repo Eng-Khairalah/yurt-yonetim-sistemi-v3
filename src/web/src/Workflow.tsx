@@ -482,6 +482,7 @@ export function Workflow({ kind, row, close }: Props) {
       year,
       month,
       day,
+      initialCapacity: "0",
       enabled: row?.bedEnabled ?? row?.enabled ?? true,
     };
   });
@@ -762,7 +763,10 @@ const amountIssue = (() => {
       case "duties":
         return { ...original, name: f.name };
       case "rooms":
+        if (!editable && (!/^\d{1,3}$/.test(f.initialCapacity ?? "") || Number(f.initialCapacity) > 500))
+          throw Error("Başlangıç kapasitesi 0 ile 500 arasında olmalıdır.");
         return {
+          initialCapacity: editable ? 0 : Number(f.initialCapacity),
           ...original,
           blockId: Number(f.blockId),
           number: f.number,
@@ -1099,6 +1103,7 @@ const amountIssue = (() => {
           <div className="form-grid">
             {dropdown("blockId", "Bina", data.blocks)}
             {input("number", "Oda numarası", 12)}
+            {!editable && input("initialCapacity", "Başlangıç kapasitesi (0–500)", 3)}
             {enabledField}
           </div>
         );

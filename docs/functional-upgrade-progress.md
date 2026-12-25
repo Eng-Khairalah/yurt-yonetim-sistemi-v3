@@ -1,11 +1,11 @@
 # İşlevsel yükseltme
 
-Dal feature/functional-improvements. Başlangıç [9b0142e](https://github.com/Eng-Khairalah/yurt-yonetim-sistemi-v3/commit/9b0142e9cbb2ef79a102fcd5a8083609ed5bf12f). Yalıtılmış hedef YYS_V3_Test_Func9b0142. [M0 bulguları ve sınamalar](functional-m0-integrity.md). M1 sürüyor. 0092 temiz ve 0091 üzerinden kuruldu. İkinci çalıştırma değişiklik üretmedi. Katalog, derleme, lint ve Chrome 2/2 geçti. Sırada 0093 yataklı oda ve kapsamlı kapasite işlemi var. Ana dal ve demo şeması korunacak.
+Dal feature/functional-improvements. Başlangıç [9b0142e](https://github.com/Eng-Khairalah/yurt-yonetim-sistemi-v3/commit/9b0142e9cbb2ef79a102fcd5a8083609ed5bf12f). Yalıtılmış hedef YYS_V3_Test_Func9b0142. [M0 bulguları ve sınamalar](functional-m0-integrity.md). M1 sürüyor. 0092 temiz ve 0091 üzerinden kuruldu. İkinci çalıştırma değişiklik üretmedi. Katalog, derleme, lint ve Chrome 2/2 geçti. Son doğrulanmış kapasite değişikliği [4fd00fc](https://github.com/Eng-Khairalah/yurt-yonetim-sistemi-v3/commit/4fd00fc9c2991632da8e6d93c90d1f346c4a831c). 0093 kurulum, tekrar, yükseltme, lint ve derleme geçti. İlk geri alma kontrolünde XACT_STATE tablo sorgusuyla aynı deyimde yanıltıcı sonuç verdi. Ayrı deyimlerde hem kapalı işlem hem değişmeyen kayıt sayıları doğrulandı. Sırada 0094 oda kapasitesi var. Ana dal ve demo şeması korunacak.
 
 |Kimlik|İş|Durum|Dosya|Veritabanı|Yetki|Kanıt ve commit|Eksik|
 |---|---|---|---|---|---|---|---|
 |FUNC-001|Yatak ekleme|Pending|—|—|—|—|Uygulama ve doğrulama|
-|FUNC-002|Yataklı oda|Pending|—|—|—|—|Uygulama ve doğrulama|
+|FUNC-002|Yataklı oda|Verified|Writes.cs, Workflow.tsx|0093 usp_Room|Yurt Müdürü|initial-beds Chrome 1/1, initial-rollback.sql|Başlangıç 0–500|
 |FUNC-003|Kapasite düzenleme|Pending|—|—|—|—|Uygulama ve doğrulama|
 |FUNC-004|Fiziksel kapasite|In Progress|Reads.cs, Directory, Dashboard, Buildings, RoomInfo, Portal, BlockOperations|0092|Mevcut okuma sınırı|buildings, room-fill (Chrome)|Bina oturumu, emeklilik|
 |FUNC-005|Bakım sütunu|Verified|Reads.cs, Directory, Dashboard, Buildings, RoomInfo, Portal, BlockOperations|0092|Mevcut okuma sınırı|buildings, room-fill (Chrome)|—|

@@ -49,7 +49,7 @@ public sealed record WriteResult(int Id);
 public sealed record StudentInput(string Number, string FirstName, string LastName, DateOnly BirthDate,
     string? Phone = null, int? Id = null, string? Version = null, int? AdmissionBlockId = null);
 public sealed record BlockInput(string Code, string Name, int? Id = null, string? Version = null);
-public sealed record RoomInput(int BlockId, string Number, bool Enabled = true, int? Id = null, string? Version = null);
+public sealed record RoomInput(int BlockId, string Number, bool Enabled = true, int? Id = null, string? Version = null, int InitialCapacity = 0);
 public sealed record BedInput(int RoomId, string Code, bool Enabled = true, int? Id = null, string? Version = null);
 public sealed record StaffInput(string Code, string Name, int? Id = null, string? Version = null);
 public sealed record DutyInput(string Name, int? Id = null, string? Version = null);
@@ -194,6 +194,8 @@ internal sealed class WriteService(Db db, CancellationToken ct)
     public Task<WriteResult> Room(RoomInput r) => Execute("yys.usp_Room", new
     {
         BlockId = Key(r.BlockId), Number = Digits(Text(r.Number, 12, "Oda numarası")),
+        InitialCapacity = r.InitialCapacity is >= 0 and <= 500 && (r.Id is null || r.InitialCapacity == 0)
+            ? r.InitialCapacity : throw new ApiError(400,"capacity","Başlangıç kapasitesi 0 ile 500 arasında olmalıdır."),
         r.Enabled, Id = Existing(r.Id), Version = Version(r.Id, r.Version)
     });
 
