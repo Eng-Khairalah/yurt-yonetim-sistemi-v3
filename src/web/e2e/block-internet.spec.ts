@@ -38,7 +38,8 @@ test("BUG-20 · internet kararları yalnız yerel aktif kayıtlar için",async({
     await entry.getByRole("button",{name:"Etkinleştir"}).click();
     await page.getByLabel("Karar gerekçesi").fill("Yerel onay");
     await page.getByRole("dialog").getByRole("button",{name:"Kaydet"}).click();
-    await expect(entry.locator("li").last()).toContainText("Etkin");
+    await expect(entry.locator("li").last()).toContainText("Etkin · Siz · Yerel onay");
+    await expect(entry).not.toContainText("Hesap #");
     expect((await current()).status).toBe("Etkin");
     expect((await decide("Askıda",version)).status()).toBe(409);
     for(const status of ["Askıda","Etkin","İptal"]){

@@ -49,6 +49,7 @@ type Ledger = {
   issueCounts: { total: number; openCount: number };
   replies: {
     serviceTicketId: number;
+    actor: string;
     status: string;
     createdAt: string;
     body: string;
@@ -56,6 +57,7 @@ type Ledger = {
   items: Access[];
   events: {
     internetAccessId: number;
+    actor?: string;
     status: string;
     reason: string;
     eventAt: string;
@@ -394,7 +396,7 @@ export function Internet({
                           .filter((r) => r.serviceTicketId === i.id)
                           .map((r, k) => (
                             <li key={k}>
-                              {date(r.createdAt, true)} · {r.status} · {r.body}
+                              {date(r.createdAt, true)} · {r.status} · {r.actor} · {r.body}
                             </li>
                           ))}
                       </ol>
@@ -437,7 +439,7 @@ export function Internet({
                                   .map((e, k) => (
                                     <li key={k}>
                                       {date(e.eventAt, true)} · {e.status} ·{" "}
-                                      {e.reason}
+                                      {e.actor} · {e.reason}
                                     </li>
                                   ))}
                               </ol>

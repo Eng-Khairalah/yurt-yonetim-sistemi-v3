@@ -47,6 +47,6 @@ test("İnternet arızası ve çözümü rapora yansır",async({request,playwrigh
     expect(reply.status()).toBe(200);
     const resolved=await get();
     expect(resolved.issueCounts.openCount).toBe(before.issueCounts.openCount);
-    expect(resolved.replies).toContainEqual(expect.objectContaining({serviceTicketId:id,status:"Çözüldü",body:"Yönerge paylaşıldı."}));
+    expect(resolved.replies).toContainEqual(expect.objectContaining({serviceTicketId:id,actor:expect.stringMatching(/^Hesap #\d+$/),status:"Çözüldü",body:"Yönerge paylaşıldı."}));
   } finally {await personal.dispose();}
 });
