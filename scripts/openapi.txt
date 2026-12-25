@@ -49,6 +49,7 @@ POST /api/beds
 POST /api/blocks
 POST /api/building/admissions
 POST /api/building/beds
+POST /api/building/capacity
 POST /api/building/departure
 POST /api/building/gate
 POST /api/building/internet

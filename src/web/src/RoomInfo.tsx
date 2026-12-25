@@ -1,3 +1,4 @@
+import { CapacityEditor } from "./CapacityEditor";
 import { AddMenu } from "./AddMenu";
 import { Link } from "react-router-dom";
 import {
@@ -9,7 +10,7 @@ import {
 import { Avatar, Title, Empty, Status, useApp } from "./shared";
 import type { RoomDetailRecord } from "./records";
 export function RoomInfo({ room }: { room: RoomDetailRecord }) {
-  const { open, can, data } = useApp();
+  const { open, can, data, refresh } = useApp();
   const block = data.blocks.find((b) => b.id === room.blockId);
   // Başlık sayıları ve kartlar aynı oda yanıtından hesaplanır.
   const slots = room.slots;
@@ -30,6 +31,7 @@ export function RoomInfo({ room }: { room: RoomDetailRecord }) {
             Odayı düzenle
           </button>
         )}
+        {room.enabled && can("beds") && <CapacityEditor room={room} beds={slots} refresh={refresh} />}
         <AddMenu room={room} />
       </Title>
       <section className="panel">

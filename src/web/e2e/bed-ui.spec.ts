@@ -2,7 +2,7 @@
 import {test,expect} from "@playwright/test";
 import {testAccount} from "./util";
 
-test("Bina müdürü yatak durumunu yalnız okuyabilir",async({page})=>{
+test("Bina müdürü oda kapasitesini kendi bina ekranında açabilir",async({page})=>{
  const account=testAccount("bina-a");
  await page.goto("/");
  await page.locator("[name=username]").fill(account.username);
@@ -15,5 +15,6 @@ test("Bina müdürü yatak durumunu yalnız okuyabilir",async({page})=>{
  await expect(page.getByRole("button",{name:/Yatak ekle|Yatağı kaldır/})).toHaveCount(0);
  await page.reload();
  await expect(room).toBeVisible();
- await expect(room.getByRole("button")).toHaveCount(0);
+ await room.getByRole("button",{name:"Oda Kapasitesini Düzenle"}).click();
+ await expect(page.getByRole("dialog").getByLabel("Yeni kapasite")).toBeVisible();
 });
