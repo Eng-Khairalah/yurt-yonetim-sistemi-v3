@@ -66,6 +66,7 @@ POST /api/duties
 POST /api/gate
 POST /api/internet
 POST /api/leaves
+POST /api/locations/remove
 POST /api/login
 POST /api/logout
 POST /api/moves

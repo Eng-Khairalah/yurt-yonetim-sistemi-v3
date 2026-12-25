@@ -1,0 +1,42 @@
+// YYS:regression
+import { test, expect } from "@playwright/test";
+import { login, testAccount } from "./util";
+
+test("Bina ve oda silme yetkisi, bağımlılığı ve onayı",async ({page, request})=>{
+  await login(page);
+  const api = page.request;
+  const headers = {"X-CSRF-TOKEN":(await (await api.get("/api/csrf")).json()).token};
+  const post = (route:string,data:object)=>api.post("/api/"+route,{headers,data});
+  const code = "D"+String(Date.now()).slice(-9);
+  const {id:blockId} = await (await post("blocks",{code,name:"Silme sınaması"})).json();
+  const {id} = await (await post("rooms",{blockId,number:"201"})).json();
+  const room = await (await api.get("/api/rooms/"+id)).json();
+  const block = (await (await api.get("/api/dashboard")).json()).blocks.find((b:{id:number})=>b.id===blockId);
+  const remove = "locations/remove";
+  const b = {kind:"Block",id:blockId,version:block.version};
+  const r = {kind:"Room",id,version:room.version};
+  const csrf = async()=>({"X-CSRF-TOKEN":(await (await request.get("/api/csrf")).json()).token});
+  expect((await request.post("/api/login",{headers:await csrf(),data:testAccount("bina-a")})).status()).toBe(200);
+  for(const data of [b,r]) expect((await request.post("/api/"+remove,{headers:await csrf(),data})).status()).toBe(403);
+  expect((await post(remove,b)).status()).toBe(409);
+  expect((await post(remove,{...r,version:b.version})).status()).toBe(409);
+  const beds = await (await api.get("/api/beds")).json();
+  const occupied = beds.find((s:{state:string})=>s.state==="Dolu");
+  const used = await (await api.get("/api/rooms/"+occupied.roomId)).json();
+  expect((await post(remove,{kind:"Room",id:used.id,version:used.version})).status()).toBe(409);
+  await page.goto("/odalar/"+id);
+  await page.getByRole("button",{name:"Odayı Sil"}).click();
+  const dialog=page.getByRole("dialog");
+  await dialog.getByText("Vazgeç").click();
+  await expect(dialog).toBeHidden();
+  await page.getByRole("button",{name:"Odayı Sil"}).click();
+  await dialog.getByText("Silmeyi onayla").click();
+  await expect(page).toHaveURL(/\/odalar$/);
+  expect((await api.get("/api/rooms/"+id)).status()).toBe(404);
+  await page.goto("/binalar");
+  const card=page.locator(".building-grid article").filter({hasText:code});
+  await card.getByText("Binayı Sil").click();
+  await dialog.getByText("Silmeyi onayla").click();
+  await expect(card).toHaveCount(0);
+  expect((await post(remove,b)).status()).toBe(404);
+});

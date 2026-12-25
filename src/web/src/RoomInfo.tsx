@@ -1,3 +1,4 @@
+import { RemoveRecord } from "./RemoveRecord";
 import { CapacityEditor } from "./CapacityEditor";
 import { AddMenu } from "./AddMenu";
 import { Link } from "react-router-dom";
@@ -32,6 +33,7 @@ export function RoomInfo({ room }: { room: RoomDetailRecord }) {
           </button>
         )}
         {room.enabled && can("beds") && <CapacityEditor room={room} beds={slots} refresh={refresh} />}
+        {can("rooms") && <RemoveRecord kind="Room" record={room} label={room.label} />}
         <AddMenu room={room} />
       </Title>
       <section className="panel">

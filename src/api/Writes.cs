@@ -25,6 +25,7 @@ public static class WriteEndpoints
         }
 
         Map<StudentInput>("/students", operations, (s, r) => s.Student(r));
+        Map<RemoveLocationInput>("/locations/remove", admin, (s, r) => s.RemoveLocation(r));
         Map<BlockInput>("/blocks", operations, (s, r) => s.Block(r));
         Map<RoomInput>("/rooms", operations, (s, r) => s.Room(r));
         Map<BedInput>("/beds", operations, (s, r) => s.Bed(r));
@@ -49,6 +50,7 @@ public sealed record WriteResult(int Id);
 public sealed record StudentInput(string Number, string FirstName, string LastName, DateOnly BirthDate,
     string? Phone = null, int? Id = null, string? Version = null, int? AdmissionBlockId = null);
 public sealed record BlockInput(string Code, string Name, int? Id = null, string? Version = null);
+public sealed record RemoveLocationInput(string Kind, int Id, string Version);
 public sealed record RoomInput(int BlockId, string Number, bool Enabled = true, int? Id = null, string? Version = null, int InitialCapacity = 0);
 public sealed record BedInput(int RoomId, string Code, bool Enabled = true, int? Id = null, string? Version = null);
 public sealed record StaffInput(string Code, string Name, int? Id = null, string? Version = null);
@@ -189,6 +191,12 @@ internal sealed class WriteService(Db db, CancellationToken ct)
     {
         Code = Digits(Text(r.Code, 12, "Bina kodu")), Name = Text(r.Name, 80, "Bina adı"),
         Id = Existing(r.Id), Version = Version(r.Id, r.Version)
+    });
+
+    public Task<WriteResult> RemoveLocation(RemoveLocationInput r) => Execute("yys.usp_RemoveLocation", new
+    {
+        Kind = r.Kind is "Room" or "Block" ? r.Kind : throw Invalid("Kayıt türü geçersiz."),
+        Id = Key(r.Id), Version = Version(r.Id, r.Version)
     });
 
     public Task<WriteResult> Room(RoomInput r) => Execute("yys.usp_Room", new
