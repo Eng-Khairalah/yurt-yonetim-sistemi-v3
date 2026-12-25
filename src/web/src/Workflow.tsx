@@ -606,10 +606,10 @@ const amountIssue = (() => {
 
   if (!validMoney) {
     if (!/^-?\d+(\.\d+)?$/.test(amount))
-      return "Lütfen geçerli bir tutar girin.";
+      return "Sıfırdan büyük bir tutar girin. Yalnızca rakam ve ondalık ayırıcı kullanın.";
 
     if (+amount <= 0)
-      return "Tutar sıfırdan büyük olmalıdır.";
+      return "Sıfırdan büyük bir tutar girin.";
 
     const [whole, decimal = ""] = amount.split(".");
 
@@ -617,9 +617,9 @@ const amountIssue = (() => {
       return "Girilen tutar çok büyük.";
 
     if (decimal.length > 2)
-      return "En fazla iki ondalık basamak girin.";
+      return "Sıfırdan büyük, en fazla iki ondalık basamaklı bir tutar girin.";
 
-    return "Lütfen geçerli bir tutar girin.";
+    return "Sıfırdan büyük bir tutar girin. Yalnızca rakam ve ondalık ayırıcı kullanın.";
   }
 
   if (kind === "payments" && charge && +amount > charge.balance)

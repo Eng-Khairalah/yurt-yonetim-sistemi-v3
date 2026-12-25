@@ -16,7 +16,11 @@ type Profile = {
 };
 
 const dialog = (page: Page) => page.getByRole("dialog");
-const submit = (form: Locator) => form.locator('button[type="submit"]');
+const submit = (form: Locator) => form.locator('button[type="submit"]:not([value="submitLeave"])');
+async function expectSubmissionBlocked(form: Locator) {
+  await expect(submit(form), 'Form kaydı kapalı').toBeDisabled();
+  await expect(form.locator('button[type="submit"]:enabled')).toHaveCount(0);
+}
 const search = (form: Locator) =>
   form.getByPlaceholder("Ad, numara veya yatak");
 
@@ -63,7 +67,7 @@ async function choose(
   previous?: string,
 ): Promise<Profile> {
   const form = dialog(page);
-  await expect(submit(form)).toBeDisabled();
+  await expectSubmissionBlocked(form);
   if (previous) await delaySearch(page, previous, number);
   else await search(form).fill(number);
   await expect(form.locator(".wf-results small")).toHaveText([number]);
@@ -85,7 +89,7 @@ async function choose(
     try {
       await search(form).press("Enter");
       await expect.poll(() => waiting).toBe(true);
-      await expect(submit(form)).toBeDisabled();
+      await expectSubmissionBlocked(form);
       await expect(form.locator(".wf-person")).toHaveCount(0);
     } finally {
       release();
@@ -147,13 +151,13 @@ async function switchStudents(
       number,
       number === to ? from : undefined,
     );
-    await expect(submit(form)).toBeDisabled();
+    await expectSubmissionBlocked(form);
     await checkEmpty(current);
     await edit();
     await change(page, true);
   }
   const target = await choose(page, to);
-  await expect(submit(form)).toBeDisabled();
+  await expectSubmissionBlocked(form);
   await checkEmpty(target);
   expect(target.student.id).not.toBe(original.student.id);
   return { original, target };
@@ -206,6 +210,7 @@ test("H01 • İzin gerekçesi ve tarihleri yalnız seçilen öğrenciye aittir"
   page,
 }) => {
   const form = await open(page, "İzin talebi oluştur");
+  await expect(form.getByRole("button", { name: "Onaya Gönder" })).toBeDisabled();
   const start = form.getByLabel("Başlangıç",{exact:true});
   const end = form.getByLabel("Bitiş",{exact:true});
   const reason = form.getByLabel("İzin gerekçesi");
@@ -228,7 +233,7 @@ test("H01 • İzin gerekçesi ve tarihleri yalnız seçilen öğrenciye aittir"
   );
   await start.fill(day + "T09:15");
   await end.fill(day + "T18:30");
-  await expect(submit(form)).toBeDisabled();
+  await expectSubmissionBlocked(form);
   const fresh = "Yeni öğrencinin bilim gezisi";
   await reason.fill(fresh);
   await save(
@@ -248,7 +253,7 @@ test("BUG-19 • İleri ay tahakkuku ve yinelenen kayıt koruması", async ({ pa
   const due = form.getByLabel("Son ödeme tarihi", { exact: true });
   await due.fill(month.slice(0, 4) + "-05-31");
   await form.getByLabel("Tutar (₺)").fill("456,75");
-  await expect(submit(form)).toBeDisabled();
+  await expectSubmissionBlocked(form);
   await due.fill(month + "-15");
   const response = page.waitForResponse(/\/api\/charges$/);
   await submit(form).click();
@@ -299,7 +304,7 @@ test("H01 • Ücret türü, dönem, son ödeme tarihi ve tutar yeniden seçilir
   );
   const month = pair.target.asOf.slice(0, 7);
   await amount.fill("54,75");
-  await expect(submit(form)).toBeDisabled();
+  await expectSubmissionBlocked(form);
   await due.fill(month + "-24");
   await save(
     page,
@@ -412,5 +417,5 @@ test("H01 • Borç onayı öğrenci değişince korunmaz", async ({ page }) => 
   await change(page, true);
   await choose(page, "2009");
   await expect(confirmation).not.toBeChecked();
-  await expect(submit(form)).toBeDisabled();
+  await expectSubmissionBlocked(form);
 });
