@@ -45,8 +45,8 @@ dialog.calendar-picker {
   padding: 0.4rem;
   height: 2.5rem;
   border-radius: 0.5rem;
-  border: 1px solid #94adaf;
-  background: white;
+  border: 1px solid var(--field-edge);
+  background: var(--surface);
   color: inherit;
   font: inherit;
 }
@@ -72,25 +72,25 @@ dialog.calendar-picker {
 .calendar-cells button {
   min-height: 2.55rem;
   border-radius: 0.5rem;
-  background: white;
+  background: var(--surface);
   color: inherit;
   font: inherit;
   border: 0;
   padding: 0;
 }
 .calendar-cells button:enabled:hover {
-  background: #e0f4ef;
-  color: #09483f;
+  background: var(--soft);
+  color: var(--brand);
 }
 .calendar-cells button[aria-pressed="true"] {
-  background: #08655d;
-  color: white;
+  background: var(--brand);
+  color: var(--brand-text);
 }
 .calendar-cells button:disabled {
   opacity: 0.45;
 }
 .calendar-cells button:focus-visible {
-  outline: 2px solid #12665f;
+  outline: 2px solid var(--focus);
   outline-offset: 1px;
 }
 .calendar-picker label {
