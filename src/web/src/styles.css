@@ -98,7 +98,7 @@ textarea::placeholder {
 input:focus,
 textarea:focus,
 select:focus {
-  outline: 2px solid #2a928f;
+  outline: 2px solid var(--focus);
   outline-offset: 1px;
 }
 input[type="checkbox"],
@@ -251,11 +251,11 @@ a.person:hover {
   font-size: 1.34rem;
   font-weight: 780;
   letter-spacing: -0.055em;
-  color: #103e40;
+  color: var(--ink);
 }
 .brand > span {
   background: var(--brand);
-  color: white;
+  color: var(--brand-text);
   display: grid;
   place-items: center;
   border-radius: 11px;
@@ -277,7 +277,7 @@ a.person:hover {
 .navitem {
   position: relative;
   padding: 8px 13px;
-  color: #475d67;
+  color: var(--muted);
   white-space: nowrap;
 }
 .bar nav > .navitem,
@@ -287,7 +287,7 @@ a.person:hover {
 }
 .navitem:hover,
 .dropdown button:hover {
-  background: #f1f7f7;
+  background: var(--surface-hover);
   color: var(--brand);
 }
 .navitem.active,
@@ -335,7 +335,7 @@ a.person:hover {
 }
 .searchbtn {
   gap: 10px;
-  background: #f6f8f9;
+  background: var(--surface-secondary);
   color: var(--muted);
   font-weight: 460;
   padding: 0 11px;
@@ -360,7 +360,7 @@ kbd {
   width: 36px;
   height: 36px;
   background: var(--surface-active);
-  color: #155956;
+  color: var(--brand);
 }
 .dropdown {
   position: absolute;
@@ -494,7 +494,7 @@ table {
 }
 th,
 td {
-  border-top: 1px solid #e5ebee;
+  border-top: 1px solid var(--line);
   text-align: inherit;
   padding: 10px 18px;
   vertical-align: middle;
@@ -502,7 +502,7 @@ td {
 }
 th {
   background: var(--surface-secondary);
-  color: #4e636d;
+  color: var(--muted);
   font-weight: 580;
   height: 46px;
   font-size: 0.875rem;
@@ -515,7 +515,7 @@ td .btn {
   font-size: 0.875rem;
 }
 tbody tr:hover {
-  background: #f8fbfb;
+  background: var(--surface-hover);
 }
 td .toolbar {
   flex-wrap: nowrap;
@@ -717,13 +717,13 @@ dialog input[role="combobox"] {
 }
 .metric > div {
   gap: 11px;
-  color: #425760;
+  color: var(--muted);
   font-weight: 560;
   font-size: 0.925rem;
 }
 .metric > div > svg {
   margin-left: auto;
-  color: #70868f;
+  color: var(--muted);
 }
 .metric-icon {
   width: 36px;
@@ -797,7 +797,7 @@ dialog input[role="combobox"] {
   margin-right: 6px;
 }
 .legend span + span:before {
-  background: #d7e6e6;
+  background: var(--surface-disabled);
 }
 .bars {
   flex: 1;
@@ -820,7 +820,7 @@ dialog input[role="combobox"] {
 }
 .bar-row i {
   display: block;
-  background: #24978c;
+  background: var(--brand);
   height: 100%;
   border-radius: 6px;
 }
@@ -837,11 +837,11 @@ dialog input[role="combobox"] {
 .request {
   gap: 12px;
   padding: 14px 22px;
-  border-top: 1px solid #e8eef0;
+  border-top: 1px solid var(--line);
   font-size: 0.9rem;
 }
 .request:hover {
-  background: #f7fcfb;
+  background: var(--surface-hover);
 }
 .request b {
   font-weight: 600;
@@ -854,7 +854,7 @@ dialog input[role="combobox"] {
   display: grid;
   place-items: center;
   padding: 22px;
-  background: #edf4f3;
+  background: var(--bg);
 }
 .signin > section {
   background: var(--surface);
