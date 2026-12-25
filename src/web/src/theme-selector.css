@@ -1,0 +1,5 @@
+.theme-selector { display:inline-flex; align-items:center; gap:6px; min-width:0; color:var(--ink); }
+.theme-selector > svg { width:18px; height:18px; color:var(--brand); flex-shrink:0; }
+.theme-selector select { width:auto; min-height:44px; max-width:100%; padding:6px 8px; font-size:.85rem; font-weight:550; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:9px; cursor:pointer; }
+.signin .theme-selector { margin-bottom:18px; }
+@media(max-width:760px) { .theme-selector > svg { display:none; } .theme-selector select { max-width:108px; font-size:.75rem; padding:4px; } }
