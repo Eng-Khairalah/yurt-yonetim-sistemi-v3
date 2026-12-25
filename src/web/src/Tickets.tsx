@@ -1,3 +1,4 @@
+import "./management.css";
 import { useEffect, useState } from "react";
 import {
   api,
@@ -30,8 +31,8 @@ type Data = { items: Entry[]; replies: Reply[] };
 export function TicketDesk() {
   const { revision, refresh } = useApp();
   return (
-    <div className="stack">
-      <h1>Özel başvurular</h1>
+    <div className="stack management-page">
+      <h1>Özel Başvurular</h1>
       <p>Öğrenciye yanıt verin ve çözüm sürecini kaydedin.</p>
       <Tickets revision={revision} refresh={refresh} />
     </div>
@@ -91,7 +92,7 @@ export function Tickets({
     data &&
     !data.items.some((i) => i.id === form.id && i.version === form.version);
   return (
-    <section className="panel stack">
+    <section className="panel stack management-panel">
       {student && (
         <>
           <p>
@@ -116,7 +117,7 @@ export function Tickets({
         <>
           {!data.items.length && <Empty text="Henüz başvuru yok." />}
           {data.items.map((item) => (
-            <article key={item.id} className="panel stack ticket">
+            <article key={item.id} className="panel stack ticket management-card">
               <div className="portal-line">
                 <strong>
                   #{item.id} · {item.kind} · {item.category}
@@ -128,7 +129,7 @@ export function Tickets({
                 {item.sharedBlockId ? "Bina ile paylaşıldı" : "Özel"} · {item.studentName} · {date(item.createdAt, true)}
               </p>
               <p>{item.body}</p>
-              <ol>
+              <ol className="management-history">
                 <li>{date(item.createdAt, true)} · Alındı</li>
                 {data.replies
                   .filter((r) => r.serviceTicketId === item.id)
