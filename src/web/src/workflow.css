@@ -35,7 +35,7 @@
   border-radius: 0.6rem;
 }
 .wf-form input[readonly] {
-  background: #f4f7f9;
+  background: var(--surface-secondary);
 }
 .wf-form .modal-foot {
   display: flex;
@@ -75,13 +75,13 @@
   align-items: end;
 }
 .wf-hint {
-  color: #31576a;
+  color: var(--ink);
   display: flex;
   align-items: flex-start;
   gap: 0.625rem;
   border-radius: 0.75rem;
   padding: 0.75rem 1rem;
-  background: #eef6fa;
+  background: var(--surface-secondary);
   font-size: 0.9375rem;
   line-height: 1.5;
 }
@@ -109,7 +109,7 @@
   transition: background-color 0.18s;
 }
 .wf-person {
-  background: #f5f8fa;
+  background: var(--bg);
   padding: 0.75rem 1rem;
 }
 .wf-person strong,
@@ -249,9 +249,9 @@
   gap: 0.625rem;
 }
 .wf-beds button {
-  border: 1px solid #a8d5c7;
-  background: #f0faf6;
-  color: #12674f;
+  border: 1px solid var(--line);
+  background: var(--success-bg);
+  color: var(--success);
   font-size: 0.8125rem;
   display: flex;
   align-items: center;
@@ -277,21 +277,21 @@
   overflow-wrap: anywhere;
 }
 .wf-beds button[data-state="Dolu"] {
-  color: #465978;
-  background: #f1f4fa;
-  border-color: #e0e6f0;
+  color: var(--info);
+  background: var(--info-bg);
+  border-color: var(--line);
 }
 .wf-beds button[data-state="Bakımda"] {
-  color: #815310;
-  background: #fff8eb;
-  border-color: #f0e0c7;
+  color: var(--warning);
+  background: var(--warning-bg);
+  border-color: var(--line);
 }
 .wf-beds button:enabled:hover {
   border-color: var(--brand);
   box-shadow: 0 0 0 1px var(--brand);
 }
 .wf-beds button[aria-pressed="true"] {
-  color: white;
+  color: var(--brand-text);
   background: var(--brand);
   border-color: var(--brand);
 }
@@ -300,8 +300,8 @@
   gap: 0.75rem;
   min-width: 0;
   padding: 1rem;
-  background: #eef6fa;
-  color: #31576a;
+  background: var(--surface-secondary);
+  color: var(--ink);
   border-radius: 0.75rem;
 }
 .wf-version p {
