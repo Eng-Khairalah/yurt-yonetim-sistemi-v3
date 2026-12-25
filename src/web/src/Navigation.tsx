@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { RoomTree } from "./RoomTree";
 import { NavLink, useLocation } from "react-router-dom";
 import {
   ArrowLeftRight,
@@ -429,6 +430,9 @@ export function Navigation({
                       .map((item) => (
                         <div key={item.to}>
                           <Item item={item} compact={compact} />
+                          {role === "Yönetici" && resize && !compact && item.to === "/odalar" && (
+                            <RoomTree />
+                          )}
                         </div>
                       ))}
                   </>
