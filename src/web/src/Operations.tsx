@@ -926,8 +926,8 @@ const reports = [
   ],
   ["Boş yataklar", "Şu anda hizmete açık ve atama yapılabilecek yataklar."],
   ["Güncel yerleşim", "Açık ataması bulunan öğrenciler ve yatakları."],
-  ["Oda kapasitesi", "Kullanılabilir, dolu ve boş yatak sayıları."],
-  ["Tam dolu odalar", "Kullanılabilir yataklarının tamamı dolu olan odalar."],
+  ["Oda kapasitesi", "Fiziksel kapasite, dolu, boş, bakımda ve işletmeye açık yatak sayıları."],
+  ["İşletme kapasitesi dolu odalar", "Hizmete açık yataklarının tamamı dolu olan odalar. Bakımdaki yataklar fiziksel kapasiteye dahildir."],
   [
     "Yurtta kalmayan öğrenciler",
     "Açık konaklaması olmayan tüm kayıtlı öğrenciler.",
