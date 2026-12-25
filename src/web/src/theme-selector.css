@@ -1,0 +1,11 @@
+.theme-selector { position:relative; display:inline-flex; flex:none; align-items:center; color:var(--ink); }
+.theme-trigger { width:44px; min-width:44px; height:44px; color:var(--ink); }
+.theme-trigger svg { width:20px; height:20px; }
+.theme-trigger[aria-expanded="true"] { background:var(--surface-active); color:var(--brand); }
+.theme-options { position:absolute; top:calc(100% + 8px); right:0; width:190px; padding:6px; border:1px solid var(--line); border-radius:12px; background:var(--surface); box-shadow:var(--shadow-lg); z-index:80; }
+.theme-options button { display:flex; align-items:center; gap:10px; width:100%; padding:8px 10px; text-align:left; border-radius:8px; font-size:.875rem; color:var(--ink); }
+.theme-options button span { flex:1; }
+.theme-options button:hover { background:var(--surface-hover); }
+.theme-options button[aria-pressed="true"] { background:var(--surface-active); color:var(--brand); }
+.signin .theme-selector { display:flex; justify-content:flex-end; margin-bottom:12px; }
+@media print { .theme-selector { display:none !important; } }

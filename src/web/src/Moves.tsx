@@ -1,3 +1,4 @@
+import "./management.css";
 import { useEffect, useState } from "react";
 import {
   api,
@@ -34,8 +35,8 @@ type Action = "Gönder" | "Onaylandı" | "Reddedildi" | "Geri çekildi";
 export function MoveDesk() {
   const { refresh, revision } = useApp();
   return (
-    <div className="stack">
-      <h1>Taşıma talepleri</h1>
+    <div className="stack management-page">
+      <h1>Taşıma Talepleri</h1>
       <p>Yerel ve binalar arası talepleri inceleyin.</p>
       <Moves student={false} refresh={refresh} revision={revision} />
     </div>
@@ -109,7 +110,7 @@ export function Moves({
       .includes(filter.trim().toLocaleLowerCase("tr-TR")),
   );
   return (
-    <section className="stack panel">
+    <section className="stack panel management-panel">
       {notice && <p role="status">{notice}</p>}
       {current?.error ? (
         <Failure error={current.error} retry={refresh} />
@@ -134,7 +135,7 @@ export function Moves({
             <Empty text="Gösterilecek taşıma talebi yok." />
           )}
           {data.items.map((item) => (
-            <article key={item.id} className="stack panel">
+            <article key={item.id} className="stack panel management-card">
               <div className="portal-line">
                 <strong>
                   #{item.id} · {item.studentName}
@@ -144,7 +145,7 @@ export function Moves({
               <p>
                 {item.sourceLabel} → {item.targetLabel}
               </p>
-              <ol>
+              <ol className="management-history">
                 <li>
                   {date(item.requestedAt, true)} · Talep oluşturuldu ·{" "}
                   {item.reason}

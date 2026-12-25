@@ -1,3 +1,5 @@
+import { initializeTheme } from "./theme";
+import { ThemeSelector } from "./ThemeSelector";
 import {installTooltips} from "./tooltips";
 import {installValidation} from "./formValidation";
 import type { BedChoice, Student, Room, SearchPage } from "./records";
@@ -39,6 +41,7 @@ import {
 import "@fontsource-variable/inter";
 
 import "./styles.css";
+initializeTheme();
 installValidation();
 installTooltips();
 import {
@@ -143,6 +146,8 @@ function LoginPage({ done }: { done: (user: User) => void }) {
           <div className="mobile-brand">
             <Brand />
           </div>
+
+          <ThemeSelector />
           <h2>Oturum açın</h2>
           <p className="muted">Personel hesabınızla devam edin.</p>
           <label className="field">
@@ -422,6 +427,7 @@ function Header({ logout }: { logout: () => void }) {
         </Link>
         <span className="crumb">{active?.label}</span>
         <div className="tools">
+
           <Notifications
             home={user.home}
             read={sync.read}
@@ -465,6 +471,7 @@ function Header({ logout }: { logout: () => void }) {
               </div>
             )}
           </div>
+          <ThemeSelector />
           <div className="anchor account">
             <button
               className="account-btn"

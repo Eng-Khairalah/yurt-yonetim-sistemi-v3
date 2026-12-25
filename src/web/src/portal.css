@@ -9,9 +9,9 @@
   position: sticky;
   top: 0;
   z-index: 10;
-  background: white;
+  background: var(--surface);
   padding: 12px 5%;
-  border-bottom: 1px solid #dce4ee;
+  border-bottom: 1px solid var(--line);
 }
 .portal header > span {
   flex: 1;
@@ -32,14 +32,14 @@
   margin: 0.5rem 0 0;
   font-size: 1.4rem;
   font-weight: 700;
-  color: #164b53;
+  color: var(--ink);
 }
 .portal .panel {
   padding: 1.25rem;
   overflow-wrap: anywhere;
 }
 .portal-line {
-  border-top: 1px solid #dee6ed;
+  border-top: 1px solid var(--line);
   padding: 1rem 0;
   justify-content: space-between;
 }
@@ -92,6 +92,6 @@
     display: none;
   }
   .portal .rail-shell {
-    background: white;
+    background: var(--surface);
   }
 }

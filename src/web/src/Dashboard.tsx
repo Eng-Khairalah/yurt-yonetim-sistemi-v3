@@ -97,7 +97,7 @@ export function Dashboard() {
                   background:
                     "conic-gradient(var(--brand) " +
                     (capacity ? (occupied * 100) / capacity : 0) +
-                    "%, #e6eeef 0)",
+                    "%, var(--surface-disabled) 0)",
                 }}
               >
                 <div>

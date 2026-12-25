@@ -19,3 +19,46 @@ for(const locale of ["en-US","ar-SA","tr-TR"]){
     }finally{await page.close();}
   });
 }
+for (const locale of ["en-US", "ar-SA", "tr-TR"]) {
+  test(
+    "L10N-001 · Türkçe alan ipuçları " + locale,
+    async ({ browser, baseURL }) => {
+      const page = await browser.newPage({
+        baseURL,
+        locale,
+      });
+
+      try {
+        await page.goto("/");
+
+        const username = page.locator("[name=username]");
+        const password = page.locator("[name=password]");
+
+        for (const field of [username, password]) {
+          await field.hover();
+
+          await expect(field).toHaveAttribute(
+            "title",
+            "Lütfen bu alanı doldurun."
+          );
+
+          await field.fill("ornek123");
+
+          await expect(field).not.toHaveAttribute(
+            "title",
+            "Lütfen bu alanı doldurun."
+          );
+
+          await field.fill("");
+
+          await expect(field).toHaveAttribute(
+            "title",
+            "Lütfen bu alanı doldurun."
+          );
+        }
+      } finally {
+        await page.close();
+      }
+    }
+  );
+}

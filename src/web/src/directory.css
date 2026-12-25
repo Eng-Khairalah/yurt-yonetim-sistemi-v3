@@ -317,7 +317,7 @@
   .directory .table-wrap td:first-child { border:0; }
   .directory .table-wrap td::before {
     content:attr(data-label);
-    color:#48626b;
+    color:var(--muted);
     font-weight:600;
     font-size:.82rem;
   }

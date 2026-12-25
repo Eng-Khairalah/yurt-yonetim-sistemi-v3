@@ -1,3 +1,4 @@
+import { ThemeSelector } from "./ThemeSelector";
 import { useEffect, useState } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { Building2, LogOut, RefreshCw, Menu } from "lucide-react";
@@ -213,6 +214,8 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
           <RefreshCw size={18} />
         </button>
         <Notifications home={user.home} read={read} />
+
+        <ThemeSelector />
         <button className="btn" onClick={logout}>
           <LogOut size={18} />
           Çıkış
