@@ -1,6 +1,6 @@
 # Son inceleme
 
-Dal feature/final-manual-review-corrections · Doğrulanan uygulama [c526b39](https://github.com/Eng-Khairalah/yurt-yonetim-sistemi-v3/commit/c526b397f9f5ccf5e94aa626afff1f8da103689a) · YYS_V3_Test_Rev_16f3fcd_01 · 5497. 30/30 hedefli denetim tamamlandı. Kapsamlı koşum .local/qa-c526b397/all.log içinde sürüyor. Ardından ZIP kurulumu ve PR doğrulaması yapılacak. Firefox ve WebKit kurulu değil.
+Dal feature/final-manual-review-corrections · Doğrulanan uygulama [c526b39](https://github.com/Eng-Khairalah/yurt-yonetim-sistemi-v3/commit/c526b397f9f5ccf5e94aa626afff1f8da103689a) · YYS_V3_Test_Rev_16f3fcd_01 · 5497. 30/30 hedefli denetim tamamlandı. Koşum 0ae26afc93ff ve SM01 hedefli tekrar ile 225/225 geçti. TX1 doğrulandı. Sırada paket kurulumu ve PR doğrulaması var. Firefox ve WebKit kurulu değil.
 
 ### Test gerekçesi ve kanıt
 

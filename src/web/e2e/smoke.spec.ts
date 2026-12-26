@@ -12,11 +12,12 @@ test("SM01 • Oturum, gösterge, bina raporu ve boş yataklar", async ({
   await page.goto("/raporlar");
   const bar = page.locator(".op-report");
   const block = bar.getByLabel("Bina");
-  await expect(block.locator("option").nth(1)).toContainText("Akdeniz");
+  const target = block.getByRole("option", {name:"A · Akdeniz", exact:true});
+  await expect(target).toHaveCount(1);
   const reply = page.waitForResponse(
     (r) => r.url().includes("/api/report?") && r.url().includes("blockId="),
   );
-  await block.selectOption({ index: 1 });
+  await block.selectOption({label:"A · Akdeniz"});
   expect((await reply).ok()).toBe(true);
   await expect(page.locator("tbody tr")).toHaveCount(1);
   await expect(page.locator("tbody tr td").first()).toHaveText("A");

@@ -1,5 +1,24 @@
 # Doğrulama defteri
 
+## 0106 son kabul sınamaları
+
+Uygulama c526b39. PowerShell 7 ile scripts/Test.ps1 koşumu 0ae26afc93ff. Kaynak arşivi üzerinden yeni veritabanları kullanıldı. [REV-001–030 kanıtları](manual-review-progress.md) · [Bağımsız sınama yönergesi](qa-verification-tr.md)
+
+| Grup | İlk geçiş | Düzeltme sonrası benzersiz başarılı |
+|---|---:|---:|
+| Vitest | 52 | 52 |
+| ASP.NET Core API | 18 | 18 |
+| Rapor | 1 | 1 |
+| Chrome tarayıcı | 21 | 21 |
+| Regresyon | 132 | 133 |
+| Toplam | 224 | 225 |
+
+İlk çalıştırmada tek hata SM01 oldu. Yeni üçüncü binanın sayısal kodu A kodundan önce sıralandı. smoke.spec.ts artık A · Akdeniz seçeneğinin tek olduğunu doğrulayıp etiketiyle seçiyor. Aynı regresyon veritabanında tekrar 1/1 geçti. Ardından 10-tests/move-rollback.sql yerleşim, talep, işlem izi ve bildirimin korunduğunu doğruladı. Bu sonuç tam koşum ile hedefli tekrarın birleşimidir. Uygulama kodu değişmedi. Açık hata ve atlanan test yok. Önceki 218 teste yedi yeni Playwright senaryosu eklendi. SQL, Edge ve ek rol kontrolleri toplama ikinci kez katılmadı.
+
+Temiz kurulum, 26 geçişten yükseltme, tarihsel veri, tekrarlı kurulum, sapma reddi, eşzamanlı yazma, TX01 ve ilişkiler doğrulandı. SQL Server yys sayımı 34 tablo, 238 alan, 64 FK, 52 CHECK, 81 yordam, 33 tetikleyici, 4 görünüm ve 82 dizin verdi. dbo şemasında iki teknik tablo vardır. OpenAPI 99 yöntem ve yol içerir.
+
+Yerel çalışma kaydı .local/qa-c526b397/all.log dosyasındadır. Ham günlükler pakete alınmaz. [İzin filtresi](evidence/ui/rev-izin.png) ve [hedef seçimi](evidence/ui/rev-hedef.png) yalnız sentetik örnekler içerir.
+
 [0099 hedefli sınamalar ve sürümler](functional-upgrade-progress.md). Aşağıdaki önceki teslim sayıları tarihsel ölçümlerdir.
 
 ## Nasıl tekrarlanır?
