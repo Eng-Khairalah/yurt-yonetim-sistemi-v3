@@ -1,4 +1,5 @@
 import "./management.css";
+import { CalendarField } from "./CalendarField";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -99,6 +100,8 @@ export function Internet({
 }) {
   const [page, go] = useState(1);
   const path = local ? "/building/internet" : "/internet";
+  const [resetDates, reset] = useState(0);
+  const [firstDay, first] = useState("");
   const [query, filter] = useState("");
   const [issues, showIssues] = useState(false);
   const [blocks, setBlocks] = useState<Building[]>([]);
@@ -198,6 +201,8 @@ export function Internet({
             filter(params.toString());
           }}
           onReset={() => {
+            reset(n=>n+1);
+            first("");
             go(1);
             filter("");
           }}
@@ -240,14 +245,8 @@ export function Internet({
               ))}
             </select>
           </label>
-          <label className="field">
-            İlk gün
-            <input name="from" type="date" lang="tr" />
-          </label>
-          <label className="field">
-            Son gün
-            <input name="until" type="date" lang="tr" />
-          </label>
+          <CalendarField key={"from"+resetDates} kind="day" optional name="from" label="İlk Gün" onChange={first} />
+          <CalendarField key={"until"+resetDates} kind="day" optional name="until" label="Son Gün" min={firstDay} />
           <button className="btn primary">Filtrele</button>
           <button className="btn" type="reset">
             Temizle
