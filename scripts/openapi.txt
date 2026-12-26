@@ -74,6 +74,7 @@ POST /api/login
 POST /api/logout
 POST /api/managed-leaves
 POST /api/moves
+POST /api/notifications/read-all
 POST /api/notifications/{id}/read
 POST /api/operations/{list}/search
 POST /api/payment-intents
