@@ -1,10 +1,11 @@
 // YYS:regression
+import {fixtureNumber} from "./util";
 import { test, expect } from "@playwright/test";
 import { login, testAccount } from "./util";
 
 test("Yeni öğrenci, bina değişikliği ve yerel kabul", async ({ page, browser, baseURL }) => {
   await login(page);
-  const number = String(Date.now());
+  const number = fixtureNumber();
   await page.getByRole("button", {name:"Hızlı İşlemler"}).click();
   await page.locator(".quick").getByText("Yeni öğrenci").click();
   const form = page.getByRole("dialog");

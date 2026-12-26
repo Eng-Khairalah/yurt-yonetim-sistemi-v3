@@ -1,4 +1,5 @@
 // YYS:regression
+import {fixtureNumber} from "./util";
 import {test,expect} from "@playwright/test";
 import {login,testAccount} from "./util";
 import {departureFixture} from "./departure-fixture";
@@ -10,7 +11,7 @@ test("Öğrenci silme ve geçmişi koruyan arşiv",async({page,request})=>{
   const post=(path:string,data:object)=>api.post("/api/"+path,{headers,data});
   const profile=async(id:number)=>(await api.get("/api/students/"+id)).json();
   const route="students/record";
-  const number="D"+Date.now();
+  const number="D"+fixtureNumber();
   const {id}=await (await post("students",{number,firstName:"Ada",lastName:"Örnek",birthDate:"2004-01-01"})).json();
   const {version}=(await profile(id)).student;
   const csrf=async()=>({"X-CSRF-TOKEN":(await (await request.get("/api/csrf")).json()).token});

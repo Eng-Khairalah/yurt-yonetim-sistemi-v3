@@ -1,4 +1,5 @@
 // YYS:regression
+import {fixtureNumber} from "./util";
 import { test, expect } from "@playwright/test";
 import { login, testAccount } from "./util";
 
@@ -36,7 +37,7 @@ test("BUG-17 · Yurt ayarı, sürüm ve tek kabul tahakkuku", async ({page, play
     expect(now).toMatchObject({dueDays:11,maxLeaveDays:9});
     expect((await (await post(path,now)).json()).version).toBe(now.version);
     const bed = (await (await api.get("/api/beds")).json()).findLast((b:{state:string})=>b.state==="Boş");
-    const student = await post("/api/students",{number:"P"+Date.now(),firstName:"Deniz",lastName:"Örnek",birthDate:"2004-02-29"});
+    const student = await post("/api/students",{number:"P"+fixtureNumber(),firstName:"Deniz",lastName:"Örnek",birthDate:"2004-02-29"});
     expect(student.status()).toBe(200);
     const studentId = (await student.json()).id;
     const enter = () => post("/api/check-in",{studentId,bedId:bed.bedId});

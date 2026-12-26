@@ -1,4 +1,5 @@
 // YYS:regression
+import {fixtureNumber} from "./util";
 import {test,expect,type APIRequestContext} from "@playwright/test";
 import {testAccount} from "./util";
 async function auth(ctx:APIRequestContext,name:string){
@@ -17,7 +18,7 @@ test("Kabul yalnız atanmış bina, geçerli aday ve boş yatakla tamamlanır",a
  const path="/api/building/admissions";
  const list=async(ctx:APIRequestContext)=>(await ctx.get(path+"?page=1")).json();
  const block=(await (await request.get("/api/dashboard")).json()).blocks.find((x:{code:string})=>x.code==="A");
- const number="K"+Date.now();
+ const number="K"+fixtureNumber();
  const body={firstName:"Deniz",lastName:"Örnek",number,birthDate:"2004-02-29"};
  const create=(admissionBlockId:number)=>request.post("/api/students",{headers,data:{...body,admissionBlockId}});
  expect((await create(2147483647)).status()).toBe(400);

@@ -1,10 +1,11 @@
 // YYS:regression
+import {fixtureNumber} from "./util";
 import {test,expect} from "@playwright/test";
 import {login} from "./util";
 
 test("BUG-05 · telefon hem formda hem API'de doğrulanır",async({page})=>{
   await login(page);
-  const number=String(Date.now());
+  const number=fixtureNumber();
   const headers={"X-CSRF-TOKEN":(await (await page.request.get("/api/csrf")).json()).token};
   const data={number,firstName:"Deniz",lastName:"Örnek",birthDate:"2004-02-29"};
   for(const phone of ["abc","123","+1","05551234abc"]){
