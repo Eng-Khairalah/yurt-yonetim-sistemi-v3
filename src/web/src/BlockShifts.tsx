@@ -8,7 +8,7 @@ type Shift = {
 type Data = {items:Shift[]; duties:{id:number;name:string}[]};
 const url="/building/shifts";
 
-export function BlockShifts({revision,refresh}:{revision:number; refresh:()=>void}){
+export function BlockShifts({revision,refresh,directory}:{directory:boolean; revision:number; refresh:()=>void}){
   const [state,set]=useState<{revision:number;data?:Data;error?:string}>();
   const [edit,select]=useState<{row?:Shift;cancel?:boolean}>();
   const [busy,wait]=useState(false);
@@ -24,6 +24,15 @@ export function BlockShifts({revision,refresh}:{revision:number; refresh:()=>voi
   if(!state.data) return <Failure error={state.error??"Liste alınamadı."} retry={refresh}/>;
   const {items,duties}=state.data;
   const staff=new Map(items.map(r=>[r.staffId,r.staffName]));
+  if(directory) return <section className="panel stack">
+    <h2>Görevli personel · {staff.size}</h2>
+    {!staff.size && <p>Bu binada güncel veya yaklaşan görevlendirme yok.</p>}
+    {Array.from(staff,([id,name])=><article key={id}>
+      <strong>{name}</strong>
+      {items.filter(r=>r.staffId===id).map(r=><p key={r.id}>{r.dutyName} · {date(r.startAt,true)} – {date(r.endAt,true)}</p>)}
+    </article>)}
+    <a className="btn" href="/bina/vardiya">Görevleri yönet</a>
+  </section>;
   const row=edit?.row;
   function close(){if(!busy){select(undefined);fail("");}}
   async function save(form:FormData){

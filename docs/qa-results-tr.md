@@ -2,6 +2,10 @@
 
 [Bulgu ve yetki matrisi](qa-tr.md) · [Veritabanı eki](qa-schema-tr.md) · [Senaryo eşlemesi ve TestSprite yönergesi](qa-verification-tr.md)
 
+[0106 sonuçları ve tekrar açıklaması](tests-tr.md) · 225 başarılı, 0 açık hata, 0 atlanan.
+
+## Önceki inceleme
+
 Uygulama değişiklikleri aea4e31, sınama ve belge düzeltmeleri 4c7a3b3 dahil geliştirme dalında doğrulandı. BUG-01–BUG-22 için hedefli yerel kontroller tamamlandı. Harici TestSprite çalıştırılmadı.
 
 ## Koşumlar

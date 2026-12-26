@@ -5,6 +5,8 @@ type Slot = { bedId: number; version: string; label: string; state: string };
 type Props = {
   room: { id: number; version: string; number: string };
   beds: Slot[];
+  addOne?: boolean;
+  slot?: Slot;
   refresh: () => void;
 };
 
@@ -20,7 +22,7 @@ export function CapacityEditor(props: Props) {
           setMessage("");
         }}
       >
-        Oda Kapasitesini Düzenle
+        {props.addOne ? "Yatak Ekle" : props.slot ? "Yatak Durumunu Düzenle" : "Oda Kapasitesini Düzenle"}
       </button>
       {message && <span role="status">{message}</span>}
       {snapshot && (
@@ -41,12 +43,14 @@ export function CapacityEditor(props: Props) {
 function Editor({
   room,
   beds,
+  slot,
+  addOne,
   close,
   saved,
 }: Props & { close: () => void; saved: () => void }) {
   const current = beds.filter((b) => b.state !== "Kaldırıldı");
   const expected = current.length;
-  const [value, setValue] = useState(String(expected));
+  const [value, setValue] = useState(String(expected + (addOne ? 1 : 0)));
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -81,7 +85,7 @@ function Editor({
     }
   }
   return (
-    <Modal title="Oda Kapasitesini Düzenle" close={() => !busy && close()}>
+    <Modal title={addOne ? "Yatak Ekle" : slot ? slot.label : "Oda Kapasitesini Düzenle"} close={() => !busy && close()}>
       <div className="stack">
         <p>
           Oda {room.number} · Kapasite {expected} · Dolu{" "}
@@ -91,6 +95,7 @@ function Editor({
         <label className="field">
           Yeni kapasite
           <input
+            readOnly={!!slot || addOne}
             inputMode="numeric"
             value={value}
             disabled={busy}
@@ -127,7 +132,7 @@ function Editor({
           )
         ) : (
           current
-            .filter((b) => b.state === "Boş" || b.state === "Bakımda")
+            .filter((b) => (!slot || b.bedId===slot.bedId) && (b.state === "Boş" || b.state === "Bakımda"))
             .map((b) => (
               <div className="portal-line" key={b.bedId}>
                 {b.label}
@@ -153,7 +158,7 @@ function Editor({
               }
               onClick={() => save()}
             >
-              {count ? "Kaldırmayı onayla" : "Yatakları ekle"}
+              {count ? "Kaldırmayı onayla" : addOne ? "Yatağı ekle" : "Yatakları ekle"}
             </button>
           )}
         </div>

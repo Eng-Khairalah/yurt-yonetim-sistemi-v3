@@ -2,6 +2,7 @@ GET /api/availability
 GET /api/beds
 GET /api/accounts/{id}/rights
 GET /api/building/admissions
+GET /api/building/admissions/student
 GET /api/building/departure/{id}
 GET /api/building/internet
 GET /api/building/operations
@@ -49,6 +50,7 @@ POST /api/assignments
 POST /api/beds
 POST /api/blocks
 POST /api/building/admissions
+POST /api/building/admissions/reject
 POST /api/building/beds
 POST /api/building/capacity
 POST /api/building/departure

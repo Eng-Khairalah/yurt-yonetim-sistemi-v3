@@ -33,7 +33,7 @@ test("AUTH3 · Aynı binada iki yetkili müdürün eşzamanlı izin kararı", as
       const {id,initial}=await created.json();
       const account={username,password:initial};
       const old=await open(account);
-      expect((await old.ctx.get("/api/"+path+"?page=1")).status()).toBe(403);
+      expect((await old.ctx.get("/api/"+path+"?page=1")).status()).toBe(200);
       const {items}=await (await admin("accounts/search",{kind:"hesap",q:username})).json();
       expect(items).toHaveLength(1);
       const granted=await admin("accounts/manage",{action:"Yetki",id,version:items[0].version,canDecideLeave:true,canDecideMove:false});

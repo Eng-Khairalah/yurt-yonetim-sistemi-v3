@@ -3,24 +3,27 @@ import { test, expect } from "@playwright/test";
 import { login } from "./util";
 test("Menüde binadan odaya ve güncel yataklara geçiş", async ({ page }) => {
   await login(page);
-  const tree = page.locator(".rail-shell .room-tree");
-  await tree.getByRole("button", { name: "Odalar ve Yataklar" }).click();
-  await tree.getByLabel("Bina seç").selectOption({ index: 1 });
-  const rooms = tree.getByLabel("Oda seç");
-  await rooms.selectOption({ index: 1 });
-  const id = await rooms.inputValue();
-  await expect(tree).toContainText(/· (Dolu|Boş|Bakımda)/);
-  const states = await tree.locator("small").allTextContents();
-  await tree.getByRole("link").click();
-  await expect(page).toHaveURL(new RegExp("/odalar/" + id + "$"));
-  const beds = page.locator(".directory-beds li");
-  await expect(beds).toHaveCount(states.length);
-  for (const [i, state] of states.entries()) {
-    for (const part of state.split(" · "))
-      await expect(beds.nth(i)).toContainText(part);
+  const rail = page.locator(".rail-shell");
+  await expect(rail.locator(".room-tree")).toHaveCount(0);
+  await expect(rail.getByRole("button",{name:"Odalar ve Yataklar"})).toHaveCount(0);
+  await expect(rail.getByRole("link",{name:"Odalar",exact:true})).toHaveCount(1);
+  await rail.getByRole("link",{name:"Binalar",exact:true}).click();
+  const card=page.locator(".building-grid article").first();
+  await card.getByRole("link",{name:"Odalar ve yataklar",exact:true}).click();
+  const room=page.locator("tbody .directory-name").first();
+  const target=await room.getAttribute("href");
+  await room.click();
+  await expect(page).toHaveURL(new RegExp(target+"$"));
+  const slots=await (await page.request.get("/api/beds?roomId="+target!.split("/").pop())).json();
+  expect(slots.length).toBeGreaterThan(0);
+  const beds=page.locator(".directory-beds li");
+  await expect(beds).toHaveCount(slots.length);
+  for(const [i,slot] of slots.entries()){
+    await expect(beds.nth(i)).toContainText(slot.label);
+    await expect(beds.nth(i)).toContainText(slot.state);
   }
-  await tree.getByLabel("Bina seç").selectOption({ index: 2 });
-  await expect(tree.getByRole("link")).toHaveCount(0);
+  await page.getByRole("link",{name:"YYS ana sayfa"}).click();
+  await expect(page).toHaveURL(/\/$/);
 });
 test("768 pikselde ödeme ve öğrenci ayrıntısı, harita ve dar menü", async ({
   page,

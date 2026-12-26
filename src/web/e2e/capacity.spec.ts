@@ -22,6 +22,8 @@ test("Kapasite, sürüm yarışı, bina sınırı ve bakım", async ({request,pl
     const occupied:Slot = first.beds.find((b:Slot) => b.state==="Dolu");
     const roomId = occupied.roomId;
     const details = async () => (await admin.get("/api/rooms/"+roomId)).json();
+    const foreign=await other.get("/api/building/rooms?page=1&roomId="+roomId);
+    expect(foreign.status()).toBe(403);
     const before = await details();
     const input = async (target:number,beds:Slot[]=[]) => {
       const page = await list();

@@ -28,6 +28,7 @@ test("BUG-20 · bina içi taşıma için yetki, sınır ve geri alma",async({req
   const url="/api/building/transfer";
   const read=(id:number)=>ctx.get(url+"/"+id);
   const send=async(placementId:number,bedId:number)=>ctx.post(url,{headers:await csrf(ctx),data:{placementId,bedId}});
+  await change(false);
   await connect(ctx,user.username);
   expect((await read(source.placementId)).status()).toBe(403);
   expect((await send(source.placementId,target)).status()).toBe(403);
@@ -64,4 +65,5 @@ test("BUG-20 · bina içi taşıma için yetki, sınır ve geri alma",async({req
   await connect(ctx,user.username);
   expect((await read(current.placementId)).status()).toBe(403);
   expect((await send(current.placementId,target)).status()).toBe(403);
+  await change(true);
 });

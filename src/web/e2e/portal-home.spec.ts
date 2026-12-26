@@ -33,14 +33,13 @@ for (const [login,home,heading] of [
       await expect(residents).toHaveCount(1);
       await expect(residents).toContainText("1042");
       await page.goto("/bina/izinler");
-      await expect(page).toHaveURL(/\/bina$/);
+      await expect(page).toHaveURL(/\/bina\/izinler$/);
       await page.getByRole("button",{name:"Menü",exact:true}).click();
-      await expect(page.getByRole("dialog").getByText("İzin kararları")).toHaveCount(0);
+      await expect(page.getByRole("dialog").getByRole("link",{name:"İzinler",exact:true})).toBeVisible();
       await page.keyboard.press("Escape");
     }else{
-      await expect(page.locator("main")).toContainText("Ücretlerim");
-      await expect(page.locator("main")).toContainText("İzinlerim");
       await page.getByRole("button",{name:"Menü",exact:true}).click();
+      for(const name of ["Ücretlerim","İzinlerim"]) await expect(page.getByRole("dialog").getByRole("link",{name})).toBeVisible();
       await page.getByRole("dialog").getByRole("link",{name:"Konaklamam"}).click();
       await expect(page).toHaveURL(/\/ogrenci\/konaklama$/);
       await page.reload();
@@ -48,6 +47,14 @@ for (const [login,home,heading] of [
       await page.goto("/bina/odalar");
       await expect(page).toHaveURL(/\/ogrenci$/);
     }
+    await expect(page.locator(".portal-links")).toHaveCount(0);
+    await page.getByRole("button",{name:"Menü",exact:true}).click();
+    const links=page.getByRole("dialog").getByRole("link");
+    await expect(links.last()).toHaveText("Hesabım");
+    await links.last().click();
+    await expect(page).toHaveURL(/hesabim$/);
+    await page.getByRole("link",{name:"YYS ana sayfa"}).press("Enter");
+    await expect(page).toHaveURL(new RegExp(home+"$"));
     expect(forbidden).toEqual([]);
     await page.getByRole("button",{name:"Çıkış"}).click();
     await expect(page.locator("[name=username]")).toBeVisible();

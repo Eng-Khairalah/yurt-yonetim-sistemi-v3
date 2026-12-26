@@ -1,4 +1,5 @@
 // YYS:regression
+import { portalLink } from "./util";
 import {test,expect} from "@playwright/test";
 import {connect,csrf,delegate} from "./block-util";
 import {testAccount} from "./util";
@@ -31,6 +32,7 @@ test("BUG-20 · paylaşım onayı, özel başvuru, bina sınırı ve yanıt",asy
   await form.getByText("Gönder").click();
   await expect(page.getByText(title,{exact:true})).toBeVisible();
   const [ticket,secret]=(await (await student.get("/api/tickets?page=1")).json()).items;
+  await delegate(request,user.username,"Başvuru",false);
   await connect(ctx,user.username);
   expect((await shared()).status()).toBe(403);
   await delegate(request,user.username,"Başvuru",true);
@@ -40,13 +42,13 @@ test("BUG-20 · paylaşım onayı, özel başvuru, bina sınırı ve yanıt",asy
       await connect(ctx,"bina-b");
       expect(await (await shared()).text()).not.toContain(title);
       expect((await send(ticket.id,ticket.version)).status()).toBe(403);
-    }finally{await delegate(request,"bina-b","Başvuru",false);}
+    }finally{await delegate(request,"bina-b","Başvuru",true);}
     await manager.context().clearCookies();
     await manager.goto("/");
     await manager.locator("[name=username]").fill(user.username);
     await manager.locator("[name=password]").fill(user.password);
     await manager.getByRole("button",{name:"Giriş yap"}).click();
-    await manager.locator("main").getByRole("link",{name:"Paylaşılan başvurular"}).click();
+    await portalLink(manager, "Şikâyet ve Öneriler");
     await expect(manager.getByText(title,{exact:true})).toBeVisible();
     expect(await (await shared()).text()).not.toContain(data.subject);
     expect((await send(secret.id,secret.version)).status()).toBe(403);
@@ -64,4 +66,5 @@ test("BUG-20 · paylaşım onayı, özel başvuru, bina sınırı ve yanıt",asy
   expect((await shared()).status()).toBe(403);
   expect((await send(ticket.id,ticket.version)).status()).toBe(403);
   await manager.close();
+  await delegate(request,user.username,"Başvuru",true);
 });

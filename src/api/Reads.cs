@@ -312,7 +312,7 @@ public static partial class ReadRoutes
 
     private static async Task<IResult> DetailsAsync(int? id, Db db, CancellationToken ct)
     {
-        var sql = Clock + "SELECT @now;\n" + (id is null ? Lookups : Profile) + "\n" + Histories;
+        var sql = Clock + "SELECT @now;\n" + (id is null ? Lookups : Profile + "\nEXEC yys.usp_StudentRecordOptions @id; EXEC yys.usp_AdmissionHistory @id;") + "\n" + Histories;
         await using var cn = await db.OpenAsync(ct);
         using var rows = await cn.QueryMultipleAsync(new CommandDefinition(sql, new { id }, cancellationToken: ct));
         var asOf = await rows.ReadSingleAsync<DateTime>();
@@ -327,6 +327,8 @@ public static partial class ReadRoutes
             result["student"] = await rows.ReadSingleOrDefaultAsync<object>()
                 ?? throw new ApiError(404, "not_found", "Öğrenci bulunamadı.");
             result["stays"] = await rows.ReadAsync();
+            result["recordState"] = await rows.ReadSingleOrDefaultAsync<string>() ?? "Açık";
+            result["admissions"] = await rows.ReadAsync();
         }
         foreach (var key in new[] { "placements", "charges", "payments", "leaves", "gates" })
             result[key] = await rows.ReadAsync();

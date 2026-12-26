@@ -1,4 +1,5 @@
 import "./management.css";
+import {useSearchParams} from "react-router-dom";
 import { useEffect, useState } from "react";
 import {
   api,
@@ -24,10 +25,13 @@ type Move = {
   closedAt: string | null;
   decisionReason: string | null;
   available: boolean;
+  interBuilding:boolean;
+  canDecide:boolean;
 };
 type Result = {
   items: Move[];
-  current: { placementId: number | null };
+  current: { placementId: number | null; blockId:number|null; studentName:string|null };
+  rooms:{blockId:number;blockCode:string;blockName:string;roomId:number;roomNumber:string;capacity:number;available:number;choices:string}[];
   beds: { bedId: number; label: string }[];
 };
 type Action = "Gönder" | "Onaylandı" | "Reddedildi" | "Geri çekildi";
@@ -68,11 +72,16 @@ export function Moves({
   }>();
   const [reason, write] = useState("");
   const [bed, select] = useState("");
-  const [filter, search] = useState("");
-  const key = revision + "/" + page;
+  const [params]=useSearchParams();
+  const source=student?null:params.get("source");
+  const [kind,change]=useState("");
+  const [block,choose]=useState("");
+  const [room,pick]=useState("");
+  const url="/moves?page="+page+(source?"&source="+encodeURIComponent(source):"");
+  const key = revision + "/" + url;
   useEffect(() => {
     const c = new AbortController();
-    api<Result>("/moves?page=" + page, undefined, c.signal)
+    api<Result>(url, undefined, c.signal)
       .then((data) => {
         if (c.signal.aborted) return;
         if (!data.items.length && page > 1) go(page - 1);
@@ -82,7 +91,7 @@ export function Moves({
         if (!c.signal.aborted) set({ key, error: e.message });
       });
     return () => c.abort();
-  }, [page, key]);
+  }, [page, key, url]);
   const current = result?.key === key ? result : undefined;
   const data = current?.data;
   function begin(action: Action, row?: Move) {
@@ -90,7 +99,7 @@ export function Moves({
     fail("");
     write("");
     select("");
-    search("");
+    change("");choose("");pick("");
     open({ action, row, placementId: data?.current.placementId });
   }
   const row = dialog?.row;
@@ -104,11 +113,12 @@ export function Moves({
             !(!r.available && dialog?.action === "Onaylandı"),
         )
       : data.current.placementId === dialog?.placementId);
-  const options = data?.beds.filter((b) =>
-    b.label
-      .toLocaleLowerCase("tr-TR")
-      .includes(filter.trim().toLocaleLowerCase("tr-TR")),
-  );
+  const other=kind==="Binalar Arası";
+  const blocks=new Map(data?.rooms.filter(r=>r.blockId!==data.current.blockId).map(r=>[r.blockId,r.blockCode+" · "+r.blockName]));
+  const rooms=data?.rooms.filter(r=>r.blockId===(other?Number(block):data.current.blockId));
+  const selected=rooms?.find(r=>r.roomId===Number(room));
+  const options:{BedId:number;BedCode:string}[]=JSON.parse(selected?.choices??"[]");
+  const target=options.find(b=>String(b.BedId)===bed);
   return (
     <section className="stack panel management-panel">
       {notice && <p role="status">{notice}</p>}
@@ -118,6 +128,9 @@ export function Moves({
         <Loading />
       ) : (
         <>
+          {source && data.current.placementId && <button className="btn primary" onClick={()=>begin("Gönder")}>
+            {data.current.studentName} için taşıma talebi oluştur
+          </button>}
           {student &&
             (!data.current.placementId ? (
               <p>
@@ -143,7 +156,7 @@ export function Moves({
                 <Status value={item.status} />
               </div>
               <p>
-                {item.sourceLabel} → {item.targetLabel}
+                {item.interBuilding ? "Binalar Arası" : "Bina İçi"} · {item.sourceLabel} → {item.targetLabel}
               </p>
               <ol className="management-history">
                 <li>
@@ -169,7 +182,7 @@ export function Moves({
                     >
                       Geri çek
                     </button>
-                  ) : (
+                  ) : !item.canDecide ? <p>Yurt müdürü kararı bekleniyor.</p> : (
                     <div className="portal-line">
                       <button
                         className="btn"
@@ -222,7 +235,7 @@ export function Moves({
             className="stack"
             onSubmit={async (e) => {
               e.preventDefault();
-              if (!valid || busy || !reason.trim()) return;
+              if (!valid || busy || !reason.trim() || (!row && !target)) return;
               wait(true);
               fail("");
               try {
@@ -262,17 +275,26 @@ export function Moves({
                   Talep yatak ayırmaz. Onaylanana kadar mevcut yatağınız
                   değişmez.
                 </p>
-                <label className="field">
-                  Yatak ara
-                  <input
-                    type="search"
-                    value={filter}
-                    onChange={(e) => {
-                      search(e.target.value);
-                      select("");
-                    }}
-                  />
+                <label className="field">Taşıma türü
+                  <select required value={kind} onChange={e=>{change(e.target.value);choose("");pick("");select("");}}>
+                    <option value="">Tür seçin</option><option>Bina İçi</option><option>Binalar Arası</option>
+                  </select>
                 </label>
+                {other && <label className="field">Hedef bina
+                  <select required value={block} onChange={e=>{choose(e.target.value);pick("");select("");}}>
+                    <option value="">Bina seçin</option>
+                    {Array.from(blocks,([id,name])=><option key={id} value={id}>{name}</option>)}
+                  </select>
+                </label>}
+                {kind && (!other || block) && <label className="field">Hedef oda
+                  <select required value={room} onChange={e=>{pick(e.target.value);select("");}}>
+                    <option value="">Oda seçin</option>
+                    {rooms?.map(r=><option key={r.roomId} value={r.roomId} disabled={!r.available}>
+                      {r.roomNumber} · Kapasite {r.capacity} · {r.available ? r.available+" boş yatak":"Boş yatak yok"}
+                    </option>)}
+                  </select>
+                </label>}
+                {selected &&
                 <label className="field">
                   Boş yatak
                   <select
@@ -281,14 +303,15 @@ export function Moves({
                     onChange={(e) => select(e.target.value)}
                   >
                     <option value="">Yatak seçin</option>
-                    {options?.map((b) => (
-                      <option key={b.bedId} value={b.bedId}>
-                        {b.label}
+                    {options.map((b) => (
+                      <option key={b.BedId} value={b.BedId}>
+                        {b.BedCode}
                       </option>
                     ))}
                   </select>
-                </label>
-                {!options?.length && data && <p>Uygun yatak bulunamadı.</p>}
+                </label>}
+                {target && selected && <p>Seçilen hedef · {selected.blockCode} / {selected.roomNumber} / {target.BedCode}</p>}
+                {kind && (!other || block) && !rooms?.some(r=>r.available) && <p>Uygun yatak bulunamadı.</p>}
               </>
             )}
             <label className="field">
@@ -321,7 +344,7 @@ export function Moves({
                   busy ||
                   !valid ||
                   !reason.trim() ||
-                  (!row && !options?.some((b) => String(b.bedId) === bed))
+                  (!row && !options?.some((b) => String(b.BedId) === bed))
                 }
               >
                 {row ? "İşlemi doğrula" : "Gönder"}

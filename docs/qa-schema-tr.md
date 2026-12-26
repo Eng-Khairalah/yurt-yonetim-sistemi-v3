@@ -2,15 +2,15 @@
 
 Bu ek, ilk teslimdeki 74 geçişlik rapordan sonraki değişiklikleri açıklar. Asıl teslim ve o tarihteki sonuçlar tarihsel kanıttır. Güncel tasarım için [mantıksal sözlük](dictionary-tr.md), [ER görünümü](er.svg), [Mermaid kaynağı](er.mmd) ve [yetki matrisi](qa-tr.md) birlikte okunur.
 
-| Ölçüm | İlk teslim | 0091 sonrası |
+| Ölçüm | İlk teslim | 0106 sonrası |
 |---|---:|---:|
 | İş tablosu | 32 | 34 |
-| Alan | 223 | 236 |
+| Alan | 223 | 238 |
 | Birincil anahtar | 32 | 34 |
 | Yabancı anahtar | 61 | 64 |
 | CHECK | 44 | 52 |
 
-Geçişler database/migrations.txt defterinde sıralanır. Şema denetimi 876 katalog satırını karşılaştırır. Teknik günlükler iş tablosu sayısına dahil değildir. Yalnız yeni sürümler uygulanır. Var olan hedef önce COPY_ONLY ve CHECKSUM ile yedeklenir, RESTORE VERIFYONLY ile denetlenir. Bu denetim geri yükleme tatbikatının yerini tutmaz.
+Geçişler database/migrations.txt defterinde sıralanır. Şema denetimi 914 katalog satırını karşılaştırır. Teknik günlükler iş tablosu sayısına dahil değildir. Yalnız yeni sürümler uygulanır. Var olan hedef önce COPY_ONLY ve CHECKSUM ile yedeklenir, RESTORE VERIFYONLY ile denetlenir. Bu denetim geri yükleme tatbikatının yerini tutmaz.
 
 ## İş kuralları ve bağımlılıklar
 

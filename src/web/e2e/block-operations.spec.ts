@@ -1,4 +1,5 @@
 // YYS:regression
+import { portalLink } from "./util";
 import { test,expect } from "@playwright/test";
 import { connect,csrf,delegate } from "./block-util";
 import { testAccount } from "./util";
@@ -11,6 +12,7 @@ test("BUG-20 · Yerel rapor, mali okuma ve geçiş sınırları",async({page,req
   const user=testAccount(target);
   const api=page.request;
   try {
+    for(const c of capabilities) await delegate(request,target,c,false);
     await connect(api,target);
     for(const c of capabilities) expect((await api.get(path(c))).status()).toBe(403);
     for(const c of capabilities) await delegate(request,target,c,true);
@@ -20,7 +22,7 @@ test("BUG-20 · Yerel rapor, mali okuma ve geçiş sınırları",async({page,req
     await page.locator("[name=password]").fill(user.password);
     await page.getByRole("button",{name:"Giriş yap"}).click();
     const main=page.locator("main");
-    await main.getByRole("link",{name:"Bina raporları"}).click();
+    await portalLink(page, "Raporlar");
     await expect(main).toContainText("1042");
     await expect(main).toContainText("Personel ve görevler");
     await page.goto("/bina/mali");
@@ -59,7 +61,7 @@ test("BUG-20 · Yerel rapor, mali okuma ve geçiş sınırları",async({page,req
     await page.goto("/bina/rapor");
     await expect(page).toHaveURL(/\/bina$/);
   } finally {
-    for(const c of capabilities) await delegate(request,target,c,false);
+    for(const c of capabilities) await delegate(request,target,c,true);
     await b.dispose();
   }
 });

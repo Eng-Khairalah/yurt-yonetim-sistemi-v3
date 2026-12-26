@@ -9,13 +9,13 @@ public static class Moves
 
     public static void MapMoves(this RouteGroupBuilder api)
     {
-        api.MapGet("/moves", async (int page, Db db, CancellationToken ct) =>
+        api.MapGet("/moves", async (int page, int? source, Db db, CancellationToken ct) =>
         {
             if (page < 1) throw new ApiError(400, "invalid", "Sayfa geçersiz.");
             await using var cn = await db.OpenAsync(ct);
             using var rows = await cn.QueryMultipleAsync(new CommandDefinition("yys.usp_Moves",
-                new { Page = page }, commandType: CommandType.StoredProcedure, cancellationToken: ct));
-            return Results.Ok(new { current = await rows.ReadSingleAsync(), items = await rows.ReadAsync(), beds = await rows.ReadAsync() });
+                new { Page = page, source }, commandType: CommandType.StoredProcedure, cancellationToken: ct));
+            return Results.Ok(new { current = await rows.ReadSingleAsync(), items = await rows.ReadAsync(), beds = await rows.ReadAsync(), rooms = await rows.ReadAsync() });
         });
         api.MapPost("/moves", async (Command input, Db db, CancellationToken ct) =>
         {

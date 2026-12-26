@@ -66,6 +66,8 @@ export type Charge = {
 export type StudentDetail = {
   asOf: string;
   student: Student;
+  recordState: string;
+  admissions: {id:number; blockName:string; assignedAt:string; closedAt:string|null; rejectionReason:string|null; stayId:number|null}[];
   stays: (Interval & { balance: number })[];
   placements: (Interval & Location)[];
   charges: Charge[];

@@ -5,8 +5,8 @@ Y yurt müdürünü, B bina müdürünü, Ö öğrenciyi gösterir. Yönetim say
 | Ekran | Rol | Beklenen davranış | Sınama |
 |---|---|---|---|
 | Binalar → Odalar → Ekle | Y | Seçili bina ve oda korunur. Bakımdaki yatak seçilemez. | buildings |
-| Kullanıcılar → Yetki | Y | İzin ve yer değişikliği ayrı verilir. Eski oturum sona erer. | account-ui, reassignment |
-| Binam → Kayıt ekle | B | Yalnız bu binaya yönlendirilen öğrenci ve uygun yatak seçilir. | admission-ui |
+| Kullanıcılar → Yetki | Y | Yeni atamada izin ve bina içi taşıma açıktır. Bağımsız olarak kapatılabilir. Eski oturum sona erer. | account-ui, reassignment |
+| Binam → Öğrenci Kabulü | B | Yalnız bu binaya yönlendirilen öğrenci ve uygun yatak seçilir. | admission-ui |
 | Odalar ve Yataklar | B | Kendi binasında boş yatak gerekçeyle kaldırılır. | bed-ui |
 | İzin ve taşıma kararları | Y, yetkili B | Yerel yetki başka binaya genişlemez. | portal-leaves, moves |
 | Ücretlerim | Ö | Kendi tahakkuku, demo ödeme ve makbuz görünür. | student-payment-ui |
@@ -16,6 +16,12 @@ Y yurt müdürünü, B bina müdürünü, Ö öğrenciyi gösterir. Yönetim say
 | Menü ve bildirimler | Y, B, Ö | Menü yalnız yetkili yolları gösterir. Okunma işlemi kişiseldir. | portal-layout, portal-leaves |
 
 Ekran yolları doğrudan tarayıcıda açılır. HTTP çağrılarına `/api` ön eki gelir. Alanlar ve yanıt biçimleri [okuma](reads-tr.md) ve [yazma](writes-tr.md) sözleşmelerinde tanımlıdır. Genel denetimlerde `src/web/src/main.tsx` ve `shared.tsx`, ekranlarda `Dashboard.tsx`, `Directory.tsx` ve `Operations.tsx`, kaydetme adımlarında `Workflow.tsx` esas alınır.
+
+## Bina ve öğrenci yolları
+
+Öğrenciler listesinden ad bağlantısıyla ayrıntıyı açın. Yerleştirmeler ekranında Yatak değiştir yalnız bina içinde doğrudan işlem yapar. Taşıma iste talep açar. Öğrenci Oda / Yatak Değişikliği ekranında türü, gerekiyorsa binayı, odayı ve boş yatağı seçip hedefi kontrol eder. Gerekçe zorunludur.
+
+Ödemeler ekranında ad, numara veya yatak arayın. Raporlar görünen sayfanın öğrenci ve görev satırlarını CSV olarak verir. Personel güncel ve yaklaşan görevleri, Görevler vardiya işlemlerini gösterir. İnternet Yönetimi deneme hizmetini, Şikâyet ve Öneriler paylaşılmış yerel kayıtları yönetir. Hesabım menünün sonundadır.
 
 ## Oturum ve üst menü
 

@@ -23,6 +23,7 @@ type Props = {
   max?: string;
   onChange?: (iso: string) => void;
   error?: string;
+  optional?: boolean;
 };
 const localDay = new Intl.DateTimeFormat("tr-TR-u-ca-gregory-nu-latn", {
   timeZone: "Europe/Istanbul",
@@ -34,6 +35,7 @@ const yearText = (year: number) => String(year).padStart(4, "0");
 const isoDay = (year: number, month: number, day: number) =>
   yearText(year) + "-" + pad(month) + "-" + pad(day);
 export function CalendarField({
+  optional = false,
   label,
   kind,
   name,
@@ -62,7 +64,7 @@ export function CalendarField({
         : "GG.AA.YYYY SS:DD";
   const problem =
     error ||
-    (!iso
+    (optional && !raw ? "" : !iso
       ? "Geçerli bir tarih girin. Örnek biçim " + hint
       : min && iso < min
         ? "En erken " + calendarText(min)
@@ -89,7 +91,7 @@ export function CalendarField({
           id={uid}
           type="text"
           autoComplete="off"
-          required
+          required={!optional}
           value={raw}
           placeholder={hint}
           max={max}

@@ -3,11 +3,11 @@ import { useEffect, useState } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { Building2, LogOut, RefreshCw, Menu } from "lucide-react";
 import { api, money, Loading, Failure, Modal, date, type User } from "./shared";
-import { Navigation, destinations } from "./Navigation";
+import { HomeLink, Navigation, destinations } from "./Navigation";
 import { ManagedLeave } from "./ManagedLeave";
 import { PortalLeaves } from "./PortalLeaves";
 import { Notifications } from "./Notifications";
-import { Admissions } from "./Admissions";
+import { Admissions, StudentLink } from "./Admissions";
 import { Moves } from "./Moves";
 import { Tickets } from "./Tickets";
 import { Internet } from "./Internet";
@@ -128,10 +128,13 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
     show(false);
     tell("");
     start(undefined);
+    search(""); go(1);
     move(undefined);
   }, [pathname]);
+  const directory = pathname === "/bina/ogrenciler";
+  const placements = pathname === "/bina/yerlestirmeler";
   const summary =
-    home ||
+    home || directory || placements ||
     pathname === "/ogrenci/konaklama" ||
     pathname === "/ogrenci/basvuru" ||
     pathname === "/ogrenci/izinler";
@@ -206,8 +209,7 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
         >
           <Menu />
         </button>
-        <Building2 aria-hidden />
-        <strong>YYS</strong>
+        <HomeLink home={user.home}><Building2 aria-hidden /><strong>YYS</strong></HomeLink>
         <span>
           {user.name} · {user.roleLabel}
         </span>
@@ -242,23 +244,13 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
           <h1>{route.label}</h1>
           <p className="muted">{route.help}</p>
         </div>
-        {home && (
-          <div className="portal-links">
-            {pages.slice(1).map(({ to, label, icon: Icon }) => (
-              <Link key={to} className="btn" to={to}>
-                <Icon size={18} />
-                {label}
-              </Link>
-            ))}
-          </div>
-        )}
-        {local && online && route.capability === "Personel" && <BlockShifts revision={revision} refresh={refresh} />}
+        {local && online && route.capability === "Personel" && <BlockShifts key={pathname} directory={pathname==="/bina/personel"} revision={revision} refresh={refresh} />}
         {local && online && route.capability === "İnternet" && <Internet local revision={revision} refresh={refresh} />}
         {local && online && route.capability === "Başvuru" && <Tickets local revision={revision} refresh={refresh} />}
         {local && online && ["Mali","Geçiş","Rapor"].includes(route.capability ?? "") && route.capability && (
           <BlockOperations key={pathname} capability={route.capability} revision={revision} refresh={refresh} />
         )}
-        {local && home && (
+        {local && (home || directory || placements) && (
           <label className="field">
             Bina sakinlerinde ara
             <input
@@ -293,15 +285,18 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
               ]}
             />
             <section className="panel">
-              <h2>Bina sakinleri · {building.total}</h2>
+              <h2>{placements ? "Etkin yerleşimler" : "Bina sakinleri"} · {building.total}</h2>
+              <div className="resident-columns" aria-hidden><strong>Öğrenci</strong><strong>Öğrenci No</strong><strong>Oda / Yatak</strong><strong>İşlemler</strong></div>
               {building.items.map((r) => (
-                <div className="portal-line" key={r.number}>
-                  <strong>{r.name}</strong>
-                  <span>{r.number}</span>
-                  <span>{r.label}</span>
+                <div className="portal-line resident-row" key={r.placementId}>
+                  <StudentLink name={r.name} placementId={r.placementId} />
+                  <span data-label="Öğrenci No">{r.number}</span>
+                  <span data-label="Oda / Yatak">{r.label}</span>
+                  <div className="toolbar">
                   <ManagedLeave name={r.name} placementId={r.placementId} done={message=>{tell(message);refresh();}} />
-                  {user.canDecideMove && !r.pendingDeparture && <button className="btn" onClick={()=>move(r)}>Yatak değiştir</button>}
-                  {r.pendingDeparture ? (
+                  {!directory && user.canDecideMove && !r.pendingDeparture && <button className="btn" onClick={()=>move(r)}>Yatak değiştir</button>}
+                  {placements && user.canDecideMove && !r.pendingDeparture && <Link className="btn" to={"/bina/tasima?source="+r.placementId}>Taşıma iste</Link>}
+                  {directory ? null : r.pendingDeparture ? (
                     <span>İncelemede</span>
                   ) : (
                     <button
@@ -314,6 +309,7 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
                       Kaydı sonlandır
                     </button>
                   )}
+                  </div>
                 </div>
               ))}
               {!building.items.length && <p>Bu görünümde öğrenci yok.</p>}

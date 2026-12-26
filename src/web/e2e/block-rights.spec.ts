@@ -2,12 +2,14 @@
 import {test, expect} from "@playwright/test";
 import {login} from "./util";
 
-import {connect,csrf} from "./block-util";
+import {connect,csrf,delegate} from "./block-util";
 test("BUG-20 · Bina erişimi, geri alma ve eski oturum",async({page,request})=>{
   await login(page);
   const api=page.request, headers=await csrf(api);
   const find=async()=> (await (await api.post("/api/accounts/search",
     {headers,data:{kind:"hesap",q:"bina-b"}})).json()).items[0];
+  const capabilities=["Mali","Personel","Başvuru","Geçiş","Rapor","İnternet"];
+  for(const c of capabilities) await delegate(api,"bina-b",c,false);
   const before=await find();
   await connect(request,"bina-b");
   const path="/api/building/rights";
@@ -37,7 +39,6 @@ test("BUG-20 · Bina erişimi, geri alma ve eski oturum",async({page,request})=>
     expect(await own()).toEqual([]);
     expect(await find()).toMatchObject({canDecideLeave:before.canDecideLeave,canDecideMove:before.canDecideMove});
   } finally {
-    const latest=await find();
-    await api.post("/api/accounts/rights",{headers,data:{...data,version:latest.version,granted:false}});
+    for(const c of capabilities) await delegate(api,"bina-b",c,true);
   }
 });

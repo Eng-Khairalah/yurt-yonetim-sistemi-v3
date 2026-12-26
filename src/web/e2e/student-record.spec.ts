@@ -32,6 +32,9 @@ test("Öğrenci silme ve geçmişi koruyan arşiv",async({page,request})=>{
   expect((await post(route,input)).status()).toBe(409);
   const {preview}=await (await api.get("/api/check-out/"+student.stayId+"/preview")).json();
   expect((await post("check-out",{stayId:student.stayId,confirmDebt:true,preview})).status()).toBe(200);
+  await page.goto("/ogrenciler/"+student.id);
+  await expect(page.getByRole("button",{name:"Arşivle",exact:true})).toBeVisible();
+  await expect(page.getByRole("button",{name:"Öğrenci Kaydını Sil"})).toHaveCount(0);
   const before=await profile(student.id);
   input.version=before.student.version;
   expect((await post(route,{...input,archive:false})).status()).toBe(409);

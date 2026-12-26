@@ -24,7 +24,7 @@ $groups=[ordered]@{
  '06-Stored-Procedures'=@('database/05-*','database/06-triggers/02-access.sql','docs/procedures-tr.md','database/10-tests/procedures.sql')
  '07-Triggers'=@('database/06-*','docs/triggers-tr.md','database/10-tests/TR01.sql')
  '08-Transactions'=@('database/07-*','database/05-*','docs/demo-tr.md','docs/evidence/transactions.txt','docs/evidence/demo.txt')
- '09-Testler-ve-Sonuclar'=@('database/10-*','docs/tests-tr.md','docs/evidence/*','src/web/e2e/*','src/web/tests/*','tests/ApiTests/*')
+ '09-Testler-ve-Sonuclar'=@('docs/manual-review-progress.md','docs/qa-verification-tr.md','database/10-*','docs/tests-tr.md','docs/evidence/*','src/web/e2e/*','src/web/tests/*','tests/ApiTests/*')
 }
 function Copy-YysFile([string]$Source,[string]$Destination){
     $null=[IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($Destination))

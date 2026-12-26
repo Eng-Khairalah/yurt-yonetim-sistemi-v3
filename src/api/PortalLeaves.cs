@@ -57,12 +57,13 @@ public static class PortalLeaves
         routes.MapPost("",Save);
     }
 
-    private static async Task<IResult> List(int page,Db db,CancellationToken ct)
+    private static async Task<IResult> List(int page,string? q,string? status,DateTime? first,DateTime? last,Db db,CancellationToken ct)
     {
-        if(page<1) throw new ApiError(400,"invalid","Sayfa geçersiz.");
+        if(page<1 || q?.Length>100 || first>last || status is not (null or "Bekliyor" or "Taslak" or "İptal" or "Onaylandı" or "Reddedildi"))
+            throw new ApiError(400,"invalid","Sayfayı ve izin filtrelerini kontrol edin.");
         await using var cn=await db.OpenAsync(ct);
         using var rows=await cn.QueryMultipleAsync(new CommandDefinition("yys.usp_PortalLeaves",
-            new {page},commandType:CommandType.StoredProcedure,cancellationToken:ct));
+            new {page,q=string.IsNullOrWhiteSpace(q)?null:q.Trim(),status,first,last},commandType:CommandType.StoredProcedure,cancellationToken:ct));
         return Results.Ok(new {items=await rows.ReadAsync(),timeline=await rows.ReadAsync()});
     }
 

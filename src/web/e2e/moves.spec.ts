@@ -16,12 +16,13 @@ test("Taşıma yetkisi, bina sınırı, eski ayrılış ve eşzamanlı karar",as
  const post=(part:string,data:object)=>request.post("/api/accounts/"+part,{headers,data});
  const grant=async(allow:boolean)=>{
    const {id,version}=(await (await post("search",{kind:"hesap",q:"bina-a"})).json()).items[0];
-   expect((await post("manage",{id,version,action:"Yetki",canDecideLeave:false,canDecideMove:allow})).status()).toBe(200);
+   expect((await post("manage",{id,version,action:"Yetki",canDecideLeave:true,canDecideMove:allow})).status()).toBe(200);
  };
  const path="/api/moves";
  const list=async(ctx:APIRequestContext)=>(await ctx.get(path+"?page=1")).json();
  try {
-  await auth(local,"bina-a");
+  await grant(false);
+   await auth(local,"bina-a");
   expect((await local.get(path+"?page=1")).status()).toBe(403);
   await grant(true);
   await local.clearCookies();
@@ -43,7 +44,7 @@ test("Taşıma yetkisi, bina sınırı, eski ayrılış ve eşzamanlı karar",as
   expect(pending.beds).toContainEqual(cross);
   const candidate=pending.items[0];
   const decide=(ctx:APIRequestContext,h:typeof headers,row:typeof candidate,action:string)=>ctx.post(path,{headers:h,data:{id:row.id,version:row.version,action,reason:"Sınama sonucu"}});
-  expect((await list(local)).items).not.toContainEqual(candidate);
+  expect((await list(local)).items).toContainEqual(expect.objectContaining({id:candidate.id,interBuilding:true,canDecide:false}));
   expect((await decide(local,manager,candidate,"Onaylandı")).status()).toBe(403);
   expect((await decide(other,foreign,candidate,"Geri çekildi")).status()).toBe(403);
   expect((await decide(student,self,candidate,"Geri çekildi")).status()).toBe(200);
@@ -59,5 +60,5 @@ test("Taşıma yetkisi, bina sınırı, eski ayrılış ve eşzamanlı karar",as
   expect(after.current.placementId).not.toBe(placementId);
   expect(after.items[0].status).toBe("Onaylandı");
   expect(after.beds.map((b:{bedId:number})=>b.bedId)).not.toContain(id);
- }finally{await grant(false);await local.dispose();await student.dispose();await other.dispose();}
+ }finally{await grant(true);await local.dispose();await student.dispose();await other.dispose();}
 });

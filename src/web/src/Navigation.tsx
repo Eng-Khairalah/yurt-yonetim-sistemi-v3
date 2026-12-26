@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { RoomTree } from "./RoomTree";
 import { NavLink, useLocation } from "react-router-dom";
 import {
   ArrowLeftRight,
@@ -48,6 +47,9 @@ const personal = (home: string): Destination => ({
   icon: ShieldCheck,
   help: "Hesap bilgilerinizi inceleyin ve parolanızı değiştirin.",
 });
+export function HomeLink({ home, children }: { home: string; children: React.ReactNode }) {
+  return <NavLink to={home} className="home" aria-label="YYS ana sayfa">{children}</NavLink>;
+}
 export const sections: Section[] = [
   {
     label: "Binam",
@@ -60,9 +62,10 @@ export const sections: Section[] = [
         icon: House,
         help: "Bina kapasitesini kontrol edin ve sakinleri bulun.",
       },
+      { to: "/bina/ogrenciler", label: "Öğrenciler", icon: Users, help: "Binanızdaki öğrencileri arayın ve bilgilerini inceleyin." },
       {
         to: "/bina/kabul",
-        label: "Kayıt ekle",
+        label: "Öğrenci Kabulü",
         icon: UserRoundPlus,
         help: "Binanıza yönlendirilen öğrenciye boş yatak atayın.",
       },
@@ -72,37 +75,40 @@ export const sections: Section[] = [
         icon: BedDouble,
         help: "Binanızdaki oda ve yatak durumlarını inceleyin.",
       },
+      { to: "/bina/yerlestirmeler", label: "Yerleştirmeler", icon: Map, help: "Etkin yerleşimleri yönetin. Yeni öğrenci için Öğrenci Kabulü sayfasını kullanın." },
       {
         to: "/bina/izinler",
-        label: "İzin kararları",
+        label: "İzinler",
         icon: CalendarPlus,
-        help: "Binanızdaki bekleyen izin taleplerini değerlendirin.",
+        help: "İzin geçmişini inceleyin ve bekleyen talepleri değerlendirin.",
         needsLeave: true,
       },
       {
         to: "/bina/tasima",
-        label: "Taşıma kararları",
+        label: "Taşıma Talepleri",
         icon: ArrowLeftRight,
         help: "Yalnız binanızdaki yatak değişikliklerini değerlendirin.",
         needsMove: true,
       },
-      { to: "/bina/mali", label: "Ücret ve ödemeler", icon: Wallet, capability: "Mali",
+      { to: "/bina/mali", label: "Ödemeler", icon: Wallet, capability: "Mali",
         help: "Binanızdaki öğrencilerin yerel tahakkuk ve ödemelerini görüntüleyin." },
-      { to: "/bina/gecis", label: "Giriş çıkış", icon: DoorOpen, capability: "Geçiş",
+      { to: "/bina/gecis", label: "Giriş Çıkış", icon: DoorOpen, capability: "Geçiş",
         help: "Binanızdaki öğrencilerin geçişlerini kaydedin." },
-      { to: "/bina/internet", label: "Bina interneti", icon: Wifi, capability: "İnternet",
+      { to: "/bina/internet", label: "İnternet Yönetimi", icon: Wifi, capability: "İnternet",
         help: "Binanızdaki internet başvurularını ve etkin erişimleri yönetin." },
-      { to: "/bina/basvuru", label: "Paylaşılan başvurular", icon: ShieldCheck, capability: "Başvuru",
+      { to: "/bina/basvuru", label: "Şikâyet ve Öneriler", icon: ShieldCheck, capability: "Başvuru",
         help: "Öğrencilerin binanızla paylaştığı başvuruları yanıtlayın." },
-      { to: "/bina/vardiya", label: "Bina vardiyaları", icon: Briefcase, capability: "Personel",
+      { to: "/bina/personel", label: "Personel", icon: Users, capability: "Personel",
+        help: "Binanızda görevi olan personeli inceleyin." },
+      { to: "/bina/vardiya", label: "Görevler", icon: Briefcase, capability: "Personel",
         help: "Binanıza atanan personelin vardiyalarını yönetin." },
-      { to: "/bina/rapor", label: "Bina raporları", icon: ChartColumn, capability: "Rapor",
+      { to: "/bina/rapor", label: "Raporlar", icon: ChartColumn, capability: "Rapor",
         help: "Doluluk, öğrenci ve personel durumunu inceleyin." },
       personal("/bina"),
     ],
   },
   {
-    label: "Yurt yaşamı",
+    label: "Yurt Yaşamı",
     role: "Öğrenci",
     help: "Kişisel konaklama ve işlemler",
     children: [
@@ -136,7 +142,6 @@ export const sections: Section[] = [
         icon: CalendarPlus,
         help: "Program başvurularınızın sonucunu takip edin.",
       },
-      personal("/ogrenci"),
       {
         to: "/ogrenci/internet",
         label: "İnternet",
@@ -161,6 +166,7 @@ export const sections: Section[] = [
         icon: Wallet,
         help: "Tahakkuklarınızı inceleyin, deneme ödemesi yapın ve makbuzlarınızı görüntüleyin.",
       },
+      personal("/ogrenci"),
     ],
   },
   {
@@ -213,7 +219,7 @@ export const sections: Section[] = [
     children: [
       {
         to: "/inceleme",
-        label: "İnceleme sırası",
+        label: "İnceleme Sırası",
         icon: ShieldCheck,
         help: "Bekleyen işleri türüne göre süzün ve sonuçlanan kararları inceleyin.",
       },
@@ -238,13 +244,13 @@ export const sections: Section[] = [
       },
       {
         to: "/basvuru",
-        label: "Özel başvurular",
+        label: "Özel Başvurular",
         icon: ShieldCheck,
         help: "Öğrenciye yanıt verin ve çözüm sürecini kaydedin.",
       },
       {
         to: "/tasima",
-        label: "Taşıma talepleri",
+        label: "Taşıma Talepleri",
         icon: ArrowLeftRight,
         help: "Yerel ve binalar arası talepleri inceleyin.",
       },
@@ -288,7 +294,7 @@ export const sections: Section[] = [
       },
       {
         to: "/ayarlar",
-        label: "Yurt ayarları",
+        label: "Yurt Ayarları",
         icon: Settings,
         help: "Kabul ücretini, vadeyi ve azami izin süresini ayarlayın.",
       },
@@ -430,9 +436,7 @@ export function Navigation({
                       .map((item) => (
                         <div key={item.to}>
                           <Item item={item} compact={compact} />
-                          {role === "Yönetici" && resize && !compact && item.to === "/odalar" && (
-                            <RoomTree />
-                          )}
+
                         </div>
                       ))}
                   </>

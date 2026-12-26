@@ -1,8 +1,12 @@
 # Saklı yordamlar ve çalıştırılabilir örnekler
 
+## 0100–0106
+
+Yeni dört yordam usp_StudentRecordOptions, usp_RejectAdmission, usp_LocalStudent ve usp_AdmissionHistory adlarını taşır. İlk yordam yalnız seçenekleri hesaplar. Ret işlemi kimlik, sekiz baytlık sürüm ve en çok 300 karakter gerekçe alır. Ayrıntı için yönlendirme veya etkin yerleşim kimliği gerekir. Aynı adla güncellenen yordamların sözleşmeleri [geçiş tablosunda](functional-upgrade-tr.md) açıklanmıştır.
+
 ## Güncel şema
 
-[0099 sonunda](functional-upgrade-tr.md) SQL Server kataloğunda yys şeması 77 saklı yordam içerir. İlk tanımdan sonra aynı adla gelen CREATE OR ALTER yeni sözleşmeyi belirler. Uygulama sırasını database/migrations.txt gösterir. [Yazma dizini](write-coverage-tr.md) HTTP yolunu yordama ve sınamaya bağlar.
+[0106 sonunda](functional-upgrade-tr.md) SQL Server kataloğunda yys şeması 81 saklı yordam içerir. İlk tanımdan sonra aynı adla gelen CREATE OR ALTER yeni sözleşmeyi belirler. Uygulama sırasını database/migrations.txt gösterir. [Yazma dizini](write-coverage-tr.md) HTTP yolunu yordama ve sınamaya bağlar.
 
 | Karar | Denetimin yeri | Sonuç |
 |---|---|---|

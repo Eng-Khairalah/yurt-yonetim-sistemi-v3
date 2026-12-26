@@ -49,13 +49,13 @@ internal static class BlockRights
             input,commandType:CommandType.StoredProcedure,cancellationToken:ct)));
     }
 
-    static async Task<IResult> Operations(string capability,int page,Db db,CancellationToken ct)
+    static async Task<IResult> Operations(string capability,int page,string? q,Db db,CancellationToken ct)
     {
-        if (capability is not ("Mali" or "Geçiş" or "Rapor") || page<1)
+        if (capability is not ("Mali" or "Geçiş" or "Rapor") || page<1 || q?.Length>100)
             throw new ApiError(400,"invalid","İşlemi ve sayfayı kontrol edin.");
         await using var cn=await db.OpenAsync(ct);
         using var rows=await cn.QueryMultipleAsync(new CommandDefinition("yys.usp_BlockOperations",
-            new {capability,page},commandType:CommandType.StoredProcedure,cancellationToken:ct));
+            new {capability,page,q=string.IsNullOrWhiteSpace(q)?null:q.Trim()},commandType:CommandType.StoredProcedure,cancellationToken:ct));
         var summary=capability=="Rapor" ? await rows.ReadSingleAsync() : null;
         var items=await rows.ReadAsync();
         var details=capability=="Geçiş" ? null : await rows.ReadAsync();

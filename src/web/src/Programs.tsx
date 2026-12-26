@@ -1,5 +1,5 @@
 import { CalendarField } from "./CalendarField";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import {
   api,
@@ -30,6 +30,7 @@ type Activity = {
   windowState: string;
   version: string;
   altText: string | null;
+  hasPoster: boolean;
 };
 type Entry = {
   id: number;
@@ -44,7 +45,7 @@ type Entry = {
 type Data = {
   items: (Activity & { total: number })[];
   applications: Entry[];
-  audience: { programId: number; blockId: number }[];
+  audience: { programId: number; blockId: number; blockName: string }[];
 };
 type Block = { id: number; name: string };
 const path = "/programs";
@@ -253,13 +254,15 @@ export function Programs({
               const entries = data.applications.filter(
                 (a) => a.programId === item.id,
               );
+              const audience = data.audience.filter(a=>a.programId===item.id).map(a=>a.blockName);
+              const canApply = !blocks && !mine && !entries.length && item.windowState === "Açık";
               const closed=item.windowState==="Kapalı";
               const started=Date.parse(item.startsAt+"+03:00")<=Date.now();
               const active = ["Dolu", "Açık"].includes(item.windowState);
               return (
                 <article className="panel stack ticket" key={item.id}>
                   <Poster
-                    src={item.altText ? imageUrl(item) : undefined}
+                    src={item.hasPoster ? imageUrl(item) : undefined}
                     alt={item.altText ?? item.name}
                   />
                   <div>
@@ -269,7 +272,11 @@ export function Programs({
                       {item.organizer} · {item.location}
                     </p>
                   </div>
+                  <p><strong>Hedef Kitle</strong> · {audience.length ? audience.join(", ") : "Tüm Yurt"}</p>
                   <p>{item.description}</p>
+                  {!blocks && !home && !id && <Link className="link" to={"?id="+item.id}>Detayları Gör</Link>}
+                  {home && (canApply ? <button className="btn primary" onClick={()=>begin(item,"Başvur")}>Başvur</button> :
+                    entries.length > 0 && <Status value={entries[0].status} />)}
                   <p>
                     Etkinlik · {date(item.startsAt, true)}
                     <br />
@@ -322,8 +329,7 @@ export function Programs({
                           )}
                         </div>
                       ) : (
-                        !entries.length &&
-                        item.windowState === "Açık" && (
+                        canApply && (
                           <button
                             className="btn primary"
                             onClick={() => begin(item, "Başvur")}
@@ -482,6 +488,10 @@ function Editor({
   done: () => void;
 }) {
   const [name, setName] = useState(item?.name ?? "");
+  const input = useRef<HTMLInputElement>(null);
+  const [filename, setFilename] = useState("");
+  const [selected, select] = useState(()=>audience.filter(a=>a.programId===item?.id).map(a=>a.blockId));
+  const [all, whole] = useState(selected.length===0);
   const [poster, setPoster] = useState<string>();
   const [remove, drop] = useState(false);
   const [alt, describe] = useState(item?.altText ?? "");
@@ -495,7 +505,7 @@ function Editor({
     try {
       if (file.size > 524288 || file.type !== "image/png")
         throw Error("En fazla 512 KiB PNG seçin.");
-      const image = await createImageBitmap(file);
+      const image = await createImageBitmap(file).catch(()=>{throw Error("PNG dosyası okunamadı.");});
       const ok = image.width <= 1600 && image.height <= 1600;
       image.close();
       if (!ok) throw Error("Görsel en fazla 1600 × 1600 piksel olabilir.");
@@ -506,6 +516,7 @@ function Editor({
         reader.readAsDataURL(file);
       });
       setPoster(url);
+      setFilename(file.name);
       drop(false);
     } catch (e) {
       fail((e as Error).message);
@@ -526,6 +537,7 @@ function Editor({
         onSubmit={async (e) => {
           e.preventDefault();
           if (busy || loading) return;
+          if (!all && !selected.length) return fail("Bir bina seçin veya Tüm Yurt seçeneğini işaretleyin.");
           const f = new FormData(e.currentTarget);
           const fields = Object.fromEntries(f);
           const { opensAt, closesAt, startsAt } = fields;
@@ -544,7 +556,7 @@ function Editor({
               id: item?.id,
               version: item?.version,
               capacity: Number(fields.capacity),
-              blocks: f.getAll("blocks").map(Number),
+              blocks: all ? [] : selected,
               png: poster?.split(",")[1],
               altText: poster ? alt : undefined,
               removePoster: remove,
@@ -624,32 +636,27 @@ function Editor({
             />
           ))}
           <fieldset className="span">
-            <legend>Hedef kitle · Seçim yoksa tüm yurt</legend>
+            <legend>Hedef Kitle</legend>
             <div className="toolbar">
-              {blocks.map((b) => (
-                <label key={b.id}>
-                  <input
-                    name="blocks"
-                    value={b.id}
-                    type="checkbox"
-                    defaultChecked={audience.some(
-                      (a) => a.programId === item?.id && a.blockId === b.id,
-                    )}
-                  />
-                  {b.name}
-                </label>
-              ))}
+              <label><input type="checkbox" checked={all} onChange={e=>{whole(e.target.checked);select([]);}}/> Tüm Yurt</label>
+              <button type="button" className="btn" onClick={()=>{whole(false);select(blocks.map(b=>b.id));}}>Mevcut binaları seç</button>
+              <button type="button" className="btn" onClick={()=>{whole(false);select([]);}}>Seçimi temizle</button>
             </div>
+            <div className="toolbar">
+              {blocks.map(b=><label key={b.id}><input type="checkbox" checked={selected.includes(b.id)}
+                onChange={e=>{whole(false);select(e.target.checked?[...selected,b.id]:selected.filter(id=>id!==b.id));}}/> {b.name}</label>)}
+            </div>
+            <small>{all ? "Tüm binalar ve gelecekte eklenecek binalar" : selected.length+" bina seçildi"}</small>
           </fieldset>
-          <label className="field span">
-            Afiş · PNG, 512 KiB, 1600 × 1600
-            <input
-              type="file"
-              accept="image/png"
-              disabled={loading}
-              onChange={(e) => upload(e.target.files?.[0])}
-            />
-          </label>
+          <div className="field span">
+            <strong>Afiş · PNG, 512 KiB, 1600 × 1600</strong>
+            <input ref={input} type="file" hidden style={{display:"none"}} accept="image/png"
+              onChange={e=>{void upload(e.target.files?.[0]);e.target.value="";}} />
+            <button type="button" className="btn" disabled={loading || busy} onClick={()=>input.current?.click()}>
+              {poster || (item?.hasPoster && !remove) ? "Dosyayı Değiştir" : "Dosya Seç"}
+            </button>
+            <span role="status" style={{overflowWrap:"anywhere"}}>{loading ? "Okunuyor…" : filename || (item?.hasPoster && !remove ? "Kayıtlı afiş" : "Henüz Dosya Seçilmedi")}</span>
+          </div>
           {poster && (
             <label className="field span">
               Görsel açıklaması
@@ -665,20 +672,22 @@ function Editor({
         <strong>Önizleme · {name}</strong>
         <Poster
           src={
-            poster ?? (item?.altText && !remove ? imageUrl(item) : undefined)
+            poster ?? (item?.hasPoster && !remove ? imageUrl(item) : undefined)
           }
           alt={alt || name}
         />
-        {(poster || (item?.altText && !remove)) && (
+        {(poster || (item?.hasPoster && !remove)) && (
           <button
             type="button"
             className="btn"
             onClick={() => {
+              if (loading || busy) return;
               drop(true);
+              setFilename("");
               setPoster(undefined);
             }}
           >
-            Afişi kaldır
+            Dosyayı Kaldır
           </button>
         )}
         {error && <p role="alert">{error}</p>}

@@ -1,5 +1,12 @@
 # Sözlü savunma ve canlı anlatım
 
+## 0106 için canlı savunma
+
+1. Öğrenci Kabulü ekranında gerekçeli ret gösterin. Admission satırı yönlendirme ile sonucu birlikte taşır. CK_Admission_Reason kapanmamış veya konaklama açılmış bir satıra ret gerekçesi yazılmasını engeller.
+2. İzinler ekranını öğrenci numarası ve durumla süzün. Taslak sahibini LeaveStatusHistory belirler. Süre ResidencePolicy.MaxLeaveDays alanından gelir.
+3. Bina İçi ve Binalar Arası seçeneklerini karşılaştırın. Oda kapasitesi fiziksel yatakları, uygun sayı yalnız boş yatakları gösterir. Talep rezervasyon yapmaz.
+4. rev-race sırasında iki kararın birinin 409 döndüğünü gösterin. StayId sabit kalır. Placement kapanıp açılır. Finansal geçmiş aynı konaklamaya bağlıdır. Yetkiyi menüden bağımsız olarak SQL oturumu sınırlar.
+
 ## Altı dakikalık sunum
 
 **Hazırlık.** PowerShell 7.4 veya üzeriyle proje kökünde önce `./scripts/Setup.ps1`, sonra `./scripts/Start.ps1` çalıştırın. Komutun yazdığı adresi açın. Yönetici oturumunu sunumdan önce açıp erişim bilgilerini ekrandan kaldırın. SSMS'de proje sunucusundaki `YYS_V3_Demo` veritabanını seçin. [ER diyagramını](er.svg), `database/05-procedures/02-housing.sql` dosyasını ve [işlem kanıtını](evidence/transactions.txt) hazır tutun.

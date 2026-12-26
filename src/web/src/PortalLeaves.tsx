@@ -6,6 +6,7 @@ import { api, date, Modal, Status, Failure, Loading } from "./shared";
 type Request = {
   id: number;
   studentName: string;
+  number: string;
   version: string;
   startAt: string;
   endAt: string;
@@ -49,10 +50,12 @@ export function PortalLeaves({
     data?: LeaveData;
     error?: string;
   }>();
-  const key = page + "/" + revision;
+  const [filters,filter]=useState("");
+  const [reset,clear]=useState(0);
+  const key = page + "/" + revision + "/" + filters;
   useEffect(() => {
     const c = new AbortController();
-    api<LeaveData>(path + "?page=" + page, undefined, c.signal)
+    api<LeaveData>(path + "?page=" + page + "&" + filters, undefined, c.signal)
       .then((data) => {
         if (!c.signal.aborted) {
           if (!data.items.length && page > 1) go(page - 1);
@@ -63,7 +66,7 @@ export function PortalLeaves({
         if (!c.signal.aborted) set({ key, error: e.message });
       });
     return () => c.abort();
-  }, [key, page]);
+  }, [key, page, filters]);
   const current = result?.key === key ? result : undefined;
   async function save(action: string, body: object) {
     if (busy) return;
@@ -114,6 +117,22 @@ export function PortalLeaves({
   return (
     <section className="panel stack">
       <h2>{local ? "İzin kararları" : "İzinlerim"}</h2>
+      {local && <form key={reset} className="toolbar" onSubmit={e=>{
+        e.preventDefault();
+        const params=new URLSearchParams();
+        new FormData(e.currentTarget).forEach((value,name)=>{if(String(value).trim())params.set(name,String(value).trim());});
+        go(1);filter(params.toString());
+      }}>
+        <label className="field">Öğrenci adı veya numarası<input type="search" name="q" maxLength={100}/></label>
+        <label className="field">İzin durumu<select name="status">
+          <option value="">Tüm durumlar</option>
+          {["Bekliyor","Onaylandı","Reddedildi","Taslak","İptal"].map(s=><option key={s}>{s}</option>)}
+        </select></label>
+        <CalendarField kind="day" optional name="first" label="İlk Gün"/>
+        <CalendarField kind="day" optional name="last" label="Son Gün"/>
+        <button className="btn primary">Filtrele</button>
+        <button className="btn" type="button" onClick={()=>{clear(reset+1);go(1);filter("");}}>Temizle</button>
+      </form>}
       {!local && active && (
         <button
           className="btn primary"
@@ -136,7 +155,7 @@ export function PortalLeaves({
           {!current.data.items.length && (
             <p>
               {local
-                ? "Bekleyen izin talebi yok."
+                ? "Eşleşen izin kaydı yok."
                 : "Henüz izin talebiniz yok."}
             </p>
           )}
@@ -144,7 +163,7 @@ export function PortalLeaves({
             <article className="stack" key={row.id}>
               <div className="portal-line">
                 <strong>
-                  {local ? row.studentName + " · " : ""}#{row.id}
+                  {local ? row.studentName + " · " + row.number + " · " : ""}#{row.id}
                 </strong>
                 <Status value={row.status} />
                 {row.expired && <span className="badge red">Süresi doldu</span>}
@@ -164,9 +183,9 @@ export function PortalLeaves({
                   ))}
               </ol>
               <div className="toolbar">
-                {local ? (
+                {local ? row.status !== "Bekliyor" ? null : (
                   <>
-                    {action(row, "Onayla", "Onaylandı")}
+                    {!row.expired && action(row, "Onayla", "Onaylandı")}
                     <button className="btn" disabled={busy} onClick={() => {
                       fail(""); explain(""); reject(row);
                     }}>Reddet</button>
