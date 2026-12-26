@@ -22,7 +22,7 @@ test("H04 · bina devri sonrası odak dönüşü eski görünümü ve açık for
    await manager.locator("[name=password]").fill(account.password);
    await manager.getByRole("button",{name:"Giriş yap"}).click();
    await expect(manager.locator(".portal main h1")).toBeVisible();
-   if(new URL(manager.url()).pathname==="/bina")
+   if(new URL(manager.url()).pathname!=="/bina/odalar")
      await portalLink(manager, "Odalar ve Yataklar");
    await expect(manager.locator("main article").first()).toBeVisible();
  }
@@ -30,7 +30,7 @@ test("H04 · bina devri sonrası odak dönüşü eski görünümü ve açık for
   await manager.goto("/");
   await enter();
   await expect(manager.getByRole("button",{name:"Yatak ekle"})).toHaveCount(0);
-  await manager.goto("/bina");
+  await manager.goto("/bina/yerlestirmeler");
   await manager.getByRole("searchbox").fill("1042");
   await manager.locator(".portal-line").filter({hasText:"1042"})
     .getByRole("button",{name:"Kaydı sonlandır"}).click();

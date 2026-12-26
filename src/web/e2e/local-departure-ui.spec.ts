@@ -11,6 +11,8 @@ test("H02 · iki portalda ayrılış incelemesi",async({page,browser,baseURL})=>
    await manager.locator("[name=username]").fill(user.username);
    await manager.locator("[name=password]").fill(user.password);
    await manager.getByRole("button",{name:"Giriş yap"}).click();
+   await manager.waitForURL("**/bina");
+   await manager.goto("/bina/yerlestirmeler");
    await login(page);
    const number=await departureFixture(page.request);
    await manager.getByRole("searchbox").fill(number);
@@ -35,7 +37,7 @@ test("H02 · iki portalda ayrılış incelemesi",async({page,browser,baseURL})=>
    await expect(page.locator(".ops-grid tbody tr").first()).toBeVisible();
    await expect(page.getByText("Taşınma talebi")).toHaveCount(0);
    await manager.reload();
-   await expect(manager.locator("dl")).toBeVisible();
+   await expect(manager.getByRole("heading",{name:/Etkin yerleşimler/})).toBeVisible();
    await expect(resident).toHaveCount(0);
  }finally{await manager.close()}
 });

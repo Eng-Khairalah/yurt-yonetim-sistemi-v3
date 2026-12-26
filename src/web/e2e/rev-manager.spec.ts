@@ -22,6 +22,8 @@ test("REV-019–021 · yeni bina, dinamik yetkiler ve rapor sınırı",async({re
   await page.locator("[name=password]").fill(account.initial);
   await page.getByRole("button",{name:"Giriş yap"}).click();
   await expect(page).toHaveURL(/\/bina$/);
+  await expect(page.locator("dl").getByText("Fiziksel kapasite").locator("../..")).toContainText("0");
+  await expect(page.getByRole("searchbox")).toHaveCount(0);
   const rights=await (await ctx.get("/api/building/rights")).json();
   expect(rights).toHaveLength(6);
   expect(rights.every((r:{granted:boolean})=>r.granted)).toBe(true);

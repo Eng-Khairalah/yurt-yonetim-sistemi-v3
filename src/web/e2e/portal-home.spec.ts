@@ -28,6 +28,10 @@ for (const [login,home,heading] of [
       expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     }
     if(home==="/bina"){
+      await expect(page.locator(".resident-row")).toHaveCount(0);
+      await expect(page.getByRole("searchbox")).toHaveCount(0);
+      await page.locator("dl").getByRole("link",{name:"Öğrenciler",exact:true}).click();
+      await expect(page.locator("dl")).toHaveCount(0);
       await page.getByRole("searchbox").fill("1042");
       const residents=page.locator("section").filter({has:page.getByRole("heading",{name:/Bina sakinleri/})}).locator(".portal-line");
       await expect(residents).toHaveCount(1);

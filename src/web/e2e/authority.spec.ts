@@ -37,6 +37,11 @@ for (const [name, label, home] of [
     expect(own.status()).toBe(home==="/ogrenci" ? 200 : 403);
     if (local.ok()) {
       const {items,summary,total} = await local.json();
+      const dashboard=await request.post("/api/building/residents",{headers,data:{overview:true}});
+      const overview=await dashboard.json();
+      expect(overview.items).toBeUndefined();
+      expect(overview.summary.occupied).toBe(total);
+      expect(overview.summary.capacity).toBe(summary.occupied+summary.available+summary.maintenance);
       expect(summary.occupied).toBe(total);
       expect(items.length).toBeLessThanOrEqual(20);
       for(const item of items) {
