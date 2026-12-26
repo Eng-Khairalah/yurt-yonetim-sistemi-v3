@@ -962,12 +962,14 @@ function StudentInfo({ detail }: { detail: StudentDetail }) {
           </>
         )}
       />
-      {!s.archivedAt && can("students") && <section className="panel stack">
-        <h2>Öğrenci kaydı</h2>
+      {!s.archivedAt && can("students") && <section className="panel stack record-options">
+        <h2>Öğrenci Kaydı</h2>
         {stay ? <p>Arşivleme için önce barınmayı sonlandırın. Konaklama geçmişi olan öğrenci silinemez.</p> :
+          detail.recordState === "Açık" ? <p>Önce açık kabul veya bekleyen program başvurusunu sonuçlandırın.</p> :
           <div className="toolbar">
             <RemoveRecord kind="Archive" record={s} label={s.name + " · " + s.number} />
-            <RemoveRecord kind="Student" record={s} label={s.name + " · " + s.number} />
+            {detail.recordState === "Bağımsız" ? <RemoveRecord kind="Student" record={s} label={s.name + " · " + s.number} /> :
+              <p>Geçmiş, bağlantılı hesap veya bildirim nedeniyle kayıt silinemez. Arşivleme borçları ve yerleşimleri korur.</p>}
           </div>}
       </section>}
       {stay && (

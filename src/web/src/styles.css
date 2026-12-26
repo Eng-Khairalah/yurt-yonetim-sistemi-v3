@@ -1264,3 +1264,20 @@ dialog input[role="combobox"] {
   min-height: 44px;
   padding-inline-start: 2.625rem;
 }
+
+.record-options, .notification-list article.panel {
+  padding: clamp(16px, 2vw, 24px);
+  gap: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.record-options :is(h2,p), .notification-list :is(p,strong) { margin: 0; }
+.record-options .toolbar, .notification-list .portal-line {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.notification-list { gap: 16px; }
+.notification-list .portal-line { justify-content: space-between; padding: 8px 0; }
+.notification-list article > :is(button,a) { justify-self: start; }

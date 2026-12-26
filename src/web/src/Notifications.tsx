@@ -84,7 +84,7 @@ function Inbox({
       ) : !items ? (
         <Loading />
       ) : (
-        <div className="stack">
+        <div className="stack notification-list">
           <div className="portal-line">
             <strong role="status">
               {items[0]?.unread ?? 0} okunmamış bildirim

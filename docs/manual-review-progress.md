@@ -1,6 +1,6 @@
 # Son inceleme
 
-Dal feature/final-manual-review-corrections · Son doğrulanan [5a0eab1](https://github.com/Eng-Khairalah/yurt-yonetim-sistemi-v3/commit/5a0eab105bfbb231906bc7099a41ba9f353883d4) · YYS_V3_Test_Rev_16f3fcd_01 · 5497. Sırada bildirim ve öğrenci işlemleri. Engel yok.
+Dal feature/final-manual-review-corrections · Son doğrulanan [c69c5ee](https://github.com/Eng-Khairalah/yurt-yonetim-sistemi-v3/commit/c69c5ee34c0f6b3ea33e6bf97e04290dd15fffd4) · YYS_V3_Test_Rev_16f3fcd_01 · 5497. Sırada rol menüleri. Engel yok.
 
 |Kimlik|Konu|Durum|Dosyalar|Kanıt|Kayıt|Sınır|
 |---|---|---|---|---|---|---|
@@ -8,11 +8,11 @@ Dal feature/final-manual-review-corrections · Son doğrulanan [5a0eab1](https:/
 |REV-002|Afiş|Verified|0100-program-display.sql, CalendarField.tsx, Internet.tsx, Programs.tsx, program-ui.spec.ts, rev-locale.spec.ts|Chrome 6/6, tr-TR ar-SA en-US, yeniden başlatma, ikinci öğrenci tekrar girişi, .local/rev/locale|fix(programs): localize controls, show poster and audience, expose student applications|—|
 |REV-003|Hedef kitle|Verified|0100-program-display.sql, CalendarField.tsx, Internet.tsx, Programs.tsx, program-ui.spec.ts, rev-locale.spec.ts|Chrome 6/6, tr-TR ar-SA en-US, yeniden başlatma, ikinci öğrenci tekrar girişi, .local/rev/locale|fix(programs): localize controls, show poster and audience, expose student applications|—|
 |REV-004|İnternet tarihi|Verified|0100-program-display.sql, CalendarField.tsx, Internet.tsx, Programs.tsx, program-ui.spec.ts, rev-locale.spec.ts|Chrome 6/6, tr-TR ar-SA en-US, yeniden başlatma, ikinci öğrenci tekrar girişi, .local/rev/locale|fix(programs): localize controls, show poster and audience, expose student applications|—|
-|REV-005|Bildirimler|Pending|—|—|—|—|
+|REV-005|Bildirimler|Verified|0101-student-record-options.sql, Reads.cs, Directory.tsx, Notifications.tsx, records.ts, styles.css, student-record.spec.ts, rev-layout.spec.ts|student-record ve rev-layout 2/2, .local/rev/layout, 906 katalog girdisi, 64 FK|fix(students): show eligible record actions and space notifications and profile cards|—|
 |REV-006|Yan menü|Pending|—|—|—|—|
 |REV-007|Başlıklar|Pending|—|—|—|—|
-|REV-008|Öğrenci kartı|Pending|—|—|—|—|
-|REV-009|Arşiv|Pending|—|—|—|—|
+|REV-008|Öğrenci kartı|Verified|0101-student-record-options.sql, Reads.cs, Directory.tsx, Notifications.tsx, records.ts, styles.css, student-record.spec.ts, rev-layout.spec.ts|student-record ve rev-layout 2/2, .local/rev/layout, 906 katalog girdisi, 64 FK|fix(students): show eligible record actions and space notifications and profile cards|—|
+|REV-009|Arşiv|Verified|0101-student-record-options.sql, Reads.cs, Directory.tsx, Notifications.tsx, records.ts, styles.css, student-record.spec.ts, rev-layout.spec.ts|student-record ve rev-layout 2/2, .local/rev/layout, 906 katalog girdisi, 64 FK|fix(students): show eligible record actions and space notifications and profile cards|—|
 |REV-010|Rol ana sayfası|Pending|—|—|—|—|
 |REV-011|Bina kısayolları|Pending|—|—|—|—|
 |REV-012|Kabul|Pending|—|—|—|—|
