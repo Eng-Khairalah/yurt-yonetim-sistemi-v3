@@ -1,4 +1,5 @@
 // YYS:regression
+import { portalLink } from "./util";
 import {test,expect} from "@playwright/test";
 import {login,testAccount} from "./util";
 test("Demo internet koşul onayı, yönetim kararı ve arıza formu",async({page,browser,baseURL})=>{
@@ -10,7 +11,7 @@ test("Demo internet koşul onayı, yönetim kararı ve arıza formu",async({page
  await p.locator("[name=username]").fill(user.username);
  await p.locator("[name=password]").fill(user.password);
  await p.getByRole("button",{name:"Giriş yap"}).click();
- await p.locator("main").getByRole("link",{name:"İnternet",exact:true}).click();
+ await portalLink(p, "İnternet");
  const apply=p.getByRole("button",{name:"İnternet başvurusu yap"});
  await expect(apply).toBeDisabled();
  await p.getByRole("checkbox").check();

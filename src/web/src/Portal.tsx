@@ -1,9 +1,9 @@
 import { ThemeSelector } from "./ThemeSelector";
 import { useEffect, useState } from "react";
-import { Link, Navigate, useLocation } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import { Building2, LogOut, RefreshCw, Menu } from "lucide-react";
 import { api, money, Loading, Failure, Modal, date, type User } from "./shared";
-import { Navigation, destinations } from "./Navigation";
+import { HomeLink, Navigation, destinations } from "./Navigation";
 import { ManagedLeave } from "./ManagedLeave";
 import { PortalLeaves } from "./PortalLeaves";
 import { Notifications } from "./Notifications";
@@ -206,8 +206,7 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
         >
           <Menu />
         </button>
-        <Building2 aria-hidden />
-        <strong>YYS</strong>
+        <HomeLink home={user.home}><Building2 aria-hidden /><strong>YYS</strong></HomeLink>
         <span>
           {user.name} · {user.roleLabel}
         </span>
@@ -242,16 +241,6 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
           <h1>{route.label}</h1>
           <p className="muted">{route.help}</p>
         </div>
-        {home && (
-          <div className="portal-links">
-            {pages.slice(1).map(({ to, label, icon: Icon }) => (
-              <Link key={to} className="btn" to={to}>
-                <Icon size={18} />
-                {label}
-              </Link>
-            ))}
-          </div>
-        )}
         {local && online && route.capability === "Personel" && <BlockShifts revision={revision} refresh={refresh} />}
         {local && online && route.capability === "İnternet" && <Internet local revision={revision} refresh={refresh} />}
         {local && online && route.capability === "Başvuru" && <Tickets local revision={revision} refresh={refresh} />}

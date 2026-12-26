@@ -1,4 +1,5 @@
 // YYS:regression
+import { portalLink } from "./util";
 import { test, expect } from "@playwright/test";
 import { login, testAccount } from "./util";
 test("Öğrenci talebi ve yönetim yanıtı yenilemeden sonra korunur", async ({
@@ -17,10 +18,7 @@ test("Öğrenci talebi ve yönetim yanıtı yenilemeden sonra korunur", async ({
     await student.locator("[name=username]").fill(user.username);
     await student.locator("[name=password]").fill(user.password);
     await student.getByRole("button", { name: "Giriş yap" }).click();
-    await student
-      .locator("main")
-      .getByRole("link", { name: "Oda / Yatak Değişikliği" })
-      .click();
+    await portalLink(student, "Oda / Yatak Değişikliği");
     await student.getByRole("button", { name: "Değişiklik iste" }).click();
     const dialog = student.getByRole("dialog");
     const reason = "Yakın oda " + Date.now();
@@ -29,7 +27,7 @@ test("Öğrenci talebi ve yönetim yanıtı yenilemeden sonra korunur", async ({
     await dialog.getByRole("button", { name: "Gönder" }).click();
     const item = student.locator("article").filter({ hasText: reason });
     await expect(item).toContainText("Bekliyor");
-    await page.getByRole("link", { name: "Taşıma talepleri" }).click();
+    await page.getByRole("link", { name: "Taşıma Talepleri" }).click();
     await page
       .locator("article")
       .filter({ hasText: reason })

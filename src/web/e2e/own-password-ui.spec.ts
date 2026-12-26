@@ -1,4 +1,5 @@
 // YYS:regression
+import { portalLink } from "./util";
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { login } from "./util";
@@ -37,7 +38,7 @@ test("Hesabım ekranı öğrenci parolasını yeniler ve yeniden giriş ister", 
     };
     await mobile.goto("/");
     await signIn(initial);
-    await mobile.locator("main").getByRole("link", { name: "Hesabım" }).click();
+    await portalLink(mobile, "Hesabım");
     const next = randomUUID();
     await mobile.getByLabel("Mevcut parola").fill(initial);
     await mobile.getByLabel("Yeni parola", { exact: true }).fill(next);

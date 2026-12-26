@@ -74,7 +74,7 @@ export function ReviewQueue() {
   return (
     <div className="stack">
       <Title
-        title="İnceleme sırası"
+        title="İnceleme Sırası"
         subtitle="Başvuruları ve son kararları inceleyin."
       >
         <button className="btn" onClick={refresh}>

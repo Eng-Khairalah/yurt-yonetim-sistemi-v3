@@ -1,4 +1,5 @@
 // YYS:regression
+import { portalLink } from "./util";
 import {test,expect} from "@playwright/test";
 import {login,testAccount} from "./util";
 
@@ -22,7 +23,7 @@ test("H04 · bina devri sonrası odak dönüşü eski görünümü ve açık for
    await manager.getByRole("button",{name:"Giriş yap"}).click();
    await expect(manager.locator(".portal main h1")).toBeVisible();
    if(new URL(manager.url()).pathname==="/bina")
-     await manager.locator("main").getByRole("link",{name:"Odalar ve Yataklar"}).click();
+     await portalLink(manager, "Odalar ve Yataklar");
    await expect(manager.locator("main article").first()).toBeVisible();
  }
  try{

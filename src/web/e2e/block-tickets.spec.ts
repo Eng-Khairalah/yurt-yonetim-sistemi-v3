@@ -1,4 +1,5 @@
 // YYS:regression
+import { portalLink } from "./util";
 import {test,expect} from "@playwright/test";
 import {connect,csrf,delegate} from "./block-util";
 import {testAccount} from "./util";
@@ -46,7 +47,7 @@ test("BUG-20 · paylaşım onayı, özel başvuru, bina sınırı ve yanıt",asy
     await manager.locator("[name=username]").fill(user.username);
     await manager.locator("[name=password]").fill(user.password);
     await manager.getByRole("button",{name:"Giriş yap"}).click();
-    await manager.locator("main").getByRole("link",{name:"Paylaşılan başvurular"}).click();
+    await portalLink(manager, "Şikâyet ve Öneriler");
     await expect(manager.getByText(title,{exact:true})).toBeVisible();
     expect(await (await shared()).text()).not.toContain(data.subject);
     expect((await send(secret.id,secret.version)).status()).toBe(403);

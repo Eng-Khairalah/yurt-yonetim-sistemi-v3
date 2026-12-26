@@ -1,4 +1,5 @@
 // YYS:regression
+import { portalLink } from "./util";
 import { test, expect } from "@playwright/test";
 import { login, testAccount } from "./util";
 test("Bina müdürü hakkında özel başvuru ve çözüm geçmişi", async ({
@@ -17,10 +18,7 @@ test("Bina müdürü hakkında özel başvuru ve çözüm geçmişi", async ({
     await p.locator("[name=username]").fill(user.username);
     await p.locator("[name=password]").fill(user.password);
     await p.getByRole("button", { name: "Giriş yap" }).click();
-    await p
-      .locator("main")
-      .getByRole("link", { name: "Şikâyet ve Önerilerim" })
-      .click();
+    await portalLink(p, "Şikâyet ve Önerilerim");
     await p.getByRole("button", { name: "Yeni başvuru" }).click();
     const dialog = p.getByRole("dialog");
     const title = "Özel görüşme " + Date.now();
@@ -32,7 +30,7 @@ test("Bina müdürü hakkında özel başvuru ve çözüm geçmişi", async ({
     await dialog.getByRole("button", { name: "Gönder" }).click();
     const entry = p.locator("article").filter({ hasText: title });
     await expect(entry).toContainText("Alındı");
-    await page.getByRole("link", { name: "Özel başvurular" }).click();
+    await page.getByRole("link", { name: "Özel Başvurular" }).click();
     const office = page.locator("article").filter({ hasText: title });
     for (const status of ["İşlemde", "Çözüldü", "Kapandı"]) {
       await office.getByRole("button", { name: "Yanıtla" }).click();

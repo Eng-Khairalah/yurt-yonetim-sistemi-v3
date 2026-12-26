@@ -1,4 +1,5 @@
 // YYS:regression
+import { portalLink } from "./util";
 import {test,expect} from "@playwright/test";
 import {connect,csrf,delegate} from "./block-util";
 import {testAccount} from "./util";
@@ -34,7 +35,7 @@ test("BUG-20 · personel yetkisi yalnız atanmış binada vardiya yönetir",asyn
     await page.locator("[name=password]").fill(user.password);
     await page.getByRole("button",{name:"Giriş yap"}).click();
     const main=page.locator("main");
-    await main.getByRole("link",{name:"Bina vardiyaları"}).click();
+    await portalLink(page, "Görevler");
     const rows=main.locator(".portal-line").filter({hasText:a.code});
     await expect(rows).toHaveCount(1);
     await expect(main).not.toContainText(other.code);

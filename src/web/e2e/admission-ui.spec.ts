@@ -1,4 +1,5 @@
 // YYS:regression
+import { portalLink } from "./util";
 import {fixtureNumber} from "./util";
 import { test, expect } from "@playwright/test";
 import { login, testAccount } from "./util";
@@ -40,7 +41,7 @@ test("Yeni öğrenci, bina değişikliği ve yerel kabul", async ({ page, browse
     const bed=await page.request.post("/api/beds",{headers:{"X-CSRF-TOKEN":token},data:{roomId:room.id,code:number.slice(-10)}});
     expect(bed.status()).toBe(200);
     const bedId=(await bed.json()).id;
-    await local.locator("main").getByRole("link",{name:"Kayıt ekle"}).click();
+    await portalLink(local, "Öğrenci Kabulü");
     const row=local.locator("article").filter({hasText:number});
     await row.getByRole("button",{name:"Yatak seç"}).click();
     await local.getByLabel("Boş yatak").selectOption(String(bedId));

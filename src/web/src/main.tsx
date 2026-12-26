@@ -80,6 +80,7 @@ import {
 import { Navigation, destinations, currentPage } from "./Navigation";
 const pages = destinations("Yönetici");
 const quick = pages.flatMap((page) => page.actions ?? []);
+import { HomeLink } from "./Navigation";
 function Brand() {
   return (
     <span className="brand">
@@ -419,9 +420,7 @@ function Header({ logout }: { logout: () => void }) {
         >
           <Menu />
         </button>
-        <Link to="/" className="home" aria-label="YYS ana sayfa">
-          <Brand />
-        </Link>
+        <HomeLink home={user.home}><Brand /></HomeLink>
         <span className="crumb">{active?.label}</span>
         <div className="tools">
 

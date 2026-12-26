@@ -1,4 +1,5 @@
 // YYS:regression
+import { portalLink } from "./util";
 import {test,expect,type APIRequestContext} from "@playwright/test";
 import {testAccount} from "./util";
 async function auth(ctx:APIRequestContext,name:string){
@@ -52,7 +53,7 @@ test("Öğrenci izin akışı, başka öğrenci reddi ve ayrı bina izni",async(
    await page.locator("[name=username]").fill(account.username);
    await page.locator("[name=password]").fill(account.password);
    await page.getByRole("button",{name:"Giriş yap"}).click();
-   await page.locator("main").getByRole("link",{name:"İzinlerim"}).click();
+   await portalLink(page, "İzinlerim");
    await expect(page.locator("article").filter({hasText:"#"+next.id})).toContainText("Ret gerekçesi · Belge eksik");
    const inbox=async(ctx:APIRequestContext)=>(await (await ctx.get("/api/notifications?page=1")).json()).items;
    const notice=(await inbox(student))[0];

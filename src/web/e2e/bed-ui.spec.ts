@@ -1,4 +1,5 @@
 // YYS:regression
+import { portalLink } from "./util";
 import {test,expect} from "@playwright/test";
 import {testAccount} from "./util";
 
@@ -8,7 +9,7 @@ test("Bina müdürü oda kapasitesini kendi bina ekranında açabilir",async({pa
  await page.locator("[name=username]").fill(account.username);
  await page.locator("[name=password]").fill(account.password);
  await page.getByRole("button",{name:"Giriş yap"}).click();
- await page.locator("main").getByRole("link",{name:"Odalar ve Yataklar"}).click();
+ await portalLink(page, "Odalar ve Yataklar");
  const room=page.locator("article").filter({hasText:"Oda 101"}).first();
  await expect(room).toBeVisible();
  await expect(room.locator(".portal-line strong").first()).toBeVisible();

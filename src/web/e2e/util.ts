@@ -7,6 +7,13 @@ export function fixtureNumber() {
   return Date.now().toString(8).replace(/\d/g, digit => String(Number(digit) + 2));
 }
 
+export async function portalLink(page: Page, name: string) {
+  await page.locator(".portal header").waitFor();
+  const menu=page.getByRole("button",{name:"Menü",exact:true});
+  if(await menu.isVisible()) await menu.click();
+  await page.getByRole("navigation",{name:"Ana menü"}).getByRole("link",{name,exact:true}).click();
+}
+
 export function testAccount(name: string) {
   const file = process.env.YYS_TEST_CREDENTIALS || "";
   const base = new URL(process.env.YYS_TEST_URL || "");

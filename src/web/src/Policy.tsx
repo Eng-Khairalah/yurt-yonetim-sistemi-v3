@@ -46,7 +46,7 @@ export function PolicySettings() {
   }
 
   return <div className="stack">
-    <Title title="Yurt ayarları" />
+    <Title title="Yurt Ayarları" />
     <section className="panel account-panel stack">
       <h2>Kabul ücreti ve izin süresi</h2>
       <p>Yeni konaklamalarda giriş ayı için bir kez Yurt ücreti oluşur. Mevcut borçlar değişmez. Vade, giriş tarihinden itibaren hesaplanır.</p>

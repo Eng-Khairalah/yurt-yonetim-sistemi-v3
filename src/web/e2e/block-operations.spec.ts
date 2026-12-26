@@ -1,4 +1,5 @@
 // YYS:regression
+import { portalLink } from "./util";
 import { test,expect } from "@playwright/test";
 import { connect,csrf,delegate } from "./block-util";
 import { testAccount } from "./util";
@@ -20,7 +21,7 @@ test("BUG-20 · Yerel rapor, mali okuma ve geçiş sınırları",async({page,req
     await page.locator("[name=password]").fill(user.password);
     await page.getByRole("button",{name:"Giriş yap"}).click();
     const main=page.locator("main");
-    await main.getByRole("link",{name:"Bina raporları"}).click();
+    await portalLink(page, "Raporlar");
     await expect(main).toContainText("1042");
     await expect(main).toContainText("Personel ve görevler");
     await page.goto("/bina/mali");

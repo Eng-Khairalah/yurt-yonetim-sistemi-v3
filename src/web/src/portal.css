@@ -72,10 +72,13 @@
     flex-basis: 100%;
   }
 }
-.portal-links {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
+.portal header .home {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+  min-height: 44px;
+  text-decoration: none;
 }
 @media (min-width: 1001px) {
   .portal {
