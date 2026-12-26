@@ -14,6 +14,7 @@ test("İzin taslağı, gönderim, geri çekme ve geçmiş", async ({ page }) => 
   const day = new Date(Date.now() + 36 * 86400000).toISOString().slice(0, 10);
   const reason = "Gezi " + Date.now();
   await expect(dialog).toContainText("Azami izin süresi 15 gün.");
+  await expect(dialog).not.toContainText("Türkiye saatiyle tarih ve saat seçin.");
   const start = dialog.getByLabel("Başlangıç",{exact:true});
   const end = dialog.getByLabel("Bitiş",{exact:true});
   await start.fill("2001-01-01T08:00");
@@ -55,10 +56,15 @@ test("İzin taslağı, gönderim, geri çekme ve geçmiş", async ({ page }) => 
   await bell.click();
   const latest = dialog.locator("article").first();
   await expect(latest).toContainText("İptal");
-  await latest.getByRole("button", { name: "Okundu işaretle" }).click();
-  await expect(latest).toContainText("Okundu ·");
+  const message = await latest.locator("strong").innerText();
+  await latest.getByRole("button", { name: "Okundu Olarak İşaretle", exact:true }).click();
+  await expect(dialog.getByText(message,{exact:true})).toHaveCount(0);
   await page.reload();
   await bell.click();
+  await expect(dialog.getByRole("button",{name:"Bildirim geçmişi"})).toBeVisible();
+  await expect(dialog.getByText(message,{exact:true})).toHaveCount(0);
+  await dialog.getByRole("button",{name:"Bildirim geçmişi"}).click();
+  await expect(latest).toContainText(message);
   await expect(latest).toContainText("Okundu ·");
   await latest.getByRole("link",{name:"İzin sayfasına git"}).click();
   await expect(dialog).toBeHidden();

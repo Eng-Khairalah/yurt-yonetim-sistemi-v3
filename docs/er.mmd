@@ -110,6 +110,7 @@ erDiagram
         nvarchar CancelReason "nvarchar(240)?"
         int PreviousId FK "int?"
         rowversion Version "rowversion"
+        int AssignmentId FK "int?"
     }
     Account {
         int Id PK "int"
@@ -322,6 +323,7 @@ erDiagram
     Block |o..o{ StaffDuty : BlockId
     Account |o..o{ StaffDuty : CancelledBy
     StaffDuty |o..o{ StaffDuty : PreviousId
+    StaffDuty |o..o{ StaffDuty : AssignmentId
     Staff |o..o| Account : StaffId
     Student |o..o| Account : StudentId
     Block |o..o{ Account : BlockId

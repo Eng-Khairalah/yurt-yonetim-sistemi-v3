@@ -6,6 +6,10 @@ Y yurt müdürünü, B bina müdürünü, Ö öğrenciyi gösterir. Yönetim say
 |---|---|---|---|
 | Binalar → Odalar → Ekle | Y | Seçili bina ve oda korunur. Bakımdaki yatak seçilemez. | buildings |
 | Kullanıcılar → Yetki | Y | Yeni atamada izin ve bina içi taşıma açıktır. Bağımsız olarak kapatılabilir. Eski oturum sona erer. | account-ui, reassignment |
+| Binam, Öğrenciler, Yerleştirmeler | B | Özetten yetkili sayfaya geçilir. Dizin kişi ayrıntısını, etkin yerleşim sayfası yatak ve ayrılış işlemlerini açar. | portal-home, authority |
+| Personel ve Görevler | Y, B | Y görevlendirme tanımlar. B yalnız yetkili binada görevlendirme içinde vardiya düzenler. | block-shifts |
+| Programı aç | Y | Başvuru sayıları ve adaylar program ayrıntısında incelenir. | program-ui |
+| Bildirimler | Y, B, Ö | Okuma kaydedilince etkin kutu güncellenir. Okunan kayıt geçmişte kalır. | phase2-notices |
 | Binam → Öğrenci Kabulü | B | Yalnız bu binaya yönlendirilen öğrenci ve uygun yatak seçilir. | admission-ui |
 | Odalar ve Yataklar | B | Kendi binasında boş yatak gerekçeyle kaldırılır. | bed-ui |
 | İzin ve taşıma kararları | Y, yetkili B | Yerel yetki başka binaya genişlemez. | portal-leaves, moves |

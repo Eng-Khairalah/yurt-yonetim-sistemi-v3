@@ -11,6 +11,7 @@ export type Draft = Partial<Record<TextKey | BirthKey, string | null>> & {
   admissionBlockId?: string;
   staffId?: number;
   dutyId?: number;
+  shift?: boolean;
   feeTypeId?: number;
   confirmDebt?: boolean;
   reason?: string | null;

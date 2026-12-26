@@ -4,7 +4,7 @@
 
 ## Veri modeli ve iş kuralları
 
-0106 düzeyindeki yalıtılmış SQL Server kataloğunda yys için 34 tablo, 238 sütun, 34 birincil ve 64 yabancı anahtar, 20 UNIQUE, 52 CHECK, 16 varsayılan, 82 indeks, 4 görünüm, 81 yordam, 33 tetikleyici ve 9 işlev ölçülür. İki teknik tablo ve teknik CHECK bu iş şeması sayımının dışındadır. 0092–0099 yeni tablo, görünüm, FK veya CHECK eklemez. Yeni alan Student.ArchivedAt (datetime2(3), NULL) mevcut ilişkileri korur.
+0111 düzeyindeki yalıtılmış SQL Server kataloğunda yys için 34 tablo, 239 sütun, 34 birincil ve 65 yabancı anahtar, 20 UNIQUE, 52 CHECK, 16 varsayılan, 82 indeks, 4 görünüm, 81 yordam, 33 tetikleyici ve 9 işlev ölçülür. İki teknik tablo ve teknik CHECK bu iş şeması sayımının dışındadır. 0092–0099 yeni tablo, görünüm, FK veya CHECK eklemez. Yeni alan Student.ArchivedAt (datetime2(3), NULL) mevcut ilişkileri korur.
 
 | Geçiş | İşlem ve tutarlılık |
 |---|---|
@@ -25,6 +25,11 @@
 | 0104 | BlockRights son atamayı ve açık geri almaları okur. usp_ManageAccount yeni bina müdürüne izin ve iç taşıma kararı verir. Önceki atamanın yetki değişiklikleri yeni binaya taşınmaz. |
 | 0105 | usp_PortalLeaves ad, numara, durum ve tarih aralığını sayfalama öncesinde süzer. Müdür kendi taslaklarını ve güncel sakinlerin gönderilmiş izinlerini görür. usp_BlockOperations öğrenciyi ve yatağı süzer, tahakkukun kalan tutarını hesaplar. |
 | 0106 | usp_Moves bina, oda kapasitesi ve boş yatakları döndürür. usp_Move kaynak müdürünün talep açmasını sağlar. Binalar arası son karar yalnız merkezindir. |
+| 0107 | StaffDuty.AssignmentId aynı tablodaki görevlendirmeyi gösterir. Boşsa görevlendirmedir. Önceki kayıtların türü tahmin edilmez, tarihleri ve kimlikleri korunur. Vardiya üst kaydın bina, personel ve zaman kapsamına uyar. |
+| 0108 | usp_BuildingHome özet, iletişim ve etkin yerleştirme görünümlerini oturum binasına göre ayırır. Yetki gerektiren sayılarda ilgili izin aranır. |
+| 0109 | Göstergeler ayrı sorgularla hesaplanır. Dizin sorgusunda bellek tahsisi sınırlandırılır. |
+| 0110 | usp_Programs program başına sayıları verir. Müdür için başvuran bilgileri yalnız seçilen programda, sayfa başına en çok 20 satırdır. |
+| 0111 | tr_ProgramApplication bekleyen yeni başvuruyu aynı işlemde etkin yurt müdürlerine bildirir. Okuma bireysel veya toplu olabilir. Sorgu ve güncelleme MyNotifications kapsamını paylaşır. |
 
 ## Yetkiler
 

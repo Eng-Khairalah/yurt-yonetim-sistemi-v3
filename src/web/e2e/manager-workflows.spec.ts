@@ -9,6 +9,8 @@ test("Bina müdürü taslağı saklar, düzenler ve gönderir",async({page})=>{
   await page.locator("[name=username]").fill(user.username);
   await page.locator("[name=password]").fill(user.password);
   await page.getByRole("button",{name:"Giriş yap"}).click();
+  await page.waitForURL("**/bina");
+  await page.goto("/bina/ogrenciler");
   const open=page.getByRole("button",{name:"İzin talebi",exact:true}).first();
   await open.click();
   const dialog=page.getByRole("dialog");

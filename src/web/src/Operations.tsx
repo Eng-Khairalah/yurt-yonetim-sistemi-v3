@@ -656,7 +656,6 @@ export function Placements() {
     <div className="stack">
       <Title
         title="Yerleştirmeler"
-        subtitle="Güncel yatak atamaları ve oda değişikliği geçmişi."
       >
         <Start kind="transfer">Oda değiştir</Start>
         <Start kind="check-in" primary>
@@ -726,7 +725,6 @@ export function Leaves() {
     <div className="stack">
       <Title
         title="İzinler"
-        subtitle="Taslakları onaya gönderin ve izin kararlarını takip edin."
       >
         <Start kind="leaves" primary>
           İzin talebi oluştur
@@ -818,7 +816,6 @@ export function Staff() {
     <div className="stack">
       <Title
         title="Personel ve Görevler"
-        subtitle="Personel kayıtları, görev tanımları ve çalışma saatleri."
       >
         <Start kind="staff">Personel ekle</Start>
         <Start kind="duties">Görev tanımla</Start>
@@ -871,6 +868,7 @@ export function Staff() {
               blockId={block?.id}
               columns={[
                 ["staffName", "Personel"],
+                ["scheduleType", "Tür"],
                 ["dutyName", "Görev"],
                 ["blockName", "Bina"],
                 when("startAt", "Başlangıç"),
@@ -1116,7 +1114,6 @@ export function Reports() {
     <div className="stack">
       <Title
         title="Raporlar"
-        subtitle="Tarihe göre doluluğu inceleyin veya bir sorgu seçin."
       />
       <section className="panel op-report">
         <div className="toolbar">

@@ -76,7 +76,7 @@ public static class Portals
         return Results.Ok(new {rooms=await rows.ReadAsync(),beds=await rows.ReadAsync()});
     }
 
-    public sealed record ResidentSearch(string? Q, int Page = 1);
+    public sealed record ResidentSearch(string? Q, int Page = 1, bool Overview=false, bool History=false, bool Directory=false);
 
     private static async Task<IResult> Building(ResidentSearch input, Db db, CancellationToken ct)
     {
@@ -85,8 +85,14 @@ public static class Portals
             throw new ApiError(400,"invalid","Arama metni veya sayfa geçersiz.");
         await using var cn = await db.OpenAsync(ct);
         using var result = await cn.QueryMultipleAsync(new CommandDefinition("yys.usp_BuildingHome",
-            new { q=term, skip=(input.Page-1L)*20 }, commandType:System.Data.CommandType.StoredProcedure, cancellationToken:ct));
-        return Results.Ok(new { summary=await result.ReadSingleAsync(), total=await result.ReadSingleAsync<int>(), items=await result.ReadAsync() });
+            new { q=term, skip=(input.Page-1L)*20,input.Overview,input.History }, commandType:System.Data.CommandType.StoredProcedure, cancellationToken:ct));
+        if(input.Overview) return Results.Ok(new {summary=await result.ReadSingleAsync(),recent=await result.ReadAsync()});
+        var summary=await result.ReadSingleAsync();
+        var total=await result.ReadSingleAsync<int>();
+        var rows=await result.ReadAsync();
+        if(!input.Directory && !input.History)
+            return Results.Ok(new {summary,total,items=rows.Select(r=>new {r.PlacementId,r.Label,r.Number,r.Name,r.PendingDeparture})});
+        return Results.Ok(new {summary,total,items=rows});
     }
 
     private static async Task<IResult> Student(Db db, CancellationToken ct)

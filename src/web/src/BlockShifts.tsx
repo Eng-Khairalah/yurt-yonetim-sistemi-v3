@@ -1,8 +1,9 @@
+import { CalendarField } from "./CalendarField";
 import { useEffect, useState } from "react";
 import { api, date, Loading, Failure, Modal } from "./shared";
 
 type Shift = {
-  id:number; version:string; staffId:number; staffName:string; dutyId:number;
+  assignmentId:number|null; id:number; version:string; staffId:number; staffName:string; dutyId:number;
   dutyName:string; startAt:string; endAt:string; editable:boolean;
 };
 type Data = {items:Shift[]; duties:{id:number;name:string}[]};
@@ -23,13 +24,14 @@ export function BlockShifts({revision,refresh,directory}:{directory:boolean; rev
   if(state?.revision!==revision) return <Loading/>;
   if(!state.data) return <Failure error={state.error??"Liste alınamadı."} retry={refresh}/>;
   const {items,duties}=state.data;
-  const staff=new Map(items.map(r=>[r.staffId,r.staffName]));
+  const assignments=items.filter(r=>r.assignmentId==null);
+  const staff=new Map(assignments.map(r=>[r.staffId,r.staffName]));
   if(directory) return <section className="panel stack">
     <h2>Görevli personel · {staff.size}</h2>
     {!staff.size && <p>Bu binada güncel veya yaklaşan görevlendirme yok.</p>}
     {Array.from(staff,([id,name])=><article key={id}>
       <strong>{name}</strong>
-      {items.filter(r=>r.staffId===id).map(r=><p key={r.id}>{r.dutyName} · {date(r.startAt,true)} – {date(r.endAt,true)}</p>)}
+      {assignments.filter(r=>r.staffId===id).map(r=><p key={r.id}>{r.dutyName} · {Date.parse(r.startAt+"+03:00")>Date.now()?"Planlandı":"Etkin"} · {date(r.startAt,true)} – {date(r.endAt,true)}</p>)}
     </article>)}
     <a className="btn" href="/bina/vardiya">Görevleri yönet</a>
   </section>;
@@ -52,9 +54,10 @@ export function BlockShifts({revision,refresh,directory}:{directory:boolean; rev
   }
   return <section className="panel stack">
     <h2>Güncel ve yaklaşan vardiyalar</h2>
-    {items.length ? <button className="btn primary" onClick={()=>select({})}>Vardiya ekle</button> :
+    {staff.size ? <button className="btn primary" onClick={()=>select({})}>Vardiya ekle</button> :
       <p>Bu binaya atanmış personel yok. İlk görevlendirmeyi yurt müdürü yapar.</p>}
-    {items.map(r=><div key={r.id} className="portal-line">
+    {staff.size>0 && !items.some(r=>r.assignmentId) && <p>Planlanmış vardiya yok.</p>}
+    {items.filter(r=>r.assignmentId).map(r=><div key={r.id} className="portal-line">
       <strong>{r.staffName} · {r.dutyName}</strong>
       <span>{date(r.startAt,true)} – {date(r.endAt,true)}</span>
       {r.editable ? <div className="toolbar">
@@ -71,8 +74,8 @@ export function BlockShifts({revision,refresh,directory}:{directory:boolean; rev
           <label className="field">Görev<select name="dutyId" defaultValue={row?.dutyId} required>
             {duties.map(d=><option key={d.id} value={d.id}>{d.name}</option>)}
           </select></label>
-          <label className="field">Başlangıç<input type="datetime-local" name="start" required defaultValue={row?.startAt.slice(0,16)}/></label>
-          <label className="field">Bitiş<input type="datetime-local" name="end" required defaultValue={row?.endAt.slice(0,16)}/></label>
+          <CalendarField label="Başlangıç" kind="time" name="start" initial={row?.startAt.slice(0,16)}/>
+          <CalendarField label="Bitiş" kind="time" name="end" initial={row?.endAt.slice(0,16)}/>
         </>}
         {row && <label className="field">Gerekçe<input name="reason" maxLength={240} required/></label>}
         {error && <p role="alert">{error}</p>}

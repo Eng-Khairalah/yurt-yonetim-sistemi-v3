@@ -1,12 +1,18 @@
 # Tetikleyicilerin kapsamı
 
+## Görev ve bildirim bütünlüğü
+
+0107 ile tr_StaffDuty görevlendirmeleri kendi aralarında, vardiyaları kendi aralarında karşılaştırır. Bir vardiyanın kendi görevlendirmesiyle aynı saatlerde olması beklenir. Üst kayıt iptal edilmeden etkin vardiyalar ele alınmalıdır.
+
+0111 ile tr_ProgramApplication işlem izini ve öğrenciye durum iletimini sürdürür. Yalnız yeni Bekliyor satırı için etkin yurt müdürlerine program ve başvuru bağlantısı ekler. Aynı kayda karar vermek yeni başvuru uyarısı üretmez. İşlem geri alınırsa bildirim de geri alınır.
+
 ## Son incelemedeki izler
 
 tr_MoveNotice talep ve karar için AuditEvent yazar. tr_MoveCheckout kapanan konaklamanın açık talebini geçersiz kılar. Hesap değişimi AccountAssignmentHistory üzerinde izlenir. 0100–0106 arasında yeni tetikleyici eklenmedi. Kabul reddinin yeni alan kuralı doğrudan CHECK ile korunur.
 
 ## Güncel katalog
 
-[0106 sonunda](functional-upgrade-tr.md) yys şemasında 33 tetikleyici vardır. Temel on tetikleyici aşağıda anlatılır. İleri geçişler aynı nesnenin tanımını değiştirebilir. Güncel tanımları database/migrations.txt sırasıyla izleyin.
+[0111 sonunda](functional-upgrade-tr.md) yys şemasında 33 tetikleyici vardır. Temel on tetikleyici aşağıda anlatılır. İleri geçişler aynı nesnenin tanımını değiştirebilir. Güncel tanımları database/migrations.txt sırasıyla izleyin.
 
 | Ek tetikleyiciler | İşlev |
 |---|---|

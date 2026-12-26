@@ -40,6 +40,8 @@ test("BUG-20 · bina içi taşıma için yetki, sınır ve geri alma",async({req
     await page.locator("[name=username]").fill(user.username);
     await page.locator("[name=password]").fill(user.password);
     await page.getByRole("button",{name:"Giriş yap"}).click();
+    await page.waitForURL("**/bina");
+    await page.goto("/bina/yerlestirmeler");
     await page.getByRole("searchbox").fill("1043");
     expect((await read(outside.placementId)).status()).toBe(403);
     expect((await send(outside.placementId,target)).status()).toBe(403);

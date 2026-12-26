@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Bell } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import type { Reader } from "./freshness";
 import { api, date, Empty, Failure, Loading, Modal } from "./shared";
 
@@ -15,6 +15,9 @@ type Notice = {
 };
 
 function destination(home: string, topic: string) {
+  const entry = /^Başvuru\/(\d+)\/(\d+)$/.exec(topic);
+  if (home === "/" && entry)
+    return "/programlar?id=" + entry[1] + "&application=" + entry[2];
   const program = /^(Program|Katılım)\/(\d+)$/.exec(topic);
   if (home === "/ogrenci" && program)
     return (
@@ -43,6 +46,8 @@ function Inbox({
   count: (value: number) => void;
   read: Reader;
 }) {
+  const navigate = useNavigate();
+  const [history, archive] = useState(false);
   const [page, go] = useState(1);
   const [rev, reload] = useState(0);
   const [items, set] = useState<Notice[]>();
@@ -52,7 +57,7 @@ function Inbox({
     const c = new AbortController();
     set(undefined);
     fail("");
-    api<{ items: Notice[] }>("/notifications?page=" + page, undefined, c.signal)
+    api<{ items: Notice[] }>("/notifications?page=" + page + "&unreadOnly=" + !history, undefined, c.signal)
       .then((r) => {
         if (!c.signal.aborted) {
           set(r.items);
@@ -64,13 +69,18 @@ function Inbox({
         if (!c.signal.aborted) fail(e.message);
       });
     return () => c.abort();
-  }, [page, rev, read, count]);
+  }, [page, rev, read, count, history]);
   const retry = () => reload((r) => r + 1);
-  async function mark(id: number) {
+  async function mark(id?: number, target?: string) {
+    if (busy) return;
     wait(true);
     try {
-      await api("/notifications/" + id + "/read", {});
-      retry();
+      await api(id ? "/notifications/" + id + "/read" : "/notifications/read-all", {});
+      count(id ? Math.max(0,(items?.[0]?.unread ?? 1)-1) : 0);
+      if (target) {
+        close();
+        navigate(target);
+      } else retry();
     } catch (e) {
       fail((e as Error).message);
     } finally {
@@ -93,17 +103,33 @@ function Inbox({
               Yenile
             </button>
           </div>
-          {!items.length && <Empty text="Henüz bildiriminiz yok." />}
+          <div className="toolbar">
+            <button className="btn" disabled={busy} onClick={() => {go(1); archive(!history);}}>
+              {history ? "Okunmamışlar" : "Bildirim geçmişi"}
+            </button>
+            {!history && items.length>0 && <button className="btn" disabled={busy} onClick={() => mark()}>
+              Tümünü Okundu Olarak İşaretle
+            </button>}
+          </div>
+          {!items.length && <Empty text={history ? "Henüz bildiriminiz yok." : "Okunmamış bildirim yok."} />}
           {items.map((item) => (
             <article key={item.id} className="panel stack">
+              {item.topic.startsWith("Başvuru/") && <h3>Yeni Program Başvurusu</h3>}
               <strong>{item.message}</strong>
               <small>{date(item.createdAt, true)}</small>
               <Link
                 className="link"
                 to={destination(home, item.topic)}
-                onClick={close}
+                aria-disabled={busy}
+                onClick={(event) => {
+                  event.preventDefault();
+                  if (busy) return;
+                  const target = destination(home,item.topic);
+                  if (!item.readAt) void mark(item.id,target);
+                  else { close(); navigate(target); }
+                }}
               >
-                {item.topic} sayfasına git
+                {item.topic.startsWith("Başvuru/") ? "Başvuruyu incele" : item.topic.split("/")[0]+" sayfasına git"}
               </Link>
               {item.readAt ? (
                 <span>Okundu · {date(item.readAt, true)}</span>
@@ -113,7 +139,7 @@ function Inbox({
                   className="btn"
                   onClick={() => mark(item.id)}
                 >
-                  Okundu işaretle
+                  Okundu Olarak İşaretle
                 </button>
               )}
             </article>

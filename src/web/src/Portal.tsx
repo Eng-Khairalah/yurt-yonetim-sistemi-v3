@@ -22,13 +22,15 @@ import { StudentLedger } from "./StudentLedger";
 import { LocalDeparture } from "./Departure";
 
 type LocalData = {
-  summary: { capacity: number; maintenance: number; occupied: number; available: number };
+  summary: { capacity: number; maintenance: number; occupied: number; available: number; rooms:number; staff:number; admissions:number; leaves:number; moves:number; tickets:number; internet:number };
+  recent?:{startAt:string;label:string}[];
   items: {
     number: string;
     name: string;
     label: string;
     placementId: number;
     pendingDeparture: boolean;
+    phone:string|null; startAt:string; history:string|null;
   }[];
   total: number;
 };
@@ -149,7 +151,7 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
             await read("/session", c.signal);
             const data = await api<LocalData>(
               "/building/residents",
-              { q: query, page },
+              { q: query, page,overview:home,history:placements,directory },
               c.signal,
             );
             if (!c.signal.aborted) set({ key, local: data });
@@ -167,7 +169,7 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
       clearTimeout(timer);
       c.abort();
     };
-  }, [key, local, online, page, pathname, query, read, summary]);
+  }, [key, local, online, page, pathname, query, read, summary,home,placements,directory]);
   if (!route && local && !rights) return <Loading />;
   if (!route) return <Navigate to={user.home} replace />;
   const current = result?.key === key ? result : undefined;
@@ -242,7 +244,7 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
         <div>
           <p className="muted">{local ? user.blockName : "Öğrenci portalı"}</p>
           <h1>{route.label}</h1>
-          <p className="muted">{route.help}</p>
+          {route.needsMove && <p className="muted">{route.help}</p>}
         </div>
         {local && online && route.capability === "Personel" && <BlockShifts key={pathname} directory={pathname==="/bina/personel"} revision={revision} refresh={refresh} />}
         {local && online && route.capability === "İnternet" && <Internet local revision={revision} refresh={refresh} />}
@@ -250,7 +252,7 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
         {local && online && ["Mali","Geçiş","Rapor"].includes(route.capability ?? "") && route.capability && (
           <BlockOperations key={pathname} capability={route.capability} revision={revision} refresh={refresh} />
         )}
-        {local && (home || directory || placements) && (
+        {local && (directory || placements) && (
           <label className="field">
             Bina sakinlerinde ara
             <input
@@ -274,16 +276,8 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
           <Failure error={current.error} retry={refresh} />
         ) : !current ? (
           <Loading />
-        ) : building ? (
+        ) : building ? home ? <Overview data={building} pages={pages}/> : (
           <>
-            <Stats
-              values={[
-                ["Kapasite", building.summary.capacity],
-                ["Dolu yatak", building.summary.occupied],
-                ["Boş yatak", building.summary.available],
-                ["Bakımda", building.summary.maintenance],
-              ]}
-            />
             <section className="panel">
               <h2>{placements ? "Etkin yerleşimler" : "Bina sakinleri"} · {building.total}</h2>
               <div className="resident-columns" aria-hidden><strong>Öğrenci</strong><strong>Öğrenci No</strong><strong>Oda / Yatak</strong><strong>İşlemler</strong></div>
@@ -291,9 +285,13 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
                 <div className="portal-line resident-row" key={r.placementId}>
                   <StudentLink name={r.name} placementId={r.placementId} />
                   <span data-label="Öğrenci No">{r.number}</span>
-                  <span data-label="Oda / Yatak">{r.label}</span>
+                  <div><span data-label="Oda / Yatak">{r.label}</span>
+                    <p>{directory ? "Konaklıyor" : r.pendingDeparture ? "Ayrılış bekliyor" : "Etkin"} · {date(r.startAt,true)}</p>
+                    {directory && r.phone && <span>Tel. {r.phone}</span>}
+                    {placements && r.history && <details><summary>Yerleşim geçmişi</summary>{r.history}</details>}
+                  </div>
                   <div className="toolbar">
-                  <ManagedLeave name={r.name} placementId={r.placementId} done={message=>{tell(message);refresh();}} />
+                  {directory && <ManagedLeave name={r.name} placementId={r.placementId} done={message=>{tell(message);refresh();}} />}
                   {!directory && user.canDecideMove && !r.pendingDeparture && <button className="btn" onClick={()=>move(r)}>Yatak değiştir</button>}
                   {placements && user.canDecideMove && !r.pendingDeparture && <Link className="btn" to={"/bina/tasima?source="+r.placementId}>Taşıma iste</Link>}
                   {directory ? null : r.pendingDeparture ? (
@@ -418,6 +416,30 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
       </main>
     </div>
   );
+}
+
+function Overview({data,pages}:{data:LocalData;pages:{to:string}[]}) {
+  const s=data.summary;
+  const tiles:[string,number,string][]=[
+    ["Fiziksel kapasite",s.capacity,"odalar"],["Dolu yatak",s.occupied,"yerlestirmeler"],
+    ["Boş yatak",s.available,"odalar"],["Bakımda",s.maintenance,"odalar"],
+    ["Odalar",s.rooms,"odalar"],["Öğrenciler",s.occupied,"ogrenciler"],
+    ["Görevli personel",s.staff,"personel"],["Bekleyen kabuller",s.admissions,"kabul"],
+    ["Bekleyen izinler",s.leaves,"izinler"],["Taşıma talepleri",s.moves,"tasima"],
+    ["Açık şikâyet ve öneriler",s.tickets,"basvuru"],["İnternet talepleri",s.internet,"internet"]
+  ];
+  return <>
+    <div className="panel stack">
+      <strong>Doluluk · {s.capacity ? (s.occupied/s.capacity).toLocaleString("tr-TR",{style:"percent",maximumFractionDigits:1}) : "—"}</strong>
+      <progress aria-label="Doluluk" max={s.capacity||1} value={s.occupied} style={{width:"100%"}}/>
+    </div>
+    <dl>{tiles.filter(t=>pages.some(p=>p.to==="/bina/"+t[2])).map(([title,n,path])=>
+      <div className="panel" key={title}><dt><Link className="link" to={"/bina/"+path}>{title}</Link></dt><dd>{n}</dd></div>)}</dl>
+    <section className="panel stack"><h2>Son yerleşimler</h2>
+      {data.recent?.map(r=><Link key={r.label} to="/bina/yerlestirmeler">{r.label} · {date(r.startAt,true)}</Link>)}
+      {!data.recent?.length && <p>Etkin yerleşim yok.</p>}
+    </section>
+  </>;
 }
 
 function Stats({ values }: { values: [string, string | number][] }) {

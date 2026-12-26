@@ -1,5 +1,28 @@
 # Doğrulama defteri
 
+## 0111 · İkinci inceleme
+
+[Uygulama a687a94](https://github.com/Eng-Khairalah/yurt-yonetim-sistemi-v3/commit/a687a949454cb5169a0c7471937415e98e8a5c8d) için git archive kopyasında scripts/Test.ps1 bir kez çalıştı. Koşum 75f70a568baf. [Seçilmiş koşum satırları](evidence/phase2-tests.txt) · [REV-031–044](manual-review-phase-2-progress.md)
+
+| Grup | Başarılı | Hata | Atlanan |
+|---|---:|---:|---:|
+| Vitest | 52 | 0 | 0 |
+| ASP.NET Core API | 18 | 0 | 0 |
+| Rapor | 1 | 0 | 0 |
+| Chrome tarayıcı | 21 | 0 | 0 |
+| Regresyon | 135 | 0 | 0 |
+| Toplam | 227 | 0 | 0 |
+
+225 sınama korundu. event-cards ve phase2-notices eklendi. Ek deneyler toplama katılmadı. 111 geçiş, 916 başvuru satırı, 100 OpenAPI işlemi, temiz kurulum, tekrar, 26 geçişten yükseltme, tarihsel mali veriler, sapma reddi, eşzamanlı yazma, işlem geri alma ve yabancı anahtarlar doğrulandı. Son TX1 deneyinde yerleşim, talep, işlem izi ve bildirim sayısı korundu.
+
+Edge üzerinde yeni bina ve yeni müdürle tr-TR, ar-SA, ar-YE ve en-US ayarlarında Türkçe takvim sınandı. SQL Server aynı yıllık görevlendirmeye bağlı 1–4 Haziran 2097 tarihli dört 10.00–14.00 vardiyasını doğruladı. Playwright Firefox ve WebKit kurulu olmadığı için bu iki tarayıcıda koşum yapılmadı. TestSprite çalıştırılmadı.
+
+### Değişen beklentiler
+
+- portal-home, rev-manager ve authority özetin ayrı olduğunu, doluluğu ve sınırları denetler. block-transfer, local-departure-ui, reassignment ve manager-workflows ilgili işlemi yeni yerleşim veya öğrenci sayfasında arar. Yeniden girişte oda görünümüne açıkça geçilir.
+- block-shifts artık yıllık görevlendirmeyi vardiya olarak saymaz. Gerçek çakışma, kapsam, sınır ve eşzamanlı istekleri denetler.
+- program-ui kararı program ayrıntısında arar. portal-leave-ui gereksiz yönergenin kaldırıldığını ve okunan bildirimin yalnız geçmişte kaldığını denetler.
+
 ## 0106 son kabul sınamaları
 
 Uygulama c526b39. PowerShell 7 ile scripts/Test.ps1 koşumu 0ae26afc93ff. Kaynak arşivi üzerinden yeni veritabanları kullanıldı. [REV-001–030 kanıtları](manual-review-progress.md) · [Bağımsız sınama yönergesi](qa-verification-tr.md)

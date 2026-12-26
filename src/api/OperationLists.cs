@@ -37,7 +37,8 @@ public static partial class ReadRoutes
             }),
         "assignments" => new("""
             SELECT a.Id,a.StaffId,a.DutyId,s.[Name] AS StaffName,d.[Name] AS DutyName,a.StartAt,a.EndAt,
-                a.BlockId,COALESCE(b.[Name],N'Genel') BlockName,a.[Version],a.CancelledAt,a.CancelReason,a.PreviousId,
+                a.BlockId,COALESCE(b.[Name],N'Genel') BlockName,a.[Version],a.CancelledAt,a.CancelReason,a.PreviousId,CONVERT(bit,IIF(a.AssignmentId IS NULL,0,1)) AS Shift,
+                IIF(a.AssignmentId IS NULL,N'Görevlendirme',N'Vardiya') AS ScheduleType,
                 CONVERT(bit,IIF(a.CancelledAt IS NULL AND a.StartAt>@now,1,0)) AS Editable
             FROM yys.StaffDuty a JOIN yys.Staff s ON s.Id=a.StaffId JOIN yys.Duty d ON d.Id=a.DutyId
             LEFT JOIN yys.[Block] b ON b.Id=a.BlockId

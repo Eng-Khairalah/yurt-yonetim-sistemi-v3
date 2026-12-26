@@ -31,12 +31,14 @@ type Activity = {
   version: string;
   altText: string | null;
   hasPoster: boolean;
+  applications:number; approved:number; rejected:number; pending:number;
 };
 type Entry = {
   id: number;
   programId: number;
   version: string;
   studentName: string;
+  studentId:number; studentNumber:string; matches:number;
   status: string;
   reason: string | null;
   appliedAt: string;
@@ -56,7 +58,7 @@ export function ProgramDesk() {
   return (
     <div className="stack">
       <h1>Programlar</h1>
-      <p>Etkinlikleri ve katılım taleplerini yönetin.</p>
+
       <Programs revision={revision} refresh={refresh} blocks={data.blocks} />
     </div>
   );
@@ -97,6 +99,11 @@ export function Programs({
 }) {
   const [params, changeParams] = useSearchParams();
   const id = home ? null : params.get("id");
+  const focus=blocks && id ? params.get("application") : null;
+  const [criteria,update]=useState({key:"",applicant:"",decision:"",part:1});
+  const scope=id+"/"+focus;
+  const criteriaNow=criteria.key===scope?criteria:{key:scope,applicant:"",decision:"",part:1};
+  const {applicant,decision:status,part}=criteriaNow;
   const [q, search] = useState("");
   const [filter, choose] = useState("");
   const [page, go] = useState(1);
@@ -118,10 +125,11 @@ export function Programs({
     path +
     "?" +
     new URLSearchParams({
-      page: String(page),
+      page: String(id?1:page),
       mine: String(mine),
-      q,
-      filter,
+      q:id?"":q,
+      filter:id?"":filter,
+      ...(blocks && id ? {applicant,decision:status,part:String(part),...(focus?{focus}:{})}:{}),
       ...(id ? { id } : {}),
     });
   const key = revision + url;
@@ -138,13 +146,13 @@ export function Programs({
           .catch((e) => {
             if (!c.signal.aborted) set({ key, error: e.message });
           }),
-      q ? 200 : 0,
+      q || applicant ? 200 : 0,
     );
     return () => {
       clearTimeout(timer);
       c.abort();
     };
-  }, [url, key, q, page]);
+  }, [url, key, q, page,applicant]);
   const current = result?.key === key ? result : undefined;
   const data = current?.data;
   function begin(item: Activity, action: string, entry?: Entry) {
@@ -259,6 +267,29 @@ export function Programs({
               const closed=item.windowState==="Kapalı";
               const started=Date.parse(item.startsAt+"+03:00")<=Date.now();
               const active = ["Dolu", "Açık"].includes(item.windowState);
+              if(!id) return (
+                <article key={item.id} className="panel ticket event-summary">
+                  <Poster src={item.hasPoster ? imageUrl(item) : undefined} alt={item.altText ?? item.name}/>
+                  <div className="toolbar">
+                    <Status value={item.windowState}/>
+                    {entries[0] && <Status value={entries[0].status}/>}
+                  </div>
+                  <h2>{item.name}</h2>
+                  <p>{date(item.startsAt,true)} · {item.location}</p>
+                  {blocks && <p>{item.applications} başvuru · {closed?"Kayıt sona erdi":audience.join(", ")||"Tüm Yurt"}</p>}
+                  <div className="event-actions">
+                    {blocks ? <>
+                      {item.status==="Taslak" && <button className="btn primary" onClick={()=>begin(item,"Yayınla")}>Yayınla</button>}
+                      <Link className="btn" to={"?id="+item.id}>Programı aç</Link>
+                    </> : <>
+                      <button disabled={!canApply} className="btn primary" onClick={()=>begin(item,"Başvur")}>
+                        {entries.length?"Başvuru yapıldı":"Başvur"}
+                      </button>
+                      <Link className="btn" to={(home?"/ogrenci/programlar":"")+"?id="+item.id}>Ayrıntılar</Link>
+                    </>}
+                  </div>
+                </article>
+              );
               return (
                 <article className="panel stack ticket" key={item.id}>
                   <Poster
@@ -274,9 +305,7 @@ export function Programs({
                   </div>
                   <p><strong>Hedef Kitle</strong> · {audience.length ? audience.join(", ") : "Tüm Yurt"}</p>
                   <p>{item.description}</p>
-                  {!blocks && !home && !id && <Link className="link" to={"?id="+item.id}>Detayları Gör</Link>}
-                  {home && (canApply ? <button className="btn primary" onClick={()=>begin(item,"Başvur")}>Başvur</button> :
-                    entries.length > 0 && <Status value={entries[0].status} />)}
+                  {!blocks && <p>{entries.length ? "Başvuru durumu · "+entries[0].status : canApply?"Başvuruya uygun":"Kayıt durumu · "+item.windowState}</p>}
                   <p>
                     Etkinlik · {date(item.startsAt, true)}
                     <br />
@@ -287,15 +316,7 @@ export function Programs({
                     {active ? item.available+" / "+item.capacity+" yer kaldı" :
                       (closed?"Kayıt sona erdi · ":"")+"Kapasite "+item.capacity}
                   </strong>
-                  {home ? (
-                    <Link
-                      className="link"
-                      to={"/ogrenci/programlar?id=" + item.id}
-                    >
-                      Ayrıntılar
-                    </Link>
-                  ) : (
-                    <>
+                  <>
                       {blocks ? (
                         <div className="toolbar">
                           {!closed && ["Taslak", "Yayında"].includes(item.status) && (
@@ -338,8 +359,26 @@ export function Programs({
                           </button>
                         )
                       )}
+                      {blocks && <>
+                        <h3>Başvurular · {item.applications}</h3>
+                        <p>Bekleyen {item.pending} · Onaylanan {item.approved} · Reddedilen {item.rejected} · Kalan {item.available}</p>
+                        <form className="toolbar" key={scope} onSubmit={e=>{
+                          e.preventDefault();
+                          update({...criteriaNow,applicant:String(new FormData(e.currentTarget).get("q")).trim(),part:1});
+                        }}>
+                          <label className="field">Başvuran ara<input type="search" name="q" maxLength={100} defaultValue={applicant}/></label>
+                          <button className="btn">Ara</button>
+                          <label className="field">Başvuru durumu<select value={status} onChange={e=>update({...criteriaNow,decision:e.target.value,part:1})}>
+                            <option value="">Tümü</option><option value="Bekliyor">Onay Bekleyenler</option>
+                            <option value="Onaylandı">Onaylananlar</option><option value="Reddedildi">Reddedilenler</option>
+                            <option>Geri çekildi</option><option>İptal</option>
+                          </select></label>
+                        </form>
+                        {!entries.length && <p>Bu sayfada başvuru yok.</p>}
+                      </>}
                       {entries.map((a) => (
-                        <div key={a.id} className="stack">
+                        <div key={a.id} className={"stack event-entry"+(focus===String(a.id)?" focused-entry":"")}>
+                          {blocks && <Link className="link" to={"/ogrenciler/"+a.studentId}>{a.studentNumber} · Öğrenci ayrıntıları</Link>}
                           <p>
                             {a.studentName} · {a.status} ·{" "}
                             {date(a.appliedAt, true)}
@@ -386,8 +425,12 @@ export function Programs({
                                 ))}
                         </div>
                       ))}
+                      {blocks && (part>1 || entries[0]?.matches>20) && <div className="toolbar">
+                        <button className="btn" disabled={part===1} onClick={()=>update({...criteriaNow,part:part-1})}>Önceki</button>
+                        Sayfa {part}
+                        <button className="btn" disabled={part*20>=(entries[0]?.matches??0)} onClick={()=>update({...criteriaNow,part:part+1})}>Sonraki</button>
+                      </div>}
                     </>
-                  )}
                 </article>
               );
             })}

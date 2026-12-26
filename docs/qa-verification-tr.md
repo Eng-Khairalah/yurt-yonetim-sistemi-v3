@@ -5,12 +5,12 @@
 TestSprite çalıştırılmadı. Dış erişim açılmadı. Paketi yeni bir dizine çıkarın ve PowerShell 7 ile Uygulama dizinine girin. İlk kurulumda daha önce kullanılmamış bir YYS_V3_Test_ adı seçin. Kurulmuş deneme hedefinde yalnız başlatma komutunu kullanın.
 
 ```powershell
-./scripts/Setup.ps1 -Database YYS_V3_Test_Review106 -SamplePrograms
-./scripts/Start.ps1 -Database YYS_V3_Test_Review106 -Port 5497
-./scripts/Start.ps1 -Database YYS_V3_Test_Review106 -Port 5497 -Stop
+./scripts/Setup.ps1 -Database YYS_V3_Test_Acceptance111 -SamplePrograms
+./scripts/Start.ps1 -Database YYS_V3_Test_Acceptance111 -Port 5511
+./scripts/Start.ps1 -Database YYS_V3_Test_Acceptance111 -Port 5511 -Stop
 ```
 
-Başlatma çıktısındaki adresi kontrol edin. Beklenen adres http://127.0.0.1:5497 olup port doluysa değişebilir. Parolalar yalnız yerel .local/YYS_V3_Test_Review106.json dosyasındadır. Dosyayı yerel metin düzenleyicide açın. Parolaları senaryo metnine, kayda veya ekran görüntüsüne koymayın. Her rol için ayrı tarayıcı oturumu kullanın.
+Başlatma çıktısındaki adresi kontrol edin. Beklenen adres http://127.0.0.1:5511 olup port doluysa değişebilir. Parolalar yalnız yerel .local/YYS_V3_Test_Acceptance111.json dosyasındadır. Dosyayı yerel metin düzenleyicide açın. Parolaları senaryo metnine, kayda veya ekran görüntüsüne koymayın. Her rol için ayrı tarayıcı oturumu kullanın.
 
 | Kimlik | Hesap ve önkoşul | Eylem ve beklenen sonuç |
 |---|---|---|
@@ -27,7 +27,18 @@ Başlatma çıktısındaki adresi kontrol edin. Beklenen adres http://127.0.0.1:
 | TS11 | admin ve yeni bina müdürü | Atama değişiminden sonra eski oturum kapanır. Yeni oturum yalnız yeni binaya erişir. Yetki geri alındığında ilgili API reddeder. |
 | TS12 | Her rol, açık ve koyu tema | 390, 768, 1366 ve 1920 pikselde menü, logo, Hesabım ve takvimi inceleyin. Tarayıcı dili Arapça ve İngilizce iken kontroller Türkçe kalır. |
 
-Dış hizmet yerel adrese ulaşamıyorsa yalnız sentetik deneme kopyası için süreli, erişim denetimli HTTPS tüneli kullanın. Hedefi başlatma çıktısındaki geri döngü adresiyle sınırlayın. SQL Server, dosya paylaşımı ve diğer uygulama portlarını yönlendirmeyin. Erişim bilgilerini hizmetin gizli alanlarında tutun. Çalışma bittiğinde tüneli kapatın, erişimi iptal edin ve deneme uygulamasını durdurun.
+## İkinci inceleme için ek senaryolar
+
+Manuel kabulden önce dış sınama çalıştırmayın veya tünel açmayın. TS01–12 kontrollerini koruyun.
+
+| Kimlik | Önkoşul | Eylem ve beklenen sonuç |
+|---|---|---|
+| TS13 · REV-031/032/034 | İki bina müdürü | Binam kapasitesini yataklarla karşılaştırın. Öğrenciler arama ve ayrıntıyı, Yerleştirmeler yatak ve ayrılma işlemlerini açar. Diğer bina reddedilir. |
+| TS14 · REV-033/035/036/037 | Bir yıllık görevlendirme | Türkçe, Arapça ve İngilizce tarayıcıda Türkçe takvim ve 0–9 rakamlarıyla dört saatlik vardiya, bitişik vardiya ve ertesi gün deneyin. Ters sıra, dönem dışı ve çakışma ayrı hata verir. Eşzamanlı aynı vardiyadan biri yazılır. Yeniden başlatın. |
+| TS15 · REV-038/044 | Yeni bina, müdürler ve öğrenci | Yeni binada özet, dizin, yerleşim ve görevleri sınayın. Atamayı değiştirin. Eski oturum kapanır. Yeni yurt müdürü program yönetir, yeni öğrenci yalnız kendi kaydını açar. |
+| TS16 · REV-039/040 | İki tema, mobil ve geniş ekran | Uzun başlık ve afişsiz programda düğmeler hizalıdır. Yakında, kapalı, dolu ve başvurulmuş programlar yeniden başvuru almaz. İzin penceresinde ayarlı süre kalır. |
+| TS17 · REV-041/042 | 20 üzerinde başvuru | Liste adayları taşımaz. Programı açıp ad, numara, sayfa ve duruma göre süzün. Bildirim ilgili adayı vurgular. Son yer için iki onaydan biri başarılıdır. Ret ve onay öğrenciye ulaşır. Başarısız tekrar ikinci bildirim oluşturmaz. |
+| TS18 · REV-043/044 | Her rol ve iki ayrı oturum | Tekli, bağlantılı ve toplu okumada sayacı karşılaştırın. Paneli kapatıp açın, yenileyin ve yeniden oturum açın. Okunanlar geçmişte kalır. Başka hesabın bildirimi değişmez. Kaydetme başarısızsa bildirim okunmuş sayılmaz. |
 
 [Koşum sonuçları](qa-results-tr.md) · [Bulgu ve yetki matrisi](qa-tr.md) · [Akademik veritabanı eki](qa-schema-tr.md)
 
