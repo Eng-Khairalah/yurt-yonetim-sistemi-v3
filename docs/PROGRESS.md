@@ -1,5 +1,11 @@
 # YYS V3 uygulama günlüğü
 
+## v3.0.0 · Akademik teslim
+
+REV-001–044 kullanıcı kabulü tamamlandı. Onaylanan a5d1b9c üzerindeki uygulama ve 111 geçiş aynen korundu. 227/227 önceki kanıt yeniden kullanıldı. Ayrı dizinde Academic.ps1 ile temiz kurulum, 111 dosya özeti, 916 katalog satırı, DBCC, 100 OpenAPI işlemi ve Chrome üzerinde beş bağımsız hesap doğrulandı. B binasında 2 boş yatak ve 1 bakım yatağı olduğu SQL ile karşılaştırıldı. İki öğrenci yalnız kendi taleplerini ve programlarını gördü. Başka bilgisayarda kurulum sınanmadı.
+
+YYS-V3-v3.0.0-Akademik-Teslim.zip · SHA256 6CC2AB1C6C4AC282F7B651BA21BD7CF7B3B68724B42432342AC3F4CC193F8B49 · 834 dosya, 474 kaynak. Kurulum ve sunum için [hızlı başlangıç](../README.md) ile [ders gösterimi](sunum-tr.pdf). Günlük ZIP kapsamı dışındadır.
+
 0111 · feature/final-manual-review-phase-2 · [teslim kaynağı](https://github.com/Eng-Khairalah/yurt-yonetim-sistemi-v3/commit/5a18a1331e86c54be3d9de32dbd1bdc432f133f4) · [REV-031–044](manual-review-phase-2-progress.md). Önceki 225 sınama ile iki ek senaryo 75f70a568baf koşumunda 227/227 geçti. TestSprite çalıştırılmadı.
 
 - .local/inceleme-20261226-125233-a2b442c9/YYS-V3-Inceleme-20261226-125233-a2b442c9.zip · SHA256 92791FA5258B8476AA9182CED424F6D7E9C91A45EFD8E2E0C99819CF14736A1C. 827 dosya ve 470 kaynak eşleşti. Bu günlük paket kapsamı dışındadır.

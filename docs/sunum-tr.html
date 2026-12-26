@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yurt Yönetim Sistemi · Akademik sunum ve canlı gösterim</title>
+<style>
+@page {size:A4;margin:0}
+*{box-sizing:border-box}body{margin:0;background:#e6edee;color:#193344;font:11.5pt/1.46 "Segoe UI",Arial,sans-serif}
+.page{max-width:210mm;min-height:297mm;background:#fff;margin:15px auto;padding:15mm 17mm 14mm;display:flex;flex-direction:column}
+header,footer{display:flex;gap:10px;justify-content:space-between;align-items:center;color:#365662;font-size:10pt}
+header{border-bottom:2px solid #00766e;padding-bottom:9px;font-weight:600}footer{margin-top:auto;padding-top:12px;border-top:1px solid #bdd2d3}
+h1,h2,h3{line-height:1.16;margin:0;color:#113552}h1,h2{font-size:26pt;letter-spacing:-.6pt;margin:24px 0 12px}
+h3{font-size:14.5pt;color:#00665e;margin:19px 0 5px}p{margin:3px 0 7px}
+.lead{font:15pt/1.4 Georgia,serif;color:#195966;margin:0 0 9px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:10.8pt}td,th{text-align:left;vertical-align:top;padding:8px;border-bottom:1px solid #c4d8da}
+th{background:#e6f2f1;color:#174859}td:first-child{font-weight:600;white-space:nowrap}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:9px 0;background:#103448;color:white;padding:14px;font:10.6pt/1.48 Consolas,monospace}
+code{font:10.8pt Consolas,monospace;color:#075b5a;overflow-wrap:anywhere}
+aside{border-left:4px solid #ca8437;padding:3px 0 3px 14px;margin:15px 0 8px}
+small{font-size:10pt;color:#3c5966}
+@media print{body{background:white}.page{margin:0;width:210mm;height:297mm;break-after:page}.page:last-child{break-after:auto}}
+@media screen and (max-width:730px){.page{padding:5vw;min-height:0}table,td,th{font-size:9pt;padding:4px}td:first-child{white-space:normal}h1,h2{font-size:22pt}footer{margin-top:24px}}
+</style></head>
+<body>
+<section class="page">
+<header><span>Veritabanı Yönetim Sistemleri</span><span>YYS V3 · Akademik sunum</span></header>
+<h1>Yurt Yönetim Sistemi</h1>
+<p class="lead">Bir öğrenci oda değiştirdiğinde eski yatağını ve kalan borcunu nasıl buluruz?</p>
+<p>1043 numaralı öğrenci 15 Eylül 2026’da B binasından A binasına geçti. Yurt kaydı sürdü. Öğrencinin tek bir yatak numarasını güncelleseydik önceki odayı kaybederdik. Bu yüzden öğrenciyi, konaklamayı ve yerleştirmeyi ayrı tablolarda tutuyoruz.</p>
+<h3>Bir konaklamada iki yerleştirme</h3>
+<table><thead><tr><th>Bina / oda / yatak</th><th>Başlangıç</th><th>Bitiş</th></tr></thead>
+<tbody><tr><td>B / 204 / 01</td><td>01.09.2026 10:00</td><td>15.09.2026 10:00</td></tr>
+<tr><td>A / 101 / 01</td><td>15.09.2026 10:00</td><td>Devam ediyor</td></tr></tbody></table>
+<p>Q05 sorgusunda ilk yerleşimin bitişi ikincinin başlangıcıyla aynı. İki satırın <code>StayId</code> değeri de aynı. <code>EndAt</code> alanı boş olan satır güncel yatağı gösteriyor.</p>
+<h3>Anahtarlar neyi koruyor?</h3>
+<p><code>Student.Id</code> öğrenciyi tekil olarak tanımlar. <code>Stay.StudentId</code> konaklamayı öğrenciye, <code>Placement.StayId</code> ise yatak geçmişini konaklamaya bağlar. Bir öğrencinin henüz konaklaması olmayabilir. Her yerleştirmenin ise bir konaklaması ve yatağı olmalıdır.</p>
+<h3>Normalleştirme ne kazandırıyor?</h3>
+<p>Öğrenci adı öğrenci kaydında, bina adı bina kaydında durur. Yerleştirme tablosuna bu adları kopyalamayız. Odanın binasını yatak ve oda ilişkilerinden buluruz. Bina adı değişirse geçmişteki yüzlerce yerleştirmeyi güncellemek gerekmez.</p>
+<aside><strong>ER diyagramında izlenecek yol</strong><br>Student → Stay → Placement → Bed → Room → Block</aside>
+<footer><span>Kaynaklar · er.svg, dictionary-tr.md, Q05.sql</span><span>1 / 3</span></footer>
+</section>
+<section class="page">
+<header><span>Veritabanı Yönetim Sistemleri</span><span>YYS V3 · Akademik sunum</span></header>
+<h2>Oda değişti, bakiye 700 TL kaldı</h2>
+<p class="lead">Ücret konaklamaya bağlıdır. Yatak değişikliği yeni bir ücret doğurmaz.</p>
+<table><thead><tr><th>1043 numaralı öğrenci</th><th>İşlem</th><th>Bakiyeye etkisi</th></tr></thead>
+<tbody><tr><td>Yurt ücreti</td><td>1.000 TL tahakkuk</td><td>+1.000 TL</td></tr>
+<tr><td>İlk makbuz</td><td>300 TL tahsilat</td><td>−300 TL</td></tr>
+<tr><td>İkinci makbuz</td><td>200 TL tahsilat ve iptal</td><td>0 TL</td></tr>
+<tr><td>Kalan borç</td><td>1.000 − 300</td><td><strong>700 TL</strong></td></tr></tbody></table>
+<p>İptal kaydı <code>PaymentReversal</code> tablosunda kalır. <code>vBalances</code> geçerli ödemeleri önce tahakkuk düzeyinde toplar. Böylece iki makbuzla yapılan birleştirmede tahakkuku iki kez saymayız.</p>
+<pre>SELECT s.Number, v.Amount, v.Paid, v.Balance
+FROM yys.Student AS s
+JOIN yys.vBalances AS v ON v.StudentId = s.Id
+WHERE s.Number = N'1043'</pre>
+<h3>İki yönetici aynı yatağı seçerse ne olur?</h3>
+<p>Talep yatağı ayırmaz. <code>usp_Move</code> onay sırasında kilidi aldıktan sonra yatağı, yetkiyi ve kayıt sürümünü tekrar denetler. Filtreli benzersiz dizin aynı yatakta iki açık yerleşimi engeller. Hata olursa SQL Server işlemi geri alır ve eski yerleşim açık kalır.</p>
+<h3>Uygulama ve veritabanı nasıl birlikte çalışıyor?</h3>
+<p>React ekranı isteği ASP.NET Core API’ye iletir. API oturumu doğrular, SQL yordamı hesabın yetkisini ve bina kapsamını denetler. Örneğin <code>tr_ProgramApplication</code> başvuru kaydıyla aynı işlemde yöneticiye bildirim ekler. İşlem geri alınırsa bildirim de geri alınır.</p>
+<aside>111 geçiş sonunda iş şemasında 34 tablo, 65 yabancı anahtar, 52 CHECK kısıtı, 82 dizin, 81 saklı yordam, 33 tetikleyici ve 4 görünüm vardır.</aside>
+<footer><span>Kaynaklar · Q06.sql, procedures-tr.md, triggers-tr.md</span><span>2 / 3</span></footer>
+</section>
+<section class="page">
+<header><span>Veritabanı Yönetim Sistemleri</span><span>YYS V3 · Canlı gösterim</span></header>
+<h2>Altı dakikalık ders gösterimi</h2>
+<p class="lead">Aynı öğrenciyi üç yerde izleyin. Önce arayüzü, sonra SQL sonuçlarını ve son olarak yetki sınırlarını gösterin.</p>
+<h3>Dersten önce</h3>
+<p>ZIP’i çıkarın. <code>Uygulama</code> klasöründe PowerShell 7.4 veya üzerini açın. Aşağıdaki ilk komutu yalnız yeni kurulumda çalıştırın. Sonraki açılışlarda ikinci satır yeterlidir.</p>
+<pre>./scripts/Academic.ps1
+./scripts/Start.ps1 -Database YYS_V3_Demo_Academic300 -Port 5510</pre>
+<p>Komutun yazdığı adresi kullanın. Parolalar aynı klasörün <code>.local/YYS_V3_Demo_Academic300.json</code> dosyasındadır. Hesapları ayrı tarayıcı profillerinde açıp parola dosyasını kapatın. SSMS’de <code>.\SQLEXPRESS</code> sunucusunda bu veritabanını seçin.</p>
+<table><thead><tr><th>Süre</th><th>Ekran ve eylem</th><th>Beklenen kanıt</th></tr></thead><tbody>
+<tr><td>0–1 dk.</td><td>ER diyagramında Student ve Stay yolunu izleyin.</td><td>Tek öğrencinin birden çok konaklaması olabilir.</td></tr>
+<tr><td>1–2 dk.</td><td>admin ile 1043’ü arayın. SSMS’de Q05.sql dosyasını çalıştırın.</td><td>İki yatak dönemi ve tek açık yerleşim görünür.</td></tr>
+<tr><td>2–3 dk.</td><td>İkinci sayfadaki sorguyu çalıştırın. Q06 ile karşılaştırın.</td><td>İptal edilen 200 TL düşülmez. Net ödeme 300 TL’dir.</td></tr>
+<tr><td>3–4 dk.</td><td>bina-a ve bina-b ile Binam, Personel ve Görevler sayfalarını açın.</td><td>Her müdür kendi binasını, yıllık görevi ve dört saatlik vardiyayı görür.</td></tr>
+<tr><td>4–5 dk.</td><td>ogrenci ve ogrenci2 ile Başvurularım sayfalarını karşılaştırın.</td><td>Bir öğrenci fotoğraf yürüyüşüne başvurmuş, diğeri satranca kabul edilmiştir.</td></tr>
+<tr><td>5–6 dk.</td><td>admin ile Programlar üzerinden yürüyüşü açın. TX1 sonucunu gösterin.</td><td>Bekleyen başvuru kontenjanı azaltmaz. TX1, taşıma hatasında kayıtların korunduğunu gösterir.</td></tr>
+</tbody></table>
+<small>Gösterim için kayıt değişikliği gerekmez. Q05 ve Q06 dosyaları database/09-queries altındadır. TX1 sonucu için docs/tests-tr.md dosyasını açın. Durdurmak için başlatma komutuna -Stop ekleyin.</small>
+<footer><span>YYS V3 · Sentetik verilerle sınıf gösterimi</span><span>3 / 3</span></footer>
+</section></body></html>

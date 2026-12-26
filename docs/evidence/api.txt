@@ -1,4 +1,4 @@
-Test run for E:\YYS-V3\tests\ApiTests\bin\Debug\net10.0\ApiTests.dll (.NETCoreApp,Version=v10.0)
+Test run for tests\ApiTests\bin\Debug\net10.0\ApiTests.dll (.NETCoreApp,Version=v10.0)
   Passed ApiTests.SqlHatasiGuvenliYanitUretir(number: 2627, status: 409, code: "conflict") [203 ms]
   Passed ApiTests.SqlHatasiGuvenliYanitUretir(number: 51003, status: 409, code: "stale") [< 1 ms]
   Passed ApiTests.SqlHatasiGuvenliYanitUretir(number: -2, status: 503, code: "database") [< 1 ms]

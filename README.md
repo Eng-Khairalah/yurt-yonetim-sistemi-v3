@@ -8,6 +8,23 @@ Bir yurdun öğrenci kaydını, yatak ve konaklama geçmişini, tahakkuk ve öde
 
 [REV-001–030](docs/manual-review-progress.md) · [REV-031–044](docs/manual-review-phase-2-progress.md) · [Bağımsız sınama](docs/qa-verification-tr.md)
 
+## Akademik teslim · v3.0.0
+
+[Üç sayfalık sunum ve canlı gösterim](docs/sunum-tr.pdf) · [Kabul kaydı](docs/tests-tr.md) · [Arapça çalışma kılavuzu](docs/study-ar.md)
+
+REV-001–044 için son kullanıcı kabulü tamamlandı. Uygulama kaynağı a5d1b9c ile aynıdır. Kurulum için Windows, PowerShell 7.4+, yerel SQL Server Express (`.\SQLEXPRESS`), ODBC sqlcmd, .NET 10 SDK ve Node.js ile npm gerekir. İlk kurulum paket indirmek için ağ bağlantısı ister. Ayrıntılar aşağıdaki Kurulum bölümündedir.
+
+ZIP'i tamamen çıkarın. PowerShell'i `Uygulama` dizininde açın. İlk komut yeni bir gösterim veritabanı oluşturur. Sonraki açılışlarda yalnız ikinci komutu çalıştırın.
+
+```powershell
+./scripts/Academic.ps1
+./scripts/Start.ps1 -Database YYS_V3_Demo_Academic300 -Port 5510
+```
+
+Yazdırılan yerel adresi açın. 5510 doluysa başlatıcı başka bir boş port seçer. Beş hesabın ayrı üretilen parolaları `.local/YYS_V3_Demo_Academic300.json` dosyasındadır. Dosyayı yansıtmayın veya göndermeyin. Durdurmak için başlatma komutunun sonuna `-Stop` ekleyin.
+
+Academic.ps1 dolu hedefi reddeder. Farklı bir kurulum için ilk komuta örneğin `-Database YYS_V3_Demo_Academic301` ekleyin. Başlatma ve durdurmada da aynı adı kullanın. Program tarihleri kurulum gününe göre belirlenir. Standart kurulum ve sınama senaryoları aşağıda ayrıca açıklanmıştır.
+
 ## Üç portal
 
 Ödevin on iki SQL sorgusu ve dokuz teslim başlığı korunur. Portal yetkileri, karar geçmişi, uygulama içi bildirimler, özel başvurular, etkinlikler ve deneme hizmetleri proje genişletmeleridir. Ödeme ve internet etkinleştirmesi simülasyondur. Para aktarılmaz, ağ hesabı açılmaz.

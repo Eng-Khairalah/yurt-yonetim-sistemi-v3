@@ -1,5 +1,11 @@
 # Doğrulama defteri
 
+## v3.0.0 · Son kabul
+
+Kullanıcı REV-001–044 kapsamındaki son manuel incelemeyi onayladı. [Onaylanan kaynak](https://github.com/Eng-Khairalah/yurt-yonetim-sistemi-v3/commit/a5d1b9cd72c9c551712e00956e92921063f33453) ve [birleştirme kaydı](https://github.com/Eng-Khairalah/yurt-yonetim-sistemi-v3/pull/5) temel alındı. Uygulama, şema ve önceki geçişler korunur. Aşağıdaki 227 sonuç onaylı koşuma aittir. Akademik kurulum ve sunum denetimleri ayrıca değerlendirilir.
+
+Deneme kurulumunda 6 bina, 99 oda, 389 yatak, 304 öğrenci, 5 personel, 83 izin, 483 tahakkuk, 403 makbuz, 4 program, 2 katılım kaydı, 15 bildirim, 2 hizmet talebi ve 1 internet başvurusu doğrulandı. Q05 iki yerleşim dönemi, Q06 örneği 700 TL bakiye verdi. DBCC ve 916 katalog satırı denetlendi.
+
 ## 0111 · İkinci inceleme
 
 [Uygulama a687a94](https://github.com/Eng-Khairalah/yurt-yonetim-sistemi-v3/commit/a687a949454cb5169a0c7471937415e98e8a5c8d) için git archive kopyasında scripts/Test.ps1 bir kez çalıştı. Koşum 75f70a568baf. [Seçilmiş koşum satırları](evidence/phase2-tests.txt) · [REV-031–044](manual-review-phase-2-progress.md)

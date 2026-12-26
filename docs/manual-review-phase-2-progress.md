@@ -1,6 +1,6 @@
 # İkinci kullanıcı incelemesi
 
-feature/final-manual-review-phase-2 · [a687a94](https://github.com/Eng-Khairalah/yurt-yonetim-sistemi-v3/commit/a687a949454cb5169a0c7471937415e98e8a5c8d) · YYS_V3_Test_Phase2_6591_01 · 5508. Hedefli 14/14. İki başvuru, iki yönetici, bildirim ve denetim izi aynı işlemde geri alındı. DBCC ve 916 satırlık katalog doğrulandı. Tam koşum 75f70a568baf [227/227 geçti](tests-tr.md). Sırada scripts/Package.ps1, ayrı dizinde temiz kurulum, oturum ve GitHub birleştirmesi var. Son teslim kaydı için depo günlüğüne bakın.
+feature/final-manual-review-phase-2 · [a687a94](https://github.com/Eng-Khairalah/yurt-yonetim-sistemi-v3/commit/a687a949454cb5169a0c7471937415e98e8a5c8d) · YYS_V3_Test_Phase2_6591_01 · 5508. Hedefli 14/14. İki başvuru, iki yönetici, bildirim ve denetim izi aynı işlemde geri alındı. DBCC ve 916 satırlık katalog doğrulandı. Tam koşum 75f70a568baf [227/227 geçti](tests-tr.md). Temiz kurulum ve beş hesabın oturumları doğrulandı. [PR 5](https://github.com/Eng-Khairalah/yurt-yonetim-sistemi-v3/pull/5) birleşti. Kullanıcı REV-001–044 kapsamını onayladı.
 
 |Kimlik|Bulgu|Neden|Değişiklik|Dosyalar|SQL|Yetki|Sınama ve regresyon|Kayıt|Durum|
 |---|---|---|---|---|---|---|---|---|---|

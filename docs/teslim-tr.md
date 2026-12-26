@@ -1,10 +1,12 @@
-# Yurt Yönetim Sistemi · Teslim dizini
+# Yurt Yönetim Sistemi · Akademik teslim · v3.0.0
+
+[Sunum ve canlı gösterim](sunum-tr.pdf) · [Rapor](rapor.pdf) · [Veri sözlüğü](dictionary-tr.md) · [Kabul ve sınama sonuçları](tests-tr.md)
 
 [Kurulum kılavuzu](../README.md) için PowerShell 7 kullanın. Aşağıdaki bağlantılar kaynak ağacına göredir. Açılan inceleme paketinin kökünde konu klasörlerine giden ayrı bir `OKU.md` bulunur.
 
 |Sıra|İçerik ve önerilen başlangıç|
 |---|---|
-|01-Proje-Raporu|[PDF rapor](rapor.pdf) ve düzenlenebilir [HTML](rapor.html)|
+|01-Proje-Raporu|[Sunum](sunum-tr.pdf), [PDF rapor](rapor.pdf) ve düzenlenebilir [HTML](rapor.html)|
 |02-ER-Diyagrami|[Büyütülebilir diyagram](er.svg), Mermaid, model ve sözlük|
 |03-Veritabani-ve-Tablolar|Başlangıç, 34 iş tablosu, ilişkiler, kısıtlar, dizinler ve görünümler|
 |04-Ornek-Veriler|Küçük ve geniş sentetik veri kümeleri|
@@ -12,12 +14,12 @@
 |06-Stored-Procedures|[Parametreler](procedures-tr.md), tanımlar ve örnek çağrılar|
 |07-Triggers|[Olaylar](triggers-tr.md), tetikleyiciler ve TR01|
 |08-Transactions|İşlem içeren gerçek yordamlar, [gösterim](demo-tr.md), TX01 ve çıktısı|
-|09-Testler-ve-Sonuclar|[Son inceleme](manual-review-progress.md), [sınama defteri](tests-tr.md), test kodu, sonuçlar ve ekran görüntüleri|
+|09-Testler-ve-Sonuclar|[İlk inceleme](manual-review-progress.md), [ikinci inceleme](manual-review-phase-2-progress.md), [sınama defteri](tests-tr.md), test kodu, sonuçlar ve ekran görüntüleri|
 
 ## Gerçek kurulum sırası
 
-1. Proje kökünde `./scripts/Setup.ps1` çalıştırın. Başlangıç ve şema sırası 00, 01, 02, 03, 04, 05, 06 şeklindedir. Ardından `database/migrations.txt` sırasındaki ileri geçişler uygulanır. Son olarak 08 altındaki küçük ve geniş veri ile kullanıcılar yüklenir.
-2. `./scripts/Start.ps1` ile siteyi açın. Parolalar yerelde üretilir. 09 sorguları raporları besler. [Gösterim](demo-tr.md) ile sitedeki işlemi ve SSMS karşılığını karşılaştırın.
-3. `./scripts/Test.ps1 -Screenshots` ile 07 ve 10 altındaki sınamalar dahil denetimleri ayrı veritabanlarında çalıştırın. Sunucuyu `./scripts/Start.ps1 -Stop` ile durdurabilirsiniz.
+1. PowerShell 7.4+ ile Uygulama dizininde bir defa `./scripts/Academic.ps1` çalıştırın. Bu komut yalnız boşta olan yeni bir adla Setup.ps1 betiğini çağırır. Başlangıç ve şema sırası 00, 01, 02, 03, 04, 05, 06 şeklindedir. Ardından `database/migrations.txt` sırasındaki ileri geçişler uygulanır. Son olarak 08 altındaki küçük ve geniş veri ile kullanıcılar yüklenir.
+2. `./scripts/Start.ps1 -Database YYS_V3_Demo_Academic300 -Port 5510` ile siteyi açın. Beş hesabın parolaları yalnız `Uygulama/.local/YYS_V3_Demo_Academic300.json` dosyasındadır. Bu dosyayı paylaşmayın. 09 sorguları raporları besler. [Gösterim](demo-tr.md) ile sitedeki işlemi ve SSMS karşılığını karşılaştırın.
+3. Durdurmak için aynı başlatma komutunun sonuna `-Stop` ekleyin. Sonraki açılışlarda yalnız ikinci adımı uygulayın. Teslim için ilk ZIP'i kullanın. Kurulu dizini yeniden paketlemeyin.
 
 [Sunum ve sorular](defense-tr.md) · [Çalışma kılavuzu](study-ar.md) · Paket kökündeki `SHA256.txt` dosyası
