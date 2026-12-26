@@ -1,5 +1,12 @@
 # YYS V3 uygulama günlüğü
 
+0111 · feature/final-manual-review-phase-2 · [teslim kaynağı](https://github.com/Eng-Khairalah/yurt-yonetim-sistemi-v3/commit/5a18a1331e86c54be3d9de32dbd1bdc432f133f4) · [REV-031–044](manual-review-phase-2-progress.md). Önceki 225 sınama ile iki ek senaryo 75f70a568baf koşumunda 227/227 geçti. TestSprite çalıştırılmadı.
+
+- .local/inceleme-20261226-125233-a2b442c9/YYS-V3-Inceleme-20261226-125233-a2b442c9.zip · SHA256 92791FA5258B8476AA9182CED424F6D7E9C91A45EFD8E2E0C99819CF14736A1C. 827 dosya ve 470 kaynak eşleşti. Bu günlük paket kapsamı dışındadır.
+- acilan/Uygulama altında YYS_V3_Test_Review111_75f70a ile yeni Release kurulumu, 111 geçiş, DBCC, 304 öğrenci, 244 yerleşim, 403 ödeme ve 100 OpenAPI işlemi doğrulandı. Chrome ve Edge üzerinde beşer giriş ve koyu tema geçti. Playwright Firefox ve WebKit yok. Yalnız 5508 deneme süreci durduruldu.
+- Yeniden açmak için bu kopyada ./scripts/Start.ps1 -Database YYS_V3_Test_Review111_75f70a -Port 5508 çalıştırın. Parolalar yalnız bu kopyanın .local dizinindedir.
+- Devam noktası GitHub. Önce gh pr list --head feature/final-manual-review-phase-2 --state all ile denetleyin. Birleştirme için PR kaydı ile main üzerindeki iki üst kaydı, kaynak için Kaynaklar.txt ve SHA256.txt dosyalarını karşılaştırın.
+
 0106 teslim kontrolü · feature/final-manual-review-corrections · [958a6ab](https://github.com/Eng-Khairalah/yurt-yonetim-sistemi-v3/commit/958a6ab55c037eb9911dd688c4911e14b3eeb333) sonrası paket dizini düzeltildi. 30/30 ve hedefli tekrar dahil 225/225. YYS-V3-Inceleme-20261226-082243-48989a0a.zip, SHA256 3B4BE3364525489EBDBDCDF6884B929258D4BF83352E55E1FF296F6B30998837. 806 dosya, 460 kaynak. YYS_V3_Test_Review106 temiz Release kurulumu, 304 öğrenci, 106 geçiş, DBCC ve 5497 üzerinde 99 OpenAPI işlemi doğrulandı. Deneme sunucusu durduruldu. Birleştirme durumu için GitHub üzerinde bu dalın PR kaydına bakın.
 
 Son inceleme · 0106 · [30 düzeltme ve devam noktası](manual-review-progress.md) · [Önceki 28 gereksinim](functional-upgrade-progress.md). Özgün gösterim hedefini yükseltmeyin.
