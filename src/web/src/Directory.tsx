@@ -808,6 +808,10 @@ function StudentInfo({ detail }: { detail: StudentDetail }) {
             <dd>{money(s.balance)}</dd>
           </div>
         </dl>
+        {!!detail.admissions?.length && <details>
+          <summary>Kabul geçmişi ({detail.admissions.length})</summary>
+          {detail.admissions.map(a=><p key={a.id}>#{a.id} · {a.blockName} · {date(a.assignedAt,true)} · {a.rejectionReason ? "Reddedildi · "+a.rejectionReason : a.stayId ? "Kabul edildi" : a.closedAt ? "Kapandı" : "Bekliyor"}</p>)}
+        </details>}
         {s.archivedAt && <p>Arşivde · {date(s.archivedAt, true)}</p>}
         {!stay && !s.archivedAt && (
           <p className="muted">

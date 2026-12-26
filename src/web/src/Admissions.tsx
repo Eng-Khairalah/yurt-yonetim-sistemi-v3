@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { api, Modal, Failure, Loading, Empty, useApp } from "./shared";
+import { api, date, Modal, Failure, Loading, Empty, useApp } from "./shared";
 
 type Candidate = {
   id: number;
@@ -10,6 +10,30 @@ type Candidate = {
 };
 type Options = { items: Candidate[]; beds: { bedId: number; label: string }[] };
 const path = "/building/admissions";
+
+type LocalStudent = {name:string;number:string;phone:string|null;birthDate:string;blockName:string;status:string;label:string|null;since:string};
+export function StudentLink({name, placementId, admissionId}:{name:string;placementId?:number;admissionId?:number}) {
+  const [show, open]=useState(false);
+  const [row, set]=useState<LocalStudent>();
+  const [error, fail]=useState("");
+  useEffect(()=>{
+    if(!show) return;
+    const controller=new AbortController();
+    api<LocalStudent>(path+"/student?"+(placementId?"placementId="+placementId:"admissionId="+admissionId),undefined,controller.signal)
+      .then(s=>{if(!controller.signal.aborted)set(s);})
+      .catch(e=>{if(!controller.signal.aborted)fail(e.message);});
+    return ()=>controller.abort();
+  },[show,placementId,admissionId]);
+  return <>
+    <button className="link" onClick={()=>{set(undefined);fail("");open(true);}}>{name}</button>
+    {show && <Modal title="Öğrenci Bilgileri" close={()=>open(false)}>
+      {error ? <p role="alert">{error}</p> : !row ? <Loading/> :
+      <dl className="stack">{[["Ad Soyad",row.name],["Öğrenci Numarası",row.number],["Telefon",row.phone??"Kayıtlı değil"],
+        ["Doğum tarihi",date(row.birthDate)],["Bina",row.blockName],["Durum",row.status],["Oda / Yatak",row.label??"Henüz atanmadı"],
+        [row.label?"Yerleşim başlangıcı":"Yönlendirme",date(row.since,true)]].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+    </Modal>}
+  </>;
+}
 
 export function AssignAdmission({
   id,
@@ -111,6 +135,7 @@ export function Admissions({
     data?: Options;
     error?: string;
   }>();
+  const [rejecting, reject] = useState(false);
   const [target, open] = useState<Candidate>();
   const [busy, wait] = useState(false);
   const [notice, tell] = useState("");
@@ -136,30 +161,32 @@ export function Admissions({
   );
   return (
     <section className="panel stack">
-      <h2>Kabul bekleyen öğrenciler</h2>
+      <h2>Kabul bekleyen öğrenciler · {data?.items[0]?.total ?? 0}</h2>
       {notice && <p role="status">{notice}</p>}
       {current?.error ? (
         <Failure error={current.error} retry={refresh} />
       ) : !data ? (
         <Loading />
       ) : !data.items.length ? (
-        <Empty text="Binanıza yönlendirilmiş aday yok." />
+        <Empty text="Bekleyen Öğrenci Kabul Talebi Yok." />
       ) : (
         <>
           {data.items.map((item) => (
             <article key={item.id} className="portal-line">
-              <strong>{item.name}</strong>
+              <StudentLink name={item.name} admissionId={item.id}/>
               <span>{item.number}</span>
               <button
                 className="btn"
                 onClick={() => {
                   fail("");
                   tell("");
+                  reject(false);
                   open(item);
                 }}
               >
                 Yatak seç
               </button>
+              <button className="btn" onClick={()=>{reject(true);fail("");tell("");open(item);}}>Reddet</button>
             </article>
           ))}
           {data.items[0].total > 20 && (
@@ -185,7 +212,7 @@ export function Admissions({
       )}
       {target && (
         <Modal
-          title="Kaydı tamamla"
+          title={rejecting?"Kabul talebini reddet":"Kaydı tamamla"}
           close={() => {
             if (!busy) open(undefined);
           }}
@@ -195,10 +222,15 @@ export function Admissions({
             onSubmit={async (e) => {
               e.preventDefault();
               if (busy || !candidate) return;
-              const bedId = Number(new FormData(e.currentTarget).get("bedId"));
+              const form = new FormData(e.currentTarget);
+              const bedId = Number(form.get("bedId"));
               wait(true);
               fail("");
               try {
+                if(rejecting){
+                  await api(path+"/reject",{id:candidate.id,version:candidate.version,reason:form.get("reason")});
+                  open(undefined);tell("Kabul talebi reddedildi.");refresh();return;
+                }
                 await api(path, {
                   id: candidate.id,
                   version: candidate.version,
@@ -225,7 +257,7 @@ export function Admissions({
               <Loading />
             ) : !candidate ? (
               <p role="alert">Aday artık bu listede değil.</p>
-            ) : !data.beds.length ? (
+            ) : rejecting ? <label className="field">Ret gerekçesi<textarea name="reason" required maxLength={300}/></label> : !data.beds.length ? (
               <p>Binanızda boş yatak yok.</p>
             ) : (
               <label className="field">
@@ -251,9 +283,9 @@ export function Admissions({
               </button>
               <button
                 className="btn primary"
-                disabled={busy || !candidate || !data?.beds.length}
+                disabled={busy || !candidate || (!rejecting && !data?.beds.length)}
               >
-                Kaydı onayla
+                {rejecting?"Reddi onayla":"Kaydı onayla"}
               </button>
             </div>
           </form>

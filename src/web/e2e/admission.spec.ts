@@ -27,6 +27,9 @@ test("Kabul yalnız atanmış bina, geçerli aday ve boş yatakla tamamlanır",a
  const student=(await created.json()).id;
  const before=(await list(a)).items.find((i:{number:string})=>i.number===number);
  expect(Object.keys(before).sort()).toEqual(["id","name","number","total","version"]);
+ const detail=path+"/student?admissionId="+before.id;
+ expect((await b.get(detail)).status()).toBe(403);
+ expect((await (await a.get(detail)).json()).number).toBe(number);
  const outside=await list(b);
  expect(JSON.stringify(outside)).not.toContain(number);
  const rooms=(await (await a.get("/api/building/rooms?page=1")).json()).rooms;
@@ -43,6 +46,20 @@ test("Kabul yalnız atanmış bina, geçerli aday ve boş yatakla tamamlanır",a
  expect(charges).toHaveLength(1);
  expect(charges[0]).toMatchObject({stayId:profile.stayId,feeTypeName:"Yurt",balance:1000});
  expect(profile.stayId).toBeGreaterThan(0);
+ expect((await a.get(detail)).status()).toBe(403);
+ const placement=path+"/student?placementId="+profile.placementId;
+ expect((await b.get(placement)).status()).toBe(403);
+ expect((await (await a.get(placement)).json()).number).toBe(number);
+ const second=await request.post("/api/students",{headers,data:{...body,number:"R"+fixtureNumber(),admissionBlockId:block.id}});
+ const sid=(await second.json()).id;
+ const row=(await list(a)).items[0];
+ const refusal={id:row.id,version:row.version,reason:"Belge eksik"};
+ expect((await b.post(path+"/reject",{headers:bh,data:refusal})).status()).toBe(409);
+ expect((await a.post(path+"/reject",{headers:ah,data:{...refusal,reason:" "}})).status()).toBe(400);
+ expect((await a.post(path+"/reject",{headers:ah,data:refusal})).status()).toBe(200);
+ expect((await a.post(path+"/reject",{headers:ah,data:refusal})).status()).toBe(409);
+ const history=(await (await request.get("/api/students/"+sid)).json()).admissions;
+ expect(history[0].rejectionReason).toBe(refusal.reason);
  expect((await request.post("/api/admissions",{headers,data:{id:student,version:profile.version,blockId:block.id}})).status()).toBe(409);
  }finally{await a.dispose();await b.dispose();await parallel.dispose()}
 });

@@ -7,7 +7,7 @@ import { HomeLink, Navigation, destinations } from "./Navigation";
 import { ManagedLeave } from "./ManagedLeave";
 import { PortalLeaves } from "./PortalLeaves";
 import { Notifications } from "./Notifications";
-import { Admissions } from "./Admissions";
+import { Admissions, StudentLink } from "./Admissions";
 import { Moves } from "./Moves";
 import { Tickets } from "./Tickets";
 import { Internet } from "./Internet";
@@ -283,11 +283,13 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
             />
             <section className="panel">
               <h2>Bina sakinleri · {building.total}</h2>
+              <div className="resident-columns" aria-hidden><strong>Öğrenci</strong><strong>Öğrenci No</strong><strong>Oda / Yatak</strong><strong>İşlemler</strong></div>
               {building.items.map((r) => (
-                <div className="portal-line" key={r.number}>
-                  <strong>{r.name}</strong>
-                  <span>{r.number}</span>
-                  <span>{r.label}</span>
+                <div className="portal-line resident-row" key={r.placementId}>
+                  <StudentLink name={r.name} placementId={r.placementId} />
+                  <span data-label="Öğrenci No">{r.number}</span>
+                  <span data-label="Oda / Yatak">{r.label}</span>
+                  <div className="toolbar">
                   <ManagedLeave name={r.name} placementId={r.placementId} done={message=>{tell(message);refresh();}} />
                   {user.canDecideMove && !r.pendingDeparture && <button className="btn" onClick={()=>move(r)}>Yatak değiştir</button>}
                   {r.pendingDeparture ? (
@@ -303,6 +305,7 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
                       Kaydı sonlandır
                     </button>
                   )}
+                  </div>
                 </div>
               ))}
               {!building.items.length && <p>Bu görünümde öğrenci yok.</p>}

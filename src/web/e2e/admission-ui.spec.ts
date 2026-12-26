@@ -43,6 +43,9 @@ test("Yeni öğrenci, bina değişikliği ve yerel kabul", async ({ page, browse
     const bedId=(await bed.json()).id;
     await portalLink(local, "Öğrenci Kabulü");
     const row=local.locator("article").filter({hasText:number});
+    await row.locator("button.link").click();
+    await expect(local.getByRole("dialog")).toContainText(number);
+    await local.keyboard.press("Escape");
     await row.getByRole("button",{name:"Yatak seç"}).click();
     await local.getByLabel("Boş yatak").selectOption(String(bedId));
     await local.getByRole("button",{name:"Kaydı onayla"}).click();
