@@ -12,6 +12,7 @@ test("BUG-20 · Yerel rapor, mali okuma ve geçiş sınırları",async({page,req
   const user=testAccount(target);
   const api=page.request;
   try {
+    for(const c of capabilities) await delegate(request,target,c,false);
     await connect(api,target);
     for(const c of capabilities) expect((await api.get(path(c))).status()).toBe(403);
     for(const c of capabilities) await delegate(request,target,c,true);
@@ -60,7 +61,7 @@ test("BUG-20 · Yerel rapor, mali okuma ve geçiş sınırları",async({page,req
     await page.goto("/bina/rapor");
     await expect(page).toHaveURL(/\/bina$/);
   } finally {
-    for(const c of capabilities) await delegate(request,target,c,false);
+    for(const c of capabilities) await delegate(request,target,c,true);
     await b.dispose();
   }
 });

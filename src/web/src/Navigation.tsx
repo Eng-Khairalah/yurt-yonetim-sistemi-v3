@@ -62,6 +62,7 @@ export const sections: Section[] = [
         icon: House,
         help: "Bina kapasitesini kontrol edin ve sakinleri bulun.",
       },
+      { to: "/bina/ogrenciler", label: "Öğrenciler", icon: Users, help: "Binanızdaki öğrencileri arayın ve bilgilerini inceleyin." },
       {
         to: "/bina/kabul",
         label: "Öğrenci Kabulü",
@@ -74,11 +75,12 @@ export const sections: Section[] = [
         icon: BedDouble,
         help: "Binanızdaki oda ve yatak durumlarını inceleyin.",
       },
+      { to: "/bina/yerlestirmeler", label: "Yerleştirmeler", icon: Map, help: "Etkin yerleşimleri yönetin. Yeni öğrenci için Öğrenci Kabulü sayfasını kullanın." },
       {
         to: "/bina/izinler",
         label: "İzinler",
         icon: CalendarPlus,
-        help: "Binanızdaki bekleyen izin taleplerini değerlendirin.",
+        help: "İzin geçmişini inceleyin ve bekleyen talepleri değerlendirin.",
         needsLeave: true,
       },
       {
@@ -96,6 +98,8 @@ export const sections: Section[] = [
         help: "Binanızdaki internet başvurularını ve etkin erişimleri yönetin." },
       { to: "/bina/basvuru", label: "Şikâyet ve Öneriler", icon: ShieldCheck, capability: "Başvuru",
         help: "Öğrencilerin binanızla paylaştığı başvuruları yanıtlayın." },
+      { to: "/bina/personel", label: "Personel", icon: Users, capability: "Personel",
+        help: "Binanızda görevi olan personeli inceleyin." },
       { to: "/bina/vardiya", label: "Görevler", icon: Briefcase, capability: "Personel",
         help: "Binanıza atanan personelin vardiyalarını yönetin." },
       { to: "/bina/rapor", label: "Raporlar", icon: ChartColumn, capability: "Rapor",

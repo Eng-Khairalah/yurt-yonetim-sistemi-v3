@@ -1,9 +1,10 @@
+import {downloadReport} from "./reportCsv";
 import {paymentDate} from "./Receipt";
 import { useEffect, useState } from "react";
 import { api, date, money, Loading, Failure } from "./shared";
 
 type Resident = { number: string; studentName: string; label: string; total: number };
-type Bill = Resident & { chargeId: number; feeType: string; period: string; dueDate: string; amount: number };
+type Bill = Resident & { balance:number; chargeId: number; feeType: string; period: string; dueDate: string; amount: number };
 type Receipt = { id: number; chargeId: number; amount: number; paidAt: string; reversed: boolean };
 type Duty = { staffName: string; dutyName: string; startAt: string; endAt: string; total: number };
 type Entry = Resident & { placementId: number; direction: string | null; eventAt: string | null };
@@ -41,7 +42,8 @@ export function BlockOperations({capability, revision, refresh}:{
 }) {
   const [page, go] = useState(1);
   const [state, set] = useState<{key:string; data?:Data; error?:string}>();
-  const url="/building/operations?"+new URLSearchParams({capability,page:String(page)});
+  const [q,filter]=useState("");
+  const url="/building/operations?"+new URLSearchParams({capability,page:String(page),q});
   const key=url+"/"+revision;
   useEffect(()=>{
     const c=new AbortController();
@@ -56,7 +58,18 @@ export function BlockOperations({capability, revision, refresh}:{
   if(!data) return <Loading/>;
   const total=Math.max(data.items[0]?.total??0,data.kind==="Rapor"? data.details[0]?.total??0:0);
   return <section className="panel stack">
+    <form className="toolbar" onSubmit={e=>{
+      e.preventDefault();go(1);filter(String(new FormData(e.currentTarget).get("q")).trim());
+    }}>
+      <label className="field">Öğrenci veya yatak<input type="search" name="q" maxLength={100} defaultValue={q}/></label>
+      <button className="btn">Ara</button>
+      {q && <button type="button" className="btn" onClick={()=>{go(1);filter("");}}>Temizle</button>}
+    </form>
     {data.kind==="Rapor" && <>
+      <button className="btn" onClick={()=>downloadReport("Bina raporu "+page,["Tür","Ad","Numara veya görev","Yer veya başlangıç","Bitiş"],[
+        ...data.items.map(r=>["Öğrenci",r.studentName,r.number,r.label,""]),
+        ...data.details.map(d=>["Personel",d.staffName,d.dutyName,date(d.startAt,true),date(d.endAt,true)])
+      ])}>Bu sayfayı CSV indir</button>
       <h2>Doluluk</h2>
       <p>Kapasite {data.summary.capacity} · Dolu {data.summary.occupied} · Boş {data.summary.available} · Bakımda {data.summary.maintenance}</p>
       <h2>Öğrenciler</h2>
@@ -71,6 +84,7 @@ export function BlockOperations({capability, revision, refresh}:{
     {data.kind==="Mali" && data.items.map(b=><article key={b.chargeId} className="stack">
       <strong>{b.studentName} · {b.number} · {b.label}</strong>
       <div className="portal-line"><span>{b.feeType} · {date(b.period)}</span><span>Vade {date(b.dueDate)}</span><strong>{money(b.amount)}</strong></div>
+      <strong>Kalan · {money(b.balance)}</strong>
       {data.details.filter(r=>r.chargeId===b.chargeId).map(r=><p key={r.id}>
         Makbuz #{r.id} · {paymentDate(r.paidAt)} · {money(r.amount)} {r.reversed && "· İptal edildi"}
       </p>)}

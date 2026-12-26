@@ -15,12 +15,13 @@ test("Kullanıcı ekranı yetkiyi, askıya almayı ve etkinleştirmeyi kalıcı 
    await page.reload();
  };
  await row.getByText("Yetki").click();
- await dialog.getByLabel("İzin kararı").check();
+ await expect(dialog.getByLabel("İzin kararı")).toBeChecked();
+ await dialog.getByLabel("Bina içi yatak değişikliği kararı").uncheck();
  await save();
  await row.getByText("Yetki").click();
  await expect(dialog.getByLabel("İzin kararı")).toBeChecked();
  await expect(dialog.getByLabel("Bina içi yatak değişikliği kararı")).not.toBeChecked();
- await dialog.getByLabel("İzin kararı").uncheck();
+ await dialog.getByLabel("Bina içi yatak değişikliği kararı").check();
  await save();
  await row.getByText("Askıya al").click();
  await save();

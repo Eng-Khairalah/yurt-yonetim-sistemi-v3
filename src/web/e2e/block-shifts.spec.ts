@@ -24,6 +24,7 @@ test("BUG-20 · personel yetkisi yalnız atanmış binada vardiya yönetir",asyn
   const ctx=page.request,url="/api/building/shifts";
   const send=async(data:object)=>ctx.post(url,{headers:await csrf(ctx),data});
   const data={...base,staffId:a.staffId,startAt:"2098-06-03T09:00",endAt:"2098-06-03T11:00"};
+  await delegate(request,user.username,"Personel",false);
   await connect(ctx,user.username);
   expect((await ctx.get(url)).status()).toBe(403);
   expect((await send(data)).status()).toBe(403);
@@ -64,4 +65,5 @@ test("BUG-20 · personel yetkisi yalnız atanmış binada vardiya yönetir",asyn
   await connect(ctx,user.username);
   expect((await ctx.get(url)).status()).toBe(403);
   expect((await send(data)).status()).toBe(403);
+  await delegate(request,user.username,"Personel",true);
 });

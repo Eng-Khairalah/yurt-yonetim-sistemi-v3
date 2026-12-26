@@ -96,10 +96,10 @@ public sealed class Db(IHttpContextAccessor accessor)
             var password = Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
             var hash = new PasswordHasher<string>().HashPassword(username,password);
             var changed = await cn.ExecuteAsync("""
-                INSERT yys.Account(StaffId,Username,PasswordHash,[Role],BlockId,StudentId)
+                INSERT yys.Account(StaffId,Username,PasswordHash,[Role],BlockId,StudentId,CanDecideLeave,CanDecideMove)
                 VALUES ((SELECT Id FROM yys.Staff WHERE Code=@staff),@username,@hash,@role,
                     (SELECT Id FROM yys.[Block] WHERE Code=@block),
-                    (SELECT Id FROM yys.Student WHERE [Number]=@student))
+                    (SELECT Id FROM yys.Student WHERE [Number]=@student),IIF(@Role=N'Bina Müdürü',1,0),IIF(@Role=N'Bina Müdürü',1,0))
                 """,new { username,hash,role,staff,block,student },tx);
             if (changed != 1) throw new InvalidOperationException("Önce gösterim personelini kurun.");
             credentials.Add(new {username,password});

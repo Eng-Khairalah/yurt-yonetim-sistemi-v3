@@ -16,6 +16,7 @@ test("BUG-20 · internet kararları yalnız yerel aktif kayıtlar için",async({
   const path="/api/building/internet";
   const list=()=>ctx.get(path+"?page=1");
   const decide=async(status:string,v:string)=>ctx.post(path,{headers:await csrf(ctx),data:{id,version:v,status,reason:"Deneme"}});
+  await delegate(request,user.username,"İnternet",false);
   await connect(ctx,user.username);
   expect((await list()).status()).toBe(403);
   expect((await decide("Etkin",version)).status()).toBe(403);
@@ -26,7 +27,7 @@ test("BUG-20 · internet kararları yalnız yerel aktif kayıtlar için",async({
     expect(response.status()).toBe(200);
     expect((await response.json()).items.some((r:{id:number})=>r.id===id)).toBe(false);
     expect((await decide("Etkin",version)).status()).toBe(403);
-  }finally{await delegate(request,"bina-b","İnternet",false);}
+  }finally{await delegate(request,"bina-b","İnternet",true);}
   await delegate(request,user.username,"İnternet",true);
   try{
     await page.context().clearCookies();
@@ -53,4 +54,5 @@ test("BUG-20 · internet kararları yalnız yerel aktif kayıtlar için",async({
   expect((await list()).status()).toBe(403);
   expect((await decide("Etkin",version)).status()).toBe(403);
   await student.dispose();
+  await delegate(request,user.username,"İnternet",true);
 });

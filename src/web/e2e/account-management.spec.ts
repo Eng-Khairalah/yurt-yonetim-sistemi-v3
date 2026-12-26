@@ -32,7 +32,7 @@ test("Atama eski oturumu ve yetkileri iptal eder, öğrenci bağı tekrarlanamaz
    expect((await other.get("/api/session")).status()).toBe(401);
    const moved=await find();
    expect(moved.blockId).toBe(target.id);
-   expect(moved.canDecideLeave).toBe(false);
+   expect(moved).toMatchObject({canDecideLeave:true,canDecideMove:true});
    const managers=async(blockId:number)=>(await (await post("search",{kind:"hesap",blockId})).json()).items;
    const assigned=await managers(target.id);
    expect(assigned.map((row:{username:string})=>row.username)).toEqual(expect.arrayContaining(["bina-a","bina-b"]));
@@ -44,8 +44,8 @@ test("Atama eski oturumu ve yetkileri iptal eder, öğrenci bağı tekrarlanamaz
    const final=await find();
    if(final.blockId!==manager.blockId)
      expect((await post("manage",{action:"Atama",id:manager.id,version:final.version,role:manager.role,blockId:manager.blockId})).status()).toBe(200);
-   else if(final.canDecideLeave)
-     await post("manage",{action:"Yetki",id:manager.id,version:final.version,canDecideLeave:false,canDecideMove:false});
+   else if(!final.canDecideLeave || !final.canDecideMove)
+     await post("manage",{action:"Yetki",id:manager.id,version:final.version,canDecideLeave:true,canDecideMove:true});
  }
  const student=(await (await post("search",{kind:"ogrenci"})).json()).items[0];
  const data={action:"Yeni",role:"Öğrenci",username:"test-"+Date.now(),studentId:student.id};

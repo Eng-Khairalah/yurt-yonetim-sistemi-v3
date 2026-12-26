@@ -17,7 +17,7 @@ test("Öğrenci izin akışı, başka öğrenci reddi ve ayrı bina izni",async(
  const post=(part:string,data:object)=>request.post("/api/accounts/"+part,{headers,data});
  const grant=async(allow:boolean)=>{
    const {id,version}=(await (await post("search",{kind:"hesap",q:"bina-a"})).json()).items[0];
-   expect((await post("manage",{id,version,action:"Yetki",canDecideLeave:allow,canDecideMove:false})).status()).toBe(200);
+   expect((await post("manage",{id,version,action:"Yetki",canDecideLeave:allow,canDecideMove:true})).status()).toBe(200);
  };
  const path="/api/portal/leaves";
  const get=async()=> (await (await student.get(path+"?page=1")).json()).items[0];
@@ -28,6 +28,7 @@ test("Öğrenci izin akışı, başka öğrenci reddi ve ayrı bina izni",async(
    return get();
  };
  try{
+   await grant(false);
    await auth(local,"bina-a");
    expect((await local.get(path+"?page=1")).status()).toBe(403);
    const draft=await create("Taslak");
@@ -70,5 +71,5 @@ test("Öğrenci izin akışı, başka öğrenci reddi ve ayrı bina izni",async(
    expect((await (await student.get("/api/session")).json()).unread).toBe(read.unread);
    expect((await student.post(mark,{headers:self})).status()).toBe(204);
    expect((await inbox(student))[0]).toEqual(read);
- }finally{await grant(false);await local.dispose();await student.dispose();await other.dispose();}
+ }finally{await grant(true);await local.dispose();await student.dispose();await other.dispose();}
 });

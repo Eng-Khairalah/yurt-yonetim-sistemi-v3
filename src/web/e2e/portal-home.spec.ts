@@ -33,9 +33,9 @@ for (const [login,home,heading] of [
       await expect(residents).toHaveCount(1);
       await expect(residents).toContainText("1042");
       await page.goto("/bina/izinler");
-      await expect(page).toHaveURL(/\/bina$/);
+      await expect(page).toHaveURL(/\/bina\/izinler$/);
       await page.getByRole("button",{name:"Menü",exact:true}).click();
-      await expect(page.getByRole("dialog").getByText("İzin kararları")).toHaveCount(0);
+      await expect(page.getByRole("dialog").getByRole("link",{name:"İzinler",exact:true})).toBeVisible();
       await page.keyboard.press("Escape");
     }else{
       await page.getByRole("button",{name:"Menü",exact:true}).click();

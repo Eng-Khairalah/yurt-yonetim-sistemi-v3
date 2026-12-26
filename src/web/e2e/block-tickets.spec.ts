@@ -32,6 +32,7 @@ test("BUG-20 · paylaşım onayı, özel başvuru, bina sınırı ve yanıt",asy
   await form.getByText("Gönder").click();
   await expect(page.getByText(title,{exact:true})).toBeVisible();
   const [ticket,secret]=(await (await student.get("/api/tickets?page=1")).json()).items;
+  await delegate(request,user.username,"Başvuru",false);
   await connect(ctx,user.username);
   expect((await shared()).status()).toBe(403);
   await delegate(request,user.username,"Başvuru",true);
@@ -41,7 +42,7 @@ test("BUG-20 · paylaşım onayı, özel başvuru, bina sınırı ve yanıt",asy
       await connect(ctx,"bina-b");
       expect(await (await shared()).text()).not.toContain(title);
       expect((await send(ticket.id,ticket.version)).status()).toBe(403);
-    }finally{await delegate(request,"bina-b","Başvuru",false);}
+    }finally{await delegate(request,"bina-b","Başvuru",true);}
     await manager.context().clearCookies();
     await manager.goto("/");
     await manager.locator("[name=username]").fill(user.username);
@@ -65,4 +66,5 @@ test("BUG-20 · paylaşım onayı, özel başvuru, bina sınırı ve yanıt",asy
   expect((await shared()).status()).toBe(403);
   expect((await send(ticket.id,ticket.version)).status()).toBe(403);
   await manager.close();
+  await delegate(request,user.username,"Başvuru",true);
 });
