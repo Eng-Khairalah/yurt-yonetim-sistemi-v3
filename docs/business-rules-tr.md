@@ -1,6 +1,6 @@
 # Kavramsal model ve kararlar
 
-Bir yurtta birden çok bina bulunur. Bina → oda → yatak zincirinin her basamağında çocuk kaydın tek zorunlu üstü, üst kaydın sıfır veya daha çok çocuğu vardır. Öğrenci → konaklama → yerleştirme ve yatak → yerleştirme aynı örüntüyü izler. Kayıt tek başına yeterlidir. Konaklama açma ve ilk yatak atama tek işlemdir. Bir konaklamanın pek çok izni, hareketi ve tahakkuku olabilir. Her tahakkukun tek türü, sıfır veya daha fazla ödemesi vardır. Bir ödemeye en çok bir iptal bağlanır. Personel ile görev çoktan çoğadır. Personelin hesabı isteğe bağlı ve tektir. Sistem işlemlerinin izinde hesap boş olabilir. Ayrıntılar er.mmd ve dictionary-tr.md içinde yer alır.
+Bir yurtta birden çok bina bulunur. Bina → oda → yatak zincirinin her basamağında çocuk kaydın tek zorunlu üstü, üst kaydın sıfır veya daha çok çocuğu vardır. Öğrenci → konaklama → yerleştirme ve yatak → yerleştirme aynı örüntüyü izler. Kayıt tek başına yeterlidir. Konaklama açma ve ilk yatak atama tek işlemdir. Bir konaklamanın pek çok izni, hareketi ve tahakkuku olabilir. Her tahakkukun tek türü, sıfır veya daha fazla ödemesi vardır. Bir ödemeye en çok bir iptal bağlanır. Personel ile görev çoktan çoğadır. StaffDuty.AssignmentId bir görevlendirmeyi sıfır veya daha çok vardiyaya bağlar. Bitiş anı bir sonraki vardiyanın başlangıcı olabilir. Personelin hesabı isteğe bağlı ve tektir. Sistem işlemlerinin izinde hesap boş olabilir. Ayrıntılar er.mmd ve dictionary-tr.md içinde yer alır.
 
 ## Değişmezler
 

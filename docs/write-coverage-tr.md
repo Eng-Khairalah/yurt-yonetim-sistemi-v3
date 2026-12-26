@@ -21,7 +21,7 @@ Yolların önüne `/api/` gelir. SQL sütunu `yys.usp_` önekli yordamı veya ot
 | charges, reverse | Charge, Reverse | context, decisions, procedures.sql |
 | payment-intents, payment-intents/{key}/acknowledge, payment-intents/{key}/cancel, payments | PaymentIntent, Payment | retry, PaymentIntentTests.cs, H03.sql, payment-browser.sql |
 | student/payment-intents, student/payment-intents/{key}/acknowledge, student/payment-intents/{key}/cancel, student/payments | PaymentIntent, Payment | student-pay, student-payment-ui, ortak iptal yordamı için PaymentIntentTests.cs |
-| notifications/{id}/read | ReadNotification | portal-leaves, program-ui |
+| notifications/{id}/read, notifications/read-all | ReadNotification | portal-leaves, program-ui, phase2-notices |
 | tickets | Ticket | tickets, ticket-ui |
 | internet | Internet | internet, internet-ui |
 | programs, programs/apply | ProgramSave, ProgramApply | programs, program-ui |

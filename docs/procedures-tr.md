@@ -1,12 +1,19 @@
 # Saklı yordamlar ve çalıştırılabilir örnekler
 
+## 0107–0111
+
+- usp_Assign için @Shift varsayılan olarak 0 değerindedir. 1 seçilince aynı personel ve bina için dönemi kapsayan görevlendirme aranır. usp_BlockShifts üst kaydı da döndürür. usp_BlockShift yalnız yetkili binada vardiya yazar.
+- usp_BuildingHome için @Overview göstergeleri ve son üç etkin yerleşimi, @History etkin sakinin bu binadaki yerleşim geçmişini seçer. Özet öğrenci dizinini yüklemez.
+- usp_Programs için @Id programı, @Applicant ve @Decision arama ve durumu, @Part başvuru sayfasını belirler. @Focus yetkili sonuç içindeki tek başvuruyu öne alır. Kontenjan yalnız onaylarla azalır.
+- usp_Notifications için @UnreadOnly etkin kutuyu seçer. usp_ReadNotification için @All aynı oturumun erişebildiği okunmamış bildirimleri tek işlemde günceller. ReadAt doluysa ilk zaman korunur.
+
 ## 0100–0106
 
 Yeni dört yordam usp_StudentRecordOptions, usp_RejectAdmission, usp_LocalStudent ve usp_AdmissionHistory adlarını taşır. İlk yordam yalnız seçenekleri hesaplar. Ret işlemi kimlik, sekiz baytlık sürüm ve en çok 300 karakter gerekçe alır. Ayrıntı için yönlendirme veya etkin yerleşim kimliği gerekir. Aynı adla güncellenen yordamların sözleşmeleri [geçiş tablosunda](functional-upgrade-tr.md) açıklanmıştır.
 
 ## Güncel şema
 
-[0106 sonunda](functional-upgrade-tr.md) SQL Server kataloğunda yys şeması 81 saklı yordam içerir. İlk tanımdan sonra aynı adla gelen CREATE OR ALTER yeni sözleşmeyi belirler. Uygulama sırasını database/migrations.txt gösterir. [Yazma dizini](write-coverage-tr.md) HTTP yolunu yordama ve sınamaya bağlar.
+[0111 sonunda](functional-upgrade-tr.md) SQL Server kataloğunda yys şeması 81 saklı yordam içerir. İlk tanımdan sonra aynı adla gelen CREATE OR ALTER yeni sözleşmeyi belirler. Uygulama sırasını database/migrations.txt gösterir. [Yazma dizini](write-coverage-tr.md) HTTP yolunu yordama ve sınamaya bağlar.
 
 | Karar | Denetimin yeri | Sonuç |
 |---|---|---|
@@ -53,7 +60,7 @@ Olumsuz örnekler beklenen hata numarasıyla birlikte `@@TRANCOUNT = 0` ve `XACT
 |usp_Bed|@RoomId, @Code(12), @Enabled bit=1, @Id=NULL, @Version=NULL|Bed|İki etkin, bir bakımdaki yatak eklenir. Dolu yatağı kapatma 51002 verir.|
 |usp_Staff|@Code(20), @Name(100), @Id=NULL|Staff|İki personel eklenir. Mükerrer kod 2627 verir.|
 |usp_Duty|@Name(80), @Id=NULL|Duty|Görev tanımlanır. Mükerrer ad 2627 verir.|
-|usp_Assign|@StaffId, @DutyId, @StartAt, @EndAt, @BlockId?, @Id?, @Version?, @Reason?, @Cancel?|StaffDuty|08.00–12.00 ve 12.00–16.00 geçerlidir. 11.59 başlangıçlı ara vardiya 51007, ters aralık 51004 verir.|
+|usp_Assign|@StaffId, @DutyId, @StartAt, @EndAt, @BlockId?, @Id?, @Version?, @Reason?, @Cancel?, @Shift?|StaffDuty|08.00–12.00 ve 12.00–16.00 geçerlidir. Varsayılan görevlendirmede çakışma 51007, bağlı vardiyada 51043, ters aralık 51004 verir.|
 
 ## 02-housing.sql — Barınma ve rapor
 

@@ -1,5 +1,11 @@
 # Sözlü savunma ve canlı anlatım
 
+## 0111 için canlı savunma
+
+1. Binam ekranında fiziksel kapasiteyi dolu, boş ve bakımdaki yatakların toplamıyla karşılaştırın. Öğrenciler ve Yerleştirmeler yollarının farklı amaçlarını gösterin.
+2. Aynı binada bir yıllık görevlendirme ve iki bitişik vardiya açın. Çakışan üçüncü vardiyanın neden reddedildiğini StaffDuty.AssignmentId ile açıklayın. Önceki satırların türü sonradan tahmin edilmedi.
+3. Öğrenci başvurduğunda yurt müdürünün bildiriminden ilgili adaya gidin. Bekleyen başvurunun kontenjanı azaltmadığını, onayın azalttığını gösterin. Okunmuş bildirimi geçmişten açın. Başka bir hesabın okuma zamanına erişilemez.
+
 ## 0106 için canlı savunma
 
 1. Öğrenci Kabulü ekranında gerekçeli ret gösterin. Admission satırı yönlendirme ile sonucu birlikte taşır. CK_Admission_Reason kapanmamış veya konaklama açılmış bir satıra ret gerekçesi yazılmasını engeller.

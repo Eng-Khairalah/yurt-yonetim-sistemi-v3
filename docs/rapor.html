@@ -184,7 +184,7 @@ figcaption { margin-top:2.4mm }
 <tr><td>Filtreli tekil dizin</td><td>Öğrenci başına bir açık konaklama, konaklama ve yatak başına birer açık yerleştirme korunur. M15 doğrudan eklemede üç dizinden ayrı ayrı 2601 aldı. usp_CheckIn daha önce 51002 verir.</td></tr>
 </tbody></table>
 <h3>Son katalog</h3>
-<p>106 geçiş sonunda yys şemasında 34 tablo, 238 alan, 64 yabancı anahtar, 52 CHECK ve 4 görünüm vardır. Teknik geçiş ve örnek veri günlükleri bu sayılara katılmaz. Değiştirilen dosya özeti kurulumu durdurur.</p>
+<p>111 geçiş sonunda yys şemasında 34 tablo, 239 alan, 65 yabancı anahtar, 52 CHECK ve 4 görünüm vardır. Teknik geçiş ve örnek veri günlükleri bu sayılara katılmaz. Değiştirilen dosya özeti kurulumu durdurur.</p>
 <p class="src">DB01 · DB02 &nbsp; / &nbsp; docs/evidence/catalog.txt · schema.txt · transactions.txt · run.txt</p>
 <footer><span>Yurt Yönetim Sistemi · Proje raporu</span><b>03 / 10</b></footer>
 </section>
@@ -234,7 +234,7 @@ figcaption { margin-top:2.4mm }
 <div><h3>İzin ve kesin ayrılış</h3>
 <p>Taslak beklemeye alınır, sonra onaylanır veya reddedilir. Çakışan iki onay 51007 ile engellenir. Konaklama kapanınca <code>tr_Stay</code> taslak, bekleyen ve henüz bitmemiş onaylı izinleri iptal eder. Önceki kararlar izde kalır.</p></div>
 <div><h3>Görev ve çalışma saatleri</h3>
-<p>Bir kişiye 08.00–12.00 ve 12.00–16.00 vardiyaları atanabilir. M15 deneyinde çakışmayı yordam çağrısında usp_Assign, doğrudan eklemede tr_StaffDuty reddetti. İkisi de 51007 verdi.</p></div>
+<p>StaffDuty.AssignmentId vardiyayı görevlendirmeye bağlar. Aynı binada yıllık görev içinde 08.00–12.00 ve 12.00–16.00 geçerlidir. Çakışan vardiya reddedilir.</p></div>
 </div>
 <h3>Çok satırlı işlem deneyi</h3>
 <p>33 tetikleyici değişen değerleri <code>inserted</code> ve <code>deleted</code> kümelerinden okur. TR01’de dört izin ekleme, iki durum değişikliği ve iki silme kaydı gözlendi. Değerleri değiştirmeyen UPDATE iz eklemedi. Geçerli ve geçersiz satırları birlikte taşıyan INSERT, UPDATE ve DELETE komutlarının her biri 51009 ile bütünüyle reddedildi.</p>
@@ -341,12 +341,12 @@ figcaption { margin-top:2.4mm }
 <p class="lead">İnceleme sırası altı türdeki talepleri bekleyen işler ve geçmiş olarak ayırır. Sunucu, her korumalı istekte hesap bağını ve sürümünü yeniden denetler.</p>
 <div style="display:grid;grid-template-columns:104mm 1fr;gap:6mm;align-items:center">
 <figure><img style="width:104mm" src="evidence/ui/rev-izin.png" alt="Bina müdürünün filtreli izin listesi"></figure>
-<div><h3>Bina müdürü</h3><p>Bina ataması, izin ve iç taşıma kararlarını açar. Merkez bu yetkileri geri alabilir. Müdür kendi binasının sakinlerini ve ilgili ödemeleri görür.</p><p>Yerel ayrılışta borç varsa kayıt yönetimin incelemesine gönderilir. Eski hesap sürümüyle alınmış önizleme kullanılamaz.</p></div>
+<div><h3>Bina müdürü</h3><p>Binam doluluğu özetler. Öğrenciler kişi bilgilerini, Yerleştirmeler yatak işlemlerini açar. Merkez izin ve iç taşıma yetkisini geri alabilir.</p><p>Yerel ayrılışta borç varsa kayıt yönetimin incelemesine gönderilir. Eski hesap sürümüyle alınmış önizleme kullanılamaz.</p></div>
 </div>
 <div style="display:grid;grid-template-columns:43mm 43mm 1fr;gap:5mm;margin-top:5mm;align-items:start">
 <figure><img style="width:43mm;height:79mm;object-fit:cover;object-position:top" src="evidence/ui/rev-hedef.png" alt="Öğrencinin oda ve yatak seçimi"><figcaption>Hedef seçimi</figcaption></figure>
-<figure><img style="width:43mm;height:79mm;object-fit:cover;object-position:top" src="evidence/ui/review-programlar.png" alt="Öğrenci program listesi ve kayıt durumu"><figcaption>Etkinlik başvurusu</figcaption></figure>
-<div><h3>Öğrenci</h3><p>Kişisel başvuru, özel yanıt, oda değişikliği ve izin sonucu aynı öğrenciye bağlıdır. Programın hedef kitlesi ve kalan kontenjanı kararda denetlenir.</p><h3>Yurt müdürü</h3><p>Binalar arası talebi yalnız merkez sonuçlandırır. Aynı yatağa eşzamanlı iki onaydan yalnız biri yerleşim oluşturur.</p></div>
+<figure><img style="width:43mm;height:79mm;object-fit:contain;object-position:top" src="evidence/ui/phase2-programlar.png" alt="Öğrenci program listesi ve kayıt durumu"><figcaption>Etkinlik başvurusu</figcaption></figure>
+<div><h3>Öğrenci</h3><p>Karttan program açılır. Başvuru kararı öğrenciye bildirilir. Okunan bildirim geçmişte kalır.</p><h3>Yurt müdürü</h3><p>Bildirim ilgili başvuruyu açar. Müdür adayları süzer. Onay anında kontenjan yeniden denetlenir.</p></div>
 </div>
 <div class="note"><strong>Gösterim sınırı.</strong> Öğrenci ödemesi makbuz oluşturur ve bakiyeyi azaltır. Para aktarımı yapılmaz. İnternet etkinleştirmesi konaklamaya bağlı bir deneme kaydıdır.</div>
 <p class="src">Kaynaklar &nbsp; docs/write-coverage-tr.md · docs/model.json · src/web/e2e/review-team.spec.ts</p>
