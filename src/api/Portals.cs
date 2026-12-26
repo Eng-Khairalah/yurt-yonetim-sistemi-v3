@@ -6,6 +6,7 @@ public static class Portals
     {
         var local=api.MapGroup("/building").RequireAuthorization(p=>p.RequireRole("Bina Müdürü"));
         local.MapGet("/rooms",Rooms);
+        api.MapPost("/building/capacity",Capacity).RequireAuthorization(p=>p.RequireRole("Yönetici","Bina Müdürü"));
         api.MapPost("/building/beds",ChangeBed).RequireAuthorization(p=>p.RequireRole("Yönetici"));
         var personal=api.MapGroup("/student").RequireAuthorization(p=>p.RequireRole("Öğrenci"));
         personal.MapPaymentIntents("Öğrenci");
@@ -22,6 +23,32 @@ public static class Portals
         using var rows=await cn.QueryMultipleAsync(new CommandDefinition("yys.usp_StudentLedger",
             new {Skip=(page-1L)*20},commandType:System.Data.CommandType.StoredProcedure,cancellationToken:ct));
         return Results.Ok(new {summary=await rows.ReadSingleAsync(),charges=await rows.ReadAsync(),receipts=await rows.ReadAsync()});
+    }
+
+    public sealed record SelectedBed(int Id, string Version);
+    public sealed record CapacityInput(int RoomId, string RoomVersion, int Expected, int Target,
+        SelectedBed[] Selection, string? Reason, bool? Maintenance);
+
+    private static async Task<IResult> Capacity(CapacityInput input, Db db, CancellationToken ct)
+    {
+        static byte[] Version(string value)
+        {
+            var bytes = Convert.FromBase64String(value);
+            return bytes.Length == 8 ? bytes : throw new ApiError(400, "invalid", "Sürüm geçersiz.");
+        }
+        if (input.RoomId <= 0 || input.Expected < 0 || input.Target < 0 ||
+            Math.Abs(input.Target - input.Expected) > 500 || input.Selection is null or { Length: > 500 } ||
+            input.Selection.Any(b => b is null || b.Id <= 0) ||
+            input.Selection.DistinctBy(b => b.Id).Count() != input.Selection.Length ||
+            input.Reason?.Length > 240 || (input.Target < input.Expected && string.IsNullOrWhiteSpace(input.Reason)))
+            throw new ApiError(400, "capacity", "Kapasiteyi, yatak seçimini ve gerekçeyi kontrol edin.");
+        var selection = System.Text.Json.JsonSerializer.Serialize(input.Selection.Select(b =>
+            new { id = b.Id, rev = Convert.ToHexString(Version(b.Version)) }));
+        await using var cn = await db.OpenAsync(ct);
+        return Results.Ok(await cn.QuerySingleAsync(new CommandDefinition("yys.usp_RoomCapacity",
+            new { input.RoomId, RoomVersion = Version(input.RoomVersion), input.Expected, input.Target,
+                selection, Reason = input.Reason?.Trim(), input.Maintenance },
+            commandType: System.Data.CommandType.StoredProcedure, cancellationToken: ct)));
     }
 
     public sealed record BedAction(int RoomId,int? BedId,string? Code,string? Version,string? Reason);

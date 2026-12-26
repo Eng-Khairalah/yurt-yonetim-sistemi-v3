@@ -14,6 +14,34 @@ public static class PortalLeaves
         return reason?.Trim();
     }
 
+    public sealed record Managed(string Action, int? PlacementId, int? StayId, int? Id, string? Version,
+        DateTime? StartAt, DateTime? EndAt, string? Reason);
+
+    private static async Task<IResult> Drafts(int placementId, Db db, CancellationToken ct)
+    {
+        await using var cn = await db.OpenAsync(ct);
+        return Results.Ok(await cn.QueryAsync(new CommandDefinition("yys.usp_ResidentDrafts",
+            new { placementId }, commandType: CommandType.StoredProcedure, cancellationToken: ct)));
+    }
+
+    private static async Task<IResult> Manage(Managed input, Db db, CancellationToken ct)
+    {
+        var version = input.Version is null ? null : Convert.FromBase64String(input.Version);
+        if (input.Action is not ("Taslak" or "Gönder" or "İptal") || input.Id is <=0 ||
+            (input.Id is null) != (version is null) || version is {Length:not 8} ||
+            input.Action != "İptal" && (input.StartAt?.Kind != DateTimeKind.Unspecified ||
+            input.EndAt?.Kind != DateTimeKind.Unspecified || input.Reason?.Length > 240 ||
+            string.IsNullOrWhiteSpace(input.Reason)))
+            throw new ApiError(400,"invalid","İzin bilgilerini kontrol edin.");
+        await using var cn = await db.OpenAsync(ct);
+        var args = new DynamicParameters(new { input.Action, input.PlacementId, input.StayId, input.Id,
+            version, Reason = input.Reason?.Trim() });
+        args.Add("StartAt", input.StartAt, DbType.DateTime2, scale:3);
+        args.Add("EndAt", input.EndAt, DbType.DateTime2, scale:3);
+        return Results.Ok(await cn.QuerySingleAsync(new CommandDefinition("yys.usp_ManagedLeave",
+            args, commandType:CommandType.StoredProcedure, cancellationToken:ct)));
+    }
+
     public static void MapPortalLeaves(this RouteGroupBuilder api)
     {
         api.MapGet("/leave-policy", async (Db db, CancellationToken ct) =>
@@ -22,6 +50,8 @@ public static class PortalLeaves
             return Results.Ok(await cn.QuerySingleAsync(new CommandDefinition("yys.usp_LeavePolicy",
                 commandType: CommandType.StoredProcedure, cancellationToken: ct)));
         });
+        api.MapGet("/building/drafts",Drafts).RequireAuthorization(p=>p.RequireRole("Bina Müdürü"));
+        api.MapPost("/managed-leaves",Manage).RequireAuthorization(p=>p.RequireRole("Yönetici","Bina Müdürü"));
         var routes=api.MapGroup("/portal/leaves").RequireAuthorization(p=>p.RequireRole("Öğrenci","Bina Müdürü"));
         routes.MapGet("",List);
         routes.MapPost("",Save);

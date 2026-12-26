@@ -1,5 +1,7 @@
 # Doğrulama defteri
 
+[0099 hedefli sınamalar ve sürümler](functional-upgrade-progress.md). Aşağıdaki önceki teslim sayıları tarihsel ölçümlerdir.
+
 ## Nasıl tekrarlanır?
 
 Kurulumdan sonra kökte PowerShell 7 ile `./scripts/Test.ps1 -Screenshots` çalıştırın. Komut beş ana hedef oluşturur. Geçiş, katalog ve örnek veri deneyleri ek yalıtılmış hedefler kullanır. `_Sql` boş şemada başlar. `_Reports` dört öğrencili küçük örneği, `_Api`, `_Browser` ve `_Regression` geniş örneğin ayrı kopyalarını kullanır. SQL, HTTP ve Chrome aynı bilgisayardadır. Testlerin oluşturduğu veritabanları silinmez. Çıktı `.local/run-<kimlik>/test.txt`, görseller aynı dizindeki `ui` altındadır. Test kayıtları kişisel veri içermez. Erişim dosyalarını paylaşmayın.

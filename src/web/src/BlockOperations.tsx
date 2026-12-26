@@ -10,7 +10,7 @@ type Entry = Resident & { placementId: number; direction: string | null; eventAt
 type Data =
   | { kind: "Mali"; items: Bill[]; details: Receipt[] }
   | { kind: "Geçiş"; items: Entry[] }
-  | { kind: "Rapor"; items: Resident[]; summary: {capacity:number;occupied:number;available:number}; details: Duty[] };
+  | { kind: "Rapor"; items: Resident[]; summary: {capacity:number;maintenance:number;occupied:number;available:number}; details: Duty[] };
 
 function GateRow({ row, refresh }: {row:Entry; refresh:()=>void}) {
   const [busy, wait] = useState(false);
@@ -58,7 +58,7 @@ export function BlockOperations({capability, revision, refresh}:{
   return <section className="panel stack">
     {data.kind==="Rapor" && <>
       <h2>Doluluk</h2>
-      <p>Kapasite {data.summary.capacity} · Dolu {data.summary.occupied} · Boş {data.summary.available}</p>
+      <p>Kapasite {data.summary.capacity} · Dolu {data.summary.occupied} · Boş {data.summary.available} · Bakımda {data.summary.maintenance}</p>
       <h2>Öğrenciler</h2>
       {data.items.map(r=><div key={r.number} className="portal-line"><strong>{r.studentName} · {r.number}</strong>{r.label}</div>)}
       <h2>Personel ve görevler</h2>

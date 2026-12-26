@@ -4,6 +4,7 @@ import { Link, Navigate, useLocation } from "react-router-dom";
 import { Building2, LogOut, RefreshCw, Menu } from "lucide-react";
 import { api, money, Loading, Failure, Modal, date, type User } from "./shared";
 import { Navigation, destinations } from "./Navigation";
+import { ManagedLeave } from "./ManagedLeave";
 import { PortalLeaves } from "./PortalLeaves";
 import { Notifications } from "./Notifications";
 import { Admissions } from "./Admissions";
@@ -21,7 +22,7 @@ import { StudentLedger } from "./StudentLedger";
 import { LocalDeparture } from "./Departure";
 
 type LocalData = {
-  summary: { capacity: number; occupied: number; available: number };
+  summary: { capacity: number; maintenance: number; occupied: number; available: number };
   items: {
     number: string;
     name: string;
@@ -288,6 +289,7 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
                 ["Kapasite", building.summary.capacity],
                 ["Dolu yatak", building.summary.occupied],
                 ["Boş yatak", building.summary.available],
+                ["Bakımda", building.summary.maintenance],
               ]}
             />
             <section className="panel">
@@ -297,6 +299,7 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
                   <strong>{r.name}</strong>
                   <span>{r.number}</span>
                   <span>{r.label}</span>
+                  <ManagedLeave name={r.name} placementId={r.placementId} done={message=>{tell(message);refresh();}} />
                   {user.canDecideMove && !r.pendingDeparture && <button className="btn" onClick={()=>move(r)}>Yatak değiştir</button>}
                   {r.pendingDeparture ? (
                     <span>İncelemede</span>

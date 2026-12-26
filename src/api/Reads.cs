@@ -65,7 +65,7 @@ public static partial class ReadRoutes
 
     private const string StudentRows = """
         SELECT s.Id, s.[Number], s.FirstName, s.LastName, CONCAT(s.FirstName, N' ', s.LastName) AS [Name],
-               s.BirthDate, s.Phone, s.[Version], t.Id AS StayId, v.PlacementId, v.BedId, v.Label,
+               s.BirthDate, s.Phone, s.ArchivedAt, s.[Version], t.Id AS StayId, v.PlacementId, v.BedId, v.Label,
                v.RoomId, v.BlockId, v.BlockCode, v.RoomNumber, v.BedCode,
                ISNULL(m.Balance, 0) AS Balance, ISNULL(m.StayBalance, 0) AS StayBalance
         FROM yys.Student s
@@ -81,10 +81,12 @@ public static partial class ReadRoutes
 
     private const string RoomRows = """
         SELECT r.Id, r.[Number], b.Id AS BlockId, b.Code AS BlockCode, yys.LocationLabel(b.Code, r.[Number], NULL) AS Label,
-               r.Enabled, r.[Version], n.Capacity, n.Occupied, n.Available
+               r.Enabled, r.[Version], n.Capacity, n.Maintenance, n.OperationalCapacity, n.Occupied, n.Available
         FROM yys.Room r JOIN yys.[Block] b ON b.Id = r.BlockId
         CROSS APPLY (
-            SELECT COUNT(CASE WHEN v.Enabled = 1 THEN 1 END) AS Capacity,
+            SELECT COUNT(CASE WHEN v.[State] <> N'Kaldırıldı' THEN 1 END) AS Capacity,
+                   COUNT(CASE WHEN v.[State] = N'Bakımda' THEN 1 END) AS Maintenance,
+                   COUNT(CASE WHEN v.Enabled = 1 THEN 1 END) AS OperationalCapacity,
                    COUNT(CASE WHEN v.[State] = N'Dolu' THEN 1 END) AS Occupied,
                    COUNT(CASE WHEN v.[State] = N'Boş' THEN 1 END) AS Available
             FROM yys.vBeds v WHERE v.RoomId = r.Id
@@ -123,14 +125,16 @@ public static partial class ReadRoutes
         };
         var filter = (rooms, request.Filter ?? "all") switch
         {
-            (_, "all") => "1 = 1",
+            (true, "all") => "1 = 1",
+            (false, "all") => "ArchivedAt IS NULL",
+            (false, "archived") => "ArchivedAt IS NOT NULL",
             (true, "available") => "Available > 0",
             (true, "occupied") => "Occupied > 0",
             (true, "full") => "Capacity > 0 AND Occupied = Capacity",
             (true, "disabled") => "Enabled = 0",
             (false, "active") => "StayId IS NOT NULL",
-            (false, "inactive") => "StayId IS NULL",
-            (false, "debt") => "Balance > 0",
+            (false, "inactive") => "StayId IS NULL AND ArchivedAt IS NULL",
+            (false, "debt") => "Balance > 0 AND ArchivedAt IS NULL",
             _ => throw Invalid("Geçersiz liste filtresi.")
         };
         var sort = (rooms, request.Sort ?? (rooms ? "label" : "number")) switch
@@ -179,7 +183,9 @@ public static partial class ReadRoutes
     {
         const string sql = Clock + $"""
             SELECT @now AS [AsOf],
-                COUNT(CASE WHEN b.Enabled = 1 THEN 1 END) AS Capacity,
+                COUNT(CASE WHEN b.[State] <> N'Kaldırıldı' THEN 1 END) AS Capacity,
+                   COUNT(CASE WHEN b.[State] = N'Bakımda' THEN 1 END) AS Maintenance,
+                   COUNT(CASE WHEN b.Enabled = 1 THEN 1 END) AS OperationalCapacity,
                 COUNT(CASE WHEN b.[State] = N'Dolu' THEN 1 END) AS Occupied,
                 COUNT(CASE WHEN b.[State] = N'Boş' THEN 1 END) AS Available,
                 (SELECT ISNULL(SUM(v.Balance), 0) FROM yys.vBalances v WHERE {Overdue}) AS Overdue,
@@ -187,12 +193,14 @@ public static partial class ReadRoutes
                 (SELECT COUNT(*) FROM yys.LeaveRequest WHERE [Status] = N'Bekliyor') AS PendingLeaves,
                 (SELECT COUNT(*) FROM yys.LeaveRequest l JOIN yys.Stay t ON t.Id = l.StayId
                  WHERE {ActiveLeave}) AS ActiveLeaves,
-                (SELECT COUNT(*) FROM yys.Student) AS Students
+                (SELECT COUNT(*) FROM yys.Student WHERE ArchivedAt IS NULL) AS Students
             FROM yys.vBeds b;
 
-            SELECT a.Id, a.Code, a.[Name], a.[Version], COUNT(v.BedId) AS Physical,
+            SELECT a.Id, a.Code, a.[Name], a.[Version], COUNT(CASE WHEN v.[State] <> N'Kaldırıldı' THEN 1 END) AS Physical,
                    COUNT(CASE WHEN v.[State] = N'Boş' THEN 1 END) AS Available,
-                   COUNT(CASE WHEN v.Enabled = 1 THEN 1 END) AS Capacity,
+                   COUNT(CASE WHEN v.[State] <> N'Kaldırıldı' THEN 1 END) AS Capacity,
+                   COUNT(CASE WHEN v.[State] = N'Bakımda' THEN 1 END) AS Maintenance,
+                   COUNT(CASE WHEN v.Enabled = 1 THEN 1 END) AS OperationalCapacity,
                    COUNT(CASE WHEN v.Enabled = 1 AND v.[State] = N'Dolu' THEN 1 END) AS Occupied
             FROM yys.[Block] a LEFT JOIN yys.vBeds v ON v.BlockId = a.Id
             GROUP BY a.Id, a.Code, a.[Name], a.[Version] ORDER BY a.Code, a.Id;

@@ -28,6 +28,7 @@ import {
   Title,
   useApp,
 } from "./shared";
+import { RemoveRecord } from "./RemoveRecord";
 import { RoomInfo } from "./RoomInfo";
 import type {
   RoomDetailRecord,
@@ -83,6 +84,7 @@ const studentFilters = [
   ["all", "Tüm öğrenciler"],
   ["active", "Yurtta kalan"],
   ["inactive", "Konaklamayan"],
+  ["archived", "Arşiv"],
   ["debt", "Borcu olan"],
 ];
 const roomSorts = [
@@ -454,7 +456,7 @@ function StudentRows({ items }: { items: Student[] }) {
               </td>
               <td data-label="Öğrenci no">{s.number}</td>
               <td data-label="Konaklama">
-                <Status value={s.stayId ? "Konaklıyor" : "Konaklamıyor"} />
+                <Status value={s.archivedAt ? "Arşivde" : s.stayId ? "Konaklıyor" : "Konaklamıyor"} />
               </td>
               <td data-label="Yatak">
                 {s.label ? (
@@ -471,7 +473,7 @@ function StudentRows({ items }: { items: Student[] }) {
               </td>
               <td data-label="Bakiye" className="amount">{money(s.balance)}</td>
               <td data-label="İşlemler">
-                {can(action) ? (
+                {!s.archivedAt && can(action) ? (
                   <button className="link" onClick={() => open(action, s)}>
                     {s.stayId ? "Oda değiştir" : "Yatak ata"}
                   </button>
@@ -504,6 +506,7 @@ function RoomRows({ items }: { items: Room[] }) {
           <th>Kapasite</th>
           <th>Dolu</th>
           <th>Boş</th>
+          <th>Bakımda</th>
           <th>Doluluk</th>
           <th>İşlemler</th>
         </tr>
@@ -527,15 +530,16 @@ function RoomRows({ items }: { items: Room[] }) {
                     ? "Kapalı"
                     : !r.capacity
                       ? "Kullanılabilir yatak yok"
-                      : !r.available
+                      : r.occupied === r.capacity
                         ? "Tam dolu"
-                        : "Yer var"
+                        : r.available ? "Yer var" : "Boş yatak yok"
                 }
               />
             </td>
             <td data-label="Kapasite">{r.capacity}</td>
             <td data-label="Dolu">{r.occupied}</td>
             <td data-label="Boş">{r.available}</td>
+            <td data-label="Bakımda">{r.maintenance}</td>
             <td data-label="Doluluk">
               {r.capacity ? (
                 <span className="room-occupancy">
@@ -745,10 +749,10 @@ function StudentInfo({ detail }: { detail: StudentDetail }) {
   return (
     <>
       <Title title={s.name} subtitle={`Öğrenci no · ${s.number}`}>
-        {!stay && can("students") && (
+        {!stay && !s.archivedAt && can("students") && (
           <AssignAdmission id={s.id} version={s.version} />
         )}
-        {can("students") && (
+        {!s.archivedAt && can("students") && (
           <button className="btn" onClick={() => open("students", s)}>
             <Pencil size={16} />
             Düzenle
@@ -759,7 +763,7 @@ function StudentInfo({ detail }: { detail: StudentDetail }) {
             Ödeme al
           </button>
         )}
-        {can("check-in") && (
+        {!s.archivedAt && can("check-in") && (
           <button
             className="btn primary"
             onClick={() => open(stay ? "transfer" : "check-in", s)}
@@ -804,7 +808,8 @@ function StudentInfo({ detail }: { detail: StudentDetail }) {
             <dd>{money(s.balance)}</dd>
           </div>
         </dl>
-        {!stay && (
+        {s.archivedAt && <p>Arşivde · {date(s.archivedAt, true)}</p>}
+        {!stay && !s.archivedAt && (
           <p className="muted">
             Açık konaklama yok.{" "}
             {can("check-in")
@@ -957,6 +962,14 @@ function StudentInfo({ detail }: { detail: StudentDetail }) {
           </>
         )}
       />
+      {!s.archivedAt && can("students") && <section className="panel stack">
+        <h2>Öğrenci kaydı</h2>
+        {stay ? <p>Arşivleme için önce barınmayı sonlandırın. Konaklama geçmişi olan öğrenci silinemez.</p> :
+          <div className="toolbar">
+            <RemoveRecord kind="Archive" record={s} label={s.name + " · " + s.number} />
+            <RemoveRecord kind="Student" record={s} label={s.name + " · " + s.number} />
+          </div>}
+      </section>}
       {stay && (
         <section className="panel directory-checkout">
           <h2>Kesin ayrılış</h2>
@@ -971,7 +984,7 @@ function StudentInfo({ detail }: { detail: StudentDetail }) {
           {can("check-out") && (
             <button className="btn danger" onClick={() => open("check-out", s)}>
               <DoorOpen size={18} />
-              Kesin ayrılış
+              Barınmayı Sonlandır
             </button>
           )}
         </section>

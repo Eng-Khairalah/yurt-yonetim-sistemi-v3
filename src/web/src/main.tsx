@@ -61,13 +61,10 @@ import {
   type Action,
 } from "./shared";
 import { useWorkspaceRefresh } from "./freshness";
-import { Portal } from "./Portal";
+import { lazy, Suspense } from "react";
+const Portal = lazy(async () => ({ default: (await import("./Portal")).Portal }));
 import { AccountSettings } from "./OwnPassword";
 import { Buildings } from "./Buildings";
-import { MoveDesk } from "./Moves";
-import { TicketDesk } from "./Tickets";
-import { InternetDesk } from "./Internet";
-import { ProgramDesk } from "./Programs";
 import { Dashboard } from "./Dashboard";
 import { Workflow } from "./Workflow";
 import { Students, Rooms, Profile, RoomDetail } from "./Directory";
@@ -675,6 +672,7 @@ function App() {
   if (!user) return <LoginPage done={set} />;
   const Home = user.home && user.home !== "/" ? Portal : Workspace;
   return (
+    <Suspense fallback={<Loading />}>
     <Home
       key={user.id}
       user={user}
@@ -687,6 +685,7 @@ function App() {
         }
       }}
     />
+    </Suspense>
   );
 }
 const router = createBrowserRouter([
@@ -726,10 +725,10 @@ const router = createBrowserRouter([
         lazy: async () => ({ Component: (await import("./Policy")).PolicySettings }),
       },
       { path: "hesabim", element: <AccountSettings /> },
-      { path: "tasima", element: <MoveDesk /> },
-      { path: "basvuru", element: <TicketDesk /> },
-      { path: "internet", element: <InternetDesk /> },
-      { path: "programlar", element: <ProgramDesk /> },
+      { path: "tasima", lazy: async () => ({ Component: (await import("./Moves")).MoveDesk }) },
+      { path: "basvuru", lazy: async () => ({ Component: (await import("./Tickets")).TicketDesk }) },
+      { path: "internet", lazy: async () => ({ Component: (await import("./Internet")).InternetDesk }) },
+      { path: "programlar", lazy: async () => ({ Component: (await import("./Programs")).ProgramDesk }) },
       { path: "*", element: <Navigate to="/" replace /> },
     ],
   },

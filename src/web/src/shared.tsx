@@ -60,6 +60,8 @@ type PreviewStudent = { id: number; studentId: number; studentName: string };
 export type DashboardSummary = {
   asOf: string;
   capacity: number;
+  maintenance: number;
+  operationalCapacity: number;
   occupied: number;
   available: number;
   overdue: number;
@@ -72,6 +74,8 @@ export type DashboardSummary = {
     code: string;
     name: string;
     physical: number;
+    maintenance: number;
+    operationalCapacity: number;
     available: number;
     version: string;
     capacity: number;

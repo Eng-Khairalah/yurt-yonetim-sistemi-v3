@@ -17,8 +17,9 @@ test("Demo internet koşul onayı, yönetim kararı ve arıza formu",async({page
  await apply.click();
  await expect(p.locator("main")).toContainText("Başvurunuz alındı.");
  const id=(await (await p.request.get("/api/internet?page=1")).json()).items[0].id;
- await page.getByRole("link",{name:"İnternet erişimi",exact:true}).click();
- const entry=page.locator("article").filter({hasText:"#"+id+" ·"});
+ await page.getByRole("link",{name:"İnternet Yönetimi",exact:true}).click();
+ const entry=page.getByRole("row").filter({has:page.getByRole("cell",{name:new RegExp("^#"+id+" ·")})});
+ await expect(entry).toHaveCount(1);
  async function decision(label:string,status:string){
  await entry.getByRole("button",{name:label}).click();
  await page.getByLabel("Karar gerekçesi").fill("Yerel deneme");

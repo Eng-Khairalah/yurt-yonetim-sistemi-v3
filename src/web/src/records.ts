@@ -1,5 +1,6 @@
 export type Location = { roomId: number | null; label: string | null };
 export type Student = Location & {
+  archivedAt: string | null;
   id: number;
   number: string;
   firstName: string;
@@ -24,6 +25,8 @@ export type Room = {
   enabled: boolean;
   version: string;
   capacity: number;
+  maintenance: number;
+  operationalCapacity: number;
   occupied: number;
   available: number;
 };

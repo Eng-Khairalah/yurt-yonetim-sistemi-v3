@@ -1,3 +1,5 @@
+import { RemoveRecord } from "./RemoveRecord";
+import { CapacityEditor } from "./CapacityEditor";
 import { AddMenu } from "./AddMenu";
 import { Link } from "react-router-dom";
 import {
@@ -9,10 +11,11 @@ import {
 import { Avatar, Title, Empty, Status, useApp } from "./shared";
 import type { RoomDetailRecord } from "./records";
 export function RoomInfo({ room }: { room: RoomDetailRecord }) {
-  const { open, can, data } = useApp();
+  const { open, can, data, refresh } = useApp();
   const block = data.blocks.find((b) => b.id === room.blockId);
   // Başlık sayıları ve kartlar aynı oda yanıtından hesaplanır.
   const slots = room.slots;
+  const maintenance = slots.filter((b) => b.state === "Bakımda").length;
   const occupied = slots.filter((b) => b.state === "Dolu").length;
   const available = slots.filter((b) => b.state === "Boş").length;
   return (
@@ -29,15 +32,16 @@ export function RoomInfo({ room }: { room: RoomDetailRecord }) {
             Odayı düzenle
           </button>
         )}
+        {room.enabled && can("beds") && <CapacityEditor room={room} beds={slots} refresh={refresh} />}
+        {can("rooms") && <RemoveRecord kind="Room" record={room} label={room.label} />}
         <AddMenu room={room} />
       </Title>
       <section className="panel">
         <div className="panel-head">
           <h2>Yataklar</h2>
           <span className="muted">
-            {room.enabled
-              ? `${occupied + available} kullanılabilir · ${occupied} dolu · ${available} boş`
-              : "Oda kullanıma kapalı"}
+            {!room.enabled && "Oda kullanıma kapalı · "}
+            Kapasite {occupied + available + maintenance} · {occupied} dolu · {available} boş · {maintenance} bakımda
           </span>
         </div>
         {!slots.length ? (

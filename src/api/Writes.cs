@@ -25,6 +25,8 @@ public static class WriteEndpoints
         }
 
         Map<StudentInput>("/students", operations, (s, r) => s.Student(r));
+        Map<StudentRecordInput>("/students/record", admin, (s, r) => s.StudentRecord(r));
+        Map<RemoveLocationInput>("/locations/remove", admin, (s, r) => s.RemoveLocation(r));
         Map<BlockInput>("/blocks", operations, (s, r) => s.Block(r));
         Map<RoomInput>("/rooms", operations, (s, r) => s.Room(r));
         Map<BedInput>("/beds", operations, (s, r) => s.Bed(r));
@@ -49,7 +51,9 @@ public sealed record WriteResult(int Id);
 public sealed record StudentInput(string Number, string FirstName, string LastName, DateOnly BirthDate,
     string? Phone = null, int? Id = null, string? Version = null, int? AdmissionBlockId = null);
 public sealed record BlockInput(string Code, string Name, int? Id = null, string? Version = null);
-public sealed record RoomInput(int BlockId, string Number, bool Enabled = true, int? Id = null, string? Version = null);
+public sealed record StudentRecordInput(int Id, string Version, bool? Archive);
+public sealed record RemoveLocationInput(string Kind, int Id, string Version);
+public sealed record RoomInput(int BlockId, string Number, bool Enabled = true, int? Id = null, string? Version = null, int InitialCapacity = 0);
 public sealed record BedInput(int RoomId, string Code, bool Enabled = true, int? Id = null, string? Version = null);
 public sealed record StaffInput(string Code, string Name, int? Id = null, string? Version = null);
 public sealed record DutyInput(string Name, int? Id = null, string? Version = null);
@@ -117,6 +121,22 @@ internal sealed class WriteService(Db db, CancellationToken ct)
         return value.Trim();
     }
 
+    private static string StudentName(string? value, string label)
+    {
+        var name = Text(value, 60, label);
+        bool letter = false;
+        foreach (var rune in value!.EnumerateRunes())
+        {
+            if (Rune.IsLetter(rune)) { letter = true; continue; }
+            if (letter && Rune.GetUnicodeCategory(rune) is UnicodeCategory.NonSpacingMark
+                or UnicodeCategory.SpacingCombiningMark or UnicodeCategory.EnclosingMark) continue;
+            if (rune.Value is ' ' or '-' or '‐' or '‑' or '\'' or 0x2019) { letter = false; continue; }
+            throw Invalid($"{label} yalnızca harf, boşluk, kesme işareti ve kısa çizgi içerebilir.");
+        }
+        if (!name.EnumerateRunes().Any(Rune.IsLetter)) throw Invalid($"{label} en az bir harf içermelidir.");
+        return name;
+    }
+
     private static string? Phone(string? value)
     {
         if (string.IsNullOrWhiteSpace(value)) return null;
@@ -170,8 +190,8 @@ internal sealed class WriteService(Db db, CancellationToken ct)
         var args = new DynamicParameters(new
         {
             Number = Digits(Text(r.Number, 20, "Öğrenci numarası")),
-            FirstName = Text(r.FirstName, 60, "Ad"),
-            LastName = Text(r.LastName, 60, "Soyad"),
+            FirstName = StudentName(r.FirstName, "Ad"),
+            LastName = StudentName(r.LastName, "Soyad"),
             Phone = Phone(r.Phone),
             Id = Existing(r.Id), Version = Version(r.Id, r.Version)
         });
@@ -191,9 +211,22 @@ internal sealed class WriteService(Db db, CancellationToken ct)
         Id = Existing(r.Id), Version = Version(r.Id, r.Version)
     });
 
+    public Task<WriteResult> StudentRecord(StudentRecordInput r) => Execute("yys.usp_StudentRecord", new
+    {
+        Id = Key(r.Id), Version = Version(r.Id, r.Version), Archive = r.Archive ?? throw Invalid("Kayıt işlemi gerekli.")
+    });
+
+    public Task<WriteResult> RemoveLocation(RemoveLocationInput r) => Execute("yys.usp_RemoveLocation", new
+    {
+        Kind = r.Kind is "Room" or "Block" ? r.Kind : throw Invalid("Kayıt türü geçersiz."),
+        Id = Key(r.Id), Version = Version(r.Id, r.Version)
+    });
+
     public Task<WriteResult> Room(RoomInput r) => Execute("yys.usp_Room", new
     {
         BlockId = Key(r.BlockId), Number = Digits(Text(r.Number, 12, "Oda numarası")),
+        InitialCapacity = r.InitialCapacity is >= 0 and <= 500 && (r.Id is null || r.InitialCapacity == 0)
+            ? r.InitialCapacity : throw new ApiError(400,"capacity","Başlangıç kapasitesi 0 ile 500 arasında olmalıdır."),
         r.Enabled, Id = Existing(r.Id), Version = Version(r.Id, r.Version)
     });
 

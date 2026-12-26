@@ -21,7 +21,7 @@ test("İnceleme sırası mobil filtre, öğrenci bağlantısı ve geçmiş", asy
   await expect(page).toHaveURL(/ogrenciler\/\d+$/);
   await page.goBack();
   await expect(page.getByText("Sayfa 2")).toBeVisible();
-  await page.getByLabel("Görünüm").selectOption("gecmis");
+  await page.getByRole("combobox",{name:"Görünüm", exact:true}).selectOption("gecmis");
   await expect(card).toBeVisible();
   await expect(card).not.toContainText("Bekliyor");
   expect(

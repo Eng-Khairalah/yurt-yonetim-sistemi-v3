@@ -1,3 +1,4 @@
+// YYS:regression
 import { test, expect } from "@playwright/test";
 
 test("theme icon changes preference and persists across reload", async ({ page }) => {

@@ -1,6 +1,12 @@
 import { type Page, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { resolve, basename } from "node:path";
+// Saatin sekizlik basamaklarını 2–9 aralığına taşı. Böylece yeni öğrenci
+// numaraları 1042, 1043, 2014 gibi sabit arama örneklerini içeremez.
+export function fixtureNumber() {
+  return Date.now().toString(8).replace(/\d/g, digit => String(Number(digit) + 2));
+}
+
 export function testAccount(name: string) {
   const file = process.env.YYS_TEST_CREDENTIALS || "";
   const base = new URL(process.env.YYS_TEST_URL || "");

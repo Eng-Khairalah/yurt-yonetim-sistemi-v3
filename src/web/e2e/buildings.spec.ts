@@ -83,6 +83,8 @@ test("Bina, oda ve yatak kaydı doğru üst kayıtla kalıcıdır",async({page})
  await page.keyboard.press("Escape");
  await page.goto("/binalar");
  await expect(card).toContainText("0 boş yatak");
+ await expect(card).toContainText("0 / 1 dolu");
+ await expect(card).toContainText("1 bakımda");
  await page.setViewportSize({width:360,height:800});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });

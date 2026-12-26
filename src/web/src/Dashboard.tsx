@@ -14,7 +14,6 @@ import {
 import { useApp, Avatar, date, money, Empty, Status } from "./shared";
 export function Dashboard() {
   const { summary: s } = useApp();
-  const physical = s.blocks.reduce((sum, b) => sum + b.physical, 0);
   const capacity = s.capacity,
     occupied = s.occupied;
   const cards = [
@@ -29,7 +28,7 @@ export function Dashboard() {
     {
       label: "Boş yatak",
       value: s.available,
-      hint: capacity + " kullanılabilir yatak",
+      hint: s.operationalCapacity + " kullanılabilir yatak",
       icon: BedDouble,
       url: "/odalar?filter=available",
       tone: "indigo",
@@ -136,8 +135,7 @@ export function Dashboard() {
             </div>
           </div>
           <div className="capacity-note">
-            <Building2 /> {physical} yataktan {physical - capacity} tanesi
-            kullanım dışı.
+            <Building2 /> {capacity} yataktan {s.maintenance} tanesi bakımda.
           </div>
         </section>
         <section className="panel">

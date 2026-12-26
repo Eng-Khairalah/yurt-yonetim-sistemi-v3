@@ -7,6 +7,7 @@ import {
   type Address,
   type ReportRecord,
 } from "./operationTypes";
+import { ManagedLeave } from "./ManagedLeave";
 import { CalendarField } from "./CalendarField";
 import { useEffect, useState, useId, type ReactNode } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
@@ -675,7 +676,7 @@ export function Placements() {
 }
 
 export function Leaves() {
-  const { can, open } = useApp();
+  const { can, open, refresh, toast } = useApp();
   const columns: Column<Lists["leaves"]>[] = [
     student,
     when("startAt", "Başlangıç"),
@@ -701,6 +702,7 @@ export function Leaves() {
         if (r.status === "Taslak")
           return (
             <div className="op-actions">
+              <ManagedLeave name={r.studentName} draft={r} done={message=>{toast(message);refresh();}} />
               {decide("Bekliyor", "Onaya gönder")}
               <button className="link" onClick={() => open("delete-draft", r)}>
                 Taslağı sil
@@ -924,8 +926,8 @@ const reports = [
   ],
   ["Boş yataklar", "Şu anda hizmete açık ve atama yapılabilecek yataklar."],
   ["Güncel yerleşim", "Açık ataması bulunan öğrenciler ve yatakları."],
-  ["Oda kapasitesi", "Kullanılabilir, dolu ve boş yatak sayıları."],
-  ["Tam dolu odalar", "Kullanılabilir yataklarının tamamı dolu olan odalar."],
+  ["Oda kapasitesi", "Fiziksel kapasite, dolu, boş, bakımda ve işletmeye açık yatak sayıları."],
+  ["İşletme kapasitesi dolu odalar", "Hizmete açık yataklarının tamamı dolu olan odalar. Bakımdaki yataklar fiziksel kapasiteye dahildir."],
   [
     "Yurtta kalmayan öğrenciler",
     "Açık konaklaması olmayan tüm kayıtlı öğrenciler.",

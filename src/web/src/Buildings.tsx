@@ -1,3 +1,4 @@
+import { RemoveRecord } from "./RemoveRecord";
 import { Link } from "react-router-dom";
 import { Building2, Plus } from "lucide-react";
 import { Title, useApp } from "./shared";
@@ -24,7 +25,7 @@ export function Buildings() {
               <strong>
                 {b.occupied} / {b.capacity} dolu
               </strong>{" "}
-              · {b.physical - b.capacity} kullanım dışı
+              · {b.maintenance} bakımda
               <progress
                 aria-label={b.name + " doluluk"}
                 max={b.capacity || 1}
@@ -58,6 +59,7 @@ export function Buildings() {
               <button className="btn" onClick={() => open("blocks", b)}>
                 Binayı düzenle
               </button>
+              <RemoveRecord kind="Block" record={b} label={b.code + " · " + b.name} />
             </div>
           </article>
         ))}

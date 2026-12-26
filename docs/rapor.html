@@ -160,7 +160,7 @@ figcaption { margin-top:2.4mm }
 <h3>Öğrenci yaşam döngüsü</h3>
 <p>Ön kayıt için yatak gerekmez. İlk yerleştirme konaklamayı başlatır. Yatak değişikliğinde yalnızca yerleştirme dönemi değişir. Kesin ayrılışta iki açık kayıt birlikte kapanır. Yeniden giriş yeni bir konaklama kimliği üretir. Böylece eski aya ait borç, yeni yatağa aktarılmaz.</p>
 <h3>Kapasite ve hareketler</h3>
-<p>Oda ve yatak etkinse yatak kapasiteye girer. Açık yerleştirme yatağı dolu yapar. Bakım için dolu bir oda veya yatak kapatılamaz. İzin kararı ve kapı hareketi ayrı tutulur. Geçici çıkıştan sonraki hareket giriş olmalıdır ve bu sırada yatak öğrenciye ayrılmış kalır.</p>
+<p>Dolu, boş ve bakımdaki yataklar fiziksel kapasiteye girer. Açık yerleştirme yatağı dolu yapar. Bakım için dolu bir oda veya yatak kapatılamaz. İzin kararı ve kapı hareketi ayrı tutulur. Geçici çıkıştan sonraki hareket giriş olmalıdır ve bu sırada yatak öğrenciye ayrılmış kalır.</p>
 <h3>Ücret, personel ve denetim</h3>
 <p>Her tahakkuk bir ücret türüne bağlanır. Bir tahakkukun birden çok makbuzu, her makbuzun en çok bir iptal kaydı olabilir. Personel ile görev arasındaki çoktan çoğa ilişkiyi tarihli <code>StaffDuty</code> satırları kurar. Personel hesabı isteğe bağlıdır. <code>AuditEvent</code> değişen kaydı ve biliniyorsa işlemi yapan hesabı saklar.</p>
 <p class="src">Kaynaklar &nbsp; docs/business-rules-tr.md · docs/dictionary-tr.md · docs/er.svg</p>
@@ -184,7 +184,7 @@ figcaption { margin-top:2.4mm }
 <tr><td>Filtreli tekil dizin</td><td>Öğrenci başına bir açık konaklama, konaklama ve yatak başına birer açık yerleştirme korunur. M15 doğrudan eklemede üç dizinden ayrı ayrı 2601 aldı. usp_CheckIn daha önce 51002 verir.</td></tr>
 </tbody></table>
 <h3>Son katalog</h3>
-<p>74 geçiş sonunda yys şemasında 32 tablo, 223 alan, 61 yabancı anahtar, 44 CHECK ve 4 görünüm vardır. Teknik geçiş ve örnek veri günlükleri bu sayılara katılmaz. Değiştirilen dosya özeti kurulumu durdurur.</p>
+<p>99 geçiş sonunda yys şemasında 34 tablo, 237 alan, 64 yabancı anahtar, 51 CHECK ve 4 görünüm vardır. Teknik geçiş ve örnek veri günlükleri bu sayılara katılmaz. Değiştirilen dosya özeti kurulumu durdurur.</p>
 <p class="src">DB01 · DB02 &nbsp; / &nbsp; docs/evidence/catalog.txt · schema.txt · transactions.txt · run.txt</p>
 <footer><span>Yurt Yönetim Sistemi · Proje raporu</span><b>03 / 10</b></footer>
 </section>
@@ -220,7 +220,7 @@ figcaption { margin-top:2.4mm }
 <h2>Yordamlar ve tetikleyiciler</h2>
 <p class="lead">Yordam, kullanıcının başlattığı işin adımlarını yönetir. Tetikleyici, tablo değiştiğinde etkilenen satır kümesini denetler. İkisi aynı işlem içinde çalışır.</p>
 <h3>Parametreli işlemler</h3>
-<p>İş şemasında 55 yordam ve 7 işlev vardır. Aşağıdaki örneklerde kimlikler <code>int</code>, sürüm <code>binary(8)</code> ve tutar <code>decimal(12,2)</code> türündedir. Başarılı yazma ilgili satırın kimliğini döndürür.</p>
+<p>İş şemasında 77 yordam ve 9 işlev vardır. Aşağıdaki örneklerde kimlikler <code>int</code>, sürüm <code>binary(8)</code> ve tutar <code>decimal(12,2)</code> türündedir. Başarılı yazma ilgili satırın kimliğini döndürür.</p>
 <table>
 <thead><tr><th style="width:41%">Yordam ve girişler</th><th>Davranış ve hata örneği</th></tr></thead>
 <tbody>
@@ -237,7 +237,7 @@ figcaption { margin-top:2.4mm }
 <p>Bir kişiye 08.00–12.00 ve 12.00–16.00 vardiyaları atanabilir. M15 deneyinde çakışmayı yordam çağrısında usp_Assign, doğrudan eklemede tr_StaffDuty reddetti. İkisi de 51007 verdi.</p></div>
 </div>
 <h3>Çok satırlı işlem deneyi</h3>
-<p>26 tetikleyici değişen değerleri <code>inserted</code> ve <code>deleted</code> kümelerinden okur. TR01’de dört izin ekleme, iki durum değişikliği ve iki silme kaydı gözlendi. Değerleri değiştirmeyen UPDATE iz eklemedi. Geçerli ve geçersiz satırları birlikte taşıyan INSERT, UPDATE ve DELETE komutlarının her biri 51009 ile bütünüyle reddedildi.</p>
+<p>33 tetikleyici değişen değerleri <code>inserted</code> ve <code>deleted</code> kümelerinden okur. TR01’de dört izin ekleme, iki durum değişikliği ve iki silme kaydı gözlendi. Değerleri değiştirmeyen UPDATE iz eklemedi. Geçerli ve geçersiz satırları birlikte taşıyan INSERT, UPDATE ve DELETE komutlarının her biri 51009 ile bütünüyle reddedildi.</p>
 <p class="src">TR01 · LV01 · HR01 · OUT01 &nbsp; / &nbsp; docs/procedures-tr.md · triggers-tr.md · evidence/TR01.txt · procedures.txt</p>
 <footer><span>Yurt Yönetim Sistemi · Proje raporu</span><b>05 / 10</b></footer>
 </section>
@@ -276,8 +276,8 @@ figcaption { margin-top:2.4mm }
 <thead><tr><th style="width:10%">Kod</th><th style="width:32%">Soru ve yöntem</th><th style="width:10%">Satır</th><th>Doğrulanan örnek sonuç</th></tr></thead>
 <tbody>
 <tr><td>Q01</td><td>Güncel yerleştirmeler<br><code>INNER JOIN</code></td><td>2</td><td>1042, A101-02’de ve 1043, A101-01’de kalıyor.</td></tr>
-<tr><td>Q02</td><td>Oda kapasitesi<br><code>LEFT JOIN</code>, <code>COUNT</code></td><td>3</td><td>A101’de iki yatak da dolu. B204 ile B205’te birer boş yatak var.</td></tr>
-<tr><td>Q03</td><td>Tam dolu odalar<br><code>GROUP BY</code>, <code>HAVING</code></td><td>1</td><td>Yalnız A101’in kullanılabilir yatak sayısı ile dolu yatak sayısı eşit (2).</td></tr>
+<tr><td>Q02</td><td>Oda kapasitesi<br><code>LEFT JOIN</code>, <code>COUNT</code></td><td>3</td><td>A101’de iki yatak da dolu. B204 ile B205’te birer boş yatak var. B204 odasında ayrıca bir yatak bakımda.</td></tr>
+<tr><td>Q03</td><td>İşletme kapasitesi dolu<br><code>GROUP BY</code>, <code>HAVING</code></td><td>1</td><td>Yalnız A101’in kullanılabilir yatak sayısı ile dolu yatak sayısı eşit (2).</td></tr>
 <tr><td>Q04</td><td>Açık konaklaması olmayanlar<br><code>NOT EXISTS</code></td><td>2</td><td>1044 ve 1045 için açık konaklama bulunamadı.</td></tr>
 <tr><td>Q05</td><td>1043’ün yatak geçmişi<br>Tarihe göre sıralama</td><td>2</td><td>15 Eylül 2026 saat 10.00’da B204-01 sona erdi ve A101-01 başladı.</td></tr>
 <tr><td>Q06</td><td>Öğrenci bakiyeleri<br><code>SUM</code> ve <code>vBalances</code></td><td>4</td><td>1042’den 1045’e kalan tutarlar sırasıyla 1.000, 700, 400 ve 0 TL.</td></tr>
@@ -297,7 +297,7 @@ figcaption { margin-top:2.4mm }
 <section class="page" id="ui">
 <header>YYS &nbsp; / &nbsp; Uygulama kanıtları<span>07 &nbsp; UI01–UI06</span></header>
 <h2>Arayüzden veritabanına</h2>
-<p class="lead">Geniş örnekte 389 yatağın 9’u bakımda. Kullanılabilen 380 yatağın 242’si dolu ve 138’i boş. Doluluk oranı yuvarlandığında %64’tür.</p>
+<p class="lead">Geniş örnekte 389 yatağın 9’u bakımda. Kullanılabilen 380 yatağın 242’si dolu ve 138’i boş. Fiziksel doluluk %62, önceki ekranın işletme doluluğu %64.</p>
 <figure>
 <img src="evidence/ui/review-desktop-dashboard.png" alt="Genel Bakış ekranındaki dört kart, doluluk dağılımı, izin talepleri ve kapı hareketleri" style="width:106mm;margin:auto">
 <figcaption><b>Şekil 3.</b> Chrome masaüstü görünümü. Kartlardan açılan listelerde 242 sakin, 138 boş yatak, 122.100 TL vadesi geçen tutar ve 21 bekleyen izin doğrulandı.</figcaption>

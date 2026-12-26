@@ -1,3 +1,4 @@
+import { validStudentName } from "./studentName";
 import { CalendarField } from "./CalendarField";
 import { useLeavePolicy } from "./useLeavePolicy";
 import {
@@ -57,7 +58,7 @@ const labels: Record<Action, [string, string, string]> = {
   reverse: ["Ödemeyi iptal et", "İptali onayla", "Ödeme iptal edildi."],
   leaves: [
     "İzin talebi oluştur",
-    "Taslağı kaydet",
+    "Taslak Olarak Kaydet",
     "İzin taslağı oluşturuldu.",
   ],
   decide: ["İzin kararı", "Kararı kaydet", "İzin durumu güncellendi."],
@@ -482,6 +483,7 @@ export function Workflow({ kind, row, close }: Props) {
       year,
       month,
       day,
+      initialCapacity: "0",
       enabled: row?.bedEnabled ?? row?.enabled ?? true,
     };
   });
@@ -604,10 +606,10 @@ const amountIssue = (() => {
 
   if (!validMoney) {
     if (!/^-?\d+(\.\d+)?$/.test(amount))
-      return "Lütfen geçerli bir tutar girin.";
+      return "Sıfırdan büyük bir tutar girin. Yalnızca rakam ve ondalık ayırıcı kullanın.";
 
     if (+amount <= 0)
-      return "Tutar sıfırdan büyük olmalıdır.";
+      return "Sıfırdan büyük bir tutar girin.";
 
     const [whole, decimal = ""] = amount.split(".");
 
@@ -615,9 +617,9 @@ const amountIssue = (() => {
       return "Girilen tutar çok büyük.";
 
     if (decimal.length > 2)
-      return "En fazla iki ondalık basamak girin.";
+      return "Sıfırdan büyük, en fazla iki ondalık basamaklı bir tutar girin.";
 
-    return "Lütfen geçerli bir tutar girin.";
+    return "Sıfırdan büyük bir tutar girin. Yalnızca rakam ve ondalık ayırıcı kullanın.";
   }
 
   if (kind === "payments" && charge && +amount > charge.balance)
@@ -739,6 +741,8 @@ const amountIssue = (() => {
     const original = editable ? { id: row!.id, version: f.version } : {};
     switch (kind) {
       case "students": {
+        if (!validStudentName(f.firstName ?? "") || !validStudentName(f.lastName ?? ""))
+          throw Error("Ad ve soyad yalnızca harf, boşluk, kesme işareti ve kısa çizgi içerebilir.");
         const birthDate = [f.year, f.month, f.day].join("-");
         if (!validDay(birthDate) || birthDate >= today)
           throw Error(
@@ -762,7 +766,10 @@ const amountIssue = (() => {
       case "duties":
         return { ...original, name: f.name };
       case "rooms":
+        if (!editable && (!/^\d{1,3}$/.test(f.initialCapacity ?? "") || Number(f.initialCapacity) > 500))
+          throw Error("Başlangıç kapasitesi 0 ile 500 arasında olmalıdır.");
         return {
+          initialCapacity: editable ? 0 : Number(f.initialCapacity),
           ...original,
           blockId: Number(f.blockId),
           number: f.number,
@@ -866,10 +873,12 @@ const amountIssue = (() => {
               amount: body.amount,
             })
           : undefined;
-      if (kind !== "payments") await api("/" + kind, body);
+      const direct = kind === "leaves" && (e.nativeEvent as SubmitEvent).submitter?.getAttribute("value") === "submitLeave";
+      if (direct) await api("/managed-leaves", { ...body, action: "Gönder" });
+      else if (kind !== "payments") await api("/" + kind, body);
       refresh();
       toast(
-        cancelling
+        direct ? "İzin talebi onaya gönderildi." : cancelling
           ? "Görev iptal edildi."
           : kind === "assignments" && editable
             ? "Görev güncellendi."
@@ -943,7 +952,7 @@ const amountIssue = (() => {
           aria-describedby={key==="phone"?"phone-help":undefined}
           autoComplete="off"
           value={fields[key] ?? ""}
-          onChange={(e) => change(key, digits(e.target.value))}
+          onChange={(e) => change(key, key === "firstName" || key === "lastName" ? e.target.value : digits(e.target.value))}
         />
         <LengthHint value={fields[key]} max={maxLength}/>
       </label>
@@ -1099,6 +1108,7 @@ const amountIssue = (() => {
           <div className="form-grid">
             {dropdown("blockId", "Bina", data.blocks)}
             {input("number", "Oda numarası", 12)}
+            {!editable && input("initialCapacity", "Başlangıç kapasitesi (0–500)", 3)}
             {enabledField}
           </div>
         );
@@ -1217,8 +1227,7 @@ const amountIssue = (() => {
               {reasonBox("İzin gerekçesi")}
             </div>
             <Hint>
-              Talep taslak olarak açılır. İzinler sayfasından onaya
-              gönderebilirsiniz.
+              Talebi taslak olarak kaydedebilir veya doğrudan onaya gönderebilirsiniz.
             </Hint>
           </>
         );
@@ -1530,6 +1539,7 @@ const amountIssue = (() => {
                   ? "Değişiklikleri kaydet"
                   : submitLabel}
           </button>
+          {kind === "leaves" && <button type="submit" value="submitLeave" className="btn primary" disabled={cannotSubmit}>Onaya Gönder</button>}
           {repeatable && (
             <button
               type="submit"

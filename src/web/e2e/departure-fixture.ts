@@ -1,4 +1,5 @@
 import { expect,type APIRequestContext } from "@playwright/test";
+import {fixtureNumber} from "./util";
 export async function departureFixture(ctx:APIRequestContext,withDebt=true){
  const headers={"X-CSRF-TOKEN":(await (await ctx.get("/api/csrf")).json()).token};
  const add=async(path:string,data:object)=>{
@@ -6,7 +7,7 @@ export async function departureFixture(ctx:APIRequestContext,withDebt=true){
    expect(response.status(),path).toBe(200);
    return (await response.json()).id as number;
  };
- const number=String(Date.now());
+ const number=fixtureNumber();
  const rooms=await ctx.post("/api/rooms/search",{headers,data:{q:"A / 101"}});
  const roomId=(await rooms.json()).items[0].id;
  const bedId=await add("beds",{roomId,code:number.slice(-11),enabled:true});

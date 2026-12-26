@@ -15,7 +15,8 @@ for(const [width,height] of [[390,844],[768,1024]]){
       const row=page.locator(".directory tbody tr").first();
       await expect(row).toBeVisible();
       const cells=row.locator("td[data-label]");
-      await expect(cells).toHaveCount(path==="/odalar"?7:6);
+      await expect(cells).toHaveCount(path==="/odalar"?8:6);
+      if (path === "/odalar") await expect(row.locator('td[data-label="Bakımda"]')).toHaveText(/^\d+$/);
       expect(await cells.evaluateAll(items=>items.every(el=>{
         const rect=el.getBoundingClientRect();
         return rect.left>=0 && rect.right<=innerWidth && el.scrollWidth<=el.clientWidth+1 &&

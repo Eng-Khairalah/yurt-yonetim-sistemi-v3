@@ -1,5 +1,5 @@
 export type TextKey =
-  "name" | "code" | "number" | "phone" | "firstName" | "lastName";
+  "initialCapacity" | "name" | "code" | "number" | "phone" | "firstName" | "lastName";
 export type ChoiceKey = "staffId" | "blockId" | "feeTypeId" | "dutyId";
 export type BirthKey = "day" | "month" | "year";
 export type Draft = Partial<Record<TextKey | BirthKey, string | null>> & {

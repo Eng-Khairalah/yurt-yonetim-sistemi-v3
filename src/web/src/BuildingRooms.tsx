@@ -1,7 +1,8 @@
+import { CapacityEditor } from "./CapacityEditor";
 import { useEffect, useState } from "react";
 import { api, Failure, Loading, Status } from "./shared";
 
-type Room = { id: number; number: string; enabled: boolean; total: number };
+type Room = { version: string; id: number; number: string; enabled: boolean; total: number };
 type Bed = {
   bedId: number;
   roomId: number;
@@ -41,7 +42,7 @@ export function BuildingRooms({
   return (
     <section className="panel stack">
       <h2>Odalar ve yataklar</h2>
-      <p>Oda ve yatak tanımlarını yalnız Yurt Müdürü değiştirebilir.</p>
+      <p>Yalnızca kendi binanızdaki etkin odaların kapasitesini ve bakım durumunu değiştirebilirsiniz.</p>
       {current?.error ? (
         <Failure error={current.error} retry={refresh} />
       ) : !rooms ? (
@@ -53,7 +54,7 @@ export function BuildingRooms({
           <article key={room.id}>
             <div className="portal-line">
               <h3>Oda {room.number}</h3>
-              {!room.enabled && <span>Oda kapalı</span>}
+              {room.enabled ? <CapacityEditor room={room} beds={current.data?.beds.filter(b => b.roomId === room.id) ?? []} refresh={refresh} /> : <span>Oda kapalı</span>}
             </div>
             {current.data?.beds
               .filter((b) => b.roomId === room.id)
