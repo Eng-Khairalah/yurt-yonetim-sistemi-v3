@@ -1,6 +1,6 @@
 # Son inceleme
 
-Dal feature/final-manual-review-corrections · Son doğrulanan [f3f27f1](https://github.com/Eng-Khairalah/yurt-yonetim-sistemi-v3/commit/f3f27f123e1d38309f49b3357376acc1eebd6efd) · YYS_V3_Test_Rev_16f3fcd_01 · 5497. Sırada oda ve yatak ayrıntıları. Engel yok.
+Dal feature/final-manual-review-corrections · Son doğrulanan [462b2b4](https://github.com/Eng-Khairalah/yurt-yonetim-sistemi-v3/commit/462b2b4cb13d21a3b6f320cfaa09d48462f12ea3) · YYS_V3_Test_Rev_16f3fcd_01 · 5497. Sırada REV-019–022. Engel yok.
 
 |Kimlik|Konu|Durum|Dosyalar|Kanıt|Kayıt|Sınır|
 |---|---|---|---|---|---|---|
@@ -17,11 +17,11 @@ Dal feature/final-manual-review-corrections · Son doğrulanan [f3f27f1](https:/
 |REV-011|Bina kısayolları|Verified|admission-ui.spec.ts, bed-ui.spec.ts, block-internet.spec.ts, block-operations.spec.ts, block-shifts.spec.ts, block-tickets.spec.ts, internet-ui.spec.ts, move-ui.spec.ts, own-password-ui.spec.ts, portal-home.spec.ts, portal-leave-ui.spec.ts, portal-leaves.spec.ts, rail.spec.ts, reassignment.spec.ts, student-payment-ui.spec.ts, ticket-ui.spec.ts, util.ts, Navigation.tsx, Policy.tsx, Portal.tsx, ReviewQueue.tsx, main.tsx, portal.css|rail, portal-home, internet-ui 5/5. REV-006 nedeniyle oda ağacı yerine Binalar üzerinden aynı yataklar karşılaştırıldı|fix(navigation): use role home links and a single Turkish sidebar for each portal|—|
 |REV-012|Kabul|Verified|0102-admission-review.sql, dictionary-tr.md, er.mmd, er.svg, model.json, openapi.txt, Admissions.cs, Reads.cs, admission-ui.spec.ts, admission.spec.ts, Admissions.tsx, Directory.tsx, Portal.tsx, portal.css, records.ts|admission-ui ve portal-home 3/3, kapsam dışı yanıt 500 yerine 403 olarak düzeltildi, admission 1/1. 0102, 238 alan ve 64 FK|feat(admission): scope student details and record versioned admission refusals|E-posta ve üniversite alanları modelde yok|
 |REV-013|Öğrenci detayı|Verified|0102-admission-review.sql, dictionary-tr.md, er.mmd, er.svg, model.json, openapi.txt, Admissions.cs, Reads.cs, admission-ui.spec.ts, admission.spec.ts, Admissions.tsx, Directory.tsx, Portal.tsx, portal.css, records.ts|admission-ui ve portal-home 3/3, kapsam dışı yanıt 500 yerine 403 olarak düzeltildi, admission 1/1. 0102, 238 alan ve 64 FK|feat(admission): scope student details and record versioned admission refusals|E-posta ve üniversite alanları modelde yok|
-|REV-014|Yatak ekleme|Pending|—|—|—|—|
-|REV-015|Oda yetkisi|Pending|—|—|—|—|
-|REV-016|Oda listesi|Pending|—|—|—|—|
-|REV-017|Oda detayı|Pending|—|—|—|—|
-|REV-018|Yatak detayı|Pending|—|—|—|—|
+|REV-014|Yatak ekleme|Verified|0103-room-directory.sql, Portals.cs, bed-ui.spec.ts, capacity.spec.ts, BuildingRooms.tsx, CapacityEditor.tsx|0103 · 64 ilişki · lint/build · Chrome bed-ui, capacity, initial-beds, local-beds 4/4|feat(rooms): bina odalarını arama ve oda bazında yatak yönetimi|—|
+|REV-015|Oda yetkisi|Verified|0103-room-directory.sql, Portals.cs, bed-ui.spec.ts, capacity.spec.ts, BuildingRooms.tsx, CapacityEditor.tsx|0103 · 64 ilişki · lint/build · Chrome bed-ui, capacity, initial-beds, local-beds 4/4|feat(rooms): bina odalarını arama ve oda bazında yatak yönetimi|—|
+|REV-016|Oda listesi|Verified|0103-room-directory.sql, Portals.cs, bed-ui.spec.ts, capacity.spec.ts, BuildingRooms.tsx, CapacityEditor.tsx|0103 · 64 ilişki · lint/build · Chrome bed-ui, capacity, initial-beds, local-beds 4/4|feat(rooms): bina odalarını arama ve oda bazında yatak yönetimi|—|
+|REV-017|Oda detayı|Verified|0103-room-directory.sql, Portals.cs, bed-ui.spec.ts, capacity.spec.ts, BuildingRooms.tsx, CapacityEditor.tsx|0103 · 64 ilişki · lint/build · Chrome bed-ui, capacity, initial-beds, local-beds 4/4|feat(rooms): bina odalarını arama ve oda bazında yatak yönetimi|—|
+|REV-018|Yatak detayı|Verified|0103-room-directory.sql, Portals.cs, bed-ui.spec.ts, capacity.spec.ts, BuildingRooms.tsx, CapacityEditor.tsx|0103 · 64 ilişki · lint/build · Chrome bed-ui, capacity, initial-beds, local-beds 4/4|feat(rooms): bina odalarını arama ve oda bazında yatak yönetimi|—|
 |REV-019|Bina menüsü|Pending|—|—|—|—|
 |REV-020|Dinamik atama|Pending|—|—|—|—|
 |REV-021|İşlemler|Pending|—|—|—|—|

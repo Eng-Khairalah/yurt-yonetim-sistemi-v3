@@ -66,12 +66,13 @@ public static class Portals
             commandType:System.Data.CommandType.StoredProcedure,cancellationToken:ct)));
     }
 
-    private static async Task<IResult> Rooms(int page,Db db,CancellationToken ct)
+    private static async Task<IResult> Rooms(int page,int? roomId,bool? summary,string? q,Db db,CancellationToken ct)
     {
         if(page<1) throw new ApiError(400,"invalid","Sayfa geçersiz.");
         await using var cn=await db.OpenAsync(ct);
+        if (q?.Length>50 || roomId is <=0) throw new ApiError(400,"invalid","Oda seçimini kontrol edin.");
         using var rows=await cn.QueryMultipleAsync(new CommandDefinition("yys.usp_LocalRooms",
-            new {page},commandType:System.Data.CommandType.StoredProcedure,cancellationToken:ct));
+            new {page,roomId,summary=summary??false,Q=q?.Trim()??""},commandType:System.Data.CommandType.StoredProcedure,cancellationToken:ct));
         return Results.Ok(new {rooms=await rows.ReadAsync(),beds=await rows.ReadAsync()});
     }
 
