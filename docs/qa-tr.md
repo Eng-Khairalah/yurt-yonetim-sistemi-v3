@@ -56,7 +56,7 @@ GET /api/leave-policy oturum açan kişiye yalnız gün sınırını ve İstanbu
 
 Yurt Müdürü hesap ekranında Yetki ile izin ve taşımayı, Bina erişimi ile altı ek hakkı ayrı ayrı açıp kapatır. Değişiklik oturumu geçersiz kılar. Yeni atama eski binadaki hakları devralmaz. Menü, rol denetimi ve SQL oturum kapsamı birlikte çalışır.
 
-- Mali yalnız yerel okuma sağlar. Geçiş ve Rapor ayrı yetkilerdir. Taşıma hem kaynak hem hedef için aynı binayı zorunlu tutar.
-- Personel, binada devam eden veya yaklaşan görevi olan personeli kapsar. İlk görevlendirme, hesaplar, oda ve yatak tanımları merkezde kalır.
+- Mali yalnız yerel okuma sağlar. Geçiş ve Rapor ayrı yetkilerdir. Yerel son karar için kaynak ve hedef aynı binada olmalıdır. Kaynak müdürü binalar arası talep açabilir.
+- Personel, binada devam eden veya yaklaşan görevi olan personeli kapsar. İlk görevlendirme, hesap ve oda oluşturma merkezdedir. Müdür kendi odasına yatak ekleyebilir.
 - Başvuru, yalnız öğrencinin oluştururken paylaştığı ve aynı binada kaldığı başvurulara yanıt verir. Geçmiş kayıtlar, paylaşılmayan başvurular ve bina müdürü hakkındaki şikâyetler özeldir.
 - İnternet yalnız binanın etkin konaklamalarındaki açık hizmetleri kapsar. Önceki yerleşime ait olay açıklamaları gösterilmez. Öğrenci onayı, durum geçişleri ve sürüm denetimi korunur.

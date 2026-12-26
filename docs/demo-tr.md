@@ -1,5 +1,9 @@
 # Beş dakikalık sınıf gösterimi
 
+## Taşıma işlemi ve geri alma
+
+Yalıtılmış örnekte öğrenci olarak boş bir yatağa talep gönderin. MoveRequest satırı açıkken aynı yatağa ikinci öğrenci de talep gönderebilir. Onayda usp_Move işlem kilidini alır, oturumu, kaynak yerleşimi, hedefi ve sürümü yeniden denetler. Eski Placement.EndAt ile yeni Placement.StartAt aynıdır. ClosedBy, ClosedAt ve NewPlacementId kararı açıklar. Borçlar StayId üzerinden korunur. Hata halinde CATCH geri alır. database/10-tests/move-rollback.sql yalnız sınama hedefine hata enjekte ederek bütünlüğü sınar.
+
 ## Portal incelemesi
 
 Ayrı bir örnek veritabanı için `./scripts/Setup.ps1 -Database YYS_V3_Demo_Review -SamplePrograms` ve ardından `./scripts/Start.ps1 -Database YYS_V3_Demo_Review` çalıştırın. Başlatıcının bildirdiği adresi kullanın. Yerel hesaplar `.local/YYS_V3_Demo_Review.json` içindedir. Parolaları yansıtmayın. Ayrı tarayıcı profilleri açın. Yeni hesapların parolası oluşturma anında bir kez gösterilir.

@@ -6,13 +6,13 @@
 |---|---|
 |01-Proje-Raporu|[PDF rapor](rapor.pdf) ve düzenlenebilir [HTML](rapor.html)|
 |02-ER-Diyagrami|[Büyütülebilir diyagram](er.svg), Mermaid, model ve sözlük|
-|03-Veritabani-ve-Tablolar|Başlangıç, 32 iş tablosu, ilişkiler, kısıtlar, dizinler ve görünümler|
+|03-Veritabani-ve-Tablolar|Başlangıç, 34 iş tablosu, ilişkiler, kısıtlar, dizinler ve görünümler|
 |04-Ornek-Veriler|Küçük ve geniş sentetik veri kümeleri|
 |05-SQL-Sorgulari|Q01–Q12, dosya başında iş sorusu ve açıklama, [gerçek sonuçlar](evidence/queries.txt)|
 |06-Stored-Procedures|[Parametreler](procedures-tr.md), tanımlar ve örnek çağrılar|
 |07-Triggers|[Olaylar](triggers-tr.md), tetikleyiciler ve TR01|
 |08-Transactions|İşlem içeren gerçek yordamlar, [gösterim](demo-tr.md), TX01 ve çıktısı|
-|09-Testler-ve-Sonuclar|[Sınama defteri](tests-tr.md), test kodu, sonuçlar ve ekran görüntüleri|
+|09-Testler-ve-Sonuclar|[Son inceleme](manual-review-progress.md), [sınama defteri](tests-tr.md), test kodu, sonuçlar ve ekran görüntüleri|
 
 ## Gerçek kurulum sırası
 

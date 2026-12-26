@@ -1,5 +1,34 @@
 # Kalite güvencesi · Yerel senaryolar ve dil denetimi
 
+## TestSprite için bağımsız kabul deneyi
+
+TestSprite çalıştırılmadı. Dış erişim açılmadı. Paketi yeni bir dizine çıkarın ve PowerShell 7 ile Uygulama dizinine girin. İlk kurulumda daha önce kullanılmamış bir YYS_V3_Test_ adı seçin. Kurulmuş deneme hedefinde yalnız başlatma komutunu kullanın.
+
+```powershell
+./scripts/Setup.ps1 -Database YYS_V3_Test_Review106 -SamplePrograms
+./scripts/Start.ps1 -Database YYS_V3_Test_Review106 -Port 5497
+./scripts/Start.ps1 -Database YYS_V3_Test_Review106 -Port 5497 -Stop
+```
+
+Başlatma çıktısındaki adresi kontrol edin. Beklenen adres http://127.0.0.1:5497 olup port doluysa değişebilir. Parolalar yalnız yerel .local/YYS_V3_Test_Review106.json dosyasındadır. Dosyayı yerel metin düzenleyicide açın. Parolaları senaryo metnine, kayda veya ekran görüntüsüne koymayın. Her rol için ayrı tarayıcı oturumu kullanın.
+
+| Kimlik | Hesap ve önkoşul | Eylem ve beklenen sonuç |
+|---|---|---|
+| TS01 | admin, açık tarihler ve iki deneme afişi | Tüm yurda ve tek binaya program açın. Afişi değiştirip yeniden başlatın. Hedef kitle ve son görsel korunur. |
+| TS02 | ogrenci, ogrenci2 ve açık program | Ana Sayfa üzerinden başvurun. İkinci gönderim engellenir. Başvurularım sonucu gösterir. Hedef dışındaki programa doğrudan gönderim başarısız olur. |
+| TS03 | admin ve yeni sentetik öğrenci | Bağı olmayan kayıtta silmeyi, geçmişi olanda arşivi kontrol edin. Etkin konaklamada silme yapılamaz. |
+| TS04 | admin iki öğrenciyi aynı binaya yönlendirir | bina-a kendi yönlendirmesini açar, birine yatak verir ve diğerini gerekçeyle reddeder. bina-b aynı ayrıntıya erişemez. |
+| TS05 | bina-a, boş ve dolu yataklar | Oda seçin, yatak ekleyin, bakım durumunu değiştirin. Dolu yatak korunur. Yeni oda yalnız admin tarafından açılır. |
+| TS06 | ogrenci ve bina-a | İzin gönderin. Müdür tarih ve durumla arasın, reddetsin. Gerekçe ve geçmiş kalır. Müdür öğrenci satırından taslak veya doğrudan gönderim seçebilir. |
+| TS07 | bina-a, atanmış personel ve etkin sakin | Görev ekleyin, geçiş girin, ödeme ve makbuzu okuyun. Tahakkuk ve iptal engellenir. Raporun CSV dosyasında yabancı bina bulunmaz. |
+| TS08 | ogrenci ve bina-a | Paylaşımlı şikâyeti yanıtlayın. Özel başvuru müdüre görünmez. İnternet talebini etkinleştirin. Gerçek bağlantı sağlanmaz. |
+| TS09 | ogrenci, boş iç yatak | Bina İçi seçin, oda ve yatak seçip gerekçeyle gönderin. bina-a onaylar. Yerleşim değişir, borç korunur. |
+| TS10 | iki öğrenci, aynı boş dış yatak | Binalar Arası taleplerini gönderin. bina-a son karar veremez. admin eşzamanlı onayladığında bir işlem başarılı, diğeri çakışmalıdır. |
+| TS11 | admin ve yeni bina müdürü | Atama değişiminden sonra eski oturum kapanır. Yeni oturum yalnız yeni binaya erişir. Yetki geri alındığında ilgili API reddeder. |
+| TS12 | Her rol, açık ve koyu tema | 390, 768, 1366 ve 1920 pikselde menü, logo, Hesabım ve takvimi inceleyin. Tarayıcı dili Arapça ve İngilizce iken kontroller Türkçe kalır. |
+
+Dış hizmet yerel adrese ulaşamıyorsa yalnız sentetik deneme kopyası için süreli, erişim denetimli HTTPS tüneli kullanın. Hedefi başlatma çıktısındaki geri döngü adresiyle sınırlayın. SQL Server, dosya paylaşımı ve diğer uygulama portlarını yönlendirmeyin. Erişim bilgilerini hizmetin gizli alanlarında tutun. Çalışma bittiğinde tüneli kapatın, erişimi iptal edin ve deneme uygulamasını durdurun.
+
 [Koşum sonuçları](qa-results-tr.md) · [Bulgu ve yetki matrisi](qa-tr.md) · [Akademik veritabanı eki](qa-schema-tr.md)
 
 ## Dış senaryoların yerel karşılıkları
@@ -62,7 +91,7 @@ $hedef = "YYS_V3_Test_TS_" + [guid]::NewGuid().ToString("N").Substring(0,10)
 ```
 
 3. TestSprite projesinde başlangıç adresini betiğin döndürdüğü yerel adrese ayarlayın. Erişim için yalnız onaylı test bağlantısını kullanın. Test hesaplarını gizli değişkenlere bağlayın. Parolaları, bağlantı dizelerini veya yerel hesap dosyasını rapora eklemeyin.
-4. Yurt müdürü, öğrenci ve A/B bina müdürleri için ayrı oturumlar kullanın. Müdür haklarını önce kapalı, ardından tek tek açık, sonra geri alınmış durumda kontrol edin. Önceki oturumun reddini ve yeni giriş sonrası kapsamı ayrı kaydedin. Bağımsız veri gerektiren senaryolarda yeni bir hedef kullanın.
+4. Yurt müdürü, öğrenci ve A/B bina müdürleri için ayrı oturumlar kullanın. Yeni atamanın haklarını önce açık, ardından geri alınmış ve yeniden verilmiş durumda kontrol edin. Önceki oturumun reddini ve yeni giriş sonrası kapsamı ayrı kaydedin. Bağımsız veri gerektiren senaryolarda yeni bir hedef kullanın.
 5. Sonuçları senaryo anahtarı, sürüm, tarih, rol ve gözlenen sonuçla yerelde saklayın. Ekran görüntülerini yayımlamadan önce kişisel veriler açısından inceleyin. İş bitince `./scripts/Start.ps1 -Database $hedef -Stop` ile yalnız bu sunucuyu durdurun.
 
 Harici TestSprite koşumu yapılmadı. Yerel Playwright sınamaları dış hizmetin sonucu olarak sayılamaz.

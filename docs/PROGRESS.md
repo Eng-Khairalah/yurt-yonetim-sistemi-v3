@@ -1,6 +1,6 @@
 # YYS V3 uygulama günlüğü
 
-M7 · feature/functional-improvements · 0099 · [Güncel hedefler, sınamalar ve devam noktası](functional-upgrade-progress.md). Özgün gösterim hedefini yükseltmeyin.
+Son inceleme · 0106 · [30 düzeltme ve devam noktası](manual-review-progress.md) · [Önceki 28 gereksinim](functional-upgrade-progress.md). Özgün gösterim hedefini yükseltmeyin.
 
 Kurtarma sırasında git log --oneline, git status -sb ve git ls-remote origin ile son kaydı ve eşitlemeyi kontrol et. Gönderim kesilirse yalnız doğrulanmış uzak hedefe eksik kayıtları sırayla gönder. Yerel çalışma bilgileri .local altında kalır.
 

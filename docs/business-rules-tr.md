@@ -11,7 +11,7 @@ Bir yurtta birden çok bina bulunur. Bina → oda → yatak zincirinin her basam
 - Taslak → Bekliyor → Onaylandı veya Reddedildi. Taslak, Bekliyor ve Onaylandı durumlarından İptal mümkün. Sadece taslak fiziksel silinir. Onaylı izinler çakışamaz. Çıkışta taslak, bekleyen ve süresi dolmamış onaylı izinler iptal edilir. Geçmiş kararlar korunur.
 - İlk durum içeride, ilk kapı hareketi Çıkış, sonraki Giriş olmalıdır. Zaman kesin artar. İzin ve fiziksel geçiş farklı olgulardır. Geçiş yatağı serbest bırakmaz.
 - Yönetici arayüzde Yurt Müdürü olarak görünür. Bina müdürü tek binanın sakinlerini ve odalarını görür. Öğrenci kimliği oturumdaki hesap bağından çözülür. Parola özeti yanıt veya işlem izine taşınmaz.
-- İzin ve aynı binada yer değişikliği iki ayrı yetkidir. Her ikisi de başlangıçta kapalıdır. Binalar arası kararı yalnız yurt müdürü verir. Yetki veya parola değişikliği önceki oturumu geçersiz kılar.
+- İzin ve aynı binada yer değişikliği iki ayrı yetkidir. Yeni bina atamasında ikisi de açıktır. Yurt müdürü bunları ayrı ayrı geri alabilir. Binalar arası kararı yalnız yurt müdürü verir. Yetki veya parola değişikliği önceki oturumu geçersiz kılar.
 - Borçlu öğrencinin ayrılışı yerel müdürce yönetime iletilir. Yönetici güncel önizleme ve borç onayıyla tamamlar. İnternet erişimi kapanır. Yerleşim ve mali geçmiş korunur.
 - Etkinlikte hedef bina ProgramAudience ile, kişi başvurusu ProgramApplication ile ilişkilidir. Tekil program ve öğrenci çifti ikinci başvuruyu önler. Kontenjan onayla tüketilir. Süresinde geri çekilen onaylı başvuru yer açar.
 - Özel başvuru ve yanıtlar yalnız öğrenci ve yurt müdürü arasında kalır. Bildirim alıcısı istek gövdesinden seçilemez.

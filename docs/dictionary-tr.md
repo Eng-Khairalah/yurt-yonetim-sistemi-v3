@@ -1,6 +1,6 @@
 # Mantıksal veri sözlüğü
 
-34 tablo · 237 alan · 64 yabancı anahtar
+34 tablo · 238 alan · 64 yabancı anahtar
 
 Her tablonun birincil anahtarı Id alanıdır. ? boş bırakılabilen alanı gösterir. Okun sağındaki tabloya Id üzerinden başvurulur. Ek anahtarlar tüm satırlarda geçerlidir. Koşullu tekillik kuralları ayrıca açıklanır.
 

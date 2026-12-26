@@ -1,8 +1,12 @@
 # Tetikleyicilerin kapsamı
 
+## Son incelemedeki izler
+
+tr_MoveNotice talep ve karar için AuditEvent yazar. tr_MoveCheckout kapanan konaklamanın açık talebini geçersiz kılar. Hesap değişimi AccountAssignmentHistory üzerinde izlenir. 0100–0106 arasında yeni tetikleyici eklenmedi. Kabul reddinin yeni alan kuralı doğrudan CHECK ile korunur.
+
 ## Güncel katalog
 
-[0099 sonunda](functional-upgrade-tr.md) yys şemasında 33 tetikleyici vardır. Temel on tetikleyici aşağıda anlatılır. İleri geçişler aynı nesnenin tanımını değiştirebilir. Güncel tanımları database/migrations.txt sırasıyla izleyin.
+[0106 sonunda](functional-upgrade-tr.md) yys şemasında 33 tetikleyici vardır. Temel on tetikleyici aşağıda anlatılır. İleri geçişler aynı nesnenin tanımını değiştirebilir. Güncel tanımları database/migrations.txt sırasıyla izleyin.
 
 | Ek tetikleyiciler | İşlev |
 |---|---|
