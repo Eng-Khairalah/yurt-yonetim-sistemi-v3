@@ -240,11 +240,13 @@ test("H04 • Çevrimdışı taslak korunur ve dönüşte aynı öğrenci için 
   const start = dialog.getByLabel("Başlangıç",{exact:true});
   const end = dialog.getByLabel("Bitiş",{exact:true});
   const reason = dialog.getByLabel("İzin gerekçesi");
-  const submit = dialog.locator("button[type=submit]");
+  const submit = dialog.getByRole("button", { name: "Taslak Olarak Kaydet" });
+  const sendForApproval = dialog.getByRole("button", { name: "Onaya Gönder" });
   await start.fill(day + "T09:00");
   await end.fill(day + "T17:30");
   await reason.fill("Kütüphane çalışması");
   await expect(submit).toBeEnabled();
+  await expect(sendForApproval).toBeEnabled();
   await expect(dialog.locator(".wf-person")).toContainText(student.label);
   await page.context().setOffline(true);
   try {
@@ -253,6 +255,7 @@ test("H04 • Çevrimdışı taslak korunur ve dönüşte aynı öğrenci için 
       /güncel olmayabilir|çevrimdışı|bağlantı kesildi/i,
     );
     await expect(submit).toBeDisabled();
+    await expect(sendForApproval).toBeDisabled();
     await writer.goto(profile);
     await writer
       .getByRole("button", { name: "Oda değiştir", exact: true })
@@ -278,6 +281,7 @@ test("H04 • Çevrimdışı taslak korunur ve dönüşte aynı öğrenci için 
   await expect(end).toHaveValue(local + " 17:30");
   await expect(reason).toHaveValue("Kütüphane çalışması");
   await expect(submit).toBeEnabled();
+  await expect(sendForApproval).toBeEnabled();
   await expect(page.locator("body")).not.toContainText(
     /güncel olmayabilir|çevrimdışı|bağlantı kesildi/i,
   );

@@ -5,7 +5,10 @@ import { login } from "./util";
 test("Oda ve dört yatak tek işlemde açılır", async ({ page }) => {
   await login(page);
   await page.goto("/binalar");
-  const card = page.locator(".building-grid article").first();
+  // SM01 raporunun A binasındaki tek oda örneğini koru.
+  const card = page.locator(".building-grid article").filter({
+    has: page.getByRole("heading", { name: /^B ·/ }),
+  });
   await card.getByText("Oda ekle").click();
   const dialog = page.getByRole("dialog");
   const number = "K" + Date.now().toString().slice(-9);
