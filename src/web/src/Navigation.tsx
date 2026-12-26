@@ -60,7 +60,7 @@ export const sections: Section[] = [
         to: "/bina",
         label: "Binam",
         icon: House,
-        help: "Bina kapasitesini kontrol edin ve sakinleri bulun.",
+        help: "Doluluk ve bekleyen işlemlerin özeti.",
       },
       { to: "/bina/ogrenciler", label: "Öğrenciler", icon: Users, help: "Binanızdaki öğrencileri arayın ve bilgilerini inceleyin." },
       {

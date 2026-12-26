@@ -75,7 +75,6 @@ export function ReviewQueue() {
     <div className="stack">
       <Title
         title="İnceleme Sırası"
-        subtitle="Başvuruları ve son kararları inceleyin."
       >
         <button className="btn" onClick={refresh}>
           Listeyi yenile

@@ -14,6 +14,7 @@ test("İzin taslağı, gönderim, geri çekme ve geçmiş", async ({ page }) => 
   const day = new Date(Date.now() + 36 * 86400000).toISOString().slice(0, 10);
   const reason = "Gezi " + Date.now();
   await expect(dialog).toContainText("Azami izin süresi 15 gün.");
+  await expect(dialog).not.toContainText("Türkiye saatiyle tarih ve saat seçin.");
   const start = dialog.getByLabel("Başlangıç",{exact:true});
   const end = dialog.getByLabel("Bitiş",{exact:true});
   await start.fill("2001-01-01T08:00");

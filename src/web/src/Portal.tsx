@@ -244,7 +244,7 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
         <div>
           <p className="muted">{local ? user.blockName : "Öğrenci portalı"}</p>
           <h1>{route.label}</h1>
-          <p className="muted">{route.help}</p>
+          {route.needsMove && <p className="muted">{route.help}</p>}
         </div>
         {local && online && route.capability === "Personel" && <BlockShifts key={pathname} directory={pathname==="/bina/personel"} revision={revision} refresh={refresh} />}
         {local && online && route.capability === "İnternet" && <Internet local revision={revision} refresh={refresh} />}
