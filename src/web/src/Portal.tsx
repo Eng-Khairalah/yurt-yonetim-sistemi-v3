@@ -1,6 +1,6 @@
 import { ThemeSelector } from "./ThemeSelector";
 import { useEffect, useState } from "react";
-import { Navigate, useLocation } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import { Building2, LogOut, RefreshCw, Menu } from "lucide-react";
 import { api, money, Loading, Failure, Modal, date, type User } from "./shared";
 import { HomeLink, Navigation, destinations } from "./Navigation";
@@ -295,6 +295,7 @@ export function Portal({ user, logout }: { user: User; logout: () => void }) {
                   <div className="toolbar">
                   <ManagedLeave name={r.name} placementId={r.placementId} done={message=>{tell(message);refresh();}} />
                   {!directory && user.canDecideMove && !r.pendingDeparture && <button className="btn" onClick={()=>move(r)}>Yatak değiştir</button>}
+                  {placements && user.canDecideMove && !r.pendingDeparture && <Link className="btn" to={"/bina/tasima?source="+r.placementId}>Taşıma iste</Link>}
                   {directory ? null : r.pendingDeparture ? (
                     <span>İncelemede</span>
                   ) : (

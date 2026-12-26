@@ -6,7 +6,7 @@ test("Öğrenci talebi ve yönetim yanıtı yenilemeden sonra korunur", async ({
   page,
   browser,
   baseURL,
-}) => {
+},info) => {
   await login(page);
   const student = await browser.newPage({
     baseURL,
@@ -22,8 +22,14 @@ test("Öğrenci talebi ve yönetim yanıtı yenilemeden sonra korunur", async ({
     await student.getByRole("button", { name: "Değişiklik iste" }).click();
     const dialog = student.getByRole("dialog");
     const reason = "Yakın oda " + Date.now();
-    await dialog.getByLabel("Boş yatak").selectOption({ index: 1 });
+    await dialog.getByLabel("Taşıma türü").selectOption("Binalar Arası");
+    await dialog.getByLabel("Hedef bina").selectOption({index:1});
+    const eligible=dialog.getByLabel("Hedef oda").locator('option:enabled:not([value=""])').first();
+    await dialog.getByLabel("Hedef oda").selectOption((await eligible.getAttribute("value"))!);
+    await dialog.getByRole("combobox",{name:"Boş yatak",exact:true}).selectOption({ index: 1 });
+    await expect(dialog).toContainText("Seçilen hedef");
     await dialog.getByLabel("Gerekçe").fill(reason);
+    await student.screenshot({path:info.outputPath("hedef.png")});
     await dialog.getByRole("button", { name: "Gönder" }).click();
     const item = student.locator("article").filter({ hasText: reason });
     await expect(item).toContainText("Bekliyor");

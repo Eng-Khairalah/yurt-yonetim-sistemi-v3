@@ -44,7 +44,7 @@ test("Taşıma yetkisi, bina sınırı, eski ayrılış ve eşzamanlı karar",as
   expect(pending.beds).toContainEqual(cross);
   const candidate=pending.items[0];
   const decide=(ctx:APIRequestContext,h:typeof headers,row:typeof candidate,action:string)=>ctx.post(path,{headers:h,data:{id:row.id,version:row.version,action,reason:"Sınama sonucu"}});
-  expect((await list(local)).items).not.toContainEqual(candidate);
+  expect((await list(local)).items).toContainEqual(expect.objectContaining({id:candidate.id,interBuilding:true,canDecide:false}));
   expect((await decide(local,manager,candidate,"Onaylandı")).status()).toBe(403);
   expect((await decide(other,foreign,candidate,"Geri çekildi")).status()).toBe(403);
   expect((await decide(student,self,candidate,"Geri çekildi")).status()).toBe(200);
