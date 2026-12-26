@@ -2,12 +2,18 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
   gap: 18px;
-  align-items: start;
+  align-items: stretch;
 }
 .event-grid article {
   align-content: start;
   padding: 18px;
 }
+.event-grid .event-summary { display:flex; flex-direction:column; gap:12px; min-width:0; overflow-wrap:anywhere; }
+.event-summary h2, .event-summary p { margin:0; }
+.event-actions { margin-top:auto; display:flex; flex-wrap:wrap; gap:8px; }
+.event-actions .btn { flex:1 1 112px; justify-content:center; }
+.event-entry { border-top:1px solid var(--line); padding:16px 0; }
+.focused-entry { outline:2px solid currentColor; border-radius:10px; padding:16px; }
 .event-grid h2 {
   margin: 12px 0 0;
 }

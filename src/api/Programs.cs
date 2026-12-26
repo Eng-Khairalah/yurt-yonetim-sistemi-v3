@@ -54,12 +54,12 @@ public static class Programs
     public static void MapPrograms(this RouteGroupBuilder api)
     {
         var group = api.MapGroup("/programs").RequireAuthorization(p=>p.RequireRole("Öğrenci","Yönetici"));
-        group.MapGet("", async (int page, bool? mine, string? q, string? filter, int? id, Db db, CancellationToken ct) =>
+        group.MapGet("", async (int page, bool? mine, string? q, string? filter, int? id, string? applicant, string? decision, int? part, int? focus, Db db, CancellationToken ct) =>
         {
-            if (page<1 || q?.Length>100 || filter?.Length>20 || id is <=0) throw Invalid();
+            if (part is <=0 || focus is <=0 || applicant?.Length>100 || decision?.Length>20 || page<1 || q?.Length>100 || filter?.Length>20 || id is <=0) throw Invalid();
             await using var cn = await db.OpenAsync(ct);
             using var rows = await cn.QueryMultipleAsync(new CommandDefinition("yys.usp_Programs",
-                new {Page=page, Mine=mine??false, Q=q?.Trim()??"", Filter=filter??"", Id=id},
+                new {Page=page, Mine=mine??false, Q=q?.Trim()??"", Filter=filter??"", Id=id, Applicant=applicant?.Trim()??"", Decision=decision??"", Part=part??1, Focus=focus},
                 commandType:CommandType.StoredProcedure,cancellationToken:ct));
             return Results.Ok(new {items=await rows.ReadAsync(),applications=await rows.ReadAsync(),audience=await rows.ReadAsync()});
         });

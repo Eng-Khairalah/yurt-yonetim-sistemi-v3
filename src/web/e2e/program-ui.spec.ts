@@ -38,6 +38,10 @@ test("Program taslağı, yayın, mobil başvuru, karar ve bildirim bağlantısı
  await p.getByRole("button",{name:"İşlemi doğrula"}).click();
  await expect(event).toContainText("Bekliyor");
  await page.reload();
+ await expect(card.getByRole("button",{name:"Onayla"})).toHaveCount(0);
+ await expect(card).toContainText("1 başvuru");
+ await card.getByRole("link",{name:"Programı aç"}).click();
+ await expect(card).toContainText("Bekleyen 1");
  await card.getByRole("button",{name:"Onayla"}).click();
  await d.getByLabel("Gerekçe").fill("Yer ayrıldı.");
  await d.getByRole("button",{name:"İşlemi doğrula"}).click();
