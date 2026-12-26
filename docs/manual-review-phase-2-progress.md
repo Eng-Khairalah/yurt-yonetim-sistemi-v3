@@ -1,0 +1,20 @@
+# İkinci kullanıcı incelemesi
+
+feature/final-manual-review-phase-2 · [6591ccb](https://github.com/Eng-Khairalah/yurt-yonetim-sistemi-v3/commit/6591ccb512cac23286e6ef164060eee461e82b5a) · YYS_V3_Test_Phase2_6591_01 · 5508. Sırada REV-031/032/034/038.
+
+|Kimlik|Bulgu|Neden|Değişiklik|Dosyalar|SQL|Yetki|Sınama ve regresyon|Kayıt|Durum|
+|---|---|---|---|---|---|---|---|---|---|
+|REV-031|Binam listeyi yineliyordu|—|—|—|—|—|—|—|Pending|
+|REV-032|Öğrenciler doluluk ekranını yineliyordu|—|—|—|—|—|—|—|Pending|
+|REV-033|Atama vardiya sayılıyordu|StaffDuty tek zaman çizgisi, yerel datetime-local ve ortak hata|Üst görevlendirme ve saat çakışması ayrı kontrol edilir. CalendarField ve güvenli saat mesajı.|0107-assignment-shifts.sql, ApiError.cs, OperationLists.cs, Writes.cs, block-shifts.spec.ts, BlockShifts.tsx, Operations.tsx, Workflow.tsx, operationTypes.ts, workflowTypes.ts|0107 · AssignmentId FK, tetikleyici, canlı anahtar ve yordamlar|Yerel vardiya yalnız kendi ataması içinde, merkez iki türü de yönetir.|106 tekrarında 409. 107 Chrome block-shifts, calendar, staff-schedule 6/6 ve yeniden başlatma. Eski test artık atamayı vardiya saymaz, gerçek çakışma ve yarış sınar.|fix(shifts): separate assignments and enforce scoped Turkish shift validation|Verified|
+|REV-034|Yerleştirme öğrenci listesiyle aynıydı|—|—|—|—|—|—|—|Pending|
+|REV-035|Vardiya alanı tarayıcı dilindeydi|StaffDuty tek zaman çizgisi, yerel datetime-local ve ortak hata|Üst görevlendirme ve saat çakışması ayrı kontrol edilir. CalendarField ve güvenli saat mesajı.|0107-assignment-shifts.sql, ApiError.cs, OperationLists.cs, Writes.cs, block-shifts.spec.ts, BlockShifts.tsx, Operations.tsx, Workflow.tsx, operationTypes.ts, workflowTypes.ts|0107 · AssignmentId FK, tetikleyici, canlı anahtar ve yordamlar|Yerel vardiya yalnız kendi ataması içinde, merkez iki türü de yönetir.|106 tekrarında 409. 107 Chrome block-shifts, calendar, staff-schedule 6/6 ve yeniden başlatma. Eski test artık atamayı vardiya saymaz, gerçek çakışma ve yarış sınar.|fix(shifts): separate assignments and enforce scoped Turkish shift validation|Verified|
+|REV-036|Yıllık görevin içinde 409|StaffDuty tek zaman çizgisi, yerel datetime-local ve ortak hata|Üst görevlendirme ve saat çakışması ayrı kontrol edilir. CalendarField ve güvenli saat mesajı.|0107-assignment-shifts.sql, ApiError.cs, OperationLists.cs, Writes.cs, block-shifts.spec.ts, BlockShifts.tsx, Operations.tsx, Workflow.tsx, operationTypes.ts, workflowTypes.ts|0107 · AssignmentId FK, tetikleyici, canlı anahtar ve yordamlar|Yerel vardiya yalnız kendi ataması içinde, merkez iki türü de yönetir.|106 tekrarında 409. 107 Chrome block-shifts, calendar, staff-schedule 6/6 ve yeniden başlatma. Eski test artık atamayı vardiya saymaz, gerçek çakışma ve yarış sınar.|fix(shifts): separate assignments and enforce scoped Turkish shift validation|Verified|
+|REV-037|Belirsiz tarih hatası|StaffDuty tek zaman çizgisi, yerel datetime-local ve ortak hata|Üst görevlendirme ve saat çakışması ayrı kontrol edilir. CalendarField ve güvenli saat mesajı.|0107-assignment-shifts.sql, ApiError.cs, OperationLists.cs, Writes.cs, block-shifts.spec.ts, BlockShifts.tsx, Operations.tsx, Workflow.tsx, operationTypes.ts, workflowTypes.ts|0107 · AssignmentId FK, tetikleyici, canlı anahtar ve yordamlar|Yerel vardiya yalnız kendi ataması içinde, merkez iki türü de yönetir.|106 tekrarında 409. 107 Chrome block-shifts, calendar, staff-schedule 6/6 ve yeniden başlatma. Eski test artık atamayı vardiya saymaz, gerçek çakışma ve yarış sınar.|fix(shifts): separate assignments and enforce scoped Turkish shift validation|Verified|
+|REV-038|Yeni bina kapsamı|—|—|—|—|—|—|—|Pending|
+|REV-039|Etkinlik düğmeleri hizasız|—|—|—|—|—|—|—|Pending|
+|REV-040|Yinelenen açıklamalar|—|—|—|—|—|—|—|Pending|
+|REV-041|Adaylar kartlara gömülü|—|—|—|—|—|—|—|Pending|
+|REV-042|Başvurudan karara bağlantı yok|—|—|—|—|—|—|—|Pending|
+|REV-043|Okunan bildirimler geri geliyor|—|—|—|—|—|—|—|Pending|
+|REV-044|Yeni hesapların yetki kapsamı|—|—|—|—|—|—|—|Pending|

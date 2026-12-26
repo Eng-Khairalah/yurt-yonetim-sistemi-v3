@@ -37,6 +37,8 @@ export type Lists = {
     cancelledAt: string | null;
     cancelReason: string | null;
     previousId: number | null;
+    shift:boolean;
+    scheduleType:string;
   };
 };
 export type ReportRecord = Record<string, string | number | null>;

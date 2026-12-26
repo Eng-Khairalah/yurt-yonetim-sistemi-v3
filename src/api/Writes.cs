@@ -58,7 +58,7 @@ public sealed record BedInput(int RoomId, string Code, bool Enabled = true, int?
 public sealed record StaffInput(string Code, string Name, int? Id = null, string? Version = null);
 public sealed record DutyInput(string Name, int? Id = null, string? Version = null);
 public sealed record AssignmentInput(int StaffId, int DutyId, DateTime StartAt, DateTime EndAt,
-    int? BlockId = null, int? Id = null, string? Version = null, string? Reason = null, bool Cancel = false);
+    int? BlockId = null, int? Id = null, string? Version = null, string? Reason = null, bool Cancel = false, bool Shift = false);
 public sealed record CheckInInput(int StudentId, int BedId);
 public sealed record TransferInput(int PlacementId, int BedId);
 public sealed record CheckOutInput(int StayId, bool ConfirmDebt = false, string? Preview = null);
@@ -262,10 +262,11 @@ internal sealed class WriteService(Db db, CancellationToken ct)
         var reason = id.HasValue ? Text(r.Reason, 240, "Gerekçe") : null;
         if (r.Cancel)
             return Execute(proc, new { Id=id, Version=version, Reason=reason, r.Cancel });
+        if (r.StartAt >= r.EndAt) throw Invalid("Başlangıç tarihi bitiş tarihinden önce olmalıdır.");
         var args = Interval(r.StartAt, r.EndAt, new {
             StaffId = Key(r.StaffId), DutyId = Key(r.DutyId), Id=id, Version=version, Reason=reason
         });
-        if (!local) args.Add("BlockId", Existing(r.BlockId), DbType.Int32);
+        if (!local) { args.Add("BlockId", Existing(r.BlockId), DbType.Int32); args.Add("Shift",r.Shift); }
         return Execute(proc, args);
     }
 

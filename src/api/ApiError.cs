@@ -6,6 +6,11 @@ public sealed class ApiError(int status,string code,string message) : Exception(
     public static ApiError ReportDay() =>
         new(400, "report_day", "İstanbul saatine göre bugün veya daha eski bir gün seçin.");
     public static ApiError FromSql(int number) => number switch {
+        51040 => new(409,"assignment_range","Vardiya, personelin görevlendirme tarihleri içinde olmalıdır."),
+        51041 => new(409,"assigned","Önce görevlendirmeye bağlı vardiyaları iptal edin."),
+        51042 => new(403,"staff_scope","Bu personel için işlem yapma yetkiniz bulunmamaktadır."),
+        51043 => new(409,"shift_overlap","Personelin bu saatlerde başka bir vardiyası bulunmaktadır."),
+        51044 => new(400,"future","Vardiya ileri bir tarihte başlamalıdır."),
         51001 => new(404,"not_found","Kayıt bulunamadı."),
         51002 or 2601 or 2627 => new(409,"conflict","Bu kayıt zaten var veya işlemle çakışıyor."),
         51003 => new(409,"stale","Kayıt değişti. Güncel bilgileri kontrol edin."),
@@ -39,6 +44,9 @@ public sealed class ApiError(int status,string code,string message) : Exception(
     {
         var e = ex switch {
             ApiError known => known,
+            SqlException { Number: 51043 } conflict when System.Text.RegularExpressions.Regex.IsMatch(conflict.Message,
+                @"^\d{2}\.\d{2}\.\d{4} \d{2}:\d{2} – \d{2}\.\d{2}\.\d{4} \d{2}:\d{2}\z") =>
+                new ApiError(409,"shift_overlap",FromSql(51043).Message+" "+conflict.Message),
             SqlException sql => FromSql(sql.Number),
             BadHttpRequestException or FormatException or ArgumentException => new ApiError(400,"invalid","Alanları kontrol edin."),
             _ => new ApiError(500,"internal","İşlem tamamlanamadı.")

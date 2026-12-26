@@ -871,6 +871,7 @@ export function Staff() {
               blockId={block?.id}
               columns={[
                 ["staffName", "Personel"],
+                ["scheduleType", "Tür"],
                 ["dutyName", "Görev"],
                 ["blockName", "Bina"],
                 when("startAt", "Başlangıç"),

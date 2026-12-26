@@ -1,6 +1,6 @@
 # Mantıksal veri sözlüğü
 
-34 tablo · 238 alan · 64 yabancı anahtar
+34 tablo · 239 alan · 65 yabancı anahtar
 
 Her tablonun birincil anahtarı Id alanıdır. ? boş bırakılabilen alanı gösterir. Okun sağındaki tabloya Id üzerinden başvurulur. Ek anahtarlar tüm satırlarda geçerlidir. Koşullu tekillik kuralları ayrıca açıklanır.
 
@@ -20,7 +20,7 @@ Her tablonun birincil anahtarı Id alanıdır. ? boş bırakılabilen alanı gö
 |PaymentReversal|Makbuzun tamamını iptal eden kayıt|PaymentId|Id int<br>PaymentId int → Payment<br>Reason nvarchar(240)<br>ReversedAt datetime2(3)|
 |LeaveRequest|Tek izin aralığı ve güncel karar|—|Id int<br>StayId int → Stay<br>StartAt datetime2(3)<br>EndAt datetime2(3)<br>Status nvarchar(16)<br>Reason nvarchar(240)<br>Version rowversion<br>RejectionReason nvarchar(240)?|
 |GateEvent|Fiziksel giriş veya çıkış|StayId + EventAt|Id int<br>StayId int → Stay<br>Direction nvarchar(8)<br>EventAt datetime2(3)|
-|StaffDuty|Personelin tarihli görev ataması|—|Id int<br>StaffId int → Staff<br>DutyId int → Duty<br>StartAt datetime2(3)<br>EndAt datetime2(3)<br>BlockId int? → Block<br>CancelledAt datetime2(3)?<br>CancelledBy int? → Account<br>CancelReason nvarchar(240)?<br>PreviousId int? → StaffDuty<br>Version rowversion|
+|StaffDuty|Personel görevlendirmesi veya bağlı vardiya|—|Id int<br>StaffId int → Staff<br>DutyId int → Duty<br>StartAt datetime2(3)<br>EndAt datetime2(3)<br>BlockId int? → Block<br>CancelledAt datetime2(3)?<br>CancelledBy int? → Account<br>CancelReason nvarchar(240)?<br>PreviousId int? → StaffDuty<br>Version rowversion<br>AssignmentId int? → StaffDuty|
 |Account|Oturum ve kişi bağı|Username|Id int<br>StaffId int? → Staff<br>Username nvarchar(50)<br>PasswordHash nvarchar(512)<br>Role nvarchar(16)<br>Enabled bit<br>StudentId int? → Student<br>BlockId int? → Block<br>CanDecideLeave bit<br>CanDecideMove bit<br>Version rowversion|
 |AuditEvent|Değişiklik izi|—|Id int<br>AccountId int? → Account<br>Entity nvarchar(40)<br>RecordId int<br>Action nvarchar(40)<br>OccurredAt datetime2(3)|
 |PaymentIntent|Ödeme isteği|RequestKey|Id int<br>AccountId int → Account<br>ChargeId int → Charge<br>Amount decimal(12,2)<br>Mode nvarchar(16)<br>RequestKey uniqueidentifier<br>CreatedAt datetime2(3)<br>ExpiresAt datetime2(3)<br>AcknowledgedAt datetime2(3)?<br>CancelledAt datetime2(3)?|

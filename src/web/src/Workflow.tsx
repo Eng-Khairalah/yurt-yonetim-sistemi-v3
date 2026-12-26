@@ -795,6 +795,7 @@ const amountIssue = (() => {
               ...original,
               reason: editable ? f.reason : undefined,
               blockId: f.blockId ? Number(f.blockId) : null,
+              shift: !!f.shift,
               dutyId: Number(f.dutyId),
               staffId: Number(f.staffId),
             };
@@ -1155,6 +1156,12 @@ const amountIssue = (() => {
           );
         return (
           <div className="form-grid">
+            <label className="field span">Kayıt türü
+              <select disabled={editable} value={fields.shift?"shift":"assignment"} onChange={e=>change("shift",e.target.value==="shift")}>
+                <option value="assignment">Personel görevlendirme</option>
+                <option value="shift">Vardiya</option>
+              </select>
+            </label>
             {dropdown("staffId", "Personel", data.staff)}
             {dropdown("dutyId", "Görev", data.duties)}
             <label className="field span">

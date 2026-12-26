@@ -602,7 +602,7 @@
   },
   {
     "name": "StaffDuty",
-    "tr": "Personelin tarihli görev ataması",
+    "tr": "Personel görevlendirmesi veya bağlı vardiya",
     "index": 15,
     "keys": [],
     "columns": [
@@ -671,6 +671,12 @@
         "type": "rowversion",
         "nullable": false,
         "ref": null
+      },
+      {
+        "n": "AssignmentId",
+        "type": "int",
+        "nullable": true,
+        "ref": "StaffDuty"
       }
     ]
   },
