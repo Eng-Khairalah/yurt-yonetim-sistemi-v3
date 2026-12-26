@@ -1,5 +1,9 @@
 # YYS V3 uygulama günlüğü
 
+## v3.0.2 · Akademik paket düzeni
+
+`./scripts/Package.ps1 -Academic` dokuz bölüm için çevrimdışı HTML dizinleri oluşturur. Sunum ZIP dışında Sunum klasöründedir. 840 dosya ve 349 ek kopya yerine 487 benzersiz dosya bulunur. SHA-256 listesi, 646 yerel bağlantı ve önceki konuların hedefleri doğrulandı. Ayrı klasöre açılan ZIP üzerinden Academic.ps1 ve Start.ps1 ile temiz kurulum ve HTTP 200 doğrulandı. 111 geçiş, 916 katalog girdisi, 34 iş tablosu ve 65 ilişki korundu. Uygulama ve sınama kaynakları değişmedi. 227 sınama yeniden çalıştırılmadı.
+
 ## v3.0.1 · Akademik belge düzeltmesi
 
 YYS_V3_Demo_Academic300 salt okunur denetlendi. 111 geçiş ve 916 katalog girdisi doğrulandı. [Katalog](catalog-current-tr.md) 34 iş tablosunu ve 2 teknik tabloyu ayrı sayar. 239 iş alanı ve 65 bağlantı SQL, model, sözlük ve iki ER çıktısıyla karşılaştırıldı. Kapak düzeltildi. Raporun 10 ve sunumun 3 sayfası yeniden yazdırılıp metin ve görüntü olarak incelendi. Önceki 227 sınama sonucu korundu. Uygulama, geçişler ve veriler değiştirilmedi. Paket komutu `./scripts/Package.ps1 -Academic`.

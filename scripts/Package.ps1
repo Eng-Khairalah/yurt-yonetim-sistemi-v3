@@ -10,14 +10,14 @@ if((Test-Path -LiteralPath "$root/.local") -and ((Get-Item -LiteralPath "$root/.
     throw 'Yerel paket yolu bağlantı olamaz.'
 }
 $version=(Get-Date -Format 'yyyyMMdd-HHmmss')+'-'+[guid]::NewGuid().ToString('N').Substring(0,8)
-$work=if($Academic){Join-Path $root ('.local/akademik-v3.0.1-'+$version)}else{Join-Path $root ('.local/inceleme-'+$version)}
+$work=if($Academic){Join-Path $root ('.local/akademik-v3.0.2-'+$version)}else{Join-Path $root ('.local/inceleme-'+$version)}
 if(Test-Path -LiteralPath $work){throw 'Paket hedefi dolu.'}
 $stage=Join-Path $work 'submission'
 $app=Join-Path $stage 'Uygulama'
-$zip=if($Academic){Join-Path $work 'YYS-V3-v3.0.1-Akademik-Teslim.zip'}else{Join-Path $work "YYS-V3-Inceleme-$version.zip"}
+$zip=if($Academic){Join-Path $work 'YYS-V3-v3.0.2-Akademik-Teslim.zip'}else{Join-Path $work "YYS-V3-Inceleme-$version.zip"}
 $groups=[ordered]@{
- '01-Proje-Raporu'=@('docs/sunum-tr.pdf','docs/sunum-tr.html','docs/rapor.html','docs/rapor.pdf','docs/evidence/ui/*','docs/requirements-tr.md','docs/tests-tr.md','docs/ui-actions-tr.md','docs/reads-tr.md','docs/writes-tr.md')
- '02-ER-Diyagrami'=@('docs/er.*','docs/catalog-current-tr.md','docs/model.json','docs/dictionary-tr.md','docs/business-rules-tr.md','scripts/Diagram.py')
+ '01-Proje-Raporu'=@('docs/rapor.pdf','docs/rapor.html','docs/evidence/ui/*','docs/requirements-tr.md','docs/tests-tr.md','docs/ui-actions-tr.md','docs/reads-tr.md','docs/writes-tr.md')
+ '02-ER-Diyagrami'=@('docs/er.svg','docs/er.mmd','docs/catalog-current-tr.md','docs/model.json','docs/dictionary-tr.md','docs/business-rules-tr.md','scripts/Diagram.py')
  '03-Veritabani-ve-Tablolar'=@('database/00-*','database/01-*','database/02-*','database/03-*','database/04-*','database/10-tests/catalog.sql','database/11-*','database/migrations.txt','database/catalog.txt')
  '04-Ornek-Veriler'=@('database/08-*')
  '05-SQL-Sorgulari'=@('database/09-*','docs/evidence/queries.txt','docs/evidence/reports.txt')
@@ -41,6 +41,9 @@ try {
     } elseif(Test-Path -LiteralPath Kaynaklar.txt){
         $files=Get-Content -LiteralPath Kaynaklar.txt
     } else { throw 'Kaynak listesi bulunamadı.' }
+    # Sunum teslimin parçası değildir. Kaynak ZIP'ten yeniden paketlemede bulunmayabilir.
+    $slides=@($files | Where-Object {$_ -match '(^|/)(sunum|presentation|slides?)[^/]*\.(pdf|html|pptx?)$'})
+    $files=@($files | Where-Object {$_ -notin $slides})
     Test-YysDocumentLinks $root $files
     $null=[IO.Directory]::CreateDirectory($app)
     foreach($file in $files){
@@ -54,44 +57,84 @@ try {
         Copy-YysFile $source (Join-Path $app $file)
     }
     $files | Set-Content -LiteralPath "$app/Kaynaklar.txt" -Encoding utf8
-    foreach($group in $groups.Keys){
-        foreach($pattern in $groups[$group]){
-            $matchesForPattern=@($files | Where-Object {$_ -like $pattern})
-            if(!$matchesForPattern.Count){ throw "Eksik kaynak $pattern" }
-            foreach($file in $matchesForPattern){
-                $relative=if($group -eq '08-Transactions'){$file}else{$file -replace '^docs/',''}
-                $copy="$stage/$group/$relative"
-                Copy-YysFile "$app/$file" $copy
-                if($relative.EndsWith('.md')){
-                    $prefix=if($group -eq '08-Transactions'){'../../'}else{'../'}
-                    $body=Get-Content -LiteralPath $copy -Raw
-                    [regex]::Replace($body,'\]\((?!https?://|#)',"](${prefix}Uygulama/docs/") |
-                        Set-Content -LiteralPath $copy -Encoding utf8 -NoNewline
-                }
+    $excludedHashes=@{}
+    foreach($slide in $slides){
+        if($slide -notmatch '^docs/[a-zA-Z0-9_.-]+\.(pdf|html|pptx?)$'){throw "Sunum yolunu inceleyin. $slide"}
+        $source=Join-Path $root $slide
+        if((Get-Item -Force -LiteralPath $source).Attributes -band [IO.FileAttributes]::ReparsePoint){throw "Bağlantı kabul edilmez. $slide"}
+        $excludedHashes[(Get-YysHash $source)]=$slide
+        Copy-YysFile $source "$work/Sunum/$(Split-Path $slide -Leaf)"
+    }
+
+    # Konu klasörleri dosya kopyaları yerine çevrimdışı bağlantılar içerir.
+    $guide=Get-Content -LiteralPath "$app/docs/teslim-tr.md"
+    $topics=[ordered]@{}
+    foreach($line in $guide){
+        if($line -match '^\|([0-9]{2}-[^|]+)\|([^|]+)\|$'){
+            $topics.Add($Matches[1],$Matches[2])
+        }
+    }
+    if($groups.Count -ne 9 -or ($topics.Keys -join ',') -cne ($groups.Keys -join ',')){throw 'Teslim başlıklarını denetleyin.'}
+    $nav=foreach($group in $groups.Keys){
+        '<a href="../'+$group+'/index.html">'+$group.Substring(0,2)+'</a>'
+    }
+    $index=@(
+        $guide[0]
+        ''
+        'ZIP dosyasını tümüyle çıkarın. Tarayıcıda ilk bölümün index.html dosyasını açın. Üstteki numaralar dokuz bölüm arasında geçiş sağlar. Tüm bağlantılar aynı Uygulama klasöründeki dosyalara gider.'
+        ''
+        '[PDF rapor](Uygulama/docs/rapor.pdf) · [ER diyagramı](Uygulama/docs/er.svg) · [Veri sözlüğü](Uygulama/docs/dictionary-tr.md) · [Teslim rehberi](Uygulama/docs/teslim-tr.md)'
+        ''
+        '## Dokuz bölüm'
+        ''
+        foreach($group in $groups.Keys){
+            $links=foreach($pattern in $groups[$group]){
+                $matched=@($files | Where-Object {$_ -like $pattern})
+                if(!$matched.Count){throw "Eksik kaynak $pattern"}
+                foreach($file in $matched){'<li><a href="../Uygulama/'+$file+'">'+$file+'</a></li>'}
             }
+            $heading=$group.Replace('-',' ')
+            $intro=[Net.WebUtility]::HtmlEncode(($topics[$group] -replace '\[([^\]]+)\]\([^)]+\)','$1'))
+            $null=[IO.Directory]::CreateDirectory("$stage/$group")
+            @"
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$heading · YYS V3</title>
+<style>
+body{max-width:54rem;margin:3rem auto;padding:0 1rem;color:#163347;font:1rem/1.6 system-ui}
+nav{display:flex;flex-wrap:wrap;gap:.6rem}nav a{padding:.3rem .7rem;background:#eaf5f1}
+a{color:#00665e;overflow-wrap:anywhere}li{padding:.4rem 0;border-bottom:1px solid #d3dfe2}
+</style></head><body>
+<nav aria-label="Teslim bölümleri">$($nav -join ' ')</nav>
+<h1>$heading</h1><p>$intro</p>
+<ul>$($links -join [Environment]::NewLine)</ul>
+<a href="../Uygulama/README.md">Kurulum</a> · <a href="../SHA256.txt">SHA-256</a>
+</body></html>
+"@ | Set-Content -LiteralPath "$stage/$group/index.html" -Encoding utf8
+            "- [$heading]($group/index.html)"
         }
-    }
-    $index=foreach($line in Get-Content "$app/docs/teslim-tr.md"){
-        if($line.StartsWith('[Kurulum kılavuzu]')){
-            'Önce ZIP dosyasını açın. [Kurulum kılavuzu](Uygulama/README.md) için Uygulama dizinine geçin.'
-        } elseif($line -match '^\|([0-9]{2}-[^|]+)\|'){
-            $folder=$Matches[1]
-            if(!$groups.Contains($folder)){throw "Bilinmeyen konu $folder"}
-            if($folder -eq '08-Transactions'){$folder+='/docs'}
-            $line.Replace('](',"]($folder/")
-        } else {
-            $line.Replace('](','](Uygulama/docs/').Replace('Paket kökündeki `SHA256.txt` dosyası','[Dosya özetleri](SHA256.txt)')
-        }
-    }
+        ''
+        '## Kurulum'
+        ''
+        'PowerShell 7.4 veya üzeri ile Uygulama klasöründe ilk kurulum için ./scripts/Academic.ps1 çalıştırın. Ardından ./scripts/Start.ps1 -Database YYS_V3_Demo_Academic300 -Port 5510 komutunu kullanın. Aynı kurulumda sonraki açılışlarda yalnızca ikinci komutu çalıştırın.'
+        ''
+        '[Ön koşullar ve alternatif veritabanı adı](Uygulama/README.md) · [Kaynak listesi](Uygulama/Kaynaklar.txt) · [Dosya özetleri](SHA256.txt)'
+    )
     $index | Set-Content "$stage/OKU.md" -Encoding utf8
     $list=Get-ChildItem -LiteralPath $stage -Force -File -Recurse
     $hashes=@{}
+    $byHash=@{}
     foreach($f in $list){
         $name=[IO.Path]::GetRelativePath($stage,$f.FullName).Replace('\','/')
-        $hashes[$name]=Get-YysHash $f.FullName
+        $hash=Get-YysHash $f.FullName
+        if($excludedHashes.ContainsKey($hash)){throw "Sunum kopyası $name"}
+        if($byHash.ContainsKey($hash)){throw "Yinelenen içerik $name / $($byHash[$hash])"}
+        $byHash[$hash]=$name
+        $hashes[$name]=$hash
     }
     $hashes.Keys | Sort-Object | ForEach-Object {"$($hashes[$_])  $_"} | Set-Content "$stage/SHA256.txt"
     $hashes['SHA256.txt']=Get-YysHash "$stage/SHA256.txt"
+    if($byHash.ContainsKey($hashes['SHA256.txt'])){throw 'Özet listesi yinelendi.'}
     [IO.Compression.ZipFile]::CreateFromDirectory($stage,$zip)
     $archive=[IO.Compression.ZipFile]::OpenRead($zip)
     try {

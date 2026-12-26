@@ -8,11 +8,11 @@ Bir yurdun öğrenci kaydını, yatak ve konaklama geçmişini, tahakkuk ve öde
 
 [REV-001–030](docs/manual-review-progress.md) · [REV-031–044](docs/manual-review-phase-2-progress.md) · [Bağımsız sınama](docs/qa-verification-tr.md)
 
-## Akademik teslim · v3.0.1
+## Akademik teslim · v3.0.2
 
 111 geçiş sonunda 34 iş tablosu (yys) ve 2 teknik tablo (dbo) bulunur. [Güncel SQL Server kataloğu](docs/catalog-current-tr.md) 36 tabloyu ayrı ayrı gösterir. ER diyagramı iş şemasını kapsar.
 
-[Üç sayfalık sunum ve canlı gösterim](docs/sunum-tr.pdf) · [Kabul kaydı](docs/tests-tr.md) · [Arapça çalışma kılavuzu](docs/study-ar.md)
+[Dokuz bölümün rehberi](docs/teslim-tr.md) · [Kabul kaydı](docs/tests-tr.md) · [Arapça çalışma kılavuzu](docs/study-ar.md)
 
 REV-001–044 için son kullanıcı kabulü tamamlandı. Uygulama kaynağı a5d1b9c ile aynıdır. Kurulum için Windows, PowerShell 7.4+, yerel SQL Server Express (`.\SQLEXPRESS`), ODBC sqlcmd, .NET 10 SDK ve Node.js ile npm gerekir. İlk kurulum paket indirmek için ağ bağlantısı ister. Ayrıntılar aşağıdaki Kurulum bölümündedir.
 
@@ -25,7 +25,7 @@ ZIP'i tamamen çıkarın. PowerShell'i `Uygulama` dizininde açın. İlk komut y
 
 Yazdırılan yerel adresi açın. 5510 doluysa başlatıcı başka bir boş port seçer. Beş hesabın ayrı üretilen parolaları `.local/YYS_V3_Demo_Academic300.json` dosyasındadır. Dosyayı yansıtmayın veya göndermeyin. Durdurmak için başlatma komutunun sonuna `-Stop` ekleyin.
 
-Academic.ps1 dolu hedefi reddeder. Farklı bir kurulum için ilk komuta örneğin `-Database YYS_V3_Demo_Academic301` ekleyin. Başlatma ve durdurmada da aynı adı kullanın. Program tarihleri kurulum gününe göre belirlenir. Standart kurulum ve sınama senaryoları aşağıda ayrıca açıklanmıştır.
+Academic.ps1 dolu hedefi reddeder. Farklı bir kurulum için ilk komuta örneğin `-Database YYS_V3_Demo_Academic302` ekleyin. Başlatma ve durdurmada da aynı adı kullanın. Program tarihleri kurulum gününe göre belirlenir. Standart kurulum ve sınama senaryoları aşağıda ayrıca açıklanmıştır.
 
 ## Üç portal
 
@@ -89,12 +89,12 @@ Yeni geniş veri kümesinde Genel Bakış'tan **Ara** veya Ctrl+K ile 1042'yi a�
 ```powershell
 ./scripts/Test.ps1 -Screenshots
 node ./scripts/Report.cjs
-./scripts/Package.ps1
+./scripts/Package.ps1 -Academic
 ```
 
 SQL, rapor, API, tarayıcı ve regresyon ayrı hedeflerde çalışır. Geçiş ve örnek veri kontrolleri de yeni test veritabanları kullanır. İkinci bir test koşumunu aynı anda başlatmayın. Tarayıcı görselleri için `-Screenshots` isteğe bağlıdır. Test verileri ve tanı kayıtları yerelde kalır. Sonuçların açıklaması [test defterinde](docs/tests-tr.md), izlenebilirliği [kabul matrisindedir](docs/requirements-tr.md).
 
-Paketleme betiği dokuz konu dizinini, çalıştırılabilir kaynakları, [kaynak dizinini](docs/teslim-tr.md) ve SHA-256 listesini `.local/inceleme-<sürüm>` altında üretir. Sürümlü ZIP yeniden açılır. Betik dosya özetlerini ve yerel bağlantıları denetler. `acilan/OKU.md` konu dizinlerine gider. Önceki teslim yerinde kalır.
+`-Academic` seçeneği `.local/akademik-v3.0.2-<sürüm>` altında teslim ZIP’ini oluşturur. Kaynakta varsa sunum dosyaları ZIP dışında `Sunum` klasörüne ayrılır. Betik yinelenen içeriği reddeder, ZIP’i açar ve SHA-256 özetleri ile yerel bağlantıları doğrular. `OKU.md` ve dokuz bölümün `index.html` dosyaları aynı `Uygulama` ağacına bağlanır. Rapor ve katalog v3.0.1 belge sürümünü korur.
 
 ## Tasarım ve sınırlar
 

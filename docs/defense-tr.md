@@ -2,7 +2,7 @@
 
 111 geçiş sonunda 34 iş tablosu (yys) ve 2 teknik tablo (dbo) bulunur. [Güncel SQL Server kataloğu](catalog-current-tr.md) 36 tabloyu ayrı ayrı gösterir. ER diyagramı iş şemasını kapsar.
 
-[Akademik sunum](sunum-tr.pdf) YYS_V3_Demo_Academic300 üzerinde salt okunur adımlar içerir. Aşağıdaki yazma deneyleri için ayrı bir deneme veritabanı kullanın.
+Ayrı tutulan akademik sunum YYS_V3_Demo_Academic300 üzerinde salt okunur adımlar içerir. [Teslim rehberinden](teslim-tr.md) rapor ve kurulum bilgilerine ulaşabilirsiniz. Aşağıdaki yazma deneyleri için ayrı bir deneme veritabanı kullanın.
 
 ## 0111 için canlı savunma
 
