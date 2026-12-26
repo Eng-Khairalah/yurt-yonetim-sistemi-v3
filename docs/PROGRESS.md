@@ -1,5 +1,7 @@
 # YYS V3 uygulama günlüğü
 
+0106 teslim kontrolü · feature/final-manual-review-corrections · [958a6ab](https://github.com/Eng-Khairalah/yurt-yonetim-sistemi-v3/commit/958a6ab55c037eb9911dd688c4911e14b3eeb333) sonrası paket dizini düzeltildi. 30/30 ve hedefli tekrar dahil 225/225. YYS-V3-Inceleme-20261226-082243-48989a0a.zip, SHA256 3B4BE3364525489EBDBDCDF6884B929258D4BF83352E55E1FF296F6B30998837. 806 dosya, 460 kaynak. YYS_V3_Test_Review106 temiz Release kurulumu, 304 öğrenci, 106 geçiş, DBCC ve 5497 üzerinde 99 OpenAPI işlemi doğrulandı. Deneme sunucusu durduruldu. Birleştirme durumu için GitHub üzerinde bu dalın PR kaydına bakın.
+
 Son inceleme · 0106 · [30 düzeltme ve devam noktası](manual-review-progress.md) · [Önceki 28 gereksinim](functional-upgrade-progress.md). Özgün gösterim hedefini yükseltmeyin.
 
 Kurtarma sırasında git log --oneline, git status -sb ve git ls-remote origin ile son kaydı ve eşitlemeyi kontrol et. Gönderim kesilirse yalnız doğrulanmış uzak hedefe eksik kayıtları sırayla gönder. Yerel çalışma bilgileri .local altında kalır.
