@@ -8,7 +8,9 @@ Bir yurdun öğrenci kaydını, yatak ve konaklama geçmişini, tahakkuk ve öde
 
 [REV-001–030](docs/manual-review-progress.md) · [REV-031–044](docs/manual-review-phase-2-progress.md) · [Bağımsız sınama](docs/qa-verification-tr.md)
 
-## Akademik teslim · v3.0.0
+## Akademik teslim · v3.0.1
+
+111 geçiş sonunda 34 iş tablosu (yys) ve 2 teknik tablo (dbo) bulunur. [Güncel SQL Server kataloğu](docs/catalog-current-tr.md) 36 tabloyu ayrı ayrı gösterir. ER diyagramı iş şemasını kapsar.
 
 [Üç sayfalık sunum ve canlı gösterim](docs/sunum-tr.pdf) · [Kabul kaydı](docs/tests-tr.md) · [Arapça çalışma kılavuzu](docs/study-ar.md)
 

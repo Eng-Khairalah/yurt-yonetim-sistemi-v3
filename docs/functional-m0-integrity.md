@@ -1,5 +1,7 @@
 # M0 — Oda ve yatak bütünlüğü (ön inceleme)
 
+> Tarihsel kayıt. Sayılar ilgili aşamanın verileridir. Son teslim için [doğrulanmış kataloğa](catalog-current-tr.md) bakın.
+
 Base: b615656edf49ced0bb9fb5adf52945ef9e563265.
 
 ## Verified source findings

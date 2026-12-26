@@ -1,5 +1,7 @@
 # YYS V3 düzeltme ve kabul planı
 
+> Tarihsel kayıt. Sayılar ilgili aşamanın verileridir. Son teslim için [doğrulanmış kataloğa](catalog-current-tr.md) bakın.
+
 ## Başlangıç ve sınırlar
 
 Çalışma dalı `feature/role-portals-and-navigation`. Başlangıç `00947fa8248fbae684c2d089c8e66bfe58e99880`. Her iki uzak dal aynı noktadaydı. Ana dal ve önceki teslim korunur. Mevcut iki veritabanında sahiplik, 26 sıra ve dosya özeti, 17 iş tablosu ve 15 FK okuma yoluyla eşleşti. Gösterimde 305 öğrenci vardı. İlk kurulumdaki 304 kişilik kurgu ile aynı durum varsayılmaz.

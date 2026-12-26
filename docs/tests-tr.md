@@ -1,5 +1,9 @@
 # Doğrulama defteri
 
+## v3.0.1 · Belge doğrulaması
+
+111 geçiş sonunda 34 iş tablosu (yys) ve 2 teknik tablo (dbo) bulunur. [Güncel SQL Server kataloğu](catalog-current-tr.md) 36 tabloyu ayrı ayrı gösterir. ER diyagramı iş şemasını kapsar. Bu sürümde uygulama değişmedi. Kabul sonuçları önceki koşumdan aktarıldı.
+
 ## v3.0.0 · Son kabul
 
 Kullanıcı REV-001–044 kapsamındaki son manuel incelemeyi onayladı. [Onaylanan kaynak](https://github.com/Eng-Khairalah/yurt-yonetim-sistemi-v3/commit/a5d1b9cd72c9c551712e00956e92921063f33453) ve [birleştirme kaydı](https://github.com/Eng-Khairalah/yurt-yonetim-sistemi-v3/pull/5) temel alındı. Uygulama, şema ve önceki geçişler korunur. Aşağıdaki 227 sonuç onaylı koşuma aittir. Akademik kurulum ve sunum denetimleri ayrıca değerlendirilir.
@@ -29,7 +33,7 @@ Edge üzerinde yeni bina ve yeni müdürle tr-TR, ar-SA, ar-YE ve en-US ayarlar�
 - block-shifts artık yıllık görevlendirmeyi vardiya olarak saymaz. Gerçek çakışma, kapsam, sınır ve eşzamanlı istekleri denetler.
 - program-ui kararı program ayrıntısında arar. portal-leave-ui gereksiz yönergenin kaldırıldığını ve okunan bildirimin yalnız geçmişte kaldığını denetler.
 
-## 0106 son kabul sınamaları
+## Tarihsel sonuçlar · 0106 kabul sınamaları
 
 Uygulama c526b39. PowerShell 7 ile scripts/Test.ps1 koşumu 0ae26afc93ff. Kaynak arşivi üzerinden yeni veritabanları kullanıldı. [REV-001–030 kanıtları](manual-review-progress.md) · [Bağımsız sınama yönergesi](qa-verification-tr.md)
 
@@ -54,7 +58,7 @@ Yerel çalışma kaydı .local/qa-c526b397/all.log dosyasındadır. Ham günlük
 
 Kurulumdan sonra kökte PowerShell 7 ile `./scripts/Test.ps1 -Screenshots` çalıştırın. Komut beş ana hedef oluşturur. Geçiş, katalog ve örnek veri deneyleri ek yalıtılmış hedefler kullanır. `_Sql` boş şemada başlar. `_Reports` dört öğrencili küçük örneği, `_Api`, `_Browser` ve `_Regression` geniş örneğin ayrı kopyalarını kullanır. SQL, HTTP ve Chrome aynı bilgisayardadır. Testlerin oluşturduğu veritabanları silinmez. Çıktı `.local/run-<kimlik>/test.txt`, görseller aynı dizindeki `ui` altındadır. Test kayıtları kişisel veri içermez. Erişim dosyalarını paylaşmayın.
 
-## Portal sürümü · 8a1ca5d3cf3d
+## Tarihsel sonuçlar · Portal sürümü · 8a1ca5d3cf3d
 
 23 Aralık 2026 tarihinde a0d98c0 kaynaklarıyla kökten tam koşum tamamlandı. Kilitli .NET bağımlılıkları, derleme, ESLint, TypeScript ve 76 HTTP yöntem–yol çifti doğrulandı. Test keşfi 61 dosyada 98 Playwright sınaması belirledi.
 

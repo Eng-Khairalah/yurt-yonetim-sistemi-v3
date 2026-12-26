@@ -1,5 +1,9 @@
 # YYS V3 uygulama günlüğü
 
+## v3.0.1 · Akademik belge düzeltmesi
+
+YYS_V3_Demo_Academic300 salt okunur denetlendi. 111 geçiş ve 916 katalog girdisi doğrulandı. [Katalog](catalog-current-tr.md) 34 iş tablosunu ve 2 teknik tabloyu ayrı sayar. 239 iş alanı ve 65 bağlantı SQL, model, sözlük ve iki ER çıktısıyla karşılaştırıldı. Kapak düzeltildi. Raporun 10 ve sunumun 3 sayfası yeniden yazdırılıp metin ve görüntü olarak incelendi. Önceki 227 sınama sonucu korundu. Uygulama, geçişler ve veriler değiştirilmedi. Paket komutu `./scripts/Package.ps1 -Academic`.
+
 ## v3.0.0 · Akademik teslim
 
 REV-001–044 kullanıcı kabulü tamamlandı. Onaylanan a5d1b9c üzerindeki uygulama ve 111 geçiş aynen korundu. 227/227 önceki kanıt yeniden kullanıldı. Ayrı dizinde Academic.ps1 ile temiz kurulum, 111 dosya özeti, 916 katalog satırı, DBCC, 100 OpenAPI işlemi ve Chrome üzerinde beş bağımsız hesap doğrulandı. B binasında 2 boş yatak ve 1 bakım yatağı olduğu SQL ile karşılaştırıldı. İki öğrenci yalnız kendi taleplerini ve programlarını gördü. Başka bilgisayarda kurulum sınanmadı.

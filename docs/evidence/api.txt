@@ -1,3 +1,6 @@
+TARİHSEL KANIT · Önceki sınama ortamı
+Güncel veritabanı için catalog-current.txt ve schema-current.txt dosyalarına bakın.
+
 Test run for tests\ApiTests\bin\Debug\net10.0\ApiTests.dll (.NETCoreApp,Version=v10.0)
   Passed ApiTests.SqlHatasiGuvenliYanitUretir(number: 2627, status: 409, code: "conflict") [203 ms]
   Passed ApiTests.SqlHatasiGuvenliYanitUretir(number: 51003, status: 409, code: "stale") [< 1 ms]

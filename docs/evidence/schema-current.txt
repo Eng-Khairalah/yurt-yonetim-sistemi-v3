@@ -1,0 +1,24 @@
+YYS V3 · v3.0.1 · Güncel katalog · YYS_V3_Demo_Academic300 · 0111
+
+|Ölçüm|yys · iş|dbo · teknik|Toplam|
+|---|---:|---:|---:|
+|Tablo|34|2|36|
+|Alan|239|9|248|
+|PRIMARY KEY|34|2|36|
+|FOREIGN KEY|65|0|65|
+|UNIQUE kısıtı|20|1|21|
+|CHECK|52|1|53|
+|DEFAULT|16|2|18|
+|Dizin (PK ve UQ dahil)|82|3|85|
+|Görünüm|4|0|4|
+|Saklı yordam|81|0|81|
+|Tetikleyici|33|0|33|
+|İşlev|9|0|9|
+
+111 geçişin sırası ve dosya özetleri ile 916 referans katalog girdisi doğrulandı. Bu girdiler farklı türde tanımlar içerir ve tablo sayısını göstermez. sys.tables, sys.columns, sys.objects, sys.foreign_key_columns ve sys.indexes üzerinden ayrıca sayım yapıldı. DBCC CHECKCONSTRAINTS ihlal döndürmedi. Devre dışı dizin, tetikleyici, FK veya CHECK bulunmadı. Tüm FK ve CHECK kısıtları güvenilir durumda.
+
+İş şemasında 34 PK ve 20 UNIQUE kısıtının dizinlerine ek olarak 14 bağımsız tekil dizin ve 14 diğer dizin vardır. İşlevlerin 2 tanesi skaler, 7 tanesi satır içi tablo değerlidir. Tüm dış anahtarlar yys içindedir ve üst tablonun Id alanını gösterir. Silme ve güncelleme eylemleri NO_ACTION biçimindedir.
+
+Geniş sentetik örnekte 6 bina, 99 oda ve 389 yatak bulunur. 242 dolu, 138 boş ve 9 bakımda yatak vardır. Öğrenci sayısı 304, konaklama 243, yerleştirme 244, tahakkuk 483 ve makbuz 403 olarak ölçüldü. Bu sayılar değişebilir.
+
+Ayrıntılı döküm catalog-current.txt dosyasındadır. catalog.txt ve schema.txt ilk deneylere ait tarihsel kayıtlardır. phase2-tests.txt önceki kabul koşumudur.

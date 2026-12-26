@@ -1,5 +1,7 @@
 # İşlevsel yükseltme
 
+> Tarihsel kayıt. Sayılar ilgili aşamanın verileridir. Son teslim için [doğrulanmış kataloğa](catalog-current-tr.md) bakın.
+
 M7 · feature/functional-improvements · Son doğrulanan değişiklik [c33bb4b](https://github.com/Eng-Khairalah/yurt-yonetim-sistemi-v3/commit/c33bb4bed453bed5856b548af2946f001ee14323). [Kurulum ve yetkiler](functional-upgrade-tr.md) · [M0](functional-m0-integrity.md)
 
 İşlev satırları hedefli sınamaları gösterir. Toplu koşumun yerine geçmez. 0092–0099 testte uygulandı. YYS_V3_Test_Func9b0142 için bekleyen geçiş yok. Asıl hedefe uygulanmadı. Ana dal birleştirme kapısı açık değildir.

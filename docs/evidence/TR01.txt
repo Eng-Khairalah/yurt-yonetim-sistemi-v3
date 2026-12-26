@@ -1,3 +1,6 @@
+TARİHSEL KANIT · Önceki sınama ortamı
+Güncel veritabanı için catalog-current.txt ve schema-current.txt dosyalarına bakın.
+
 Id
 --
 2

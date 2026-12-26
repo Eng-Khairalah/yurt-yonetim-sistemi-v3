@@ -1,3 +1,6 @@
+TARİHSEL KANIT · Önceki sınama ortamı
+Güncel veritabanı için catalog-current.txt ve schema-current.txt dosyalarına bakın.
+
 SSMS gösterimi • SQL Server Express, Invoke-YysSql, geniş test kopyası
 Demo.sql • Önce
 A101-02|Dolu|1042

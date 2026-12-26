@@ -1,3 +1,6 @@
+TARİHSEL KANIT · Önceki sınama ortamı
+Güncel veritabanı için catalog-current.txt ve schema-current.txt dosyalarına bakın.
+
 DB02 • Konaklama için çakışan yerleştirme reddedildi. Hata 51007
 DB02 • Yatak için çakışan yerleştirme reddedildi. Hata 51007
 DB02 • Bitişik konaklama kabul edildi, çakışan reddedildi. Hata 51007

@@ -1,3 +1,6 @@
+TARİHSEL KANIT · Önceki sınama ortamı
+Güncel veritabanı için catalog-current.txt ve schema-current.txt dosyalarına bakın.
+
 Number Konaklama Yatak EndAt Paid Balance
 ------ --------- ----- ----- ---- -------
 1042 1 B204-01 NULL 300.00 700.00

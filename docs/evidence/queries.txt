@@ -1,3 +1,6 @@
+TARİHSEL KANIT · Önceki sınama ortamı
+Güncel veritabanı için catalog-current.txt ve schema-current.txt dosyalarına bakın.
+
 Q01 geçti (2 satır)
 1042|İpek Şahin|A|101|02
 1043|Çağrı Öztürk|A|101|01

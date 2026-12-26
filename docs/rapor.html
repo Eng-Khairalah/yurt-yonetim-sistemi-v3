@@ -110,11 +110,11 @@ figcaption { margin-top:2.4mm }
 <path d="M279 121v-14h51v14m14 0v-14h28v14m14 0v-14h46v14" fill="#f7d895"/>
 </svg>
 </div>
-<div class="label">Proje raporu &nbsp; / &nbsp; Özet</div>
+<div class="label">Proje raporu &nbsp; / &nbsp; v3.0.1</div>
 <p>Bir öğrenci oda değiştirdiğinde önceki yatağın ne zaman boşaldığı ve öğrenci ayrıldığında hangi borçların açık kaldığı geriye dönük olarak bulunabilmelidir. Bu çalışma, barınma ve tahsilat işlemlerini aynı konaklama kaydı üzerinden izleyen bir öğrenci yurdu uygulamasını ele alır.</p>
 <p>Önce SQL Server üzerinde iş kuralları ve bütünlük kısıtları tanımlandı. Ardından ASP.NET Core hizmeti ile React arayüzü bu modele bağlandı. Deneylerde eşzamanlı istekler, yarıda kesilen oda değişimi ve yinelenen ödemeler incelendi.</p>
 <div class="facts">
-<div><b>32</b>İş verisi tablosu</div>
+<div><b>34</b>İş verisi tablosu</div>
 <div><b>12</b>Sonucu karşılaştırılan sorgu</div>
 <div><b>3</b>İki bağlantılı yarış senaryosu</div>
 </div>
@@ -184,8 +184,8 @@ figcaption { margin-top:2.4mm }
 <tr><td>Filtreli tekil dizin</td><td>Öğrenci başına bir açık konaklama, konaklama ve yatak başına birer açık yerleştirme korunur. M15 doğrudan eklemede üç dizinden ayrı ayrı 2601 aldı. usp_CheckIn daha önce 51002 verir.</td></tr>
 </tbody></table>
 <h3>Son katalog</h3>
-<p>111 geçiş sonunda yys şemasında 34 tablo, 239 alan, 65 yabancı anahtar, 52 CHECK ve 4 görünüm vardır. Teknik geçiş ve örnek veri günlükleri bu sayılara katılmaz. Değiştirilen dosya özeti kurulumu durdurur.</p>
-<p class="src">DB01 · DB02 &nbsp; / &nbsp; docs/evidence/catalog.txt · schema.txt · transactions.txt · run.txt</p>
+<p>111 geçiş sonunda yys şemasında 34 tablo, 239 alan, 65 yabancı anahtar, 52 CHECK ve 4 görünüm vardır. dbo şemasındaki 2 teknik tabloyla toplam 36 tablo vardır.</p>
+<p class="src">DB01 · DB02 &nbsp; / &nbsp; docs/evidence/catalog-current.txt · schema-current.txt</p>
 <footer><span>Yurt Yönetim Sistemi · Proje raporu</span><b>03 / 10</b></footer>
 </section>
 
@@ -237,7 +237,7 @@ figcaption { margin-top:2.4mm }
 <p>StaffDuty.AssignmentId vardiyayı görevlendirmeye bağlar. Aynı binada yıllık görev içinde 08.00–12.00 ve 12.00–16.00 geçerlidir. Çakışan vardiya reddedilir.</p></div>
 </div>
 <h3>Çok satırlı işlem deneyi</h3>
-<p>33 tetikleyici değişen değerleri <code>inserted</code> ve <code>deleted</code> kümelerinden okur. TR01’de dört izin ekleme, iki durum değişikliği ve iki silme kaydı gözlendi. Değerleri değiştirmeyen UPDATE iz eklemedi. Geçerli ve geçersiz satırları birlikte taşıyan INSERT, UPDATE ve DELETE komutlarının her biri 51009 ile bütünüyle reddedildi.</p>
+<p>33 tetikleyici değişen değerleri <code>inserted</code> ve <code>deleted</code> kümelerinden okur. Tarihsel TR01 deneyinde dört izin ekleme, iki durum değişikliği ve iki silme kaydı gözlendi. Değerleri değiştirmeyen UPDATE iz eklemedi. Geçerli ve geçersiz satırları birlikte taşıyan INSERT, UPDATE ve DELETE komutlarının her biri 51009 ile bütünüyle reddedildi.</p>
 <p class="src">TR01 · LV01 · HR01 · OUT01 &nbsp; / &nbsp; docs/procedures-tr.md · triggers-tr.md · evidence/TR01.txt · procedures.txt</p>
 <footer><span>Yurt Yönetim Sistemi · Proje raporu</span><b>05 / 10</b></footer>
 </section>
@@ -246,7 +246,7 @@ figcaption { margin-top:2.4mm }
 <h2>Oda değişikliği yarıda kalırsa</h2>
 <p class="lead">Eski yerleştirmeyi kapatmak ve yenisini açmak tek bir işlemdir. İkinci adım başarısız olduğunda öğrencinin önceki yatağı açık kalmalıdır.</p>
 <h3>TX01 &nbsp; Kalıcılaştırma ve geri alma</h3>
-<p><code>usp_TransferBed</code> açık yerleştirmeyi ve hedefin uygunluğunu denetler. Dönemler <strong>[başlangıç, bitiş)</strong> biçimindedir. İlk devirde 32 numaralı yerleştirmenin bittiği 01.15.50,235 anında 33 numaralı yerleştirme başladı. Ortak sınır iki döneme birden ait değildir.</p>
+<p><code>usp_TransferBed</code> açık yerleştirmeyi ve hedefin uygunluğunu denetler. Dönemler <strong>[başlangıç, bitiş)</strong> biçimindedir. TX01 deneyinde 32 numaralı yerleştirmenin bittiği 01.15.50,235 anında 33 numaralı yerleştirme başladı. Ortak sınır iki döneme birden ait değildir.</p>
 <figure class="places">
 <div class="period"><strong>Başlangıç</strong><span class="a">01 · Dolu (32)</span><span class="empty">02 · Boş</span><span class="empty">03 · Boş</span></div>
 <div class="period"><strong>COMMIT</strong><span class="empty">01 · Boş</span><span class="b">02 · Dolu (33)</span><span class="empty">03 · Boş</span></div>
@@ -271,7 +271,7 @@ figcaption { margin-top:2.4mm }
 <section class="page" id="q">
 <header>YYS &nbsp; / &nbsp; Raporlama<span>06 &nbsp; REP01</span></header>
 <h2>On iki sorgunun sonuçları</h2>
-<p class="lead">Dört öğrencili sabit örnekte her sorgunun sıralı SQL çıktısı beklenen satırlarla karşılaştırıldı. Aşağıdaki satır sayıları SQL, HTTP yanıtı ve Raporlar ekranında eşleşti.</p>
+<p class="lead">Dört öğrencili tarihsel örnekte her sorgunun sıralı SQL çıktısı beklenen satırlarla karşılaştırıldı. Aşağıdaki satır sayıları SQL, HTTP yanıtı ve Raporlar ekranında eşleşti.</p>
 <table class="query">
 <thead><tr><th style="width:10%">Kod</th><th style="width:32%">Soru ve yöntem</th><th style="width:10%">Satır</th><th>Doğrulanan örnek sonuç</th></tr></thead>
 <tbody>
@@ -315,7 +315,7 @@ figcaption { margin-top:2.4mm }
 <section class="page" id="sonuc">
 <header>YYS &nbsp; / &nbsp; Bulgular<span>08 &nbsp; Ölçüm ve değerlendirme</span></header>
 <h2>Ölçümler, sınırlar ve sonuç</h2>
-<p class="lead">İlk teslimin on yedi kabul grubu için SQL betikleri, .NET sınamaları, arayüz bileşenleri ve Chrome akışları kullanıldı. Gruplar iş gereksinimlerini temsil eder. Kod kapsamı yüzdesi ölçülmedi.</p>
+<p class="lead">0111 kabul koşumunda 227 sınama geçti. Hata ve atlama yoktu. Aşağıdaki süreler ve tarayıcı gözlemleri ilk teslimden kalmadır. Kod kapsamı yüzdesi ölçülmedi.</p>
 <h3>Geniş veri kümesinde okuma maliyeti</h3>
 <p>İlk teslimde 304 öğrenci, 99 oda, 389 yatak, 243 konaklama, 244 yerleştirme, 483 tahakkuk ve 403 makbuz bulunan yerel veritabanı ölçüldü. İlk tur dışarıda bırakıldı. Her işlem 30 kez tekrarlandı. Geçici sonuç yazımı ölçüme dahil edildi. Ağ ve HTTP süresi ölçülmedi.</p>
 <table class="metrics">
@@ -332,7 +332,7 @@ figcaption { margin-top:2.4mm }
 <h3>Çalışmanın sınırları</h3>
 <p>Ortak yazma kilidi yüksek trafikte bekleme yaratabilir. Kimlik bağlamı sıfırlanırken görülen 596 hatasından sonra bağlantı havuzu kapatıldı. Deneyler tek bilgisayarda yürütüldü. Fiziksel telefon, farklı tarayıcı motorları, uzun süreli yük ve üretim dağıtımı sınanmadı.</p>
 <div class="note"><strong>Sonuç.</strong> İncelenen akışlarda oda değişikliği geçmişi korundu. Başarısız devirden sonra öğrenci aynı yatakta kaldı. Ödeme isteği tekrarlandığında bakiye ikinci kez azalmadı. Deneyi yeni verilerle yinelemek için PowerShell 7’de <code>./scripts/Test.ps1 -Screenshots</code> çalıştırılır.</div>
-<p class="src">Kaynaklar &nbsp; docs/tests-tr.md · docs/requirements-tr.md · docs/evidence/performance.txt · browser.txt · run.txt</p>
+<p class="src">Kaynaklar &nbsp; docs/tests-tr.md · docs/evidence/phase2-tests.txt · performance.txt · browser.txt · run.txt</p>
 <footer><span>Yurt Yönetim Sistemi · Proje raporu</span><b>09 / 10</b></footer>
 </section>
 <section class="page" id="portallar">

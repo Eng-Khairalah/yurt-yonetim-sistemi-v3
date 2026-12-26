@@ -1,5 +1,7 @@
 # Tarihli izin ve borç raporları
 
+> Tarihsel kayıt. Sayılar ilgili aşamanın verileridir. Son teslim için [doğrulanmış kataloğa](catalog-current-tr.md) bakın.
+
 İzin ve tahakkuk olayları İstanbul yerel saatiyle kaydedilir. Gün sonu için ertesi gün 00.00 sınırı kullanılır. Gözlemlenmemiş bir durumdan kesin sonuç çıkarılmaz.
 
 ## Q09 ve izin kararları

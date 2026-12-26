@@ -1,4 +1,4 @@
-# M10 başlangıç ölçümü
+# Tarihsel ölçüm · M10 başlangıç süresi
 
 04615b3 ile fc179e8 karşılaştırıldı. Aynı yalıtılmış geniş SQL örneği, Debug API, üretim web derlemesi ve Chrome kullanıldı. Bir ısınma turu hariç beş turun medyanları aşağıdadır. Bayt sütunu yalnız API GET yanıtlarının açılmış gövdesidir. Zaman, girişte form gönderiminden, yenilemede gezinmenin başından meşgul olmayan gösterge paneline kadardır.
 

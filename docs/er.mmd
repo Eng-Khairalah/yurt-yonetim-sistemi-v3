@@ -322,7 +322,7 @@ erDiagram
     Duty ||..o{ StaffDuty : DutyId
     Block |o..o{ StaffDuty : BlockId
     Account |o..o{ StaffDuty : CancelledBy
-    StaffDuty |o..o{ StaffDuty : PreviousId
+    StaffDuty |o..o| StaffDuty : PreviousId
     StaffDuty |o..o{ StaffDuty : AssignmentId
     Staff |o..o| Account : StaffId
     Student |o..o| Account : StudentId
@@ -346,12 +346,12 @@ erDiagram
     Block ||..o{ Admission : BlockId
     Account ||..o{ Admission : AssignedBy
     Account |o..o{ Admission : ClosedBy
-    Stay |o..o{ Admission : StayId
+    Stay |o..o| Admission : StayId
     Placement ||..o{ MoveRequest : PlacementId
     Bed ||..o{ MoveRequest : BedId
     Account ||..o{ MoveRequest : AccountId
     Account |o..o{ MoveRequest : ClosedBy
-    Placement |o..o{ MoveRequest : NewPlacementId
+    Placement |o..o| MoveRequest : NewPlacementId
     Stay ||..o{ ServiceTicket : StayId
     Account ||..o{ ServiceTicket : AccountId
     Block |o..o{ ServiceTicket : SharedBlockId

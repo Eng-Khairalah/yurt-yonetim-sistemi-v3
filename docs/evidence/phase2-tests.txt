@@ -1,3 +1,6 @@
+TARİHSEL KANIT · 0111 kabul koşumu
+Güncel veritabanı için catalog-current.txt ve schema-current.txt dosyalarına bakın.
+
 Koşum 75f70a568baf
 L07 OpenAPI 100 yöntem ve yol doğrulandı.
 L07 reports, 1 dosyada 1 sınama.

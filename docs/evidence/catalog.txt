@@ -1,3 +1,6 @@
+TARİHSEL KANIT · Önceki sınama ortamı · 17 iş tablosu
+Güncel veritabanı için catalog-current.txt ve schema-current.txt dosyalarına bakın.
+
 IsTablosu TeknikTablo FK Kontrol Varsayilan Dizin Gorunum Yordam Tetikleyici Gecis
 --------- ----------- -- ------- ---------- ----- ------- ------ ----------- -----
 17 1 15 17 7 40 2 20 10 26

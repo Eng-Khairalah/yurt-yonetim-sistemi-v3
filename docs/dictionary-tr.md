@@ -45,7 +45,8 @@ Her tablonun birincil anahtarı Id alanıdır. ? boş bırakılabilen alanı gö
 
 - Bir öğrencinin aynı anda tek açık konaklaması vardır. Yerleştirmede hem yatak hem konaklama için tek açık aralık bulunabilir.
 - Kullanıcı adı tekildir. StaffId ve StudentId yalnız dolu olduklarında tekildir. Öğrenci hesabı personele bağlanmaz. Bina müdürünün kapsamı tek binadır.
-- İptal edilen vardiya saklanır. Etkin vardiyada personel ve başlangıç birlikte tekildir. Aralık çakışması ayrıca denetlenir.
+- StaffDuty.PreviousId, Admission.StayId ve MoveRequest.NewPlacementId doluysa tekildir. Bir önceki kayda, kabul edilen konaklamaya veya yeni yerleştirmeye en fazla bir satır bağlanır.
+- İptal edilen vardiya saklanır. Etkin vardiyada StaffId, StartAt ve AssignmentId birlikte tekildir. Aralık çakışması ayrıca denetlenir.
 - Aynı hesap için teslim edilmemiş ve iptal edilmemiş ödeme isteği en fazla bir tanedir. İptal ayrı kayıttır. Bakiye tahakkuk ve geçerli makbuzlardan türetilir.
 - AuditEvent.RecordId farklı varlıkları gösterdiğinden tek bir tabloya başvurmaz. Geçmişte silinmiş izin taslağının izi de korunur.
 - dbo.SchemaMigration ve dbo.SeedVersion teknik tablolardır. İş tablosu sayısına katılmaz.

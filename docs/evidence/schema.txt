@@ -1,3 +1,6 @@
+TARİHSEL KANIT · Önceki sınama ortamı · 17 iş tablosu
+Güncel veritabanı için catalog-current.txt ve schema-current.txt dosyalarına bakın.
+
 YYS_V3_Test_Schema_23400d6e
 Changed database context to 'master'.
 Changed database context to 'YYS_V3_Test_Schema_23400d6e'.

@@ -1,12 +1,16 @@
 # Sözlü savunma ve canlı anlatım
 
+111 geçiş sonunda 34 iş tablosu (yys) ve 2 teknik tablo (dbo) bulunur. [Güncel SQL Server kataloğu](catalog-current-tr.md) 36 tabloyu ayrı ayrı gösterir. ER diyagramı iş şemasını kapsar.
+
+[Akademik sunum](sunum-tr.pdf) YYS_V3_Demo_Academic300 üzerinde salt okunur adımlar içerir. Aşağıdaki yazma deneyleri için ayrı bir deneme veritabanı kullanın.
+
 ## 0111 için canlı savunma
 
 1. Binam ekranında fiziksel kapasiteyi dolu, boş ve bakımdaki yatakların toplamıyla karşılaştırın. Öğrenciler ve Yerleştirmeler yollarının farklı amaçlarını gösterin.
 2. Aynı binada bir yıllık görevlendirme ve iki bitişik vardiya açın. Çakışan üçüncü vardiyanın neden reddedildiğini StaffDuty.AssignmentId ile açıklayın. Önceki satırların türü sonradan tahmin edilmedi.
 3. Öğrenci başvurduğunda yurt müdürünün bildiriminden ilgili adaya gidin. Bekleyen başvurunun kontenjanı azaltmadığını, onayın azalttığını gösterin. Okunmuş bildirimi geçmişten açın. Başka bir hesabın okuma zamanına erişilemez.
 
-## 0106 için canlı savunma
+## Tarihsel örnek · 0106 için canlı savunma
 
 1. Öğrenci Kabulü ekranında gerekçeli ret gösterin. Admission satırı yönlendirme ile sonucu birlikte taşır. CK_Admission_Reason kapanmamış veya konaklama açılmış bir satıra ret gerekçesi yazılmasını engeller.
 2. İzinler ekranını öğrenci numarası ve durumla süzün. Taslak sahibini LeaveStatusHistory belirler. Süre ResidencePolicy.MaxLeaveDays alanından gelir.

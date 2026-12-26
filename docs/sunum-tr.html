@@ -58,7 +58,7 @@ WHERE s.Number = N'1043'</pre>
 <p>Talep yatağı ayırmaz. <code>usp_Move</code> onay sırasında kilidi aldıktan sonra yatağı, yetkiyi ve kayıt sürümünü tekrar denetler. Filtreli benzersiz dizin aynı yatakta iki açık yerleşimi engeller. Hata olursa SQL Server işlemi geri alır ve eski yerleşim açık kalır.</p>
 <h3>Uygulama ve veritabanı nasıl birlikte çalışıyor?</h3>
 <p>React ekranı isteği ASP.NET Core API’ye iletir. API oturumu doğrular, SQL yordamı hesabın yetkisini ve bina kapsamını denetler. Örneğin <code>tr_ProgramApplication</code> başvuru kaydıyla aynı işlemde yöneticiye bildirim ekler. İşlem geri alınırsa bildirim de geri alınır.</p>
-<aside>111 geçiş sonunda iş şemasında 34 tablo, 65 yabancı anahtar, 52 CHECK kısıtı, 82 dizin, 81 saklı yordam, 33 tetikleyici ve 4 görünüm vardır.</aside>
+<aside>111 geçiş sonunda yys şemasında 34 tablo, 239 alan, 65 yabancı anahtar, 52 CHECK kısıtı, 82 dizin, 81 saklı yordam, 33 tetikleyici ve 4 görünüm vardır. dbo şemasındaki 2 teknik tabloyla toplam 36 tablo bulunur.</aside>
 <footer><span>Kaynaklar · Q06.sql, procedures-tr.md, triggers-tr.md</span><span>2 / 3</span></footer>
 </section>
 <section class="page">

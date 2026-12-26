@@ -10,14 +10,14 @@ if((Test-Path -LiteralPath "$root/.local") -and ((Get-Item -LiteralPath "$root/.
     throw 'Yerel paket yolu bağlantı olamaz.'
 }
 $version=(Get-Date -Format 'yyyyMMdd-HHmmss')+'-'+[guid]::NewGuid().ToString('N').Substring(0,8)
-$work=Join-Path $root ('.local/inceleme-'+$version)
+$work=if($Academic){Join-Path $root ('.local/akademik-v3.0.1-'+$version)}else{Join-Path $root ('.local/inceleme-'+$version)}
 if(Test-Path -LiteralPath $work){throw 'Paket hedefi dolu.'}
 $stage=Join-Path $work 'submission'
 $app=Join-Path $stage 'Uygulama'
-$zip=if($Academic){Join-Path $work 'YYS-V3-v3.0.0-Akademik-Teslim.zip'}else{Join-Path $work "YYS-V3-Inceleme-$version.zip"}
+$zip=if($Academic){Join-Path $work 'YYS-V3-v3.0.1-Akademik-Teslim.zip'}else{Join-Path $work "YYS-V3-Inceleme-$version.zip"}
 $groups=[ordered]@{
  '01-Proje-Raporu'=@('docs/sunum-tr.pdf','docs/sunum-tr.html','docs/rapor.html','docs/rapor.pdf','docs/evidence/ui/*','docs/requirements-tr.md','docs/tests-tr.md','docs/ui-actions-tr.md','docs/reads-tr.md','docs/writes-tr.md')
- '02-ER-Diyagrami'=@('docs/er.*','docs/model.json','docs/dictionary-tr.md','docs/business-rules-tr.md','scripts/Diagram.py')
+ '02-ER-Diyagrami'=@('docs/er.*','docs/catalog-current-tr.md','docs/model.json','docs/dictionary-tr.md','docs/business-rules-tr.md','scripts/Diagram.py')
  '03-Veritabani-ve-Tablolar'=@('database/00-*','database/01-*','database/02-*','database/03-*','database/04-*','database/10-tests/catalog.sql','database/11-*','database/migrations.txt','database/catalog.txt')
  '04-Ornek-Veriler'=@('database/08-*')
  '05-SQL-Sorgulari'=@('database/09-*','docs/evidence/queries.txt','docs/evidence/reports.txt')

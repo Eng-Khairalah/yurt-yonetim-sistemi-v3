@@ -1,5 +1,7 @@
 # Genişletme için mantıksal tasarım
 
+> Tarihsel kayıt. Sayılar ilgili aşamanın verileridir. Son teslim için [doğrulanmış kataloğa](catalog-current-tr.md) bakın.
+
 Bu belge ileri geçişlerden önceki tasarım kararlarını ve sınanacak koşulları kaydeder. Uygulanan fiziksel alanlar [modelde](model.json), gerçekleşen deneyler depodaki `docs/PROGRESS.md` dosyasında izlenir. Ders kapsamındaki yerleşim, tahsilat, izin, personel ve raporlama korunur. Öğrenci portalı, programlar, bildirimler ve hizmet yönetimi proje genişletmeleridir.
 
 ## Bağımlılıklar ve bütünlük

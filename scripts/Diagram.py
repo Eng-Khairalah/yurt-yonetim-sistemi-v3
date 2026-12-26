@@ -22,6 +22,14 @@ assert len(names) == len(set(names)) and set(names) == set(tables)
 fields = [c for t in tables.values() for c in t["columns"]]
 links = [c for c in fields if c["ref"]]
 summary = f"{len(tables)} tablo · {len(fields)} alan · {len(links)} yabancı anahtar"
+# Bu beş dizin yalnız NULL değerleri dışlar. Diğer filtreler geçmişte tekrara izin verir.
+unique_when_present = {
+    ("Account", "StudentId"), ("Account", "StaffId"), ("StaffDuty", "PreviousId"),
+    ("Admission", "StayId"), ("MoveRequest", "NewPlacementId"),
+}
+def single_reference(table, column):
+    return [column] in tables[table]["keys"] or (table, column) in unique_when_present
+
 dictionary = [
     "# Mantıksal veri sözlüğü", "", summary, "",
     "Her tablonun birincil anahtarı Id alanıdır. ? boş bırakılabilen alanı gösterir. "
@@ -44,7 +52,7 @@ for name, t in tables.items():
             assert ref in tables
             desc += " → " + ref
             parent = "|o" if c["nullable"] else "||"
-            single = [col] in t["keys"] or (name == "Account" and col in ("StudentId", "StaffId"))
+            single = single_reference(name, col)
             child = "o|" if single else "o{"
             edges.append(f"    {ref} {parent}..{child} {name} : {col}")
         descriptions.append(desc)
@@ -54,7 +62,8 @@ for name, t in tables.items():
 dictionary += ["", "## Koşullu anahtarlar ve geçmiş", "",
     "- Bir öğrencinin aynı anda tek açık konaklaması vardır. Yerleştirmede hem yatak hem konaklama için tek açık aralık bulunabilir.",
     "- Kullanıcı adı tekildir. StaffId ve StudentId yalnız dolu olduklarında tekildir. Öğrenci hesabı personele bağlanmaz. Bina müdürünün kapsamı tek binadır.",
-    "- İptal edilen vardiya saklanır. Etkin vardiyada personel ve başlangıç birlikte tekildir. Aralık çakışması ayrıca denetlenir.",
+    "- StaffDuty.PreviousId, Admission.StayId ve MoveRequest.NewPlacementId doluysa tekildir. Bir önceki kayda, kabul edilen konaklamaya veya yeni yerleştirmeye en fazla bir satır bağlanır.",
+    "- İptal edilen vardiya saklanır. Etkin vardiyada StaffId, StartAt ve AssignmentId birlikte tekildir. Aralık çakışması ayrıca denetlenir.",
     "- Aynı hesap için teslim edilmemiş ve iptal edilmemiş ödeme isteği en fazla bir tanedir. İptal ayrı kayıttır. Bakiye tahakkuk ve geçerli makbuzlardan türetilir.",
     "- AuditEvent.RecordId farklı varlıkları gösterdiğinden tek bir tabloya başvurmaz. Geçmişte silinmiş izin taslağının izi de korunur.",
     "- dbo.SchemaMigration ve dbo.SeedVersion teknik tablolardır. İş tablosu sayısına katılmaz.",
@@ -70,7 +79,7 @@ def label(x, y, text, size=16, color="#163447", bold=400):
 
 label(32, 52, "Yurt Yönetim Sistemi", 35, bold=700)
 label(32, 94, summary, 22, "#075e58", 600)
-label(630, 94, "PK  Birincil anahtar     ?  Boş olabilir     →  Üst tablonun Id alanı     Bağlantıya tıklayarak ilgili tabloya geçin.", 19)
+label(630, 94, "PK  Birincil anahtar     ?  Boş olabilir     →  Üst tablonun Id alanı     Üzerine gelince alt kayıt sayısı görünür. Tıklayarak üst tabloya geçin.", 19)
 y = 130
 for i, (title, row) in enumerate(groups):
     color = ["#14546a", "#146157", "#414c85", "#824425"][i % 4]
@@ -86,8 +95,9 @@ for i, (title, row) in enumerate(groups):
             label(x+212, line, c["type"]+("?" if c["nullable"] else ""), 15, "#425c70")
             if c["ref"]:
                 ref = c["ref"]
-                svg.append(f'<a href="#{ref}"><title>{ref}.Id</title>')
-                label(x+351, line, "→ "+ref, 15, "#006760", 600)
+                limit = "1" if single_reference(name, c["n"]) else "*"
+                svg.append(f'<a href="#{ref}" data-max="{limit}"><title>{ref}.Id · 0..{limit}</title>')
+                label(x+(310 if len(ref) > 19 else 351), line, "→ "+ref, 13 if len(ref) > 15 else 15, "#006760", 600)
                 svg.append("</a>")
             elif c["n"] == "Id":
                 label(x+351, line, "PK", 15, color, 700)

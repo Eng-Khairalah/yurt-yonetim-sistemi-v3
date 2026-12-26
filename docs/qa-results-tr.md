@@ -1,5 +1,7 @@
 # YYS V3 · Yerel doğrulama sonuçları
 
+> Tarihsel kayıt. Sayılar ilgili aşamanın verileridir. Son teslim için [doğrulanmış kataloğa](catalog-current-tr.md) bakın.
+
 [Bulgu ve yetki matrisi](qa-tr.md) · [Veritabanı eki](qa-schema-tr.md) · [Senaryo eşlemesi ve TestSprite yönergesi](qa-verification-tr.md)
 
 [0111 tam koşumu](tests-tr.md) · 227 başarılı, 0 hata, 0 atlanan. [İkinci inceleme](manual-review-phase-2-progress.md)
