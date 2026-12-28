@@ -2,13 +2,13 @@
 
 Bir yurdun öğrenci kaydını, yatak ve konaklama geçmişini, tahakkuk ve ödemelerini, izinlerini, geçişlerini ve personel vardiyalarını yönetir. Veritabanı önce T-SQL ile kurulur. ASP.NET Core 10 aynı yerel adreste React uygulamasını ve HTTP hizmetini sunar. Tarayıcı SQL Server'a doğrudan bağlanmaz.
 
-**Hızlı erişim** · [Proje raporu](docs/rapor.pdf) · [ER diyagramı](docs/er.svg) · [Uygulamalı gösterim](docs/demo-tr.md) · [Sınama sonuçları](docs/tests-tr.md) · [Savunma](docs/defense-tr.md)
+**Hızlı erişim** · [Proje raporu](docs/rapor.docx) · [ER diyagramı](docs/er.svg) · [Uygulamalı gösterim](docs/demo-tr.md) · [Sınama sonuçları](docs/tests-tr.md) · [Savunma](docs/defense-tr.md)
 
 [İşlevsel yükseltme ve yetkiler](docs/functional-upgrade-tr.md) · [28 gereksinimin izlenmesi](docs/functional-upgrade-progress.md)
 
 [REV-001–030](docs/manual-review-progress.md) · [REV-031–044](docs/manual-review-phase-2-progress.md) · [Bağımsız sınama](docs/qa-verification-tr.md)
 
-## Akademik teslim · v3.0.2
+## Akademik teslim · v3.0.3
 
 111 geçiş sonunda 34 iş tablosu (yys) ve 2 teknik tablo (dbo) bulunur. [Güncel SQL Server kataloğu](docs/catalog-current-tr.md) 36 tabloyu ayrı ayrı gösterir. ER diyagramı iş şemasını kapsar.
 
@@ -88,13 +88,12 @@ Yeni geniş veri kümesinde Genel Bakış'tan **Ara** veya Ctrl+K ile 1042'yi a�
 
 ```powershell
 ./scripts/Test.ps1 -Screenshots
-node ./scripts/Report.cjs
 ./scripts/Package.ps1 -Academic
 ```
 
 SQL, rapor, API, tarayıcı ve regresyon ayrı hedeflerde çalışır. Geçiş ve örnek veri kontrolleri de yeni test veritabanları kullanır. İkinci bir test koşumunu aynı anda başlatmayın. Tarayıcı görselleri için `-Screenshots` isteğe bağlıdır. Test verileri ve tanı kayıtları yerelde kalır. Sonuçların açıklaması [test defterinde](docs/tests-tr.md), izlenebilirliği [kabul matrisindedir](docs/requirements-tr.md).
 
-`-Academic` seçeneği `.local/akademik-v3.0.2-<sürüm>` altında teslim ZIP’ini oluşturur. Kaynakta varsa sunum dosyaları ZIP dışında `Sunum` klasörüne ayrılır. Betik yinelenen içeriği reddeder, ZIP’i açar ve SHA-256 özetleri ile yerel bağlantıları doğrular. `OKU.md` ve dokuz bölümün `index.html` dosyaları aynı `Uygulama` ağacına bağlanır. Rapor ve katalog v3.0.1 belge sürümünü korur.
+`-Academic` seçeneği `.local/akademik-v3.0.3-<sürüm>` altında teslim ZIP’ini oluşturur. Kaynakta varsa sunum dosyaları ZIP dışında `Sunum` klasörüne ayrılır. Betik yinelenen içeriği reddeder, ZIP’i açar ve dosya bütünlüğü ile yerel bağlantıları doğrular. `OKU.md` ve dokuz bölümün `index.html` dosyaları aynı `Uygulama` ağacına bağlanır. Rapor düzenlenebilir Word biçimindedir. Güncel katalog korunur.
 
 ## Tasarım ve sınırlar
 

@@ -10,13 +10,13 @@ if((Test-Path -LiteralPath "$root/.local") -and ((Get-Item -LiteralPath "$root/.
     throw 'Yerel paket yolu bağlantı olamaz.'
 }
 $version=(Get-Date -Format 'yyyyMMdd-HHmmss')+'-'+[guid]::NewGuid().ToString('N').Substring(0,8)
-$work=if($Academic){Join-Path $root ('.local/akademik-v3.0.2-'+$version)}else{Join-Path $root ('.local/inceleme-'+$version)}
+$work=if($Academic){Join-Path $root ('.local/akademik-v3.0.3-'+$version)}else{Join-Path $root ('.local/inceleme-'+$version)}
 if(Test-Path -LiteralPath $work){throw 'Paket hedefi dolu.'}
 $stage=Join-Path $work 'submission'
 $app=Join-Path $stage 'Uygulama'
-$zip=if($Academic){Join-Path $work 'YYS-V3-v3.0.2-Akademik-Teslim.zip'}else{Join-Path $work "YYS-V3-Inceleme-$version.zip"}
+$zip=if($Academic){Join-Path $work 'YYS-V3-v3.0.3-Akademik-Teslim.zip'}else{Join-Path $work "YYS-V3-Inceleme-$version.zip"}
 $groups=[ordered]@{
- '01-Proje-Raporu'=@('docs/rapor.pdf','docs/rapor.html','docs/evidence/ui/*','docs/requirements-tr.md','docs/tests-tr.md','docs/ui-actions-tr.md','docs/reads-tr.md','docs/writes-tr.md')
+ '01-Proje-Raporu'=@('docs/rapor.docx','docs/evidence/ui/*','docs/requirements-tr.md','docs/tests-tr.md','docs/ui-actions-tr.md','docs/reads-tr.md','docs/writes-tr.md')
  '02-ER-Diyagrami'=@('docs/er.svg','docs/er.mmd','docs/catalog-current-tr.md','docs/model.json','docs/dictionary-tr.md','docs/business-rules-tr.md','scripts/Diagram.py')
  '03-Veritabani-ve-Tablolar'=@('database/00-*','database/01-*','database/02-*','database/03-*','database/04-*','database/10-tests/catalog.sql','database/11-*','database/migrations.txt','database/catalog.txt')
  '04-Ornek-Veriler'=@('database/08-*')
@@ -47,7 +47,7 @@ try {
     Test-YysDocumentLinks $root $files
     $null=[IO.Directory]::CreateDirectory($app)
     foreach($file in $files){
-        if($file -notmatch '^(README\.md|\.gitignore|\.gitattributes|(src|tests|scripts|database|docs)/[a-zA-Z0-9_./-]+\.(md|ps1|py|cs|csproj|sql|html|js|cjs|ts|tsx|css|json|svg|mmd|png|pdf|txt))$' -or
+        if($file -notmatch '^(README\.md|\.gitignore|\.gitattributes|(src|tests|scripts|database|docs)/[a-zA-Z0-9_./-]+\.(md|ps1|py|cs|csproj|sql|html|js|cjs|ts|tsx|css|json|svg|mmd|png|pdf|docx|txt))$' -or
             $file -match '(^|/)(\.|\.\.|\.git|\.local|bin|obj|node_modules|dist|coverage|test-results|TestResults|playwright-report)(/|$)|appsettings|secrets|launchSettings|\.env' -or
             ($file.EndsWith('.json') -and (Split-Path $file -Leaf) -notin 'packages.lock.json','package-lock.json','package.json','tsconfig.json','model.json')){
             throw "Kaynak listesi denetlenmeli. $file"
@@ -83,7 +83,7 @@ try {
         ''
         'ZIP dosyasını tümüyle çıkarın. Tarayıcıda ilk bölümün index.html dosyasını açın. Üstteki numaralar dokuz bölüm arasında geçiş sağlar. Tüm bağlantılar aynı Uygulama klasöründeki dosyalara gider.'
         ''
-        '[PDF rapor](Uygulama/docs/rapor.pdf) · [ER diyagramı](Uygulama/docs/er.svg) · [Veri sözlüğü](Uygulama/docs/dictionary-tr.md) · [Teslim rehberi](Uygulama/docs/teslim-tr.md)'
+        '[Word raporu](Uygulama/docs/rapor.docx) · [ER diyagramı](Uygulama/docs/er.svg) · [Veri sözlüğü](Uygulama/docs/dictionary-tr.md) · [Teslim rehberi](Uygulama/docs/teslim-tr.md)'
         ''
         '## Dokuz bölüm'
         ''
@@ -108,7 +108,7 @@ a{color:#00665e;overflow-wrap:anywhere}li{padding:.4rem 0;border-bottom:1px soli
 <nav aria-label="Teslim bölümleri">$($nav -join ' ')</nav>
 <h1>$heading</h1><p>$intro</p>
 <ul>$($links -join [Environment]::NewLine)</ul>
-<a href="../Uygulama/README.md">Kurulum</a> · <a href="../SHA256.txt">SHA-256</a>
+<a href="../Uygulama/README.md">Kurulum</a>
 </body></html>
 "@ | Set-Content -LiteralPath "$stage/$group/index.html" -Encoding utf8
             "- [$heading]($group/index.html)"
@@ -118,7 +118,7 @@ a{color:#00665e;overflow-wrap:anywhere}li{padding:.4rem 0;border-bottom:1px soli
         ''
         'PowerShell 7.4 veya üzeri ile Uygulama klasöründe ilk kurulum için ./scripts/Academic.ps1 çalıştırın. Ardından ./scripts/Start.ps1 -Database YYS_V3_Demo_Academic300 -Port 5510 komutunu kullanın. Aynı kurulumda sonraki açılışlarda yalnızca ikinci komutu çalıştırın.'
         ''
-        '[Ön koşullar ve alternatif veritabanı adı](Uygulama/README.md) · [Kaynak listesi](Uygulama/Kaynaklar.txt) · [Dosya özetleri](SHA256.txt)'
+        '[Ön koşullar ve alternatif veritabanı adı](Uygulama/README.md) · [Kaynak listesi](Uygulama/Kaynaklar.txt)'
     )
     $index | Set-Content "$stage/OKU.md" -Encoding utf8
     $list=Get-ChildItem -LiteralPath $stage -Force -File -Recurse
@@ -132,9 +132,6 @@ a{color:#00665e;overflow-wrap:anywhere}li{padding:.4rem 0;border-bottom:1px soli
         $byHash[$hash]=$name
         $hashes[$name]=$hash
     }
-    $hashes.Keys | Sort-Object | ForEach-Object {"$($hashes[$_])  $_"} | Set-Content "$stage/SHA256.txt"
-    $hashes['SHA256.txt']=Get-YysHash "$stage/SHA256.txt"
-    if($byHash.ContainsKey($hashes['SHA256.txt'])){throw 'Özet listesi yinelendi.'}
     [IO.Compression.ZipFile]::CreateFromDirectory($stage,$zip)
     $archive=[IO.Compression.ZipFile]::OpenRead($zip)
     try {
@@ -157,5 +154,5 @@ a{color:#00665e;overflow-wrap:anywhere}li{padding:.4rem 0;border-bottom:1px soli
     Test-YysDocumentLinks "$extracted/Uygulama" $files
     $final=$zip
     Write-Output "9 konu ve uygulama. $($seen.Count) dosyanın ZIP özeti doğrulandı."
-    Write-Output "$final  SHA256 $(Get-YysHash $final)"
+    Write-Output "$final"
 } finally { Pop-Location }
